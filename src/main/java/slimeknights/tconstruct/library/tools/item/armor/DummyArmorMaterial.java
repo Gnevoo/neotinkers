@@ -43,7 +43,7 @@ public class DummyArmorMaterial implements IdAwareObject {
     // 1.21: NeoForge only invokes the custom armor model (getGenericArmorModel) INSIDE the per-layer
     // loop in HumanoidArmorLayer.renderArmorPiece. With an empty layer list the loop never runs and
     // all Tinkers armor renders invisible, so declare a single dummy layer. Its texture is never
-    // drawn (MultilayerArmorModel renders to its own buffer), it only makes the loop iterate once.
+    // drawn (MultilayerArmorRenderer renders to its own buffer), it only makes the loop iterate once.
     this.armorMaterial = Holder.direct(new ArmorMaterial(NO_DEFENSE, 0, Holder.direct(equipSound), () -> Ingredient.EMPTY, List.of(new ArmorMaterial.Layer(id)), 0, 0));
   }
 

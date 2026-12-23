@@ -17,7 +17,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import slimeknights.mantle.data.GenericDataProvider;
 import slimeknights.tconstruct.TConstruct;
 
@@ -35,14 +34,15 @@ import java.util.concurrent.CompletableFuture;
  */
 @SuppressWarnings("deprecation")  // I wish IDEA let you declare a deprecation in a source is wrong globally
 public abstract class AbstractStructureRepalleter extends GenericNBTProvider {
+  /** Existing structure files to load */
+  private static final DataGenResources STRUCTURES = new DataGenResources(PackType.SERVER_DATA, "structure", ".nbt");
+
   private final Multimap<ResourceLocation,RepaletteTask> structures = HashMultimap.create();
 
-  private final ExistingFileHelper existingFileHelper;
   private final String modId;
-  public AbstractStructureRepalleter(PackOutput packOutput, ExistingFileHelper existingFileHelper, String modId) {
+  public AbstractStructureRepalleter(PackOutput packOutput, String modId) {
     // 1.21: StructureTemplateManager reads the singular "structure" datapack folder; "structures" is silently ignored
     super(packOutput, Target.DATA_PACK, "structure");
-    this.existingFileHelper = existingFileHelper;
     this.modId = modId;
   }
 
@@ -61,7 +61,6 @@ public abstract class AbstractStructureRepalleter extends GenericNBTProvider {
     return palette;
   }
 
-  @SuppressWarnings("removal")
   @Override
   public CompletableFuture<?> run(CachedOutput cache) {
     addStructures();
@@ -69,7 +68,7 @@ public abstract class AbstractStructureRepalleter extends GenericNBTProvider {
     for (Entry<ResourceLocation,Collection<RepaletteTask>> entry : structures.asMap().entrySet()) {
       ResourceLocation original = entry.getKey();
 
-      try (InputStream io = existingFileHelper.getResource(original, PackType.SERVER_DATA, ".nbt", "structure").open()) {
+      try (InputStream io = STRUCTURES.open(original)) {
         CompoundTag inputNBT = NbtIo.readCompressed(io, net.minecraft.nbt.NbtAccounter.unlimitedHeap());
         for (RepaletteTask task : entry.getValue()) {
           // start by fetching the palette, we assume its not randomized

@@ -1,5 +1,9 @@
 package slimeknights.tconstruct.library.recipe.ingredient;
 
+import java.util.ArrayList;
+import java.util.List;
+import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredient;
+import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredientSerializer;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -9,8 +13,6 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
-import net.neoforged.neoforge.common.crafting.ICustomIngredient;
-import net.neoforged.neoforge.common.crafting.IngredientType;
 import slimeknights.mantle.data.loadable.Loadables;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
 import slimeknights.mantle.recipe.helper.LoadableIngredientSerializer;
@@ -21,10 +23,9 @@ import slimeknights.tconstruct.library.tools.definition.module.ToolHooks;
 import slimeknights.tconstruct.library.tools.item.IModifiable;
 
 import javax.annotation.Nullable;
-import java.util.stream.Stream;
 
 /** Ingredient that only matches tools with a specific hook */
-public class ToolHookIngredient implements ICustomIngredient {
+public class ToolHookIngredient implements CustomIngredient {
   public static final ResourceLocation ID = TConstruct.getResource("tool_hook");
   /** Loadable for parsing and serializing this ingredient */
   public static final RecordLoadable<ToolHookIngredient> LOADABLE = RecordLoadable.create(
@@ -32,8 +33,7 @@ public class ToolHookIngredient implements ICustomIngredient {
     ToolHooks.LOADER.requiredField("hook", i -> i.hook),
     ToolHookIngredient::new);
   /** Ingredient type instance */
-  // TODO(neoport): register this IngredientType on NeoForgeRegistries.Keys.INGREDIENT_TYPES under id tconstruct:tool_hook
-  public static final IngredientType<ToolHookIngredient> TYPE = new LoadableIngredientSerializer<>(LOADABLE).type();
+  public static final CustomIngredientSerializer<ToolHookIngredient> TYPE = new LoadableIngredientSerializer<>(ID, LOADABLE);
 
   private final TagKey<Item> tag;
   private final ModuleHook<?> hook;
@@ -57,31 +57,31 @@ public class ToolHookIngredient implements ICustomIngredient {
   }
 
   @Override
-  public boolean isSimple() {
-    return true;
+  public boolean requiresTesting() {
+    return false;
   }
 
   @Override
-  public Stream<ItemStack> getItems() {
-    Stream.Builder<ItemStack> builder = Stream.builder();
+  public List<ItemStack> getMatchingStacks() {
+    List<ItemStack> stacks = new ArrayList<>();
     // filtered version of tag values
     boolean empty = true;
     for (Holder<Item> holder : BuiltInRegistries.ITEM.getTagOrEmpty(tag)) {
       if (holder.value() instanceof IModifiable modifiable && modifiable.getToolDefinition().getData().getHooks().hasHook(hook)) {
-        builder.add(new ItemStack(modifiable));
+        stacks.add(new ItemStack(modifiable));
         empty = false;
       }
     }
     if (empty) {
       ItemStack barrier = new ItemStack(Blocks.BARRIER);
       barrier.set(DataComponents.CUSTOM_NAME, Component.literal("Empty Tag: " + tag.location()));
-      builder.add(barrier);
+      stacks.add(barrier);
     }
-    return builder.build();
+    return stacks;
   }
 
   @Override
-  public IngredientType<?> getType() {
+  public CustomIngredientSerializer<?> getSerializer() {
     return TYPE;
   }
 }

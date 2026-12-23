@@ -1,11 +1,9 @@
 package slimeknights.tconstruct.library.modifiers.util;
 
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.bus.api.EventPriority;
+import slimeknights.tconstruct.library.events.ModifiersLoadedCallback;
 import slimeknights.tconstruct.library.modifiers.Modifier;
 import slimeknights.tconstruct.library.modifiers.ModifierId;
 import slimeknights.tconstruct.library.modifiers.ModifierManager;
-import slimeknights.tconstruct.library.modifiers.ModifierManager.ModifiersLoadedEvent;
 
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -44,7 +42,7 @@ public class DynamicModifier extends StaticModifier<Modifier> {
   }
 
   /**
-   * Fetches the modifier from the modifier manager. Should not be called until after the modifier registration event fires
+   * Fetches the modifier from the modifier manager. Should not be called until after static modifiers are registered
    * @return  Modifier instance
    * @throws IllegalStateException  If the modifier manager has not registered modifiers, if the modifier ID was never registered or if the modifier is the wrong class type
    */
@@ -65,8 +63,8 @@ public class DynamicModifier extends StaticModifier<Modifier> {
     return "DynamicModifier{" + id + '}';
   }
 
-  /** Registers event listeners with the forge event bus */
+  /** Registers a listener that clears the cached value when modifiers reload */
   public static void init() {
-    NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, ModifiersLoadedEvent.class, e -> INVALIDATION_COUNTER.incrementAndGet());
+    ModifiersLoadedCallback.EVENT.register(() -> INVALIDATION_COUNTER.incrementAndGet());
   }
 }

@@ -7,15 +7,13 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.entity.player.Player;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
 import slimeknights.mantle.network.packet.ISimplePacket;
-import slimeknights.mantle.network.packet.IThreadsafePacket;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.tools.capability.PersistentDataCapability;
 
 /** Packet to sync player persistent data to the client */
 @RequiredArgsConstructor
-public class SyncPersistentDataPacket implements IThreadsafePacket {
+public class SyncPersistentDataPacket implements ISimplePacket {
   public static final Type<SyncPersistentDataPacket> TYPE = new Type<>(TConstruct.getResource("sync_persistent_data"));
   public static final StreamCodec<RegistryFriendlyByteBuf,SyncPersistentDataPacket> STREAM_CODEC = ISimplePacket.codec(SyncPersistentDataPacket::new);
 
@@ -36,7 +34,7 @@ public class SyncPersistentDataPacket implements IThreadsafePacket {
   }
 
   @Override
-  public void handleThreadsafe(IPayloadContext context) {
+  public void handle(Player player) {
     HandleClient.handle(this);
   }
 

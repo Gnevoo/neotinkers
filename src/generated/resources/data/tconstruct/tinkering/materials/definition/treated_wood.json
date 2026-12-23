@@ -1,17 +1,17 @@
 {
   "condition": {
-    "type": "neoforge:or",
+    "condition": "fabric:or",
     "values": [
       {
-        "type": "tconstruct:config",
+        "condition": "tconstruct:config",
         "prop": "force_integration_materials"
       },
       {
-        "type": "mantle:tag_filled",
+        "condition": "mantle:tag_filled",
         "tag": "c:treated_wood"
       },
       {
-        "type": "mantle:tag_filled",
+        "condition": "mantle:tag_filled",
         "registry": "minecraft:fluid",
         "tag": "c:creosote"
       }

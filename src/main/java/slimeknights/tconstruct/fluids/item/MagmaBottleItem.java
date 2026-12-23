@@ -13,11 +13,6 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
-import slimeknights.mantle.item.ConstantFluidContainerWrapper;
-import slimeknights.tconstruct.fluids.TinkerFluids;
-import slimeknights.tconstruct.library.recipe.FluidValues;
 
 import java.util.List;
 
@@ -58,7 +53,7 @@ public class MagmaBottleItem extends Item {
   @Override
   public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity living) {
     living.igniteForSeconds(fireTime);
-    ItemStack container = stack.getCraftingRemainingItem();
+    ItemStack container = stack.getRecipeRemainder();
     Player player = living instanceof Player p ? p : null;
     if (player == null || !player.getAbilities().instabuild) {
       stack.shrink(1);
@@ -73,10 +68,5 @@ public class MagmaBottleItem extends Item {
       }
     }
     return stack;
-  }
-
-  /** Builds the fluid handler for the given stack, for registration in {@code RegisterCapabilitiesEvent}. */
-  public IFluidHandlerItem getFluidHandler(ItemStack stack) {
-    return new ConstantFluidContainerWrapper(new FluidStack(TinkerFluids.magma.get(), FluidValues.BOTTLE), stack);
   }
 }

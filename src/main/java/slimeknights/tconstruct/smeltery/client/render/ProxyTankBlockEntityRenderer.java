@@ -5,11 +5,11 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.fluids.FluidStack;
 import slimeknights.mantle.client.render.FluidCuboid;
 import slimeknights.mantle.client.render.FluidRenderer;
 import slimeknights.mantle.client.render.RenderItem;
 import slimeknights.mantle.client.render.RenderingHelper;
+import slimeknights.mantle.fluid.FluidStack;
 import slimeknights.tconstruct.common.config.Config;
 import slimeknights.tconstruct.smeltery.block.entity.ProxyTankBlockEntity;
 import slimeknights.tconstruct.smeltery.block.entity.tank.ProxyItemTank;
@@ -34,9 +34,9 @@ public class ProxyTankBlockEntityRenderer implements BlockEntityRenderer<ProxyTa
 
       // render fluids
       ProxyItemTank<?> itemTank = proxyTank.getItemTank();
-      FluidStack fluid = itemTank.getFluidInTank(0);
+      FluidStack fluid = itemTank.getFluid();
       if (!fluids.isEmpty()) {
-        int capacity = itemTank.getTankCapacity(0);
+        int capacity = itemTank.getFluidCapacity();
         for (FluidCuboid cube : fluids) {
           FluidRenderer.renderScaledCuboid(matrices, buffer, cube, fluid, 0, capacity, light, true);
         }
@@ -44,7 +44,7 @@ public class ProxyTankBlockEntityRenderer implements BlockEntityRenderer<ProxyTa
 
       // render items
       for (int i = 0; i < renderItems.size(); i++) {
-        RenderingHelper.renderItem(matrices, buffer, itemTank.getStackInSlot(i), renderItems.get(i), light);
+        RenderingHelper.renderItem(matrices, buffer, itemTank.getItem(i), renderItems.get(i), light);
       }
 
       // pop back rotation

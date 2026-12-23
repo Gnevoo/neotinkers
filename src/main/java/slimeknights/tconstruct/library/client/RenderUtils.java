@@ -4,20 +4,45 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
+import net.fabricmc.fabric.api.transfer.v1.client.fluid.FluidVariantRendering;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariantAttributes;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidType;
 import slimeknights.mantle.client.render.FluidCuboid;
 import slimeknights.mantle.client.render.FluidRenderer;
 import slimeknights.mantle.client.render.MantleRenderTypes;
+import slimeknights.mantle.fluid.FluidStack;
 import slimeknights.tconstruct.library.fluid.FluidTankAnimated;
+
+import javax.annotation.Nullable;
 
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class RenderUtils {
+  /** Sprites and tint used to render a fluid, shared between all cuboids of that fluid */
+  public record FluidSprites(TextureAtlasSprite still, TextureAtlasSprite flowing, int color) {
+    /**
+     * Fetches the render attributes of the given fluid
+     * @return  Null if the fluid has no render sprites
+     */
+    @Nullable
+    public static FluidSprites of(FluidStack fluid) {
+      FluidVariant variant = fluid.toVariant();
+      TextureAtlasSprite[] sprites = FluidVariantRendering.getSprites(variant);
+      if (sprites == null) {
+        return null;
+      }
+      int color = FluidVariantRendering.getColor(variant);
+      // the returned color has no alpha channel
+      if ((color & 0xFF000000) == 0) {
+        color |= 0xFF000000;
+      }
+      return new FluidSprites(sprites[0], sprites[1], color);
+    }
+  }
+
   /**
    * Binds a texture for rendering
    * @param texture  Texture
@@ -63,15 +88,18 @@ public final class RenderUtils {
       return;
     }
 
-    IClientFluidTypeExtensions attributes = IClientFluidTypeExtensions.of(fluid.getFluid());
-    TextureAtlasSprite still = FluidRenderer.getBlockSprite(attributes.getStillTexture(fluid));
-    TextureAtlasSprite flowing = FluidRenderer.getBlockSprite(attributes.getFlowingTexture(fluid));
-    FluidType fluidType = fluid.getFluid().getFluidType();
-    boolean isGas = fluidType.isLighterThanAir();
-    light = FluidRenderer.withBlockLight(light, fluidType.getLightLevel(fluid));
+    FluidSprites sprites = FluidSprites.of(fluid);
+    if (sprites == null) {
+      return;
+    }
+    TextureAtlasSprite still = sprites.still();
+    TextureAtlasSprite flowing = sprites.flowing();
+    FluidVariant variant = fluid.toVariant();
+    boolean isGas = FluidVariantAttributes.isLighterThanAir(variant);
+    light = FluidRenderer.withBlockLight(light, FluidVariantAttributes.getLuminance(variant));
 
     // add in fluid opacity if given
-    int color = attributes.getTintColor(fluid);
+    int color = sprites.color();
     if (opacity < 0xFF) {
       // alpha is top 8 bits, multiply by opacity and divide out remainder
       int alpha = ((color >> 24) & 0xFF) * opacity / 0xFF;

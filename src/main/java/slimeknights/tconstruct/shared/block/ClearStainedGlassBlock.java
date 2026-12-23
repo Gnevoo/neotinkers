@@ -1,18 +1,15 @@
 package slimeknights.tconstruct.shared.block;
 
+import slimeknights.tconstruct.library.utils.BeaconTintBlock;
 import net.minecraft.world.level.block.TransparentBlock;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.util.StringRepresentable;
-import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.LevelReader;
 
-import javax.annotation.Nullable;
 import java.util.Locale;
 
 import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
 
-public class ClearStainedGlassBlock extends TransparentBlock {
+public class ClearStainedGlassBlock extends TransparentBlock implements BeaconTintBlock {
 
   private final GlassColor glassColor;
   public ClearStainedGlassBlock(Properties properties, GlassColor glassColor) {
@@ -20,9 +17,13 @@ public class ClearStainedGlassBlock extends TransparentBlock {
     this.glassColor = glassColor;
   }
 
-  @Nullable
   @Override
-  public Integer getBeaconColorMultiplier(BlockState state, LevelReader world, BlockPos pos, BlockPos beaconPos) {
+  public DyeColor getColor() {
+    return this.glassColor.getDye();
+  }
+
+  @Override
+  public int getBeaconColor() {
     return 0xFF000000 | this.glassColor.getColor();
   }
 

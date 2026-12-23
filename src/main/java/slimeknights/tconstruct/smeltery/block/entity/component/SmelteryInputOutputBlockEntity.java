@@ -1,9 +1,13 @@
 package slimeknights.tconstruct.smeltery.block.entity.component;
 
 import lombok.Getter;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
+import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
+import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
+import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.level.block.Block;
@@ -11,16 +15,11 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.capabilities.BlockCapability;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.client.model.data.ModelData;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.templates.EmptyFluidHandler;
-import net.neoforged.neoforge.items.IItemHandler;
 import slimeknights.mantle.block.entity.IRetexturedBlockEntity;
-import slimeknights.mantle.inventory.EmptyItemHandler;
 import slimeknights.mantle.util.RetexturedHelper;
+import slimeknights.mantle.util.typed.TypedMap;
 import slimeknights.tconstruct.common.multiblock.IMasterLogic;
+import slimeknights.tconstruct.library.fluid.TankStorage;
 import slimeknights.tconstruct.smeltery.TinkerSmeltery;
 import slimeknights.tconstruct.smeltery.block.entity.tank.ISmelteryTankHandler;
 
@@ -31,17 +30,16 @@ import java.util.Objects;
 import static slimeknights.mantle.util.RetexturedHelper.TAG_TEXTURE;
 
 /**
- * Shared logic between drains and ducts
+ * Shared logic between drains, ducts and chutes
  */
 public abstract class SmelteryInputOutputBlockEntity<T> extends SmelteryComponentBlockEntity implements IRetexturedBlockEntity {
-  /** Capability this TE watches */
-  private final BlockCapability<T, Direction> capability;
-  /** Empty capability for in case the valid capability becomes invalid without invalidating */
-  protected final T emptyInstance;
-  /** Cached handler proxied from the master, or null if not yet fetched */
+  /** Cached master block entity that provided {@link #cachedHandler} */
+  @Nullable
+  private BlockEntity cachedMaster = null;
+  /** Cached storage proxied from the master, or null if absent */
   @Nullable
   private T cachedHandler = null;
-  /** Whether the cached handler has been fetched */
+  /** Whether the cached storage has been fetched */
   private boolean handlerFetched = false;
 
   /* Retexturing */
@@ -49,14 +47,13 @@ public abstract class SmelteryInputOutputBlockEntity<T> extends SmelteryComponen
   @Getter
   private Block texture = Blocks.AIR;
 
-  protected SmelteryInputOutputBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state, BlockCapability<T, Direction> capability, T emptyInstance) {
+  protected SmelteryInputOutputBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
     super(type, pos, state);
-    this.capability = capability;
-    this.emptyInstance = emptyInstance;
   }
 
-  /** Clears all cached capabilities */
+  /** Clears all cached storage references */
   private void clearHandler() {
+    cachedMaster = null;
     cachedHandler = null;
     handlerFetched = false;
   }
@@ -70,7 +67,7 @@ public abstract class SmelteryInputOutputBlockEntity<T> extends SmelteryComponen
   protected void setMaster(@Nullable BlockPos master, @Nullable Block block) {
     assert level != null;
 
-    // if we have a new master, invalidate handlers
+    // if we have a new master, invalidate cached storage
     boolean masterChanged = false;
     if (!Objects.equals(getMasterPos(), master)) {
       clearHandler();
@@ -84,45 +81,42 @@ public abstract class SmelteryInputOutputBlockEntity<T> extends SmelteryComponen
   }
 
   /**
-   * Gets the capability to store in this IO block.
-   * @param parent  Parent tile entity
-   * @return  Capability from parent, or null if absent
+   * Gets the storage to expose from the master block entity.
+   * @param parent  Parent block entity
+   * @return  Storage from parent, or null if absent
    */
   @Nullable
-  protected T getCapability(BlockEntity parent) {
-    if (level != null) {
-      T handler = level.getCapability(capability, parent.getBlockPos(), null);
-      if (handler != null) {
-        return handler;
-      }
-    }
-    return null;
-  }
+  protected abstract T getCapability(BlockEntity parent);
 
   /**
-   * Fetches the capability handler if missing
+   * Fetches the proxied storage if missing or if the cached master was removed
    */
   @Nullable
   private T getCachedCapability() {
+    if (handlerFetched && (cachedMaster == null || cachedMaster.isRemoved())) {
+      clearHandler();
+    }
     if (!handlerFetched) {
       if (validateMaster()) {
         BlockPos master = getMasterPos();
         if (master != null && this.level != null) {
           BlockEntity te = level.getBlockEntity(master);
-          if (te != null) {
+          if (te != null && !te.isRemoved()) {
+            cachedMaster = te;
             cachedHandler = getCapability(te);
             handlerFetched = true;
             return cachedHandler;
           }
         }
       }
+      cachedMaster = null;
       cachedHandler = null;
       handlerFetched = true;
     }
     return cachedHandler;
   }
 
-  /** Gets the handler for the given side, used by {@code RegisterCapabilitiesEvent} */
+  /** Gets the storage for the given side, or null if there is no valid master */
   @Nullable
   public T getHandler(@Nullable Direction side) {
     return getCachedCapability();
@@ -132,9 +126,8 @@ public abstract class SmelteryInputOutputBlockEntity<T> extends SmelteryComponen
   /* Retexturing */
 
   @Override
-  @Nonnull
-  public ModelData getModelData() {
-    return RetexturedHelper.getModelData(getTexture());
+  public TypedMap getRenderData() {
+    return RetexturedHelper.getRenderData(getTexture());
   }
 
   @Override
@@ -179,22 +172,22 @@ public abstract class SmelteryInputOutputBlockEntity<T> extends SmelteryComponen
 
 
   /** Fluid implementation of smeltery IO */
-  public static abstract class SmelteryFluidIO extends SmelteryInputOutputBlockEntity<IFluidHandler> {
+  public static abstract class SmelteryFluidIO extends SmelteryInputOutputBlockEntity<Storage<FluidVariant>> {
     protected SmelteryFluidIO(BlockEntityType<?> type, BlockPos pos, BlockState state) {
-      super(type, pos, state, Capabilities.FluidHandler.BLOCK, EmptyFluidHandler.INSTANCE);
+      super(type, pos, state);
     }
 
-    /** Wraps the given capability */
-    protected IFluidHandler makeWrapper(IFluidHandler capability) {
+    /** Wraps the given storage */
+    protected Storage<FluidVariant> makeWrapper(Storage<FluidVariant> capability) {
       return capability;
     }
 
     @Nullable
     @Override
-    protected IFluidHandler getCapability(BlockEntity parent) {
-      // fluid capability is not exposed directly in the smeltery
+    protected Storage<FluidVariant> getCapability(BlockEntity parent) {
+      // fluid storage is not exposed directly on the smeltery controller
       if (parent instanceof ISmelteryTankHandler tankHandler) {
-        IFluidHandler capability = tankHandler.getFluidCapability();
+        TankStorage capability = tankHandler.getFluidCapability();
         if (capability != null) {
           return makeWrapper(capability);
         }
@@ -204,13 +197,19 @@ public abstract class SmelteryInputOutputBlockEntity<T> extends SmelteryComponen
   }
 
   /** Item implementation of smeltery IO */
-  public static class ChuteBlockEntity extends SmelteryInputOutputBlockEntity<IItemHandler> {
+  public static class ChuteBlockEntity extends SmelteryInputOutputBlockEntity<Storage<ItemVariant>> {
     public ChuteBlockEntity(BlockPos pos, BlockState state) {
       this(TinkerSmeltery.chute.get(), pos, state);
     }
 
     protected ChuteBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
-      super(type, pos, state, Capabilities.ItemHandler.BLOCK, EmptyItemHandler.INSTANCE);
+      super(type, pos, state);
+    }
+
+    @Nullable
+    @Override
+    protected Storage<ItemVariant> getCapability(BlockEntity parent) {
+      return level != null ? ItemStorage.SIDED.find(level, parent.getBlockPos(), null) : null;
     }
   }
 

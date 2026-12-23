@@ -7,16 +7,16 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
 import slimeknights.mantle.data.loadable.common.IngredientLoadable;
 import slimeknights.mantle.data.loadable.field.ContextKey;
 import slimeknights.mantle.data.loadable.field.LoadableField;
 import slimeknights.mantle.data.loadable.primitive.IntLoadable;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
+import slimeknights.mantle.fluid.FluidStack;
 import slimeknights.mantle.recipe.helper.FluidOutput;
 import slimeknights.mantle.recipe.helper.LoadableRecipeSerializer;
+import slimeknights.tconstruct.library.fluid.FluidAction;
+import slimeknights.tconstruct.library.fluid.TankStorage;
 import slimeknights.tconstruct.smeltery.TinkerSmeltery;
 
 import java.util.Arrays;
@@ -105,7 +105,7 @@ public class MeltingRecipe implements IMeltingRecipe, IDisplayableMeltingRecipe 
   }
 
   @Override
-  public void handleByproducts(IMeltingContainer inv, IFluidHandler handler) {
+  public void handleByproducts(IMeltingContainer inv, TankStorage handler) {
     // fill byproducts until we run out of space or byproducts
     for (FluidOutput fluid : byproducts) {
       handler.fill(fluid.copy(), FluidAction.EXECUTE);

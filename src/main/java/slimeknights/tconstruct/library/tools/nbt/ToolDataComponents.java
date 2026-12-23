@@ -1,13 +1,13 @@
 package slimeknights.tconstruct.library.tools.nbt;
 
+import net.minecraft.core.registries.Registries;
+import slimeknights.mantle.registration.deferred.SynchronizedDeferredRegister;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
 import org.jetbrains.annotations.Nullable;
+import slimeknights.mantle.registration.RegistryEntry;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.utils.LegacyData;
 
@@ -25,21 +25,20 @@ public class ToolDataComponents {
   private ToolDataComponents() {}
 
   /** Deferred register for data components */
-  private static final DeferredRegister.DataComponents COMPONENTS = DeferredRegister.createDataComponents(TConstruct.MOD_ID);
+  private static final SynchronizedDeferredRegister<DataComponentType<?>> COMPONENTS = SynchronizedDeferredRegister.create(Registries.DATA_COMPONENT_TYPE, TConstruct.MOD_ID);
 
   /**
    * Component holding the full tool NBT compound. Replaces the legacy item NBT tag {@link ToolStack} used to read.
    * Persistent via {@link CompoundTag#CODEC} and synced using the trusted compound stream codec (server is trusted to send tool data).
    */
-  public static final DeferredHolder<DataComponentType<?>, DataComponentType<CompoundTag>> TOOL_DATA =
-    COMPONENTS.registerComponentType("tool_data", builder -> builder
+  public static final RegistryEntry<DataComponentType<?>, DataComponentType<CompoundTag>> TOOL_DATA =
+    COMPONENTS.register("tool_data", () -> DataComponentType.<CompoundTag>builder()
       .persistent(CompoundTag.CODEC)
-      .networkSynchronized(ByteBufCodecs.TRUSTED_COMPOUND_TAG));
+      .networkSynchronized(ByteBufCodecs.TRUSTED_COMPOUND_TAG)
+      .build());
 
-  /** Registers the deferred register onto the mod bus. Must be called from the main mod constructor. */
-  public static void init(IEventBus bus) {
-    COMPONENTS.register(bus);
-  }
+  /** Loads the class to register the components */
+  public static void init() {}
 
 
   /* Stack helpers - replace the legacy stack.getTag()/getOrCreateTag()/setTag() calls */

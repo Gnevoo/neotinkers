@@ -1,22 +1,25 @@
 {
   "type": "tconstruct:casting_table",
-  "cast": [
-    {
-      "type": "neoforge:difference",
-      "base": {
-        "tag": "c:ingots"
+  "cast": {
+    "fabric:type": "fabric:any",
+    "ingredients": [
+      {
+        "fabric:type": "fabric:difference",
+        "base": {
+          "tag": "c:ingots"
+        },
+        "subtracted": {
+          "item": "tconstruct:fake_ingot"
+        }
       },
-      "subtracted": {
-        "item": "tconstruct:fake_ingot"
+      {
+        "fabric:type": "tconstruct:material",
+        "match": {
+          "item": "tconstruct:fake_ingot"
+        }
       }
-    },
-    {
-      "type": "tconstruct:material",
-      "match": {
-        "item": "tconstruct:fake_ingot"
-      }
-    }
-  ],
+    ]
+  },
   "cast_consumed": true,
   "cooling_time": 57,
   "fluid": {

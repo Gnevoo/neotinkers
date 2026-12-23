@@ -25,12 +25,7 @@ import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.BlockHitResult;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
-import net.neoforged.neoforge.items.wrapper.SidedInvWrapper;
+import slimeknights.mantle.fluid.FluidStack;
 import slimeknights.mantle.fluid.FluidTransferHelper;
 import slimeknights.mantle.recipe.helper.RecipeHelper;
 import slimeknights.mantle.util.BlockEntityHelper;
@@ -92,13 +87,8 @@ public abstract class CastingBlockEntity extends TableBlockEntity implements Wor
   /** Name of the current recipe, fetched from Tag. Used since Tag is read before recipe manager access */
   private ResourceLocation recipeName;
   /** Cache recipe to reduce time during recipe lookups. Not saved to Tag */
-  private ICastingRecipe lastCastingRecipe;
-  /** ID matching {@link #lastCastingRecipe}, since 1.21 recipes no longer carry their own ID */
   @Nullable
-  private ResourceLocation lastCastingRecipeId;
-  /** ID of the recipe returned by the most recent {@link #findCastingRecipe()} call */
-  @Nullable
-  private ResourceLocation foundRecipeId;
+  private RecipeHolder<ICastingRecipe> lastCastingRecipe;
   /** Last recipe output for client side display */
   private ItemStack lastOutput = null;
   /** If true, this block is allowed to cast without a cast */
@@ -123,15 +113,14 @@ public abstract class CastingBlockEntity extends TableBlockEntity implements Wor
     super(beType, pos, state, NAME, 2, 1);
     this.requireCast = state.getBlock() instanceof AbstractCastingBlock casting && casting.isRequireCast();
     this.emptyCastTag = emptyCastTag;
-    this.itemHandler = new SidedInvWrapper(this, Direction.DOWN);
     this.castingType = castingType;
     this.moldingType = moldingType;
     this.castingInventory = new CastingContainerWrapper(this);
-    this.moldingInventory = new MoldingContainerWrapper(itemHandler, INPUT);
+    this.moldingInventory = new MoldingContainerWrapper(this, INPUT);
   }
 
   /**
-   * Called from {@link slimeknights.tconstruct.smeltery.block.AbstractCastingBlock#use(BlockState, Level, BlockPos, Player, InteractionHand, BlockHitResult)}
+   * Called when a player activates the casting block.
    * @param player Player activating the block.
    */
   public void interact(Player player, InteractionHand hand) {
@@ -181,7 +170,7 @@ public abstract class CastingBlockEntity extends TableBlockEntity implements Wor
         recipe = findMoldingRecipe();
         if (recipe != null) {
           setItem(INPUT, ItemStack.EMPTY);
-          ItemHandlerHelper.giveItemToPlayer(player, recipe.assemble(moldingInventory, level.registryAccess()), player.getInventory().selected);
+          player.getInventory().placeItemBackInInventory(recipe.assemble(moldingInventory, level.registryAccess()));
           return;
         }
       }
@@ -206,8 +195,8 @@ public abstract class CastingBlockEntity extends TableBlockEntity implements Wor
       // can have ItemStacks with stacksize > 1 as output
       // we therefore spill the whole contents on extraction.
       ItemStack stack = getItem(slot);
-      ItemHandlerHelper.giveItemToPlayer(player, stack, player.getInventory().selected);
       setItem(slot, ItemStack.EMPTY);
+      player.getInventory().placeItemBackInInventory(stack);
 
       // send a block update for the comparator, needs to be done after the stack is removed
       if (slot == OUTPUT) {
@@ -297,8 +286,9 @@ public abstract class CastingBlockEntity extends TableBlockEntity implements Wor
         if (!currentRecipe.matches(castingInventory, level)) {
           // if lost our recipe or the recipe needs more fluid then we have, we are done
           // will come around later for the proper fluid amount
-          currentRecipe = findCastingRecipe();
-          currentRecipeId = foundRecipeId;
+          RecipeHolder<ICastingRecipe> holder = findCastingRecipe(castingInventory);
+          currentRecipe = holder != null ? holder.value() : null;
+          currentRecipeId = holder != null ? holder.id() : null;
           recipeName = null;
           if (currentRecipe == null || currentRecipe.getFluidAmount(castingInventory) > currentFluid.getAmount()) {
             timer = 0;
@@ -350,20 +340,16 @@ public abstract class CastingBlockEntity extends TableBlockEntity implements Wor
   }
 
   @Nullable
-  private ICastingRecipe findCastingRecipe() {
+  private RecipeHolder<ICastingRecipe> findCastingRecipe(CastingContainerWrapper inventory) {
     if (level == null) return null;
-    if (this.lastCastingRecipe != null && this.lastCastingRecipe.matches(castingInventory, level)) {
-      this.foundRecipeId = this.lastCastingRecipeId;
+    if (this.lastCastingRecipe != null && this.lastCastingRecipe.value().matches(inventory, level)) {
       return this.lastCastingRecipe;
     }
-    RecipeHolder<ICastingRecipe> holder = level.getRecipeManager().getRecipeFor(this.castingType, castingInventory, level).orElse(null);
+    RecipeHolder<ICastingRecipe> holder = level.getRecipeManager().getRecipeFor(this.castingType, inventory, level).orElse(null);
     if (holder != null) {
-      this.lastCastingRecipe = holder.value();
-      this.lastCastingRecipeId = holder.id();
-      this.foundRecipeId = holder.id();
-      return this.lastCastingRecipe;
+      this.lastCastingRecipe = holder;
+      return holder;
     }
-    this.foundRecipeId = null;
     return null;
   }
 
@@ -387,15 +373,11 @@ public abstract class CastingBlockEntity extends TableBlockEntity implements Wor
   }
 
 
-  /**
-   * Called from CastingFluidHandler.fill()
-   * @param fluid   Fluid used in casting
-   * @param action  EXECUTE or SIMULATE
-   * @return        Amount of fluid needed for recipe, used to resize the tank.
-   */
-  public int initNewCasting(FluidStack fluid, IFluidHandler.FluidAction action) {
+  /** Finds a new casting recipe for the given fluid using the provided wrapper, without side effects on this block entity */
+  @Nullable
+  private RecipeHolder<ICastingRecipe> findNewCastingRecipe(FluidStack fluid, CastingContainerWrapper wrapper) {
     if (this.currentRecipe != null || this.recipeName != null) {
-      return 0;
+      return null;
     }
 
     boolean hasInput = !getItem(INPUT).isEmpty();
@@ -403,46 +385,58 @@ public abstract class CastingBlockEntity extends TableBlockEntity implements Wor
 
     // no space for output, done
     if (hasInput && hasOutput) {
-      return 0;
+      return null;
     }
 
-    this.castingInventory.setFluid(fluid);
+    wrapper.setFluid(fluid);
     // normal casting requires an empty output
     if (!hasOutput) {
       // scorched basins require a cast to be present
       if (!hasInput && requireCast) {
-        return 0;
+        return null;
       }
-      castingInventory.useInput();
-      ICastingRecipe castingRecipe = findCastingRecipe();
-      if (castingRecipe != null) {
-        if (action == FluidAction.EXECUTE) {
-          this.currentRecipe = castingRecipe;
-          this.currentRecipeId = this.foundRecipeId;
-          this.recipeName = null;
-          this.lastOutput = null;
-        }
-        return castingRecipe.getFluidAmount(castingInventory);
-      }
+      wrapper.useInput();
     } else {
       // if we have an output and no input, try using that as the input
-      castingInventory.useOutput();
-      ICastingRecipe castingRecipe = findCastingRecipe();
-      if (castingRecipe != null) {
-        if (action == FluidAction.EXECUTE) {
-          this.currentRecipe = castingRecipe;
-          this.currentRecipeId = this.foundRecipeId;
-          this.recipeName = null;
-          this.lastOutput = null;
-          // move output to input slot, prevents removing and ensures item is reduced properly
-          setItem(INPUT, getItem(OUTPUT));
-          setItem(OUTPUT, ItemStack.EMPTY);
-          castingInventory.useInput();
-        }
-        return castingRecipe.getFluidAmount(castingInventory);
-      }
+      wrapper.useOutput();
     }
-    return 0;
+    return findCastingRecipe(wrapper);
+  }
+
+  /**
+   * Queries the fluid capacity needed to start a new casting recipe with the given fluid, without side effects.
+   * @param fluid  Fluid to test
+   * @return  Amount of fluid needed for the matching recipe, or 0 if none matches
+   */
+  public int getCastingCapacity(FluidStack fluid) {
+    CastingContainerWrapper query = new CastingContainerWrapper(this);
+    RecipeHolder<ICastingRecipe> holder = findNewCastingRecipe(fluid, query);
+    return holder != null ? holder.value().getFluidAmount(query) : 0;
+  }
+
+  /**
+   * Starts a new casting recipe for the given fluid, setting the active recipe and moving output to input if needed.
+   * @param fluid  Fluid used in casting
+   * @return  Amount of fluid needed for the recipe, or 0 if no recipe started
+   */
+  public int applyNewCasting(FluidStack fluid) {
+    boolean useOutput = !getItem(OUTPUT).isEmpty();
+    RecipeHolder<ICastingRecipe> holder = findNewCastingRecipe(fluid, castingInventory);
+    if (holder == null) {
+      return 0;
+    }
+    this.currentRecipe = holder.value();
+    this.currentRecipeId = holder.id();
+    this.recipeName = null;
+    this.lastOutput = null;
+    int capacity = this.currentRecipe.getFluidAmount(castingInventory);
+    if (useOutput) {
+      // move output to input slot, prevents removing and ensures item is reduced properly
+      setItem(INPUT, getItem(OUTPUT));
+      setItem(OUTPUT, ItemStack.EMPTY);
+      castingInventory.useInput();
+    }
+    return capacity;
   }
 
   /**
@@ -485,13 +479,13 @@ public abstract class CastingBlockEntity extends TableBlockEntity implements Wor
     if (fluid.isEmpty()) {
       reset();
     } else {
-      int capacity = initNewCasting(fluid, FluidAction.EXECUTE);
+      int capacity = applyNewCasting(fluid);
       if (capacity > 0) {
         tank.setCapacity(capacity);
       }
+      tank.setFluid(fluid);
+      onContentsChanged();
     }
-    tank.setFluid(fluid);
-    onContentsChanged();
   }
 
   @Nullable

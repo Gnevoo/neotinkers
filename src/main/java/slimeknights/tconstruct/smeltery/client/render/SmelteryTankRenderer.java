@@ -6,12 +6,12 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidType;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariantAttributes;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import slimeknights.mantle.client.render.FluidRenderer;
+import slimeknights.mantle.fluid.FluidStack;
+import slimeknights.tconstruct.library.client.RenderUtils;
 import slimeknights.tconstruct.library.client.TinkerRenderTypes;
 import slimeknights.tconstruct.smeltery.block.entity.tank.SmelteryTank;
 import slimeknights.tconstruct.smeltery.client.screen.module.GuiSmelteryTank;
@@ -109,12 +109,14 @@ public class SmelteryTankRenderer {
       return;
     }
     // fluid attributes
-    IClientFluidTypeExtensions attributes = IClientFluidTypeExtensions.of(fluid.getFluid());
-    TextureAtlasSprite still = FluidRenderer.getBlockSprite(attributes.getStillTexture(fluid));
-    int color = attributes.getTintColor(fluid);
-    FluidType fluidType = fluid.getFluid().getFluidType();
-    brightness = FluidRenderer.withBlockLight(brightness, fluidType.getLightLevel(fluid));
-    boolean upsideDown = fluidType.isLighterThanAir();
+    RenderUtils.FluidSprites sprites = RenderUtils.FluidSprites.of(fluid);
+    if (sprites == null) {
+      return;
+    }
+    TextureAtlasSprite still = sprites.still();
+    int color = sprites.color();
+    brightness = FluidRenderer.withBlockLight(brightness, FluidVariantAttributes.getLuminance(fluid.toVariant()));
+    boolean upsideDown = FluidVariantAttributes.isLighterThanAir(fluid.toVariant());
 
     // the liquid can stretch over more blocks than the subtracted height is if yMin's decimal is bigger than yMax's decimal (causing UV over 1)
     // ignoring the decimals prevents this, as yd then equals exactly how many ints are between the two

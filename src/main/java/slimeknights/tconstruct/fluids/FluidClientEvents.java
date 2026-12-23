@@ -1,25 +1,23 @@
 package slimeknights.tconstruct.fluids;
 
-import net.minecraft.client.renderer.ItemBlockRenderTypes;
+import slimeknights.tconstruct.fluids.client.PotionFluidRenderHandler;
+import net.fabricmc.fabric.api.transfer.v1.client.fluid.FluidVariantRendering;
+import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
+import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.alchemy.PotionContents;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.neoforge.client.event.ModelEvent.RegisterGeometryLoaders;
-import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.common.EventBusSubscriber.Bus;
-import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import slimeknights.mantle.client.model.geometry.GeometryLoaders;
 import slimeknights.mantle.registration.object.FlowingFluidObject;
 import slimeknights.tconstruct.TConstruct;
-import slimeknights.tconstruct.common.ClientEventBase;
 import slimeknights.tconstruct.library.client.model.FluidContainerModel;
 
-@EventBusSubscriber(modid = TConstruct.MOD_ID, value = Dist.CLIENT, bus = Bus.MOD)
-public class FluidClientEvents extends ClientEventBase {
-  @SubscribeEvent
-  static void clientSetup(final FMLClientSetupEvent event) {
+/**
+ * Client setup of Tinkers' fluids
+ */
+public class FluidClientEvents {
+  /** Registers the fluid rendering, colors and models */
+  public static void init() {
     setTranslucent(TinkerFluids.honey);
     // slime
     setTranslucent(TinkerFluids.earthSlime);
@@ -29,30 +27,25 @@ public class FluidClientEvents extends ClientEventBase {
     setTranslucent(TinkerFluids.moltenDiamond);
     setTranslucent(TinkerFluids.moltenEmerald);
     setTranslucent(TinkerFluids.moltenGlass);
-    setTranslucent(TinkerFluids.moltenGlass);
     setTranslucent(TinkerFluids.liquidSoul);
     setTranslucent(TinkerFluids.moltenSoulsteel);
     setTranslucent(TinkerFluids.moltenAmethyst);
-  }
 
-  @SubscribeEvent
-  static void itemColors(final RegisterColorHandlersEvent.Item event) {
-    event.register((stack, index) -> {
+    // tinted by the contents
+    FluidVariantRendering.register(TinkerFluids.potion.get(), new PotionFluidRenderHandler());
+    ColorProviderRegistry.ITEM.register((stack, index) -> {
       if (index > 0) {
         return -1;
       }
       PotionContents contents = stack.get(DataComponents.POTION_CONTENTS);
       return contents != null ? contents.getColor() : -1;
     }, TinkerFluids.potion.asItem());
+
+    GeometryLoaders.register(TConstruct.getResource("fluid_container"), FluidContainerModel.LOADER);
   }
 
-  @SubscribeEvent
-  static void registerModelLoaders(RegisterGeometryLoaders event) {
-    event.register(TConstruct.getResource("fluid_container"), FluidContainerModel.LOADER);
-  }
-
+  /** Sets the still and flowing fluids of the object to render translucent */
   private static void setTranslucent(FlowingFluidObject<?> fluid) {
-    ItemBlockRenderTypes.setRenderLayer(fluid.getStill(), RenderType.translucent());
-    ItemBlockRenderTypes.setRenderLayer(fluid.getFlowing(), RenderType.translucent());
+    BlockRenderLayerMap.INSTANCE.putFluids(RenderType.translucent(), fluid.getStill(), fluid.getFlowing());
   }
 }

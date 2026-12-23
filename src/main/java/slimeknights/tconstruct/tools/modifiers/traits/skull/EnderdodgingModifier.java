@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.tools.modifiers.traits.skull;
 
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -32,7 +31,7 @@ public class EnderdodgingModifier extends NoLevelsModifier implements OnAttacked
     // teleport randomly from other damage
     LivingEntity self = context.getEntity();
     // enderference is a DeferredHolder with a wildcard registry type, so wrap the effect as a Holder<MobEffect>
-    if (!self.hasEffect(BuiltInRegistries.MOB_EFFECT.wrapAsHolder(TinkerEffects.enderference.value())) && source.getEntity() instanceof LivingEntity && RANDOM.nextInt(10) == 0) {
+    if (!self.hasEffect(TinkerEffects.enderference.holder()) && source.getEntity() instanceof LivingEntity && RANDOM.nextInt(10) == 0) {
       if (TeleportHelper.randomNearbyTeleport(context.getEntity(), (e, x, y, z) -> new EnderdodgingTeleportEvent(e, x, y, z, modifier))) {
         TinkerEffects.enderference.get().apply(self, 15 * 20, 1, true);
       }

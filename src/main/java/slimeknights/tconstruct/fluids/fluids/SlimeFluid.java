@@ -1,11 +1,11 @@
 package slimeknights.tconstruct.fluids.fluids;
 
+import slimeknights.mantle.fluid.MantleFlowingFluid;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
-import net.neoforged.neoforge.fluids.BaseFlowingFluid;
 
-public abstract class SlimeFluid extends BaseFlowingFluid {
+public abstract class SlimeFluid extends MantleFlowingFluid {
 
   protected SlimeFluid(Properties properties) {
     super(properties);

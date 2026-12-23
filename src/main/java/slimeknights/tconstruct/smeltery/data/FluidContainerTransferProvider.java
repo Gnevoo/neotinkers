@@ -1,11 +1,14 @@
 package slimeknights.tconstruct.smeltery.data;
 
+import net.fabricmc.fabric.api.resource.conditions.v1.ResourceConditions;
+import net.fabricmc.fabric.api.tag.convention.v2.ConventionalFluidTags;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
-import net.neoforged.neoforge.common.conditions.ItemExistsCondition;
+import slimeknights.mantle.fluid.FluidStack;
 import slimeknights.mantle.fluid.transfer.AbstractFluidContainerTransferProvider;
 import slimeknights.mantle.fluid.transfer.EmptyFluidContainerTransfer;
 import slimeknights.mantle.fluid.transfer.FillFluidContainerTransfer;
@@ -26,6 +29,8 @@ public class FluidContainerTransferProvider extends AbstractFluidContainerTransf
   @Override
   protected void addTransfers() {
     addFillEmpty("meat_soup_", TinkerFluids.meatSoupBowl, Items.BOWL, TinkerFluids.meatSoup, FluidValues.BOWL, false);
+    // vanilla milk bucket: empties into milk, and any common milk fluid can fill it
+    addFillEmpty("milk_", Items.MILK_BUCKET, Items.BUCKET, TinkerFluids.milk.get(), ConventionalFluidTags.MILK, FluidStack.BUCKET, false);
     // these bottles are fluid handlers, but glass bottles are not
     addBottleFill("venom_bottle_fill", TinkerFluids.venomBottle, TinkerFluids.venom);
     addBottleFill("earth_slime_bottle_fill", TinkerFluids.slimeBottle.get(SlimeType.EARTH), TinkerFluids.earthSlime);
@@ -50,7 +55,7 @@ public class FluidContainerTransferProvider extends AbstractFluidContainerTransf
   @SuppressWarnings("removal")
   protected void addContainerlessEmpty(String name, String domain, FluidOutput fluid) {
     ResourceLocation id = ResourceLocation.fromNamespaceAndPath(domain, name);
-    addTransfer(domain + '_' + name, new EmptyFluidContainerTransfer(ItemNameIngredient.from(id).toVanilla(), ItemOutput.EMPTY, fluid), new ItemExistsCondition(id));
+    addTransfer(domain + '_' + name, new EmptyFluidContainerTransfer(ItemNameIngredient.from(id).toVanilla(), ItemOutput.EMPTY, fluid), ResourceConditions.registryContains(Registries.ITEM, id));
   }
 
   @Override

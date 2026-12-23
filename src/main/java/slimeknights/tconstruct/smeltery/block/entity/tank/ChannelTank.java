@@ -1,85 +1,100 @@
 package slimeknights.tconstruct.smeltery.block.entity.tank;
 
+import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
+import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
+import net.fabricmc.fabric.api.transfer.v1.transaction.base.SnapshotParticipant;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
-import slimeknights.tconstruct.library.utils.LegacyData;
+import slimeknights.mantle.fluid.FluidStack;
+import slimeknights.tconstruct.library.fluid.FluidTank;
 import slimeknights.tconstruct.smeltery.block.entity.ChannelBlockEntity;
-
-import javax.annotation.Nonnull;
 
 /** Tank for channel contents */
 public class ChannelTank extends FluidTank {
-	private static final String TAG_LOCKED = "locked";
+  private static final String TAG_LOCKED = "locked";
 
-	/**
-	 * Amount of fluid that may not be extracted this tick
-	 * Essentially, since we cannot guarantee tick order, this prevents us from having a net 0 fluid for the renderer
-	 * if draining and filling at the same time
-	 */
-	private int locked;
+  /**
+   * Amount of fluid that may not be extracted this tick
+   * Essentially, since we cannot guarantee tick order, this prevents us from having a net 0 fluid for the renderer
+   * if draining and filling at the same time
+   */
+  private int locked;
+  /** Last fluid synced to the client, used to only sync when emptiness or fluid changes */
+  private FluidStack lastFluid = FluidStack.EMPTY;
 
-	/** Tank owner */
-	private final ChannelBlockEntity parent;
+  /** Snapshot participant so {@link #locked} rolls back if a transaction is aborted */
+  private final SnapshotParticipant<Integer> lockSnapshot = new SnapshotParticipant<>() {
+    @Override
+    protected Integer createSnapshot() {
+      return locked;
+    }
 
-	public ChannelTank(int capacity, ChannelBlockEntity parent) {
-		super(capacity);
-		this.parent = parent;
-	}
+    @Override
+    protected void readSnapshot(Integer snapshot) {
+      locked = snapshot;
+    }
+  };
 
-	/**
-	 * Called on channel update to clear the lock, allowing this fluid to be drained
-	 */
-	public void freeFluid() {
-		this.locked = 0;
-	}
+  /** Tank owner */
+  private final ChannelBlockEntity parent;
 
-	/**
-	 * Returns the maximum fluid that can be extracted from this tank
-	 * @return  Max fluid that can be pulled
-	 */
-	public int getMaxUsable() {
-		return Math.max(fluid.getAmount() - locked, 0);
-	}
+  public ChannelTank(int capacity, ChannelBlockEntity parent) {
+    super(capacity);
+    this.parent = parent;
+  }
 
-	@Override
-	public int fill(FluidStack resource, FluidAction action) {
-		boolean wasEmpty = isEmpty();
-		int amount = super.fill(resource, action);
-		if(action.execute()) {
-			locked += amount;
-			// if we added something, sync to client
-			if (wasEmpty && !isEmpty()) {
-				parent.sendFluidUpdate();
-			}
-		}
-		return amount;
-	}
+  /**
+   * Called on channel update to clear the lock, allowing this fluid to be drained
+   */
+  public void freeFluid() {
+    this.locked = 0;
+  }
 
-	@Nonnull
-	@Override
-	public FluidStack drain(int maxDrain, FluidAction action) {
-		boolean wasEmpty = isEmpty();
-		FluidStack stack = super.drain(maxDrain, action);
-		// if we removed something, sync to client
-		if (action.execute() && !wasEmpty && isEmpty()) {
-			parent.sendFluidUpdate();
-		}
-		return stack;
-	}
+  /**
+   * Returns the maximum fluid that can be extracted from this tank
+   * @return  Max fluid that can be pulled
+   */
+  public int getMaxUsable() {
+    return Math.max(getFluidAmount() - locked, 0);
+  }
 
-	@Override
-	public FluidTank readFromNBT(HolderLookup.Provider lookupProvider, CompoundTag nbt) {
-		this.locked = nbt.getInt(TAG_LOCKED);
-		super.readFromNBT(lookupProvider, LegacyData.upgradeTank(nbt));
-		return this;
-	}
+  @Override
+  public void setFluid(FluidStack fluid) {
+    super.setFluid(fluid);
+    if (!Transaction.isOpen()) {
+      lastFluid = getFluid();
+    }
+  }
 
-	@Override
-	public CompoundTag writeToNBT(HolderLookup.Provider lookupProvider, CompoundTag nbt) {
-		nbt = super.writeToNBT(lookupProvider, nbt);
-		nbt.putInt(TAG_LOCKED, locked);
-		return nbt;
-	}
+  @Override
+  public int fill(FluidStack resource, TransactionContext transaction) {
+    int amount = super.fill(resource, transaction);
+    if (amount > 0) {
+      lockSnapshot.updateSnapshots(transaction);
+      locked += amount;
+    }
+    return amount;
+  }
+
+  @Override
+  protected void onContentsChanged() {
+    FluidStack current = getFluid();
+    if (!FluidStack.isSameFluidSameComponents(lastFluid, current)) {
+      lastFluid = current;
+      parent.sendFluidUpdate();
+    }
+  }
+
+  @Override
+  public void readFromNBT(HolderLookup.Provider lookupProvider, CompoundTag nbt) {
+    this.locked = nbt.getInt(TAG_LOCKED);
+    super.readFromNBT(lookupProvider, nbt);
+  }
+
+  @Override
+  public CompoundTag writeToNBT(HolderLookup.Provider lookupProvider, CompoundTag nbt) {
+    nbt = super.writeToNBT(lookupProvider, nbt);
+    nbt.putInt(TAG_LOCKED, locked);
+    return nbt;
+  }
 }

@@ -1,6 +1,6 @@
 package slimeknights.tconstruct.plugin.jei;
 
-import mezz.jei.api.neoforge.NeoForgeTypes;
+import slimeknights.tconstruct.plugin.jei.util.JeiFluids;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.gui.drawable.IDrawableAnimated.StartDirection;
@@ -16,7 +16,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.neoforge.fluids.FluidStack;
+import slimeknights.mantle.fluid.FluidStack;
 import slimeknights.mantle.fluid.tooltip.FluidTooltipHandler;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.recipe.alloying.AlloyRecipe;
@@ -112,15 +112,15 @@ public class AlloyRecipeCategory extends AbstractRecipeCategory<AlloyRecipe> {
     // output
     builder.addOutputSlot(137, 11)
            .addRichTooltipCallback(FluidTooltipCallback.UNITS)
-           .setFluidRenderer(maxAmount, false, 16, 32)
-           .addIngredient(NeoForgeTypes.FLUID_STACK, recipe.getOutput());
+           .setFluidRenderer(FluidStack.toDroplets(maxAmount), false, 16, 32)
+           .addIngredient(JeiFluids.TYPE, JeiFluids.of(recipe.getOutput()));
 
     // fuel
     builder.addSlot(RecipeIngredientRole.RENDER_ONLY, 94, 43)
            .addRichTooltipCallback(FUEL_TOOLTIP)
-           .setFluidRenderer(1, false, 16, 16)
+           .setFluidRenderer(FluidStack.toDroplets(1), false, 16, 16)
            .setOverlay(tank, 0, 0)
-           .addIngredients(NeoForgeTypes.FLUID_STACK, MeltingFuelHandler.getUsableFuels(recipe.getTemperature()));
+           .addIngredients(JeiFluids.TYPE, JeiFluids.of(MeltingFuelHandler.getUsableFuels(recipe.getTemperature())));
   }
 
   @Override

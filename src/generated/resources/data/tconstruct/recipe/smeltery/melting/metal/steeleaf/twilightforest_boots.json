@@ -1,13 +1,15 @@
 {
-  "neoforge:conditions": [
+  "fabric:load_conditions": [
     {
-      "type": "neoforge:item_exists",
-      "item": "twilightforest:steeleaf_boots"
+      "condition": "fabric:registry_contains",
+      "values": [
+        "twilightforest:steeleaf_boots"
+      ]
     }
   ],
   "type": "tconstruct:damagable_melting",
   "ingredient": {
-    "type": "mantle:item_name",
+    "fabric:type": "mantle:item_name",
     "items": [
       "twilightforest:steeleaf_boots"
     ]

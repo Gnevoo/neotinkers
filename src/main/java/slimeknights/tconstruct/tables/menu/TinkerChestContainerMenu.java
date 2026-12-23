@@ -1,6 +1,6 @@
 package slimeknights.tconstruct.tables.menu;
 
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.MenuType;
 import slimeknights.tconstruct.tables.TinkerTables;
@@ -21,8 +21,8 @@ public class TinkerChestContainerMenu extends TabbedContainerMenu<AbstractChestB
     this.addInventorySlots();
   }
 
-  public TinkerChestContainerMenu(int id, Inventory inv, FriendlyByteBuf buf) {
-    this(id, inv, getTileEntityFromBuf(buf, AbstractChestBlockEntity.class));
+  public TinkerChestContainerMenu(int id, Inventory inv, BlockPos pos) {
+    this(id, inv, getClientBlockEntity(pos, AbstractChestBlockEntity.class));
   }
 
   @Override

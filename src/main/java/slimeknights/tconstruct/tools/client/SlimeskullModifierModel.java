@@ -50,7 +50,7 @@ public record SlimeskullModifierModel(Material small, int skullIndex, int slimeI
     if (data.contains(dyed, Tag.TAG_INT)) {
       return 0xFF000000 | data.getInt(dyed);
     } else {
-      return SlimeskullArmorModel.MATERIAL_COLOR_CACHE.apply(tool.getMaterial(slimeIndex).getVariant());
+      return SlimeskullArmorRenderer.MATERIAL_COLOR_CACHE.apply(tool.getMaterial(slimeIndex).getVariant());
     }
   }
 

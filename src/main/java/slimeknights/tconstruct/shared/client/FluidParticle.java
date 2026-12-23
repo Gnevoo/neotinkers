@@ -1,15 +1,17 @@
 package slimeknights.tconstruct.shared.client;
 
-import net.minecraft.client.Minecraft;
+import net.fabricmc.fabric.api.transfer.v1.client.fluid.FluidVariantRendering;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariantAttributes;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.particle.TextureSheetParticle;
-import net.minecraft.world.inventory.InventoryMenu;
-import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
-import net.neoforged.neoforge.fluids.FluidStack;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.world.level.material.Fluids;
 import slimeknights.mantle.client.render.FluidRenderer;
+import slimeknights.mantle.fluid.FluidStack;
 import slimeknights.tconstruct.shared.particle.FluidParticleData;
 
 /** Particle type that renders a fluid still texture */
@@ -20,10 +22,20 @@ public class FluidParticle extends TextureSheetParticle {
   protected FluidParticle(ClientLevel world, double x, double y, double z, double motionX, double motionY, double motionZ, FluidStack fluid) {
     super(world, x, y, z, motionX, motionY, motionZ);
     this.fluid = fluid;
-    IClientFluidTypeExtensions attributes = IClientFluidTypeExtensions.of(fluid.getFluid());
-    this.setSprite(Minecraft.getInstance().getModelManager().getAtlas(InventoryMenu.BLOCK_ATLAS).getSprite(attributes.getStillTexture(fluid)));
+    FluidVariant variant = fluid.toVariant();
+    TextureAtlasSprite[] sprites = FluidVariantRendering.getSprites(variant);
+    // fluids without a render handler use the water texture, matching the default fluid client properties
+    if (sprites == null) {
+      sprites = FluidVariantRendering.getSprites(FluidVariant.of(Fluids.WATER));
+    }
+    assert sprites != null;
+    this.setSprite(sprites[0]);
     this.gravity = 1.0F;
-    int color = attributes.getTintColor(fluid);
+    int color = FluidVariantRendering.getColor(variant);
+    // the returned color has no alpha channel
+    if ((color & 0xFF000000) == 0) {
+      color |= 0xFF000000;
+    }
     this.alpha = ((color >> 24) & 0xFF) / 255f;
     this.rCol   = ((color >> 16) & 0xFF) / 255f;
     this.gCol = ((color >>  8) & 0xFF) / 255f;
@@ -60,7 +72,7 @@ public class FluidParticle extends TextureSheetParticle {
 
   @Override
   public int getLightColor(float partialTick) {
-    return FluidRenderer.withBlockLight(super.getLightColor(partialTick), fluid.getFluid().getFluidType().getLightLevel(fluid));
+    return FluidRenderer.withBlockLight(super.getLightColor(partialTick), FluidVariantAttributes.getLuminance(fluid.toVariant()));
   }
 
   /** Factory to create a fluid particle */

@@ -7,7 +7,6 @@ import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.ShapedRecipe;
-import net.neoforged.neoforge.common.conditions.ICondition;
 import slimeknights.mantle.recipe.data.ConsumerWrapperBuilder;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.materials.definition.MaterialVariantId;
@@ -43,9 +42,9 @@ public class ShapedMaterialConsumerBuilder {
     }
 
     @Override
-    public void accept(ResourceLocation id, Recipe<?> recipe, @Nullable AdvancementHolder advancement, ICondition... conditions) {
+    public void accept(ResourceLocation id, Recipe<?> recipe, @Nullable AdvancementHolder advancement) {
       if (recipe instanceof ShapedRecipe shaped) {
-        original.accept(id, new ShapedMaterialRecipe(shaped, materials), advancement, conditions);
+        original.accept(id, new ShapedMaterialRecipe(shaped, materials), advancement);
       } else {
         TConstruct.LOG.error("Shaped material consumer builder for {} expected a shaped recipe but got {}", id, recipe.getClass().getName());
         throw new IllegalStateException("Shaped material consumer builder for " + id + " expected a shaped recipe");

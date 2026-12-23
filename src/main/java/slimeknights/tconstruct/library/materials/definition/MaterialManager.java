@@ -5,8 +5,9 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import lombok.Setter;
 import lombok.extern.log4j.Log4j2;
+import net.fabricmc.fabric.api.resource.conditions.v1.ResourceCondition;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -16,8 +17,6 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.tags.TagLoader;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.item.Rarity;
-import net.neoforged.neoforge.common.conditions.ICondition;
-import net.neoforged.neoforge.common.conditions.ICondition.IContext;
 import slimeknights.mantle.data.gson.ConditionSerializer;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.exception.TinkerJSONException;
@@ -63,7 +62,7 @@ public class MaterialManager extends SimpleJsonResourceReloadListener {
   /** GSON for loading materials */
   public static final Gson GSON = (new GsonBuilder())
     .registerTypeAdapter(ResourceLocation.class, new ResourceLocation.Serializer())
-    .registerTypeHierarchyAdapter(ICondition.class, ConditionSerializer.INSTANCE)
+    .registerTypeHierarchyAdapter(ResourceCondition.class, ConditionSerializer.INSTANCE)
     .setPrettyPrinting()
     .disableHtmlEscaping()
     .create();
@@ -81,13 +80,17 @@ public class MaterialManager extends SimpleJsonResourceReloadListener {
   private Map<TagKey<IMaterial>,List<IMaterial>> tags = Collections.emptyMap();
   /** Map from modifier to tags on the modifier */
   private Map<MaterialId,Set<TagKey<IMaterial>>> reverseTags = Collections.emptyMap();
-  /** Context for conditions */
-  @Setter
-  private IContext conditionContext = IContext.EMPTY;
+  /** Registries used to test conditions during reload */
+  private HolderLookup.Provider registries = HolderLookup.Provider.create(Stream.empty());
 
   public MaterialManager(Runnable onLoaded) {
     super(GSON, FOLDER);
     this.onLoaded = onLoaded;
+  }
+
+  /** Sets the registries used to test load conditions */
+  public void setRegistries(HolderLookup.Provider registries) {
+    this.registries = registries;
   }
 
   @VisibleForTesting
@@ -253,8 +256,8 @@ public class MaterialManager extends SimpleJsonResourceReloadListener {
       JsonRedirect[] redirectsJson = materialJson.getRedirect();
       if (redirectsJson != null) {
         for (JsonRedirect redirect : redirectsJson) {
-          ICondition redirectCondition = redirect.getCondition();
-          if (redirectCondition == null || redirectCondition.test(conditionContext)) {
+          ResourceCondition redirectCondition = redirect.getCondition();
+          if (redirectCondition == null || redirectCondition.test(registries)) {
             MaterialId redirectTarget = new MaterialId(redirect.getId());
             redirects.put(new MaterialId(materialId), redirectTarget);
             return null;
@@ -263,8 +266,8 @@ public class MaterialManager extends SimpleJsonResourceReloadListener {
       }
 
       // condition
-      ICondition condition = materialJson.getCondition();
-      if (condition != null && !condition.test(conditionContext)) {
+      ResourceCondition condition = materialJson.getCondition();
+      if (condition != null && !condition.test(registries)) {
         log.debug("Skipped loading material {} as it did not match the condition", materialId);
         return null;
       }

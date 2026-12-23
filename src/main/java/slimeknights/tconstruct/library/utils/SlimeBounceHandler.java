@@ -1,13 +1,11 @@
 package slimeknights.tconstruct.library.utils;
 
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.common.util.FakePlayer;
-import net.neoforged.neoforge.event.server.ServerStoppingEvent;
-import net.neoforged.neoforge.event.tick.EntityTickEvent;
+import net.fabricmc.fabric.api.entity.FakePlayer;
 import slimeknights.tconstruct.common.Sounds;
 
 import javax.annotation.Nullable;
@@ -20,8 +18,8 @@ public class SlimeBounceHandler {
 
   /** Registers event handlers */
   public static void init() {
-    NeoForge.EVENT_BUS.addListener(SlimeBounceHandler::onLivingTick);
-    NeoForge.EVENT_BUS.addListener(SlimeBounceHandler::serverStopping);
+    // prevent memory leaks
+    ServerLifecycleEvents.SERVER_STOPPING.register(server -> BOUNCING_ENTITIES.clear());
   }
 
   /**
@@ -38,7 +36,7 @@ public class SlimeBounceHandler {
    * @param bounce  Bounce amount
    */
   public static void addBounceHandler(LivingEntity entity, @Nullable Vec3 bounce) {
-    // no fake players PlayerTick event
+    // fake players do not tick
     if (entity instanceof FakePlayer) {
       return;
     }
@@ -58,11 +56,7 @@ public class SlimeBounceHandler {
   }
 
   /** Called on living tick to preserve momentum and bounce */
-  private static void onLivingTick(EntityTickEvent.Pre event) {
-    // LivingTickEvent was replaced by the generic EntityTickEvent, so filter to living entities to preserve the old behavior
-    if (!(event.getEntity() instanceof LivingEntity entity)) {
-      return;
-    }
+  public static void onLivingTick(LivingEntity entity) {
     BounceInfo info = BOUNCING_ENTITIES.get(entity);
 
     // if we have info for this entity, time to work
@@ -129,11 +123,6 @@ public class SlimeBounceHandler {
         info.wasInAir = true;
       }
     }
-  }
-
-  /** Called on server shutdown to prevent memory leaks */
-  private static void serverStopping(ServerStoppingEvent event) {
-    BOUNCING_ENTITIES.clear();
   }
 
   /** Data class to keep track of bouncing info for an entity */

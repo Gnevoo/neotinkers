@@ -1,13 +1,15 @@
 {
-  "neoforge:conditions": [
+  "fabric:load_conditions": [
     {
-      "type": "neoforge:item_exists",
-      "item": "allomancy:brass_flakes"
+      "condition": "fabric:registry_contains",
+      "values": [
+        "allomancy:brass_flakes"
+      ]
     }
   ],
   "type": "tconstruct:melting",
   "ingredient": {
-    "type": "mantle:item_name",
+    "fabric:type": "mantle:item_name",
     "items": [
       "allomancy:brass_flakes"
     ]

@@ -1,13 +1,15 @@
 {
-  "neoforge:conditions": [
+  "fabric:load_conditions": [
     {
-      "type": "neoforge:item_exists",
-      "item": "tools_complement:invar_excavator"
+      "condition": "fabric:registry_contains",
+      "values": [
+        "tools_complement:invar_excavator"
+      ]
     }
   ],
   "type": "tconstruct:damagable_melting",
   "ingredient": {
-    "type": "mantle:item_name",
+    "fabric:type": "mantle:item_name",
     "items": [
       "tools_complement:invar_excavator"
     ]

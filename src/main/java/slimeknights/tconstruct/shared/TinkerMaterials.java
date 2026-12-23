@@ -8,8 +8,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.material.MapColor;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.neoforge.registries.RegisterEvent;
 import slimeknights.mantle.registration.object.FenceBuildingBlockObject;
 import slimeknights.mantle.registration.object.ItemObject;
 import slimeknights.mantle.registration.object.MetalItemObject;
@@ -72,20 +70,18 @@ public final class TinkerMaterials extends TinkerModule {
   /*
    * Serializers
    */
-  @SubscribeEvent
-  void registerSerializers(RegisterEvent event) {
-    if (event.getRegistryKey() == Registries.RECIPE_SERIALIZER) {
-      MaterialPredicate.LOADER.register(getResource("variant"), MaterialVariantPredicate.LOADER);
-      MaterialPredicate.LOADER.register(getResource("id"), MaterialIdPredicate.LOADER);
-      MaterialPredicate.LOADER.register(getResource("has_part"), MaterialHasPartPredicate.LOADER);
-      MaterialPredicate.LOADER.register(getResource("stat_type"), MaterialStatTypePredicate.LOADER);
-      MaterialPredicate.LOADER.register(getResource("castable"), MaterialPredicate.CASTABLE.getLoader());
-      MaterialPredicate.LOADER.register(getResource("composite"), MaterialPredicate.COMPOSITE.getLoader());
-      MaterialPredicate.LOADER.register(getResource("craftable"), MaterialDefinitionPredicate.CRAFTABLE.getLoader());
-      MaterialPredicate.LOADER.register(getResource("not_hidden"), MaterialDefinitionPredicate.NOT_HIDDEN.getLoader());
-      MaterialPredicate.LOADER.register(getResource("registered"), MaterialDefinitionPredicate.REGISTERED.getLoader());
-      MaterialPredicate.LOADER.register(getResource("tier"), MaterialTierPredicate.LOADER);
-    }
+  @Override
+  protected void registerLoaders() {
+    MaterialPredicate.LOADER.register(getResource("variant"), MaterialVariantPredicate.LOADER);
+    MaterialPredicate.LOADER.register(getResource("id"), MaterialIdPredicate.LOADER);
+    MaterialPredicate.LOADER.register(getResource("has_part"), MaterialHasPartPredicate.LOADER);
+    MaterialPredicate.LOADER.register(getResource("stat_type"), MaterialStatTypePredicate.LOADER);
+    MaterialPredicate.LOADER.register(getResource("castable"), MaterialPredicate.CASTABLE.getLoader());
+    MaterialPredicate.LOADER.register(getResource("composite"), MaterialPredicate.COMPOSITE.getLoader());
+    MaterialPredicate.LOADER.register(getResource("craftable"), MaterialDefinitionPredicate.CRAFTABLE.getLoader());
+    MaterialPredicate.LOADER.register(getResource("not_hidden"), MaterialDefinitionPredicate.NOT_HIDDEN.getLoader());
+    MaterialPredicate.LOADER.register(getResource("registered"), MaterialDefinitionPredicate.REGISTERED.getLoader());
+    MaterialPredicate.LOADER.register(getResource("tier"), MaterialTierPredicate.LOADER);
   }
 
   /** Adds all relevant items to the creative tab, called by general tab */

@@ -13,10 +13,8 @@ import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.inventory.InventoryMenu;
-import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.fml.ModLoadingContext;
 import slimeknights.mantle.data.listener.IEarlySafeManagerReloadListener;
+import slimeknights.mantle.data.listener.ReloadListeners;
 import slimeknights.mantle.util.JsonHelper;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.client.RenderUtils;
@@ -35,7 +33,7 @@ import java.util.Map.Entry;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 @Log4j2
 public class ModifierIconManager implements IEarlySafeManagerReloadListener {
-  /** Icon file to load, has merging behavior but forge prevents multiple mods from loading the same file */
+  /** Icon file to load, has merging behavior */
   private static final String ICONS = "tinkering/modifier_icons.json";
   /** First layer of the default icon, will be tinted */
   private static final ResourceLocation DEFAULT_PAGES = TConstruct.getResource("gui/modifiers/default_pages");
@@ -48,16 +46,10 @@ public class ModifierIconManager implements IEarlySafeManagerReloadListener {
   private static Map<ModifierId,List<ResourceLocation>> modifierIcons = Collections.emptyMap();
 
   /**
-   * Initializes this manager, registering it relevant event busses
+   * Initializes this manager, registering it with the resource manager
    */
   public static void init() {
-    IEventBus bus = ModLoadingContext.get().getActiveContainer().getEventBus();
-    bus.addListener(ModifierIconManager::onResourceManagerRegister);
-  }
-
-  /** Called on resource manager build to add the manager */
-  private static void onResourceManagerRegister(RegisterClientReloadListenersEvent manager) {
-    manager.registerReloadListener(INSTANCE);
+    ReloadListeners.resources(TConstruct.getResource("modifier_icons"), INSTANCE);
   }
 
   @Override

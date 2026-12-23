@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.tools.helper;
 
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
@@ -14,15 +15,13 @@ import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
-import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.GameMasterBlock;
 import net.minecraft.world.level.block.LevelEvent;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.common.CommonHooks;
-import net.neoforged.neoforge.common.ItemAbilities;
-import net.neoforged.neoforge.event.level.BlockEvent;
+import slimeknights.mantle.item.action.ToolActions;
 import slimeknights.tconstruct.common.TinkerTags;
 import slimeknights.tconstruct.common.network.TinkerNetwork;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
@@ -46,18 +45,10 @@ import java.util.Objects;
  * TODO: needs big updates
  */
 public class ToolHarvestLogic {
-  private ToolHarvestLogic() {}
+  /** If true, one of our tools is breaking blocks. Only used by the server thread. */
+  private static boolean breaking = false;
 
-  /**
-   * Gets the amount of damage this tool should take for the given block state.
-   * TODO 1.21: remove in favor of {@link #getDamage(IToolStackView, Level, BlockPos, BlockState)}
-   * @param tool   Tool to check
-   * @param state  State to check
-   * @return  Damage to deal
-   */
-  public static int getDamage(ToolStack tool, Level world, BlockPos pos, BlockState state) {
-    return getDamage((IToolStackView) tool, world, pos, state);
-  }
+  private ToolHarvestLogic() {}
 
   /**
    * Gets the amount of damage this tool should take for the given block state
@@ -68,7 +59,7 @@ public class ToolHarvestLogic {
   public static int getDamage(IToolStackView tool, Level world, BlockPos pos, BlockState state) {
     if (state.getDestroySpeed(world, pos) == 0 || !tool.hasTag(TinkerTags.Items.HARVEST)) {
       // tools that can shear take damage from instant break for non-fire
-      return (!state.is(BlockTags.FIRE) && ModifierUtil.canPerformAction(tool, ItemAbilities.SHEARS_DIG)) ? 1 : 0;
+      return (!state.is(BlockTags.FIRE) && ModifierUtil.canPerformAction(tool, ToolActions.SHEARS_DIG)) ? 1 : 0;
     }
     // if it lacks the harvest tag, it takes double damage (swords for instance)
     return tool.hasTag(TinkerTags.Items.HARVEST_PRIMARY) ? 1 : 2;
@@ -91,19 +82,17 @@ public class ToolHarvestLogic {
         }
       }
     }
-    // if not removed by any modifier, remove with normal forge hook
+    // if not removed by any modifier, remove as vanilla does
     BlockState state = context.getState();
     ServerLevel world = context.getWorld();
     BlockPos pos = context.getPos();
     if (removed == null) {
-      // Forge 1.20 called playerWillDestroy from onDestroyedByPlayer, NeoForge 1.21 calls it from ServerPlayerGameMode before removing instead.
-      // we cancel the vanilla break, so call it here or blocks lose their break logic (particles for others, piglin anger, destroy game event,
-      // the other half of beds, doors and tall plants, creative shulker box drops). Same order as ServerPlayerGameMode#destroyBlock
+      // break logic of the block: particles for others, piglin anger, game event, the other half of beds, doors and tall plants
       ServerPlayer player = context.getPlayer();
       if (player != null) {
         state = state.getBlock().playerWillDestroy(world, pos, state, player);
       }
-      removed = state.onDestroyedByPlayer(world, pos, player, context.canHarvest(), world.getFluidState(pos));
+      removed = world.removeBlock(pos, false);
     }
     // if removed by anything, finally destroy it
     if (removed) {
@@ -113,16 +102,17 @@ public class ToolHarvestLogic {
     return null;
   }
 
-  /** @deprecated use {@link #breakBlock(ToolStack, ItemStack, ToolHarvestContext, boolean)}*/
-  @Deprecated(forRemoval = true)
-  protected static boolean breakBlock(ToolStack tool, ItemStack stack, ToolHarvestContext context) {
-    return breakBlock(tool, stack, context, false);
-  }
-
-  /** @deprecated use {@link #breakBlock(IToolStackView, ItemStack, ToolHarvestContext, boolean)} */
-  @Deprecated(forRemoval = true)
-  protected static boolean breakBlock(ToolStack tool, ItemStack stack, ToolHarvestContext context, boolean useLastXP) {
-    return breakBlock((IToolStackView) tool, stack, context, useLastXP);
+  /** Asks other mods if the player may break the block, notifying them if not */
+  private static boolean canBreakBlock(ServerLevel world, ServerPlayer player, BlockPos pos, BlockState state) {
+    if (state.getBlock() instanceof GameMasterBlock && !player.canUseGameMasterBlocks()) {
+      return false;
+    }
+    BlockEntity blockEntity = world.getBlockEntity(pos);
+    if (PlayerBlockBreakEvents.BEFORE.invoker().beforeBlockBreak(world, player, pos, state, blockEntity)) {
+      return true;
+    }
+    PlayerBlockBreakEvents.CANCELED.invoker().onBlockBreakCanceled(world, player, pos, state, blockEntity);
+    return false;
   }
 
   /**
@@ -130,34 +120,30 @@ public class ToolHarvestLogic {
    * @param tool      Tool instance
    * @param stack     Stack instance for vanilla functions
    * @param context   Harvest context
-   * @param useLastXP If true, the break event already fired for this block, so it is not fired again. Prevents firing {@link net.neoforged.neoforge.event.level.BlockEvent.BreakEvent} twice.
+   * @param approved  If true, other mods already allowed to break this block, so they are not asked again
    * @return  True if broken
    */
-  protected static boolean breakBlock(IToolStackView tool, ItemStack stack, ToolHarvestContext context, boolean useLastXP) {
-    // have to rerun the event to get the EXP, also ensures extra blocks broken get EXP properly
+  protected static boolean breakBlock(IToolStackView tool, ItemStack stack, ToolHarvestContext context, boolean approved) {
     ServerPlayer player = Objects.requireNonNull(context.getPlayer());
     ServerLevel world = context.getWorld();
     BlockPos pos = context.getPos();
-    GameType type = player.gameMode.getGameModeForPlayer();
     BlockState state = context.getState();
-    // 1.21: BlockEvent.BreakEvent no longer carries the experience to drop (ForgeHooks.onBlockBreakEvent is gone), so we
-    // fire it only for its veto. useLastXP means the event already fired for this block (see ToolEvents.onBlockBreak),
-    // so we must not fire it a second time. Experience is dropped by playerDestroy below: NeoForge pops it from
-    // CommonHooks.handleBlockDrops after BlockDropsEvent, where ModifierEvents#beforeBlockBreak applies the experienced bonus.
-    if (!useLastXP) {
-      BlockEvent.BreakEvent breakEvent = CommonHooks.fireBlockBreak(world, type, player, pos, state);
-      if (breakEvent.isCanceled()) {
-        return false;
-      }
-    }
-    // checked after the break event, so we have to recheck
-    if (player.blockActionRestricted(world, pos, type)) {
+    if (!approved && !canBreakBlock(world, player, pos, state)) {
       return false;
     }
+    // checked after other mods, as these may change the block or the player
+    if (player.blockActionRestricted(world, pos, player.gameMode.getGameModeForPlayer())) {
+      return false;
+    }
+    // fetch before removing the block, so it is around for the drops and listeners
+    BlockEntity blockEntity = world.getBlockEntity(pos);
 
     // creative just removes the block
     if (player.isCreative()) {
-      removeBlock(tool, context);
+      BlockState removedState = removeBlock(tool, context);
+      if (removedState != null) {
+        PlayerBlockBreakEvents.AFTER.invoker().afterBlockBreak(world, player, pos, removedState, blockEntity);
+      }
       return true;
     }
 
@@ -166,14 +152,16 @@ public class ToolHarvestLogic {
 
     // remove the block
     boolean canHarvest = context.canHarvest();
-    BlockEntity te = canHarvest ? world.getBlockEntity(pos) : null; // ensures tile entity is fetched so it's around for afterBlockBreak
     BlockState removedState = removeBlock(tool, context);
     boolean removed = removedState != null;
+    if (removed) {
+      PlayerBlockBreakEvents.AFTER.invoker().afterBlockBreak(world, player, pos, removedState, blockEntity);
+    }
 
     // harvest drops, using the state from playerWillDestroy like vanilla (e.g. cracked decorated pots)
     Block block = state.getBlock();
     if (removed && canHarvest) {
-      block.playerDestroy(world, player, pos, removedState, te, stack);
+      block.playerDestroy(world, player, pos, removedState, blockEntity, stack);
       // Loot generation runs the PROCESS_LOOT modifier hooks via ModifierLootModifier, which builds its own tool stack
       // view from the held stack; the melting modifier uses that view to fill the tool tank. Our view was read before
       // those edits, so resync it here or the hooks and damage below would flush the older data back and undo them.
@@ -192,18 +180,6 @@ public class ToolHarvestLogic {
     }
 
     return removed;
-  }
-
-  /**
-   * Breaks a secondary block.
-   * TODO 1.21: remove this header in favor of {@link #breakExtraBlock(IToolStackView, ItemStack, ToolHarvestContext)}
-   * @param tool      Tool instance
-   * @param stack     Stack instance for vanilla functions
-   * @param context   Tool harvest context
-   * @return true if a block was broken.
-   */
-  public static boolean breakExtraBlock(ToolStack tool, ItemStack stack, ToolHarvestContext context) {
-    return breakExtraBlock((IToolStackView) tool, stack, context);
   }
 
   /**
@@ -230,53 +206,45 @@ public class ToolHarvestLogic {
   }
 
   /**
-   * Call on block break to break a block.
-   * Used in {@link net.neoforged.neoforge.common.extensions.IForgeItem#onBlockStartBreak(ItemStack, BlockPos, Player)}.
-   * See also {@link net.minecraft.client.multiplayer.MultiPlayerGameMode#destroyBlock(BlockPos)} (client)
-   * and {@link net.minecraft.server.level.ServerPlayerGameMode#destroyBlock(BlockPos)} (server)
-   * @param stack   Stack instance
-   * @param pos     Position to break
+   * Breaks a block with the tool in the main hand in place of vanilla, along with any extra blocks of the tool.
+   * Called by {@link net.minecraft.server.level.ServerPlayerGameMode#destroyBlock(BlockPos)} once other mods allowed to break it.
    * @param player  Player instance
+   * @param pos     Position to break
    * @return  True if the block break is overridden.
    */
-  public static boolean handleBlockBreak(ItemStack stack, BlockPos pos, Player player) {
-    // TODO: offhand harvest reconsidering
-    /* this is a really dumb hack.
-    // Basically when something with silktouch harvests a block from the offhand
-    // the game can't detect that. so we have to switch around the items in the hands for the break call
-    // it's switched back in onBlockDestroyed
-    if (DualToolHarvestUtil.shouldUseOffhand(player, pos, player.getHeldItemMainhand())) {
-      ItemStack off = player.getHeldItemOffhand();
-
-      this.switchItemsInHands(player);
-      // remember, off is in the mainhand now
-      CompoundNBT tag = off.getOrCreateTag();
-      tag.putLong(TAG_SWITCHED_HAND_HAX, player.getEntityWorld().getGameTime());
-      off.setTag(tag);
-    }*/
-
-    // client can run normal block breaking
-    if (player.level().isClientSide || !(player instanceof ServerPlayer serverPlayer)) {
+  public static boolean handleBlockBreak(ServerPlayer player, BlockPos pos) {
+    ItemStack stack = player.getMainHandItem();
+    // listeners of our own breaks may break more blocks, these are not to be expanded again
+    if (breaking || !stack.is(TinkerTags.Items.HARVEST)) {
       return false;
     }
+    breaking = true;
+    try {
+      breakMainBlock(stack, player, pos);
+      return true;
+    } finally {
+      breaking = false;
+    }
+  }
 
+  /** Breaks the block targeted by the player */
+  private static void breakMainBlock(ItemStack stack, ServerPlayer player, BlockPos pos) {
     // if broken, clear the item stack temporarily then break
     ToolStack tool = ToolStack.from(stack);
     Direction sideHit = BlockSideHitListener.getSideHit(player);
-    ServerLevel world = serverPlayer.serverLevel();
+    ServerLevel world = player.serverLevel();
     BlockState state = world.getBlockState(pos);
     if (tool.isBroken()) {
       // no harvest context
       player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-      ToolHarvestContext context = new ToolHarvestContext(world, serverPlayer, state, pos, sideHit,
-        !player.isCreative() && state.canHarvestBlock(world, pos, player), false);
+      ToolHarvestContext context = new ToolHarvestContext(world, player, state, pos, sideHit,
+        !player.isCreative() && player.hasCorrectToolForDrops(state), false);
       breakBlock(tool, ItemStack.EMPTY, context, true);
       player.setItemInHand(InteractionHand.MAIN_HAND, stack);
     } else {
       // run standard breaking logic
-      runBlockBreak(stack, tool, state, pos, sideHit, serverPlayer, null);
+      runBlockBreak(stack, tool, state, pos, sideHit, player, null);
     }
-    return true;
   }
 
   /**
@@ -295,7 +263,7 @@ public class ToolHarvestLogic {
     // add in harvest info
     // must not be broken, and the tool definition must be effective
     ToolHarvestContext context = new ToolHarvestContext(world, player, projectile, state, pos, sideHit,
-                                                        !player.isCreative() && state.canHarvestBlock(world, pos, player),
+                                                        !player.isCreative() && player.hasCorrectToolForDrops(state),
                                                         IsEffectiveToolHook.isEffective(tool, state));
     // tell modifiers we are about to harvest, lets them add for instance modifiers conditioned on harvesting
     for (ModifierEntry entry : tool.getModifierList()) {
@@ -310,7 +278,8 @@ public class ToolHarvestLogic {
 
     // actually break the block, run AOE if successful
     int harvested = 0;
-    if (breakBlock(tool, stack, context, true)) {
+    // vanilla already asked other mods about the block targeted by the player, but nobody did for projectiles
+    if (breakBlock(tool, stack, context, projectile == null)) {
       harvested += 1;
       for (BlockPos extraPos : extraBlocks) {
         BlockState extraState = world.getBlockState(extraPos);
@@ -345,10 +314,10 @@ public class ToolHarvestLogic {
       return false;
     }
 
-    if (!worldIn.isClientSide && worldIn instanceof ServerLevel) {
+    if (worldIn instanceof ServerLevel level) {
       // must not be broken, and the tool definition must be effective
       boolean isEffective = IsEffectiveToolHook.isEffective(tool, state);
-      ToolHarvestContext context = new ToolHarvestContext((ServerLevel) worldIn, entityLiving, state, pos, Direction.UP, true, isEffective);
+      ToolHarvestContext context = new ToolHarvestContext(level, entityLiving, state, pos, Direction.UP, true, isEffective);
       for (ModifierEntry entry : tool.getModifierList()) {
         entry.getHook(ModifierHooks.BLOCK_BREAK).afterBlockBreak(tool, entry, context);
       }

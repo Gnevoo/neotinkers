@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.modifiers.modules.behavior;
 
+import slimeknights.tconstruct.library.tools.helper.ToolActionTransforms;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
@@ -10,13 +11,12 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.common.ItemAbility;
 import slimeknights.mantle.data.loadable.Loadables;
 import slimeknights.mantle.data.loadable.primitive.BooleanLoadable;
 import slimeknights.mantle.data.loadable.primitive.IntLoadable;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
+import slimeknights.mantle.item.action.ToolAction;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
 import slimeknights.tconstruct.library.modifiers.ModifierHooks;
 import slimeknights.tconstruct.library.modifiers.hook.behavior.ToolActionModifierHook;
@@ -34,10 +34,10 @@ import java.util.List;
 /**
  * Module which transforms a block using a tool action
  */
-public record ToolActionTransformModule(ItemAbility action, SoundEvent sound, boolean requireGround, int eventId, ModifierCondition<IToolStackView> condition) implements BlockTransformModule, ToolActionModifierHook, ConditionalModule<IToolStackView> {
+public record ToolActionTransformModule(ToolAction action, SoundEvent sound, boolean requireGround, int eventId, ModifierCondition<IToolStackView> condition) implements BlockTransformModule, ToolActionModifierHook, ConditionalModule<IToolStackView> {
   private static final List<ModuleHook<?>> DEFAULT_HOOKS = HookProvider.<ToolActionTransformModule>defaultHooks(ModifierHooks.BLOCK_INTERACT, ModifierHooks.TOOL_ACTION, ModifierHooks.AOE_HIGHLIGHT);
   public static final RecordLoadable<ToolActionTransformModule> LOADER = RecordLoadable.create(
-    Loadables.ITEM_ABILITY.requiredField("tool_action", ToolActionTransformModule::action),
+    Loadables.TOOL_ACTION.requiredField("tool_action", ToolActionTransformModule::action),
     Loadables.SOUND_EVENT.requiredField("sound", ToolActionTransformModule::sound),
     BooleanLoadable.INSTANCE.requiredField("require_ground", ToolActionTransformModule::requireGround),
     IntLoadable.FROM_MINUS_ONE.defaultField("event_id", -1, ToolActionTransformModule::eventId),
@@ -50,13 +50,13 @@ public record ToolActionTransformModule(ItemAbility action, SoundEvent sound, bo
   }
 
   @Override
-  public boolean canPerformAction(IToolStackView tool, ModifierEntry modifier, ItemAbility toolAction) {
+  public boolean canPerformAction(IToolStackView tool, ModifierEntry modifier, ToolAction toolAction) {
     return condition.matches(tool, modifier) && this.action == toolAction;
   }
 
   @Override
   public boolean shouldHighlight(IToolStackView tool, ModifierEntry modifier, UseOnContext context, BlockPos offset, BlockState state) {
-    return condition.matches(tool, modifier) && state.getToolModifiedState(Util.offset(context, offset), action, true) != null;
+    return condition.matches(tool, modifier) && ToolActionTransforms.canTransform(state, Util.offset(context, offset), action);
   }
 
   @Override
@@ -76,8 +76,7 @@ public record ToolActionTransformModule(ItemAbility action, SoundEvent sound, bo
 
     // normal action transform
     Player player = context.getPlayer();
-    BlockState transformed = original.getToolModifiedState(context, action, false);
-    if (transformed != null) {
+    if (ToolActionTransforms.transform(original, context, action)) {
       if (playSound) {
         level.playSound(player, pos, sound, SoundSource.BLOCKS, 1.0F, 1.0F);
         if (eventId != -1) {
@@ -85,7 +84,6 @@ public record ToolActionTransformModule(ItemAbility action, SoundEvent sound, bo
         }
       }
       if (!level.isClientSide) {
-        level.setBlock(pos, transformed, Block.UPDATE_ALL_IMMEDIATE);
         if (requireGround) {
           level.destroyBlock(above, true);
         }
@@ -104,13 +102,13 @@ public record ToolActionTransformModule(ItemAbility action, SoundEvent sound, bo
 
   /* Builder */
 
-  public static Builder builder(ItemAbility action, SoundEvent sound) {
+  public static Builder builder(ToolAction action, SoundEvent sound) {
     return new Builder(action, sound);
   }
 
   @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
   public static class Builder extends ModuleBuilder.Stack<Builder> {
-    private final ItemAbility action;
+    private final ToolAction action;
     private final SoundEvent sound;
     private boolean requireGround;
     /**

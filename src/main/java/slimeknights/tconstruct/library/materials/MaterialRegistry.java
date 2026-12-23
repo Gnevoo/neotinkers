@@ -1,16 +1,12 @@
 package slimeknights.tconstruct.library.materials;
 
 import com.google.common.annotations.VisibleForTesting;
-import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.AddReloadListenerEvent;
-import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import org.jetbrains.annotations.ApiStatus.Internal;
 import slimeknights.mantle.command.argument.TagSource;
-import slimeknights.mantle.network.packet.ISimplePacket;
+import slimeknights.mantle.data.listener.ReloadListeners;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.common.network.TinkerNetwork;
-import slimeknights.tconstruct.library.events.MaterialsLoadedEvent;
+import slimeknights.tconstruct.library.events.MaterialsLoadedCallback;
 import slimeknights.tconstruct.library.materials.definition.IMaterial;
 import slimeknights.tconstruct.library.materials.definition.MaterialId;
 import slimeknights.tconstruct.library.materials.definition.MaterialManager;
@@ -79,13 +75,18 @@ public final class MaterialRegistry {
   public static void init() {
     // create registry instance
     INSTANCE = new MaterialRegistry();
-    // add event listeners
-    NeoForge.EVENT_BUS.addListener(INSTANCE::addDataPackListeners);
-    NeoForge.EVENT_BUS.addListener(INSTANCE::onDatapackSync);
-    // on the client, mark materials not fully loaded when the client logs out.
-    // this also runs when starting a world in SP, but its early enough that the player login event will correct the state later (see handleLogin method)
-    // TODO: is this still needed? disabled as it runs before the world finishes unloading in SP
-    // DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, LoggedOutEvent.class, e -> fullyLoaded = false));
+    // register the data pack listeners
+    ReloadListeners.data(TConstruct.getResource("material_definition"), registries -> {
+      INSTANCE.materialManager.setRegistries(registries);
+      return INSTANCE.materialManager;
+    });
+    ReloadListeners.data(TConstruct.getResource("material_stats"), INSTANCE.materialStatsManager);
+    ReloadListeners.data(TConstruct.getResource("material_traits"), INSTANCE.materialTraitsManager);
+    // send all material data to players on join and after data pack reloads
+    TinkerNetwork network = TinkerNetwork.getInstance();
+    ReloadListeners.sync(network, () -> INSTANCE.materialManager.getUpdatePacket());
+    ReloadListeners.sync(network, () -> INSTANCE.materialStatsManager.getUpdatePacket());
+    ReloadListeners.sync(network, () -> INSTANCE.materialTraitsManager.getUpdatePacket());
   }
 
   /**
@@ -231,60 +232,9 @@ public final class MaterialRegistry {
       traitsLoaded = false;
       fullyLoaded = true;
       FIRST_MATERIALS.clear();
-      NeoForge.EVENT_BUS.post(new MaterialsLoadedEvent());
+      MaterialsLoadedCallback.EVENT.invoker().onMaterialsLoaded();
     } else {
       fullyLoaded = false;
-    }
-  }
-
-  /* Reloading */
-
-  /** Adds the managers as datapack listeners */
-  private void addDataPackListeners(final AddReloadListenerEvent event) {
-    event.addListener(materialManager);
-    materialManager.setConditionContext(event.getConditionContext());
-    event.addListener(materialStatsManager);
-    event.addListener(materialTraitsManager);
-  }
-
-  /** Sends all relevant packets to the given player */
-  private void sendPackets(ServerPlayer player, ISimplePacket[] packets) {
-    // on an integrated server, the material registries have a single instance on both the client and the server thread
-    // this means syncing is unneeded, and has the side-effect of recreating all the material instances (which can lead to unexpected behavior)
-    // as a result, integrated servers just mark fullyLoaded as true without syncing anything, side-effect is listeners may run twice on single player
-
-    // on a dedicated server, the client is running a separate game instance, this is where we send packets, plus fully loaded should already be true
-    // this event is not fired when connecting to a server
-    if (player.connection.connection.isMemoryConnection()) {
-      // if the packet is being sent to ourself, skip sending, prevents recreating all material instances in the registry a second time on dedicated servers
-      // note it will still send the packet if another client connects in LAN
-      fullyLoaded = true;
-      NeoForge.EVENT_BUS.post(new MaterialsLoadedEvent());
-    } else {
-      TinkerNetwork network = TinkerNetwork.getInstance();
-      for (ISimplePacket packet : packets) {
-        network.sendTo(packet, player);
-      }
-    }
-  }
-
-  /** Called when the player logs in to send packets */
-  private void onDatapackSync(OnDatapackSyncEvent event) {
-    ISimplePacket[] packets = {
-      materialManager.getUpdatePacket(),
-      materialStatsManager.getUpdatePacket(),
-      materialTraitsManager.getUpdatePacket()
-    };
-
-    // send to single player
-    ServerPlayer targetedPlayer = event.getPlayer();
-    if (targetedPlayer != null) {
-      sendPackets(targetedPlayer, packets);
-    } else {
-      // send to all players
-      for (ServerPlayer player : event.getPlayerList().getPlayers()) {
-        sendPackets(player, packets);
-      }
     }
   }
 }

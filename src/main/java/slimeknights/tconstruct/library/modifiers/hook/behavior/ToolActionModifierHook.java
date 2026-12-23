@@ -1,6 +1,6 @@
 package slimeknights.tconstruct.library.modifiers.hook.behavior;
 
-import net.neoforged.neoforge.common.ItemAbility;
+import slimeknights.mantle.item.action.ToolAction;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 
@@ -17,12 +17,12 @@ public interface ToolActionModifierHook {
    * @param toolAction  Action to check
    * @return  True if the tool can perform the action.
    */
-  boolean canPerformAction(IToolStackView tool, ModifierEntry modifier, ItemAbility toolAction);
+  boolean canPerformAction(IToolStackView tool, ModifierEntry modifier, ToolAction toolAction);
 
   /** Merger that returns true if any of the nested modules returns true */
   record AnyMerger(Collection<ToolActionModifierHook> modules) implements ToolActionModifierHook {
     @Override
-    public boolean canPerformAction(IToolStackView tool, ModifierEntry modifier, ItemAbility toolAction) {
+    public boolean canPerformAction(IToolStackView tool, ModifierEntry modifier, ToolAction toolAction) {
       for (ToolActionModifierHook module : modules) {
         if (module.canPerformAction(tool, modifier, toolAction)) {
           return true;

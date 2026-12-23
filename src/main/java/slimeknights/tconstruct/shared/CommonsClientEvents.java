@@ -1,36 +1,33 @@
 package slimeknights.tconstruct.shared;
 
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
+import net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry;
 import net.minecraft.client.gui.Font;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.neoforge.client.event.ModelEvent.RegisterGeometryLoaders;
-import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
-import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.common.EventBusSubscriber.Bus;
-import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import slimeknights.mantle.client.model.geometry.GeometryLoaders;
 import slimeknights.mantle.client.screen.book.BookScreen;
 import slimeknights.tconstruct.TConstruct;
-import slimeknights.tconstruct.common.ClientEventBase;
 import slimeknights.tconstruct.library.client.book.TinkerBook;
 import slimeknights.tconstruct.library.client.model.UniqueGuiModel;
 import slimeknights.tconstruct.library.utils.DomainDisplayName;
 import slimeknights.tconstruct.shared.client.FluidParticle;
 
-@EventBusSubscriber(modid = TConstruct.MOD_ID, value = Dist.CLIENT, bus = Bus.MOD)
-public class CommonsClientEvents extends ClientEventBase {
-  @SubscribeEvent
-  static void addResourceListeners(RegisterClientReloadListenersEvent event) {
-    DomainDisplayName.addResourceListener(event);
+/**
+ * Client setup shared by all packages
+ */
+public class CommonsClientEvents {
+  /** Registers the shared models, particles and book fonts */
+  public static void init() {
+    DomainDisplayName.init();
+
+    GeometryLoaders.register(TConstruct.getResource("gui"), UniqueGuiModel.LOADER);
+
+    // fonts do not exist yet
+    ClientLifecycleEvents.CLIENT_STARTED.register(client -> setBookFonts());
+    ParticleFactoryRegistry.getInstance().register(TinkerCommons.fluidParticle.get(), new FluidParticle.Factory());
   }
 
-  @SubscribeEvent
-  static void registerModelLoaders(RegisterGeometryLoaders event) {
-    event.register(TConstruct.getResource("gui"), UniqueGuiModel.LOADER);
-  }
-
-  @SubscribeEvent
-  static void clientSetup(final FMLClientSetupEvent event) {
+  /** Makes our books use the uniform font */
+  private static void setBookFonts() {
     Font unicode = BookScreen.getUniformFont();
     TinkerBook.MATERIALS_AND_YOU.fontRenderer = unicode;
     TinkerBook.TINKERS_GADGETRY.fontRenderer = unicode;
@@ -38,16 +35,6 @@ public class CommonsClientEvents extends ClientEventBase {
     TinkerBook.MIGHTY_SMELTING.fontRenderer = unicode;
     TinkerBook.FANTASTIC_FOUNDRY.fontRenderer = unicode;
     TinkerBook.ENCYCLOPEDIA.fontRenderer = unicode;
-  }
 
-  @SubscribeEvent
-  static void registerParticleFactories(RegisterParticleProvidersEvent event) {
-    event.registerSpecial(TinkerCommons.fluidParticle.get(), new FluidParticle.Factory());
-  }
-
-  /** @deprecated use {@link BookScreen#getUniformFont()} */
-  @Deprecated(forRemoval = true)
-  public static Font unicodeFontRender() {
-    return BookScreen.getUniformFont();
   }
 }

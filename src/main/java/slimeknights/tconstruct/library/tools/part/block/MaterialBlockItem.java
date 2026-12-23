@@ -53,8 +53,8 @@ public class MaterialBlockItem extends BlockItem implements IMaterialItem {
   }
 
   @Override
-  public String getCreatorModId(ItemStack stack) {
-    return MaterialItem.getCreatorModId(this, stack);
+  public String getCreatorNamespace(ItemStack stack) {
+    return MaterialItem.getCreatorNamespace(this, stack);
   }
 
   // 1.21: Item#verifyTagAfterLoad was replaced by verifyComponentsAfterLoad(ItemStack). Remap renamed materials on load.

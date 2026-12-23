@@ -1,15 +1,16 @@
 package slimeknights.tconstruct.common.data.loot;
 
+import java.util.concurrent.CompletableFuture;
+import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
+import net.fabricmc.fabric.api.datagen.v1.provider.FabricBlockLootTableProvider;
+import net.minecraft.world.item.Items;
 import net.minecraft.advancements.critereon.ItemPredicate;
 import net.minecraft.advancements.critereon.StatePropertiesPredicate;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.data.loot.BlockLootSubProvider;
 import net.minecraft.tags.ItemTags;
-import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.ItemLike;
@@ -34,14 +35,11 @@ import net.minecraft.world.level.storage.loot.predicates.MatchTool;
 import net.minecraft.world.level.storage.loot.providers.nbt.ContextNbtProvider;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
-import net.neoforged.neoforge.common.ItemAbilities;
-import net.neoforged.neoforge.common.loot.CanItemPerformAbility;
 import slimeknights.mantle.loot.function.RetexturedLootFunction;
 import slimeknights.mantle.registration.object.BuildingBlockObject;
 import slimeknights.mantle.registration.object.FenceBuildingBlockObject;
 import slimeknights.mantle.registration.object.WallBuildingBlockObject;
 import slimeknights.mantle.registration.object.WoodBlockObject;
-import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.common.registration.GeodeItemObject;
 import slimeknights.tconstruct.common.registration.GeodeItemObject.BudSize;
 import slimeknights.tconstruct.gadgets.TinkerGadgets;
@@ -58,13 +56,11 @@ import slimeknights.tconstruct.world.TinkerWorld;
 import slimeknights.tconstruct.world.block.DirtType;
 import slimeknights.tconstruct.world.block.FoliageType;
 
-import java.util.Set;
 import java.util.function.Function;
-import java.util.stream.Collectors;
 
-public class BlockLootTableProvider extends BlockLootSubProvider {
-  protected BlockLootTableProvider(HolderLookup.Provider registries) {
-    super(Set.of(), FeatureFlags.REGISTRY.allFlags(), registries);
+public class BlockLootTableProvider extends FabricBlockLootTableProvider {
+  public BlockLootTableProvider(FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registries) {
+    super(output, registries);
   }
 
   /** Gets the fortune enchantment holder for bonus drop conditions */
@@ -74,14 +70,7 @@ public class BlockLootTableProvider extends BlockLootSubProvider {
 
   @SuppressWarnings("deprecation")  // the vanilla registry is perfectly fine for our uses, will make migration away from forge registries easier
   @Override
-  protected Iterable<Block> getKnownBlocks() {
-    return BuiltInRegistries.BLOCK.stream()
-                                  .filter(block -> TConstruct.MOD_ID.equals(BuiltInRegistries.BLOCK.getKey(block).getNamespace()))
-                                  .collect(Collectors.toList());
-  }
-
-  @Override
-  protected void generate() {
+  public void generate() {
     this.addCommon();
     this.addDecorative();
     this.addGadgets();
@@ -329,8 +318,8 @@ public class BlockLootTableProvider extends BlockLootSubProvider {
    * Utils
    */
 
-  /** Condition matching a shears-like tool via the dig ability (1.21 replacement for the shears item match) */
-  private static final LootItemCondition.Builder SHEARS = CanItemPerformAbility.canItemPerformAbility(ItemAbilities.SHEARS_DIG);
+  /** Condition matching shears, which includes the tools that act as them, see {@link slimeknights.tconstruct.mixin.MatchToolMixin} */
+  private static final LootItemCondition.Builder SHEARS = MatchTool.toolMatches(ItemPredicate.Builder.item().of(Items.SHEARS));
 
   /** Builds the silk touch condition using the registry-backed enchantment lookup from the parent provider */
   private LootItemCondition.Builder silkTouch() {

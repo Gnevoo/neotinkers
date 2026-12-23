@@ -1,8 +1,8 @@
 package slimeknights.tconstruct.plugin.jsonthings;
 
-import net.neoforged.api.distmarker.Dist;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.loader.api.FabricLoader;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.fml.loading.FMLEnvironment;
 
 /** This plugin is referenced in the main class, so it may not directly access JSON Things classes. It may access classes that access them however */
 public class JsonThingsPlugin {
@@ -12,7 +12,7 @@ public class JsonThingsPlugin {
     FlexItemTypes.init();
     FlexTiers.init();
 
-    if (FMLEnvironment.dist == Dist.CLIENT) {
+    if (FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT) {
       PluginClient.init(modBus);
     }
   }

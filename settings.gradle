@@ -1,26 +1,11 @@
 pluginManagement {
     repositories {
+        maven { url = 'https://maven.fabricmc.net/' }
         gradlePluginPortal()
-        // NeoForged: ModDevGradle plugin + NeoForge artifacts
-        maven { url = 'https://maven.neoforged.net/releases' }
-        // Parchment mappings
-        maven { url = 'https://maven.parchmentmc.org' }
-        maven { url = 'https://maven.neoforged.net/releases' }
     }
 }
 
-plugins {
-    id 'org.gradle.toolchains.foojay-resolver-convention' version '0.8.0'
-}
-
-// Build Mantle from the sibling vancevoj/Mantle 1.21 port checkout. The
-// `slimeknights.mantle:Mantle` dependency declared in build.gradle is
-// substituted with this local build, so the two ports compile together.
-// Clone it next to this repo:  git clone https://github.com/vancevoj/Mantle ../Mantle (branch 1.21)
-if (file('../Mantle/settings.gradle').exists() || file('../Mantle/settings.gradle.kts').exists()) {
-    includeBuild '../Mantle'
-} else {
-    logger.warn('WARNING: ../Mantle not found. Clone the Mantle 1.21 port next to this repo; TConstruct will not compile without it.')
-}
-
 rootProject.name = 'TConstruct'
+
+// Both forks build together: git clone -b fabric/1.21.1 https://github.com/lxgnzlz05/neomantle ../Mantle
+includeBuild '../Mantle'

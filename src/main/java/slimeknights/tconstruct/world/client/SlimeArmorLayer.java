@@ -1,5 +1,10 @@
 package slimeknights.tconstruct.world.client;
 
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.util.FastColor;
+import net.minecraft.tags.ItemTags;
+import slimeknights.tconstruct.library.client.armor.MultilayerArmorRenderer;
+import net.fabricmc.fabric.api.client.rendering.v1.ArmorRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
@@ -33,9 +38,7 @@ import net.minecraft.world.item.component.ResolvableProfile;
 import net.minecraft.world.level.block.AbstractSkullBlock;
 import net.minecraft.world.level.block.SkullBlock;
 import net.minecraft.world.level.block.SkullBlock.Type;
-import net.neoforged.neoforge.client.ClientHooks;
 
-import java.util.List;
 import java.util.Map;
 
 /** Generics do not match to use the vanilla armor layer, so this is a reimplementation of some of {@link HumanoidArmorLayer} */
@@ -73,21 +76,15 @@ public class SlimeArmorLayer<T extends Slime, M extends HierarchicalModel<T>, A 
         armorModel.setAllVisible(false);
         armorModel.head.visible = true;
         armorModel.hat.visible = true;
-        //noinspection UnstableApiUsage  I am reimplementing vanilla stuff, I will call vanilla hooks
-        Model model = ClientHooks.getArmorModel(entity, helmet, EquipmentSlot.HEAD, armorModel);
-        boolean enchanted = helmet.hasFoil();
-        List<ArmorMaterial.Layer> layers = armor.getMaterial().value().layers();
-        boolean first = true;
-        for (ArmorMaterial.Layer layer : layers) {
-          int color;
-          // 1.21: dye is a data component; the dyeable layer is the first one
-          if (first && helmet.has(DataComponents.DYED_COLOR)) {
-            color = DyedItemColor.getOrDefault(helmet, 0xFFFFFFFF) | 0xFF000000;
-          } else {
-            color = 0xFFFFFFFF;
+        ArmorRenderer renderer = MultilayerArmorRenderer.getRenderer(item);
+        if (renderer != null) {
+          renderer.render(matrices, buffer, helmet, entity, EquipmentSlot.HEAD, packedLight, cast(armorModel));
+        } else {
+          boolean enchanted = helmet.hasFoil();
+          int dye = helmet.is(ItemTags.DYEABLE) ? FastColor.ARGB32.opaque(DyedItemColor.getOrDefault(helmet, DyedItemColor.LEATHER_COLOR)) : -1;
+          for (ArmorMaterial.Layer layer : armor.getMaterial().value().layers()) {
+            renderModel(matrices, buffer, packedLight, enchanted, armorModel, layer.dyeable() ? dye : -1, layer.texture(false));
           }
-          renderModel(matrices, buffer, packedLight, enchanted, model, color, getArmorResource(layer));
-          first = false;
         }
       } else {
         // block model renderer, based on custom head layer
@@ -116,18 +113,9 @@ public class SlimeArmorLayer<T extends Slime, M extends HierarchicalModel<T>, A 
     model.renderToBuffer(matrices, vertexconsumer, packedLight, OverlayTexture.NO_OVERLAY, color);
   }
 
-  /**
-   * Gets the armor texture for the given material layer.
-   * @param layer Armor material layer
-   * @return ResourceLocation pointing at the armor's texture
-   */
-  public static ResourceLocation getArmorResource(ArmorMaterial.Layer layer) {
-    String path = layer.texture(false).toString();
-    ResourceLocation location = HumanoidArmorLayer.ARMOR_LOCATION_CACHE.get(path);
-    if (location == null) {
-      location = ResourceLocation.parse(path);
-      HumanoidArmorLayer.ARMOR_LOCATION_CACHE.put(path, location);
-    }
-    return location;
+  /** Casts the model to the type of the armor renderers, which do not depend on the entity */
+  @SuppressWarnings("unchecked")
+  private static HumanoidModel<LivingEntity> cast(HumanoidModel<?> model) {
+    return (HumanoidModel<LivingEntity>)model;
   }
 }

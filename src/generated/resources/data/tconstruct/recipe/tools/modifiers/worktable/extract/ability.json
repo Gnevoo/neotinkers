@@ -27,7 +27,7 @@
   },
   "name": "abilities",
   "tools": {
-    "type": "neoforge:difference",
+    "fabric:type": "fabric:difference",
     "base": {
       "tag": "tconstruct:modifiable"
     },

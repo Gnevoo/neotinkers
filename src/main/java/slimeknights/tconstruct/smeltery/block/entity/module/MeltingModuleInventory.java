@@ -4,24 +4,24 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.world.Container;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
-import net.neoforged.neoforge.items.IItemHandlerModifiable;
 import slimeknights.mantle.block.entity.MantleBlockEntity;
+import slimeknights.mantle.fluid.FluidStack;
+import slimeknights.tconstruct.library.fluid.FluidAction;
+import slimeknights.tconstruct.library.fluid.TankStorage;
 import slimeknights.tconstruct.library.recipe.melting.IMeltingContainer.IOreRate;
 import slimeknights.tconstruct.library.recipe.melting.IMeltingRecipe;
 
-import javax.annotation.Nonnull;
 import java.util.Arrays;
 import java.util.function.Consumer;
 
 /**
  * Inventory composite made of a set of melting module inventories
  */
-public class MeltingModuleInventory implements IItemHandlerModifiable {
+public class MeltingModuleInventory implements Container {
   /**
    * There are {@link Short#MAX_VALUE} data slots in a standard container instance.
    * The smeltery requires 6 slots for fuel syncing. It also requires 3 slots per inventory slot.
@@ -35,8 +35,8 @@ public class MeltingModuleInventory implements IItemHandlerModifiable {
 
   /** Parent tile entity */
   private final MantleBlockEntity parent;
-  /** Fluid handler for outputs */
-  protected final IFluidHandler fluidHandler;
+  /** Fluid storage for outputs */
+  protected final TankStorage fluidHandler;
   /** Array of modules containing each slot */
   private MeltingModule[] modules;
   /** If true, module cannot be resized */
@@ -51,7 +51,7 @@ public class MeltingModuleInventory implements IItemHandlerModifiable {
    * @param oreRate        Ore rate
    * @param size           Size
    */
-  public MeltingModuleInventory(MantleBlockEntity parent, IFluidHandler fluidHandler, IOreRate oreRate, int size) {
+  public MeltingModuleInventory(MantleBlockEntity parent, TankStorage fluidHandler, IOreRate oreRate, int size) {
     this.parent = parent;
     this.fluidHandler = fluidHandler;
     this.modules = new MeltingModule[size];
@@ -65,15 +65,25 @@ public class MeltingModuleInventory implements IItemHandlerModifiable {
    * @param fluidHandler   Tank for output
    * @param oreRate        Ore rate
    */
-  public MeltingModuleInventory(MantleBlockEntity parent, IFluidHandler fluidHandler, IOreRate oreRate) {
+  public MeltingModuleInventory(MantleBlockEntity parent, TankStorage fluidHandler, IOreRate oreRate) {
     this(parent, fluidHandler, oreRate, 0);
   }
 
   /* Properties */
 
   @Override
-  public int getSlots() {
+  public int getContainerSize() {
     return modules.length;
+  }
+
+  @Override
+  public boolean isEmpty() {
+    for (MeltingModule module : modules) {
+      if (module != null && !module.getStack().isEmpty()) {
+        return false;
+      }
+    }
+    return true;
   }
 
   /**
@@ -82,17 +92,17 @@ public class MeltingModuleInventory implements IItemHandlerModifiable {
    * @return  True if valid
    */
   public boolean validSlot(int slot) {
-    return slot >= 0 && slot < getSlots();
+    return slot >= 0 && slot < getContainerSize();
   }
 
   @Override
-  public int getSlotLimit(int slot) {
+  public int getMaxStackSize() {
     return 1;
   }
 
   @Override
-  public boolean isItemValid(int slot, ItemStack stack) {
-    // a menu opened before the structure shrank still has slots past the end, setStackInSlot ignores those so placing there deletes the item
+  public boolean canPlaceItem(int slot, ItemStack stack) {
+    // a menu opened before the structure shrank still has slots past the end, setItem ignores those so placing there deletes the item
     return validSlot(slot);
   }
 
@@ -181,20 +191,17 @@ public class MeltingModuleInventory implements IItemHandlerModifiable {
 
   /* Item handling */
 
-  @Nonnull
   @Override
-  public ItemStack getStackInSlot(int slot) {
-    if (validSlot(slot)) {
+  public ItemStack getItem(int slot) {
+    if (validSlot(slot) && modules[slot] != null) {
       // don't create the slot, just reading
-      if (modules[slot] != null) {
-        return modules[slot].getStack();
-      }
+      return modules[slot].getStack();
     }
     return ItemStack.EMPTY;
   }
 
   @Override
-  public void setStackInSlot(int slot, ItemStack stack) {
+  public void setItem(int slot, ItemStack stack) {
     // actually set the stack
     if (validSlot(slot)) {
       if (stack.isEmpty()) {
@@ -211,45 +218,52 @@ public class MeltingModuleInventory implements IItemHandlerModifiable {
     }
   }
 
-  @Nonnull
   @Override
-  public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
-    if (stack.isEmpty()) {
+  public ItemStack removeItem(int slot, int amount) {
+    if (amount <= 0 || !validSlot(slot)) {
       return ItemStack.EMPTY;
     }
-    if (slot < 0 || slot >= getSlots()) {
-      return stack;
-    }
-
-    // if the slot is empty, we can insert. Ignores stack sizes at this time, assuming always 1
-    MeltingModule module = getModule(slot);
-    boolean canInsert = module.getStack().isEmpty();
-    if (!simulate && canInsert) {
-      setStackInSlot(slot, stack.copyWithCount(1));
-    }
-    return canInsert ? stack.copyWithCount(stack.getCount() - 1) : stack;
-  }
-
-  @Nonnull
-  @Override
-  public ItemStack extractItem(int slot, int amount, boolean simulate) {
-    if (amount == 0) {
-      return ItemStack.EMPTY;
-    }
-    if (!validSlot(slot)) {
-      return ItemStack.EMPTY;
-    }
-
-    ItemStack existing = getStackInSlot(slot);
+    ItemStack existing = getItem(slot);
     if (existing.isEmpty()) {
       return ItemStack.EMPTY;
     }
-
-    if (simulate) {
-      return existing.copy();
-    } else {
-      setStackInSlot(slot, ItemStack.EMPTY);
+    if (existing.getCount() <= amount) {
+      setItem(slot, ItemStack.EMPTY);
       return existing;
+    }
+    ItemStack split = existing.split(amount);
+    setItem(slot, existing);
+    return split;
+  }
+
+  @Override
+  public ItemStack removeItemNoUpdate(int slot) {
+    if (!validSlot(slot)) {
+      return ItemStack.EMPTY;
+    }
+    ItemStack existing = getItem(slot);
+    if (!existing.isEmpty()) {
+      setItem(slot, ItemStack.EMPTY);
+    }
+    return existing;
+  }
+
+  @Override
+  public void setChanged() {
+    parent.setChangedFast();
+  }
+
+  @Override
+  public boolean stillValid(Player player) {
+    return true;
+  }
+
+  @Override
+  public void clearContent() {
+    for (MeltingModule module : modules) {
+      if (module != null) {
+        module.setStack(ItemStack.EMPTY);
+      }
     }
   }
 
@@ -395,7 +409,7 @@ public class MeltingModuleInventory implements IItemHandlerModifiable {
    * @param consumer  IIntArray consumer
    */
   public void trackInts(Consumer<ContainerData> consumer) {
-    for (int i = 0; i < getSlots(); i++) {
+    for (int i = 0; i < getContainerSize(); i++) {
       consumer.accept(getModule(i));
     }
   }

@@ -1,14 +1,16 @@
 package slimeknights.tconstruct.library.client.model.block;
 
+import slimeknights.mantle.util.typed.TypedMap;
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
 import com.google.common.collect.ImmutableMap;
 import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
 import lombok.AllArgsConstructor;
+import net.fabricmc.fabric.api.transfer.v1.client.fluid.FluidVariantRendering;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariantAttributes;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.block.model.BlockElement;
 import net.minecraft.client.renderer.block.model.ItemOverrides;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -18,37 +20,33 @@ import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ModelState;
 import net.minecraft.client.resources.model.SimpleBakedModel;
 import net.minecraft.client.resources.model.UnbakedModel;
-import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.Mth;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.inventory.InventoryMenu;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
-import net.neoforged.neoforge.client.model.IQuadTransformer;
-import net.neoforged.neoforge.client.model.data.ModelData;
-import net.neoforged.neoforge.client.model.geometry.IGeometryBakingContext;
-import net.neoforged.neoforge.client.model.geometry.IGeometryLoader;
-import net.neoforged.neoforge.client.model.geometry.IUnbakedGeometry;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidType;
-import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
+import slimeknights.mantle.client.model.baked.DynamicModel;
+import slimeknights.mantle.client.model.baked.RenderTypeModel;
+import slimeknights.mantle.client.model.geometry.GeometryContext;
+import slimeknights.mantle.client.model.geometry.GeometryLoader;
+import slimeknights.mantle.client.model.geometry.UnbakedGeometry;
 import slimeknights.mantle.client.model.util.ColoredBlockModel;
 import slimeknights.mantle.client.model.util.ExtraTextureContext;
 import slimeknights.mantle.client.model.util.SimpleBlockModel;
+import slimeknights.mantle.fluid.FluidStack;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.common.config.Config;
 import slimeknights.tconstruct.library.client.model.ModelProperties;
+import slimeknights.tconstruct.library.client.model.PerspectiveModel;
 import slimeknights.tconstruct.library.client.model.UniqueGuiModel;
+import slimeknights.tconstruct.library.fluid.FluidTank;
 import slimeknights.tconstruct.smeltery.item.TankItem;
 
-import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
-import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.ExecutionException;
@@ -58,11 +56,9 @@ import java.util.function.Function;
  * This model contains a single scalable fluid that can either be statically rendered or rendered in the TESR. It also supports rendering fluids in the item model
  */
 @AllArgsConstructor
-public class TankModel implements IUnbakedGeometry<TankModel> {
-  protected static final ResourceLocation BAKE_LOCATION = TConstruct.getResource("dynamic_model_baking");
-
+public class TankModel implements UnbakedGeometry {
   /** Shared loader instance */
-  public static final IGeometryLoader<TankModel> LOADER = TankModel::deserialize;
+  public static final GeometryLoader<TankModel> LOADER = TankModel::deserialize;
 
   protected final SimpleBlockModel model;
   @Nullable
@@ -71,7 +67,7 @@ public class TankModel implements IUnbakedGeometry<TankModel> {
   protected final boolean forceModelFluid;
 
   @Override
-  public void resolveParents(Function<ResourceLocation,UnbakedModel> modelGetter, IGeometryBakingContext context) {
+  public void resolveParents(Function<ResourceLocation,UnbakedModel> modelGetter, GeometryContext context) {
     model.resolveParents(modelGetter, context);
     if (gui != null) {
       gui.resolveParents(modelGetter, context);
@@ -79,7 +75,7 @@ public class TankModel implements IUnbakedGeometry<TankModel> {
   }
 
   @Override
-  public BakedModel bake(IGeometryBakingContext owner, ModelBaker baker, Function<Material,TextureAtlasSprite> spriteGetter, ModelState transform, ItemOverrides overrides) {
+  public BakedModel bake(GeometryContext owner, ModelBaker baker, Function<Material,TextureAtlasSprite> spriteGetter, ModelState transform, ItemOverrides overrides) {
     BakedModel baked = model.bake(owner, baker, spriteGetter, transform, overrides);
     // bake the GUI model if present
     BakedModel bakedGui = baked;
@@ -92,8 +88,9 @@ public class TankModel implements IUnbakedGeometry<TankModel> {
   /**
    * Baked variant to load in the custom overrides
    */
-  private static class Baked extends UniqueGuiModel.Baked {
-    private final IGeometryBakingContext owner;
+  private static class Baked extends DynamicModel implements PerspectiveModel {
+    private final BakedModel gui;
+    private final GeometryContext owner;
     private final ModelState originalTransforms;
     @SuppressWarnings("WeakerAccess")
     protected final TankModel original;
@@ -107,11 +104,17 @@ public class TankModel implements IUnbakedGeometry<TankModel> {
     private record CacheKey(FluidStack fluid, int increments) {}
 
     @SuppressWarnings("WeakerAccess")
-    protected Baked(IGeometryBakingContext owner, ModelState transforms, BakedModel baked, BakedModel gui, TankModel original) {
-      super(baked, gui);
+    protected Baked(GeometryContext owner, ModelState transforms, BakedModel baked, BakedModel gui, TankModel original) {
+      super(baked);
+      this.gui = gui;
       this.owner = owner;
       this.originalTransforms = transforms;
       this.original = original;
+    }
+
+    @Override
+    public BakedModel forDisplay(ItemDisplayContext display) {
+      return display == ItemDisplayContext.GUI ? gui : getWrappedModel();
     }
 
     @Override
@@ -128,20 +131,18 @@ public class TankModel implements IUnbakedGeometry<TankModel> {
      * @param luminosity   Luminosity for the fluid part
      * @return  Baked model
      */
-    private BakedModel bakeWithFluid(IGeometryBakingContext owner, SimpleBlockModel baseModel, BlockElement fluid, int color, int luminosity) {
+    private BakedModel bakeWithFluid(GeometryContext owner, SimpleBlockModel baseModel, BlockElement fluid, int color, int luminosity) {
       // setup for baking, using dynamic location and sprite getter
       Function<Material,TextureAtlasSprite> spriteGetter = Material::sprite;
       TextureAtlasSprite particle = spriteGetter.apply(owner.getMaterial("particle"));
       SimpleBakedModel.Builder builder = SimpleBlockModel.bakedBuilder(owner, ItemOverrides.EMPTY).particle(particle);
-      IQuadTransformer quadTransformer = SimpleBlockModel.applyTransform(originalTransforms, owner.getRootTransform());
       // first, add all regular elements
       for (BlockElement element : baseModel.getElements()) {
-        SimpleBlockModel.bakePart(builder, owner, element, spriteGetter, originalTransforms, quadTransformer, BAKE_LOCATION);
+        SimpleBlockModel.bakePart(builder, owner, element, spriteGetter, originalTransforms);
       }
       // next, add in the fluid
-      IQuadTransformer fluidTransformer = color == -1 ? quadTransformer : quadTransformer.andThen(ColoredBlockModel.applyColorQuadTransformer(color));
-      ColoredBlockModel.bakePart(builder, owner, fluid, luminosity, spriteGetter, originalTransforms.getRotation(), fluidTransformer, originalTransforms.isUvLocked(), BAKE_LOCATION);
-      return builder.build(SimpleBlockModel.getRenderTypeGroup(owner));
+      ColoredBlockModel.bakePart(builder, owner, fluid, color, luminosity, spriteGetter, originalTransforms);
+      return RenderTypeModel.wrap(builder.build(), owner.getRenderType());
     }
 
     /**
@@ -152,17 +153,17 @@ public class TankModel implements IUnbakedGeometry<TankModel> {
     private BakedModel getModel(CacheKey key) {
       // fetch fluid data
       FluidStack stack = key.fluid();
-      IClientFluidTypeExtensions attributes = IClientFluidTypeExtensions.of(stack.getFluid());
-      FluidType type = stack.getFluid().getFluidType();
-      int color = attributes.getTintColor(stack);
-      int luminosity = type.getLightLevel(stack);
+      FluidVariant variant = stack.toVariant();
+      TextureAtlasSprite[] sprites = Objects.requireNonNull(FluidVariantRendering.getSprites(variant), "Fluid has no sprites");
+      int color = FluidVariantRendering.getColor(variant);
+      int luminosity = FluidVariantAttributes.getLuminance(variant);
       Map<String,Material> textures = ImmutableMap.of(
-        "fluid", new Material(InventoryMenu.BLOCK_ATLAS, attributes.getStillTexture(stack)),
-        "flowing_fluid", new Material(InventoryMenu.BLOCK_ATLAS, attributes.getFlowingTexture(stack)));
-      IGeometryBakingContext textured = new ExtraTextureContext(owner, textures);
+        "fluid", new Material(InventoryMenu.BLOCK_ATLAS, sprites[0].contents().name()),
+        "flowing_fluid", new Material(InventoryMenu.BLOCK_ATLAS, sprites[1].contents().name()));
+      GeometryContext textured = new ExtraTextureContext(owner, textures);
 
       // add fluid part
-      BlockElement fluid = original.fluid.getPart(key.increments, type.isLighterThanAir());
+      BlockElement fluid = original.fluid.getPart(key.increments, FluidVariantAttributes.isLighterThanAir(variant));
       // bake the model
       BakedModel baked = bakeWithFluid(textured, original.model, fluid, color, luminosity);
 
@@ -185,8 +186,8 @@ public class TankModel implements IUnbakedGeometry<TankModel> {
         return cache.get(fluid, () -> getModel(fluid));
       }
       catch(ExecutionException e) {
-        TConstruct.LOG.error(e);
-        return this;
+        TConstruct.LOG.error("Failed to bake the tank model for {}", fluid, e);
+        return getWrappedModel();
       }
     }
 
@@ -201,17 +202,15 @@ public class TankModel implements IUnbakedGeometry<TankModel> {
       return getCachedModel(new CacheKey(fluid.copy(), Mth.clamp(fluid.getAmount() * increments / capacity, 1, increments)));
     }
 
-    @Nonnull
     @Override
-    public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side, RandomSource rand, ModelData data, @Nullable RenderType renderType) {
-      if ((original.forceModelFluid || Config.CLIENT.tankFluidModel.get()) && data.has(ModelProperties.FLUID_STACK)) {
+    protected BakedModel getModel(@Nullable BlockState state, TypedMap data) {
+      if (original.forceModelFluid || Config.CLIENT.tankFluidModel.get()) {
         FluidStack fluid = data.get(ModelProperties.FLUID_STACK);
         if (fluid != null && !fluid.isEmpty()) {
-          int capacity = Objects.requireNonNullElse(data.get(ModelProperties.TANK_CAPACITY), fluid.getAmount());
-          return getCachedModel(fluid, capacity).getQuads(state, side, rand, ModelData.EMPTY, renderType);
+          return getCachedModel(fluid, data.getOrDefault(ModelProperties.TANK_CAPACITY, fluid.getAmount()));
         }
       }
-      return originalModel.getQuads(state, side, rand, data, renderType);
+      return getWrappedModel();
     }
 
     /** Override to add the fluid part to the item model */
@@ -223,7 +222,7 @@ public class TankModel implements IUnbakedGeometry<TankModel> {
           return model;
         }
         // determine fluid
-        FluidTank tank = TankItem.getTank(stack, 1);
+        FluidTank tank = TankItem.getTank(stack);
         if (tank.isEmpty()) {
           return model;
         }

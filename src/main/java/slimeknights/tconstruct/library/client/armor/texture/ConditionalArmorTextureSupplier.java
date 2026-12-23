@@ -1,8 +1,8 @@
 package slimeknights.tconstruct.library.client.armor.texture;
 
+import net.fabricmc.fabric.api.resource.conditions.v1.ResourceCondition;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.common.conditions.ICondition;
 import slimeknights.mantle.data.loadable.mapping.ConditionalLoadable.ConditionalObject;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
 import slimeknights.mantle.data.registry.GenericLoaderRegistry.IHaveLoader;
@@ -15,8 +15,8 @@ import slimeknights.tconstruct.library.utils.Util;
  * @param conditions  Conditions to evaluate.
  */
 @SuppressWarnings("unused") // API
-public record ConditionalArmorTextureSupplier(ArmorTextureSupplier ifTrue, ArmorTextureSupplier ifFalse, ICondition... conditions) implements ArmorTextureSupplier, ConditionalObject<ArmorTextureSupplier> {
-  public ConditionalArmorTextureSupplier(ArmorTextureSupplier ifTrue, ICondition... conditions) {
+public record ConditionalArmorTextureSupplier(ArmorTextureSupplier ifTrue, ArmorTextureSupplier ifFalse, ResourceCondition... conditions) implements ArmorTextureSupplier, ConditionalObject<ArmorTextureSupplier> {
+  public ConditionalArmorTextureSupplier(ArmorTextureSupplier ifTrue, ResourceCondition... conditions) {
     this(ifTrue, ArmorTextureSupplier.EMPTY, conditions);
   }
 

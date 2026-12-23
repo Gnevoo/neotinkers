@@ -1,9 +1,9 @@
 package slimeknights.tconstruct.library.modifiers.modules.behavior;
 
 import com.google.common.collect.ImmutableSet;
-import net.neoforged.neoforge.common.ItemAbility;
 import slimeknights.mantle.data.loadable.Loadables;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
+import slimeknights.mantle.item.action.ToolAction;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
 import slimeknights.tconstruct.library.modifiers.ModifierHooks;
 import slimeknights.tconstruct.library.modifiers.hook.behavior.ToolActionModifierHook;
@@ -20,19 +20,19 @@ import java.util.Set;
 /**
  * Module that allows a modifier to perform tool actions
  */
-public record ToolActionsModule(Set<ItemAbility> actions, ModifierCondition<IToolStackView> condition) implements ToolActionModifierHook, ModifierModule, ConditionalModule<IToolStackView> {
+public record ToolActionsModule(Set<ToolAction> actions, ModifierCondition<IToolStackView> condition) implements ToolActionModifierHook, ModifierModule, ConditionalModule<IToolStackView> {
   private static final List<ModuleHook<?>> DEFAULT_HOOKS = HookProvider.<ToolActionsModule>defaultHooks(ModifierHooks.TOOL_ACTION);
   public static final RecordLoadable<ToolActionsModule> LOADER = RecordLoadable.create(
-    Loadables.ITEM_ABILITY.set().requiredField("tool_actions", ToolActionsModule::actions),
+    Loadables.TOOL_ACTION.set().requiredField("tool_actions", ToolActionsModule::actions),
     ModifierCondition.TOOL_FIELD,
     ToolActionsModule::new);
 
-  public ToolActionsModule(ItemAbility... actions) {
+  public ToolActionsModule(ToolAction... actions) {
     this(ImmutableSet.copyOf(actions), ModifierCondition.ANY_TOOL);
   }
 
   @Override
-  public boolean canPerformAction(IToolStackView tool, ModifierEntry modifier, ItemAbility toolAction) {
+  public boolean canPerformAction(IToolStackView tool, ModifierEntry modifier, ToolAction toolAction) {
     return condition.matches(tool, modifier) && actions.contains(toolAction);
   }
 

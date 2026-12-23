@@ -23,13 +23,8 @@ import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.Fluid;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidType;
-import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
-import net.neoforged.neoforge.fluids.capability.wrappers.FluidBucketWrapper;
 import slimeknights.tconstruct.library.utils.Util;
 
-import javax.annotation.Nonnull;
 import java.util.Optional;
 import java.util.function.Supplier;
 
@@ -138,27 +133,5 @@ public class PotionBucketItem extends PotionItem {
   @Override
   public int getUseDuration(ItemStack pStack, LivingEntity living) {
     return 96; // 3x duration of potion bottles
-  }
-
-  /** Builds the fluid handler for the given stack, for registration in {@code RegisterCapabilitiesEvent}. */
-  public IFluidHandlerItem getFluidHandler(ItemStack stack) {
-    return new PotionBucketWrapper(stack);
-  }
-
-  public static class PotionBucketWrapper extends FluidBucketWrapper {
-    public PotionBucketWrapper(ItemStack container) {
-      super(container);
-    }
-
-    @Nonnull
-    @Override
-    public FluidStack getFluid() {
-      FluidStack fluid = new FluidStack(((PotionBucketItem)container.getItem()).getFluid(), FluidType.BUCKET_VOLUME);
-      PotionContents contents = container.get(DataComponents.POTION_CONTENTS);
-      if (contents != null) {
-        fluid.set(DataComponents.POTION_CONTENTS, contents);
-      }
-      return fluid;
-    }
   }
 }

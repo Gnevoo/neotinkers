@@ -7,10 +7,9 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Rarity;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
 import slimeknights.mantle.network.packet.ISimplePacket;
-import slimeknights.mantle.network.packet.IThreadsafePacket;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.materials.MaterialRegistry;
 import slimeknights.tconstruct.library.utils.GenericTagUtil;
@@ -23,7 +22,7 @@ import java.util.Map.Entry;
 
 @Getter
 @AllArgsConstructor
-public class UpdateMaterialsPacket implements IThreadsafePacket {
+public class UpdateMaterialsPacket implements ISimplePacket {
   public static final Type<UpdateMaterialsPacket> TYPE = new Type<>(TConstruct.getResource("update_materials"));
   public static final StreamCodec<RegistryFriendlyByteBuf,UpdateMaterialsPacket> STREAM_CODEC = ISimplePacket.codec(UpdateMaterialsPacket::new);
 
@@ -83,7 +82,7 @@ public class UpdateMaterialsPacket implements IThreadsafePacket {
   }
 
   @Override
-  public void handleThreadsafe(IPayloadContext context) {
+  public void handle(Player player) {
     MaterialRegistry.updateMaterialsFromServer(this);
   }
 }

@@ -19,7 +19,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.Shapes;
-import net.neoforged.neoforge.client.model.data.ModelData;
 import org.joml.Quaternionf;
 import slimeknights.tconstruct.common.config.Config;
 import slimeknights.tconstruct.library.client.TinkerRenderTypes;
@@ -33,11 +32,6 @@ public class HeatingStructureBlockEntityRenderer implements BlockEntityRenderer<
   private static final float ITEM_SCALE = 15f/16f;
 
   public HeatingStructureBlockEntityRenderer(Context context) {}
-
-  @Override
-  public net.minecraft.world.phys.AABB getRenderBoundingBox(HeatingStructureBlockEntity smeltery) {
-    return smeltery.getRenderBoundingBox();
-  }
 
   @Override
   public void render(HeatingStructureBlockEntity smeltery, float partialTicks, PoseStack matrices, MultiBufferSource buffer, int combinedLight, int combinedOverlay) {
@@ -94,8 +88,8 @@ public class HeatingStructureBlockEntityRenderer implements BlockEntityRenderer<
     int max = Config.CLIENT.maxSmelteryItemQuads.get();
     if (max != 0) {
       int quadsRendered = 0;
-      for (int i = 0; i < inventory.getSlots(); i++) {
-        ItemStack stack = inventory.getStackInSlot(i);
+      for (int i = 0; i < inventory.getContainerSize(); i++) {
+        ItemStack stack = inventory.getItem(i);
         if (!stack.isEmpty()) {
           // calculate position inside the smeltery from slot index
           int height = i / layer;
@@ -122,9 +116,9 @@ public class HeatingStructureBlockEntityRenderer implements BlockEntityRenderer<
               RandomSource random = smeltery.getLevel().getRandom();
               // not setting the seed on the random and ignoring the forge layered model stuff means this is just an estimate, but since this is for the sake of performance its not a huge deal for it to be exact
               for (Direction direction : Direction.values()) {
-                quadsRendered += model.getQuads(null, direction, random, ModelData.EMPTY, null).size();
+                quadsRendered += model.getQuads(null, direction, random).size();
               }
-              quadsRendered += model.getQuads(null, null, random, ModelData.EMPTY, null).size();
+              quadsRendered += model.getQuads(null, null, random).size();
             }
             if (quadsRendered > max) {
               break;

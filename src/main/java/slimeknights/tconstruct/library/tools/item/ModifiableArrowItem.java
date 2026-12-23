@@ -26,7 +26,6 @@ import slimeknights.tconstruct.library.modifiers.hook.build.ConditionalStatModif
 import slimeknights.tconstruct.library.modifiers.hook.interaction.InventoryTickModifierHook;
 import slimeknights.tconstruct.library.modifiers.hook.interaction.SlotStackModifierHook;
 import slimeknights.tconstruct.library.modifiers.modules.build.RarityModule;
-import slimeknights.tconstruct.library.tools.IndestructibleItemEntity;
 import slimeknights.tconstruct.library.tools.definition.ToolDefinition;
 import slimeknights.tconstruct.library.tools.definition.module.display.ToolNameHook;
 import slimeknights.tconstruct.library.tools.helper.ModifierUtil;
@@ -63,11 +62,6 @@ public class ModifiableArrowItem extends ArrowItem implements IModifiableDisplay
     ModifiableArrow arrow = new ModifiableArrow(level, shooter, weapon);
     arrow.onCreate(stack, shooter);
     return arrow;
-  }
-
-  @Override
-  public boolean isInfinite(ItemStack stack, ItemStack bow, LivingEntity shooter) {
-    return false;
   }
 
 
@@ -123,20 +117,6 @@ public class ModifiableArrowItem extends ArrowItem implements IModifiableDisplay
   }
 
 
-  /* Indestructible items */
-
-  @Override
-  public boolean hasCustomEntity(ItemStack stack) {
-    return IndestructibleItemEntity.hasCustomEntity(stack);
-  }
-
-  @Nullable
-  @Override
-  public Entity createEntity(Level world, Entity original, ItemStack stack) {
-    return IndestructibleItemEntity.createFrom(world, original, stack);
-  }
-
-
   /* Modifier interactions */
 
   @Override
@@ -165,7 +145,7 @@ public class ModifiableArrowItem extends ArrowItem implements IModifiableDisplay
 
   @Override
   public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-    TooltipUtil.addInformation(this, stack, context.level(), tooltip, SafeClientAccess.getTooltipKey(), flag);
+    TooltipUtil.addInformation(this, stack, context, tooltip, SafeClientAccess.getTooltipKey(), flag);
   }
   // TODO(neoport): getDefaultTooltipHideFlags removed in 1.21; tooltip visibility is now per-component (showInTooltip).
 

@@ -1,11 +1,10 @@
 package slimeknights.tconstruct.smeltery.block.component;
 
+import slimeknights.tconstruct.library.utils.PathTypeBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
@@ -18,7 +17,7 @@ import slimeknights.tconstruct.smeltery.block.entity.component.SmelteryComponent
 
 import javax.annotation.Nullable;
 
-public class SearedBlock extends Block implements EntityBlock {
+public class SearedBlock extends Block implements EntityBlock, PathTypeBlock {
   public static final BooleanProperty IN_STRUCTURE = BooleanProperty.create("in_structure");
   public static final StateArgumentPredicate<EntityType<?>> VALID_SPAWN = (s, r, p, e) -> !s.hasProperty(SearedBlock.IN_STRUCTURE) || !s.getValue(SearedBlock.IN_STRUCTURE);
 
@@ -77,7 +76,7 @@ public class SearedBlock extends Block implements EntityBlock {
 
   @Nullable
   @Override
-  public PathType getBlockPathType(BlockState state, BlockGetter level, BlockPos pos, @Nullable Mob mob) {
-    return state.getValue(IN_STRUCTURE) ? PathType.DAMAGE_FIRE : PathType.OPEN;
+  public PathType getPathType(BlockState state) {
+    return state.getValue(IN_STRUCTURE) ? PathType.DAMAGE_FIRE : null;
   }
 }

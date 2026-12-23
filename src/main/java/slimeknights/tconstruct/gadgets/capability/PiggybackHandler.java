@@ -10,17 +10,13 @@ import javax.annotation.Nullable;
 import java.util.List;
 
 /**
- * Data attachment instance tracking the entities riding on a player's back.
- * <p>
- * Does not serialize as the world saves the entities already, they just dismounted on logout. In NeoForge 1.21 this
- * replaces the old Forge capability with a {@link net.neoforged.neoforge.attachment.AttachmentType data attachment}.
+ * Tracks the entities riding on the back of a player.
+ * Not saved, as the world saves the entities and they just dismount on logout.
  */
 public class PiggybackHandler {
   /** Last found list of passengers, used in syncing */
   @Nullable
   private List<Entity> lastPassengers;
-
-  public PiggybackHandler() {}
 
   /**
    * Updates the passengers on the back

@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tools.client;
 
+import net.fabricmc.fabric.api.client.rendering.v1.AtlasSourceTypeRegistry;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
@@ -19,7 +20,6 @@ import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.ResourceMetadata;
 import net.minecraft.util.ExtraCodecs;
-import net.neoforged.neoforge.client.event.RegisterSpriteSourceTypesEvent;
 import org.jetbrains.annotations.ApiStatus.Internal;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.client.materials.MaterialRenderInfo;
@@ -50,30 +50,12 @@ public record ShieldBannerModifierSpriteSource(int cropX, int cropY, int cropWid
     }
     return DataResult.success(source);
   });
-  /** Registered type set on init */
-  private static SpriteSourceType TYPE = null;
+  private static final SpriteSourceType TYPE = new SpriteSourceType(CODEC);
 
-  /**
-   * Registers this sprite source against the NeoForge sprite source type registry.
-   * Must be called from {@link RegisterSpriteSourceTypesEvent} (mod bus, client only).
-   */
+  /** Registers this sprite source, must be called before resources load */
   @Internal
-  public static SpriteSourceType register(RegisterSpriteSourceTypesEvent event) {
-    if (TYPE == null) {
-      TYPE = new SpriteSourceType(CODEC);
-      event.register(TConstruct.getResource("shield_banner_to_modifier"), TYPE);
-    }
-    return TYPE;
-  }
-
-  /**
-   * Legacy no-arg registration entry point. In 1.21 sprite source types must be registered through
-   * {@link RegisterSpriteSourceTypesEvent}; returns the registered type if present.
-   * TODO(neoport): wire ToolClientEvents to subscribe RegisterSpriteSourceTypesEvent and call register(event).
-   */
-  @Internal
-  public static SpriteSourceType register() {
-    return TYPE;
+  public static void register() {
+    AtlasSourceTypeRegistry.register(TConstruct.getResource("shield_banner_to_modifier"), TYPE);
   }
 
   @Override

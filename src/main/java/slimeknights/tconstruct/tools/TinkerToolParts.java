@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tools;
 
+import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.CreativeModeTab;
@@ -8,7 +9,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.storage.loot.entries.LootPoolEntryType;
-import net.neoforged.neoforge.registries.DeferredHolder;
+import slimeknights.mantle.registration.RegistryEntry;
 import slimeknights.mantle.registration.object.EnumObject;
 import slimeknights.mantle.registration.object.ItemObject;
 import slimeknights.tconstruct.TConstruct;
@@ -41,8 +42,8 @@ import java.util.function.Supplier;
 
 public final class TinkerToolParts extends TinkerModule {
   /** Tab for all tool parts or tool components with many variants */
-  public static final DeferredHolder<? super CreativeModeTab, CreativeModeTab> tabToolParts = CREATIVE_TABS.register(
-    "tool_parts", () -> CreativeModeTab.builder().title(TConstruct.makeTranslation("itemGroup", "tool_parts"))
+  public static final RegistryEntry<? super CreativeModeTab, CreativeModeTab> tabToolParts = CREATIVE_TABS.register(
+    "tool_parts", () -> FabricItemGroup.builder().title(TConstruct.makeTranslation("itemGroup", "tool_parts"))
                                        .icon(() -> {
                                          MaterialVariantId material;
                                          if (MaterialRegistry.isFullyLoaded()) {
@@ -53,8 +54,6 @@ public final class TinkerToolParts extends TinkerModule {
                                          return TinkerToolParts.pickHead.get().withMaterialForDisplay(material);
                                        })
                                        .displayItems(TinkerToolParts::addTabItems)
-                                       .withTabsBefore(TinkerTools.tabTools.getId())
-                                       .withSearchBar()
                                        .build());
 
   // repair kits
@@ -101,12 +100,11 @@ public final class TinkerToolParts extends TinkerModule {
   public static final ItemObject<ToolPartItem> laces = ITEMS.register("laces", () -> new ToolPartItem(ITEM_PROPS, RepairStats.LACES.getId()));
 
 
-
   // block entities
-  public static final DeferredHolder<? super BlockEntityType<MaterialBlockEntity>, BlockEntityType<MaterialBlockEntity>> materialBlock = BLOCK_ENTITIES.register("material_block", MaterialBlockEntity::new, fakeStorageBlock);
+  public static final RegistryEntry<? super BlockEntityType<MaterialBlockEntity>, BlockEntityType<MaterialBlockEntity>> materialBlock = BLOCK_ENTITIES.register("material_block", MaterialBlockEntity::new, fakeStorageBlock);
 
   // loot
-  public static final DeferredHolder<? super LootPoolEntryType, LootPoolEntryType> toolPartLootEntry = LOOT_ENTRIES.register("tool_part", () -> new LootPoolEntryType(ToolPartLootEntry.CODEC));
+  public static final RegistryEntry<? super LootPoolEntryType, LootPoolEntryType> toolPartLootEntry = LOOT_ENTRIES.register("tool_part", () -> new LootPoolEntryType(ToolPartLootEntry.CODEC));
 
   /** Adds all relevant items to the creative tab */
   private static void addTabItems(ItemDisplayParameters itemDisplayParameters, CreativeModeTab.Output tab) {

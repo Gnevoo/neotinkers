@@ -1,22 +1,17 @@
 package slimeknights.tconstruct.world.data;
 
+import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.data.recipes.ShapelessRecipeBuilder;
-import net.minecraft.advancements.Criterion;
-import net.minecraft.advancements.critereon.InventoryChangeTrigger;
-import net.minecraft.advancements.critereon.ItemPredicate;
 import net.minecraft.data.recipes.SimpleCookingRecipeBuilder;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.TagKey;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Blocks;
-import net.neoforged.neoforge.common.Tags;
 import slimeknights.mantle.recipe.data.ICommonRecipeHelper;
 import slimeknights.tconstruct.common.data.BaseRecipeProvider;
 import slimeknights.tconstruct.common.json.ConfigEnabledCondition;
@@ -36,7 +31,7 @@ public class WorldRecipeProvider extends BaseRecipeProvider implements ICommonRe
   }
 
   @Override
-  protected void buildRecipes(RecipeOutput consumer) {
+  public void buildRecipes(RecipeOutput consumer) {
     // Add recipe for all slimeball <-> congealed and slimeblock <-> slimeball
     // only earth slime recipe we need here slime
     ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, TinkerWorld.congealedSlime.get(SlimeType.EARTH))
@@ -87,17 +82,17 @@ public class WorldRecipeProvider extends BaseRecipeProvider implements ICommonRe
     ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, Blocks.STICKY_PISTON)
                        .pattern("#")
                        .pattern("P")
-                       .define('#', Tags.Items.SLIMEBALLS)
+                       .define('#', ConventionalItemTags.SLIME_BALLS)
                        .define('P', Blocks.PISTON)
-                       .unlockedBy("has_slime_ball", has(Tags.Items.SLIMEBALLS))
+                       .unlockedBy("has_slime_ball", has(ConventionalItemTags.SLIME_BALLS))
                        .save(slimeConsumer, location("common/slime/sticky_piston"));
     ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, Items.LEAD, 2)
                        .define('~', Items.STRING)
-                       .define('O', Tags.Items.SLIMEBALLS)
+                       .define('O', ConventionalItemTags.SLIME_BALLS)
                        .pattern("~~ ")
                        .pattern("~O ")
                        .pattern("  ~")
-                       .unlockedBy("has_slime_ball", has(Tags.Items.SLIMEBALLS))
+                       .unlockedBy("has_slime_ball", has(ConventionalItemTags.SLIME_BALLS))
                        .save(slimeConsumer, location("common/slime/lead"));
 
     // wood

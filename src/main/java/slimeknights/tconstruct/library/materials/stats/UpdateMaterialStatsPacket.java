@@ -6,11 +6,10 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
+import net.minecraft.world.entity.player.Player;
 import org.apache.logging.log4j.Logger;
 import slimeknights.mantle.data.loadable.Loadable;
 import slimeknights.mantle.network.packet.ISimplePacket;
-import slimeknights.mantle.network.packet.IThreadsafePacket;
 import slimeknights.mantle.util.typed.TypedMapBuilder;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.materials.MaterialRegistry;
@@ -25,7 +24,7 @@ import java.util.Map;
 
 @Getter
 @AllArgsConstructor
-public class UpdateMaterialStatsPacket implements IThreadsafePacket {
+public class UpdateMaterialStatsPacket implements ISimplePacket {
   public static final Type<UpdateMaterialStatsPacket> TYPE = new Type<>(TConstruct.getResource("update_material_stats"));
   public static final StreamCodec<RegistryFriendlyByteBuf,UpdateMaterialStatsPacket> STREAM_CODEC = ISimplePacket.codec(UpdateMaterialStatsPacket::new);
 
@@ -95,7 +94,7 @@ public class UpdateMaterialStatsPacket implements IThreadsafePacket {
   }
 
   @Override
-  public void handleThreadsafe(IPayloadContext context) {
+  public void handle(Player player) {
     MaterialRegistry.updateMaterialStatsFromServer(this);
   }
 }

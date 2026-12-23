@@ -81,7 +81,7 @@ public interface EnchantmentModifierHook {
    */
   static int getEnchantmentLevel(ItemStack stack, Holder<Enchantment> enchantment) {
     // read the base level straight from the component, using the stack getter would recurse back into this hook
-    int level = stack.getTagEnchantments().getLevel(enchantment);
+    int level = stack.getEnchantments().getLevel(enchantment);
     IToolStackView tool = ToolStack.from(stack);
     for (ModifierEntry entry : tool.getModifierList()) {
       level = entry.getHook(ModifierHooks.ENCHANTMENTS).updateEnchantmentLevel(tool, entry, enchantment, level);
@@ -98,7 +98,7 @@ public interface EnchantmentModifierHook {
   static Map<Holder<Enchantment>,Integer> getAllEnchantments(ItemStack stack) {
     // read the base enchantments straight from the component, using the stack getter would recurse back into this hook
     Map<Holder<Enchantment>,Integer> enchantments = new HashMap<>();
-    for (Object2IntMap.Entry<Holder<Enchantment>> entry : stack.getTagEnchantments().entrySet()) {
+    for (Object2IntMap.Entry<Holder<Enchantment>> entry : stack.getEnchantments().entrySet()) {
       enchantments.put(entry.getKey(), entry.getIntValue());
     }
     IToolStackView tool = ToolStack.from(stack);
@@ -120,7 +120,7 @@ public interface EnchantmentModifierHook {
    * @return  All contained enchantments
    */
   static ItemEnchantments getEnchantmentComponent(ItemStack stack) {
-    return toComponent(stack.getTagEnchantments(), getAllEnchantments(stack));
+    return toComponent(stack.getEnchantments(), getAllEnchantments(stack));
   }
 
   /**

@@ -19,11 +19,11 @@ import net.minecraft.util.GsonHelper;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec2;
-import net.neoforged.neoforge.client.model.CompositeModel;
-import net.neoforged.neoforge.client.model.geometry.IGeometryBakingContext;
-import net.neoforged.neoforge.client.model.geometry.IGeometryLoader;
-import net.neoforged.neoforge.client.model.geometry.IUnbakedGeometry;
 import org.joml.Vector3f;
+import slimeknights.mantle.client.model.baked.LayeredModel;
+import slimeknights.mantle.client.model.geometry.GeometryContext;
+import slimeknights.mantle.client.model.geometry.GeometryLoader;
+import slimeknights.mantle.client.model.geometry.UnbakedGeometry;
 import slimeknights.mantle.client.model.util.MantleItemLayerModel;
 import slimeknights.mantle.util.ItemLayerPixels;
 import slimeknights.tconstruct.common.config.Config;
@@ -46,9 +46,9 @@ import java.util.function.Function;
  * Model for an item with material texture variants, such as tool parts. Used only for single material items, {@link ToolModel} is used for multi-material items.
  */
 @AllArgsConstructor
-public class MaterialModel implements IUnbakedGeometry<MaterialModel> {
+public class MaterialModel implements UnbakedGeometry {
   /** Shared loader instance */
-  public static final IGeometryLoader<MaterialModel> LOADER = MaterialModel::deserialize;
+  public static final GeometryLoader<MaterialModel> LOADER = MaterialModel::deserialize;
 
   /** If null, uses dynamic material */
   @Nullable
@@ -64,7 +64,7 @@ public class MaterialModel implements IUnbakedGeometry<MaterialModel> {
    * @param textureName  Texture name to add
    * @param material     List of materials
    */
-  public static void validateMaterialTextures(IGeometryBakingContext owner, Function<Material, TextureAtlasSprite> spriteGetter, String textureName, @Nullable MaterialVariantId material) {
+  public static void validateMaterialTextures(GeometryContext owner, Function<Material, TextureAtlasSprite> spriteGetter, String textureName, @Nullable MaterialVariantId material) {
     Material texture = owner.getMaterial(textureName);
 
     // if the texture is missing, stop here with a warning for the root
@@ -112,7 +112,7 @@ public class MaterialModel implements IUnbakedGeometry<MaterialModel> {
   }
 
   /**
-   * Same as {@link #bake(IGeometryBakingContext, ModelBaker, Function, ModelState, ItemOverrides)} , but uses fewer arguments and does not require an instance
+   * Same as {@link #bake(GeometryContext, ModelBaker, Function, ModelState, ItemOverrides)} , but uses fewer arguments and does not require an instance
    * @param owner          Model configuration
    * @param spriteGetter   Sprite getter function
    * @param transform      Transform to apply to the quad fetching. Should not include rotation or it will look wrong in UIs
@@ -121,16 +121,16 @@ public class MaterialModel implements IUnbakedGeometry<MaterialModel> {
    * @param overrides      Override instance to use, will either be empty or {@link MaterialOverrideHandler}
    * @return  Baked model
    */
-  private static BakedModel bakeInternal(IGeometryBakingContext owner, Function<Material, TextureAtlasSprite> spriteGetter, Transformation transform, MaterialVariantId material, int index, ItemOverrides overrides) {
+  private static BakedModel bakeInternal(GeometryContext owner, Function<Material, TextureAtlasSprite> spriteGetter, Transformation transform, MaterialVariantId material, int index, ItemOverrides overrides) {
     TintedSprite materialSprite = getMaterialSprite(spriteGetter, owner.getMaterial("texture"), material);
-    CompositeModel.Baked.Builder builder = CompositeModel.Baked.builder(owner.useAmbientOcclusion(), false, false, materialSprite.sprite(), overrides, owner.getTransforms());
+    LayeredModel.Builder builder = LayeredModel.builder(owner, false, materialSprite.sprite(), overrides);
     // TODO: let material choose its render type
-    builder.addQuads(MantleItemLayerModel.getDefaultRenderType(owner), MantleItemLayerModel.getQuadsForSprite(materialSprite.color(), index, materialSprite.sprite(), transform, materialSprite.emissivity()));
+    builder.addQuads(owner.getRenderType(), MantleItemLayerModel.getQuadsForSprite(materialSprite.color(), index, materialSprite.sprite(), transform, materialSprite.emissivity()));
     return builder.build();
   }
 
   @Override
-  public BakedModel bake(IGeometryBakingContext owner, ModelBaker baker, Function<Material, TextureAtlasSprite> spriteGetter, ModelState modelTransform, ItemOverrides vanillaOverrides) {
+  public BakedModel bake(GeometryContext owner, ModelBaker baker, Function<Material, TextureAtlasSprite> spriteGetter, ModelState modelTransform, ItemOverrides vanillaOverrides) {
     if (Config.CLIENT.logMissingMaterialTextures.get()) {
       validateMaterialTextures(owner, spriteGetter, "texture", material);
     }
@@ -163,10 +163,10 @@ public class MaterialModel implements IUnbakedGeometry<MaterialModel> {
     private final Map<MaterialVariantId, BakedModel> cache = new ConcurrentHashMap<>();
 
     // parameters needed for rebaking
-    private final IGeometryBakingContext owner;
+    private final GeometryContext owner;
     private final int index;
     private final Transformation itemTransform;
-    private MaterialOverrideHandler(IGeometryBakingContext owner, int index, Transformation itemTransform) {
+    private MaterialOverrideHandler(GeometryContext owner, int index, Transformation itemTransform) {
       this.owner = owner;
       this.index = index;
       this.itemTransform = itemTransform;

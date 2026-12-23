@@ -21,7 +21,6 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.event.EventHooks;
 import slimeknights.tconstruct.library.tools.helper.ToolAttackUtil;
 
 import javax.annotation.Nullable;
@@ -135,7 +134,7 @@ public class CustomExplosion extends Explosion {
     }
 
     float diameter = this.radius * 2;
-    // small behavior change: we filter the list of entities on fetch, meaning the forge event gets the filtered list
+    // small behavior change: we filter the list of entities on fetch, instead of while iterating
     List<Entity> list = this.level.getEntities(
       this.source,
       new AABB(Math.floor(this.x - diameter - 1),
@@ -145,7 +144,6 @@ public class CustomExplosion extends Explosion {
                Math.floor(this.y + diameter + 1),
                Math.floor(this.z + diameter + 1)),
       entityPredicate);
-    EventHooks.onExplosionDetonate(this.level, this, list, diameter);
 
     // start pushing entities
     // this logic is for the most part identical to vanilla, except taking better advantage of vec3
@@ -199,20 +197,16 @@ public class CustomExplosion extends Explosion {
   public void handleServer() {
     // based on ServerLevel#explode
     if (!level.isClientSide) {
-      if (!EventHooks.onExplosionStart(level, this)) {
-        explode();
-        finalizeExplosion(false);
-        syncToClient();
-      }
+      explode();
+      finalizeExplosion(false);
+      syncToClient();
     }
   }
 
   /** Runs the logic on both sides */
   public void doDualSide(Level level, boolean spawnParticles) {
-    if (!EventHooks.onExplosionStart(level, this)) {
-      explode();
-      finalizeExplosion(spawnParticles);
-    }
+    explode();
+    finalizeExplosion(spawnParticles);
   }
 
   /** Syncs this explosion to the client */

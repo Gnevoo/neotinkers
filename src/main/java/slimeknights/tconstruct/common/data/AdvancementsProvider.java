@@ -1,7 +1,11 @@
 package slimeknights.tconstruct.common.data;
 
 import com.google.common.collect.Sets;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import com.mojang.serialization.JsonOps;
+import net.fabricmc.fabric.api.resource.conditions.v1.ResourceCondition;
+import net.fabricmc.fabric.api.resource.conditions.v1.ResourceConditions;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementRequirements;
@@ -44,14 +48,10 @@ import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.Fluid;
-import net.neoforged.neoforge.common.ItemAbilities;
-import net.neoforged.neoforge.common.conditions.ICondition;
-import net.neoforged.neoforge.common.conditions.WithConditions;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
-import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 import slimeknights.mantle.data.GenericDataProvider;
 import slimeknights.mantle.data.predicate.IJsonPredicate;
+import slimeknights.mantle.fluid.FluidStack;
+import slimeknights.mantle.item.action.ToolActions;
 import slimeknights.mantle.registration.object.ItemObject;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.common.TinkerTags;
@@ -60,6 +60,8 @@ import slimeknights.tconstruct.common.json.ConfigEnabledCondition;
 import slimeknights.tconstruct.common.registration.CastItemObject;
 import slimeknights.tconstruct.fluids.TinkerFluids;
 import slimeknights.tconstruct.gadgets.TinkerGadgets;
+import slimeknights.tconstruct.library.fluid.FluidAction;
+import slimeknights.tconstruct.library.fluid.FluidTank;
 import slimeknights.tconstruct.library.json.predicate.tool.HasMaterialPredicate;
 import slimeknights.tconstruct.library.json.predicate.tool.HasModifierPredicate;
 import slimeknights.tconstruct.library.json.predicate.tool.StatInRangePredicate;
@@ -123,7 +125,7 @@ public class AdvancementsProvider extends GenericDataProvider {
   private Set<ResourceLocation> ids;
 
   /** Pairs a conditional advancement with its conditions */
-  private record Conditional(ResourceLocation id, AdvancementHolder advancement, ICondition condition) {}
+  private record Conditional(ResourceLocation id, AdvancementHolder advancement, ResourceCondition condition) {}
 
   public AdvancementsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
     // 1.21: ServerAdvancementManager reads the singular "advancement" datapack folder; "advancements" is silently ignored
@@ -497,19 +499,19 @@ public class AdvancementsProvider extends GenericDataProvider {
     // pickaxes that mine stone tier grant upgrade tool advancement
     grantAdvancement(resource("internal/stone_pickaxe"), AdvancementIds.STONE_PICK, builder -> builder.addCriterion("stone_pick", hasToolStack(
       ToolStackPredicate.tag(TinkerTags.Items.HARVEST),
-      new ToolActionPredicate(ItemAbilities.PICKAXE_DIG),
+      new ToolActionPredicate(ToolActions.PICKAXE_DIG),
       new StatInSetPredicate<>(ToolStats.HARVEST_TIER, Tiers.STONE)
     )));
     // pickaxes that mine iron tier grant iron tools advancement
     grantAdvancement(resource("internal/iron_pickaxe"), AdvancementIds.IRON_PICK, builder -> builder.addCriterion("iron_pick", hasToolStack(
       ToolStackPredicate.tag(TinkerTags.Items.HARVEST),
-      new ToolActionPredicate(ItemAbilities.PICKAXE_DIG),
+      new ToolActionPredicate(ToolActions.PICKAXE_DIG),
       new StatInSetPredicate<>(ToolStats.HARVEST_TIER, Tiers.IRON)
     )));
     // anything with tilling and netherite grants netherite hoe
     grantAdvancement(resource("internal/netherite_hoe"), AdvancementIds.NETHERITE_HOE, builder -> builder.addCriterion("iron_pick", hasToolStack(
       ToolStackPredicate.tag(TinkerTags.Items.INTERACTABLE_RIGHT),
-      new ToolActionPredicate(ItemAbilities.HOE_TILL),
+      new ToolActionPredicate(ToolActions.HOE_TILL),
       new VolatileDataPredicate(AdvancementIds.NETHERITE)
     )));
     // boots with the snow boots flag can walk on powder snow
@@ -535,6 +537,13 @@ public class AdvancementsProvider extends GenericDataProvider {
         predicate.apply(TinkerTags.Items.BOOTS)
       ));
     });
+  }
+
+  /** Serializes an advancement with its condition */
+  private static JsonObject withCondition(RegistryOps<JsonElement> ops, Conditional conditional) {
+    JsonObject json = Advancement.CODEC.encodeStart(ops, conditional.advancement.value()).getOrThrow(IllegalStateException::new).getAsJsonObject();
+    json.add(ResourceConditions.CONDITIONS_KEY, ResourceCondition.LIST_CODEC.encodeStart(ops, List.of(conditional.condition)).getOrThrow(IllegalStateException::new));
+    return json;
   }
 
   /** Gets a tank filled with the given fluid */
@@ -607,12 +616,12 @@ public class AdvancementsProvider extends GenericDataProvider {
       this.advancements = new ArrayList<>();
       this.conditionals = new ArrayList<>();
       generate();
-      RegistryOps<com.google.gson.JsonElement> ops = provider.createSerializationContext(JsonOps.INSTANCE);
+      RegistryOps<JsonElement> ops = provider.createSerializationContext(JsonOps.INSTANCE);
       return allOf(Stream.concat(
         advancements.stream().map(holder -> saveJson(cache, holder.id(),
           Advancement.CODEC.encodeStart(ops, holder.value()).getOrThrow(IllegalStateException::new))),
         conditionals.stream().map(conditional -> saveJson(cache, conditional.id,
-          Advancement.CONDITIONAL_CODEC.encodeStart(ops, Optional.of(new WithConditions<>(List.of(conditional.condition), conditional.advancement.value()))).getOrThrow(IllegalStateException::new)))
+          withCondition(ops, conditional)))
       ));
     });
   }
@@ -702,7 +711,7 @@ public class AdvancementsProvider extends GenericDataProvider {
    * @param consumer   Consumer to add conditions
    */
   @SuppressWarnings("SameParameterValue")
-  protected void hiddenBuilder(ResourceLocation name, ICondition condition, Consumer<Advancement.Builder> consumer) {
+  protected void hiddenBuilder(ResourceLocation name, ResourceCondition condition, Consumer<Advancement.Builder> consumer) {
     Advancement.Builder builder = Advancement.Builder.recipeAdvancement();
     consumer.accept(builder);
     if (!ids.add(name)) {

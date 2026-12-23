@@ -1,12 +1,12 @@
 package slimeknights.tconstruct.gadgets.block;
 
+import slimeknights.tconstruct.library.utils.PathTypeBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.core.Direction.AxisDirection;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -30,7 +30,7 @@ import javax.annotation.Nullable;
 import java.util.EnumMap;
 import java.util.Map;
 
-public class PunjiBlock extends Block {
+public class PunjiBlock extends Block implements PathTypeBlock {
 
   public static final DirectionProperty FACING = BlockStateProperties.FACING;
 
@@ -53,7 +53,7 @@ public class PunjiBlock extends Block {
 
   @Nullable
   @Override
-  public PathType getBlockPathType(BlockState state, BlockGetter level, BlockPos pos, @Nullable Mob mob) {
+  public PathType getPathType(BlockState state) {
     return PathType.DAMAGE_OTHER;
   }
 

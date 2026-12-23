@@ -1,17 +1,13 @@
 package slimeknights.tconstruct.common.data.model;
 
+import com.google.gson.JsonElement;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.data.PackOutput;
+import net.minecraft.data.models.model.ModelTemplates;
+import net.minecraft.data.models.model.TextureMapping;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ArmorItem;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.level.ItemLike;
-import net.neoforged.neoforge.client.model.generators.ItemModelBuilder;
-import net.neoforged.neoforge.client.model.generators.ItemModelProvider;
-import net.neoforged.neoforge.client.model.generators.ModelFile.UncheckedModelFile;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import slimeknights.mantle.registration.object.ItemObject;
-import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.common.registration.CastItemObject;
 import slimeknights.tconstruct.gadgets.TinkerGadgets;
 import slimeknights.tconstruct.library.tools.part.MaterialItem;
@@ -20,38 +16,41 @@ import slimeknights.tconstruct.tools.TinkerToolParts;
 import slimeknights.tconstruct.world.TinkerWorld;
 
 import java.util.Locale;
+import java.util.function.BiConsumer;
+import java.util.function.Supplier;
 
 import static slimeknights.tconstruct.TConstruct.getResource;
 
-@SuppressWarnings("UnusedReturnValue")
-public class TinkerItemModelProvider extends ItemModelProvider {
-  private final UncheckedModelFile GENERATED = new UncheckedModelFile("item/generated");
-  public TinkerItemModelProvider(PackOutput output, ExistingFileHelper existingFileHelper) {
-    super(output, TConstruct.MOD_ID, existingFileHelper);
+/** Generates the Tinkers item models outside of tools. */
+public class TinkerItemModelProvider {
+  /** Consumes generated item models, given the model ID and a JSON supplier */
+  private final BiConsumer<ResourceLocation,Supplier<JsonElement>> modelOutput;
+
+  public TinkerItemModelProvider(BiConsumer<ResourceLocation,Supplier<JsonElement>> modelOutput) {
+    this.modelOutput = modelOutput;
   }
 
-  @Override
-  protected void registerModels() {
+  public void registerModels() {
     // tool parts //
     // rock
-    part(TinkerToolParts.pickHead, "pickaxe/head").offset(-2, 1);
-    part(TinkerToolParts.hammerHead, "sledge_hammer/head").offset(-3, 3);
+    part(TinkerToolParts.pickHead, "pickaxe/head", -2, 1);
+    part(TinkerToolParts.hammerHead, "sledge_hammer/head", -3, 3);
     // axe
-    part(TinkerToolParts.smallAxeHead, "hand_axe/head").offset(-2, 3);
-    part(TinkerToolParts.broadAxeHead, "broad_axe/blade").offset(0, 3);
+    part(TinkerToolParts.smallAxeHead, "hand_axe/head", -2, 3);
+    part(TinkerToolParts.broadAxeHead, "broad_axe/blade", 0, 3);
     // blades
     part(TinkerToolParts.smallBlade);
-    part(TinkerToolParts.broadBlade, "cleaver/head").offset(-1, 1);
+    part(TinkerToolParts.broadBlade, "cleaver/head", -1, 1);
     // plates
-    part(TinkerToolParts.adzeHead, "pickadze/adze").offset(-5, 1);
+    part(TinkerToolParts.adzeHead, "pickadze/adze", -5, 1);
     part(TinkerToolParts.largePlate);
     // bows
-    part(TinkerToolParts.bowLimb, "longbow/limb_bottom").offset(5, -2);
-    part(TinkerToolParts.bowGrip, "crossbow/body").offset(-2, -2);
+    part(TinkerToolParts.bowLimb, "longbow/limb_bottom", 5, -2);
+    part(TinkerToolParts.bowGrip, "crossbow/body", -2, -2);
     part(TinkerToolParts.bowstring);
-    part(TinkerToolParts.arrowHead, "ammo/arrow_head").offset(-4, 3);
-    part(TinkerToolParts.arrowShaft, "ammo/arrow_shaft").offset(1, -1);;
-    part(TinkerToolParts.fletching, "ammo/arrow_feather").offset(4, -5);;
+    part(TinkerToolParts.arrowHead, "ammo/arrow_head", -4, 3);
+    part(TinkerToolParts.arrowShaft, "ammo/arrow_shaft", 1, -1);
+    part(TinkerToolParts.fletching, "ammo/arrow_feather", 4, -5);
     // other
     part(TinkerToolParts.toolBinding);
     part(TinkerToolParts.toolHandle);
@@ -61,19 +60,21 @@ public class TinkerItemModelProvider extends ItemModelProvider {
     part(TinkerToolParts.fakeIngot, "parts/ingot");
     // armor
     TinkerToolParts.plating.forEach((slot, item) -> {
-      MaterialModelBuilder<ItemModelBuilder> b = this.part(item, "armor/plate/" + slot.getName() + "/plating");
+      String texture = "armor/plate/" + slot.getName() + "/plating";
       if (slot == ArmorItem.Type.HELMET) {
-        b.offset(0, 2);
+        part(item, texture, 0, 2);
       } else if (slot == ArmorItem.Type.LEGGINGS) {
-        b.offset(0, 1);
+        part(item, texture, 0, 1);
+      } else {
+        part(item, texture);
       }
     });
     part(TinkerToolParts.maille);
     part(TinkerToolParts.shieldCore, "armor/plate/shield/core");
     // slimesuit
     part(TinkerToolParts.ribcage, "armor/slime/chestplate/ribcage");
-    part(TinkerToolParts.shell, "armor/slime/leggings/shell").offset(0, -1);
-    part(TinkerToolParts.laces, "armor/slime/boots/laces").offset(0, -1);
+    part(TinkerToolParts.shell, "armor/slime/leggings/shell", 0, -1);
+    part(TinkerToolParts.laces, "armor/slime/boots/laces", 0, -1);
 
     // gauges
     generated(TinkerSmeltery.copperGauge, "block/smeltery/io/gauge");
@@ -131,60 +132,90 @@ public class TinkerItemModelProvider extends ItemModelProvider {
     generated(TinkerWorld.cobaltCluster, "block/geode/cobalt_cluster");
     generated(TinkerWorld.knightmetalCluster, "block/geode/knightmetal_cluster");
     // heads
-    TinkerWorld.headItems.forEach(head -> withExistingParent(id(head).getPath(), "item/template_skull"));
+    TinkerWorld.headItems.forEach(this::skullItem);
     // armor stands
     TinkerGadgets.armorStand.forEach((type, item) -> basicItem(item, "gadgets/" + type.name().toLowerCase(Locale.ROOT) + "_armor_stand"));
   }
 
-  @SuppressWarnings("deprecation") // no its not
-  private ResourceLocation id(ItemLike item) {
+
+  /* Helpers */
+
+  /** Gets the resource location key for an item */
+  private static ResourceLocation id(ItemLike item) {
     return BuiltInRegistries.ITEM.getKey(item.asItem());
   }
 
   /** Generated item with a texture */
-  private ItemModelBuilder generated(ResourceLocation item, ResourceLocation texture) {
-    return getBuilder(item.toString()).parent(GENERATED).texture("layer0", texture);
+  private void generated(ResourceLocation item, ResourceLocation texture) {
+    ModelTemplates.FLAT_ITEM.create(item, TextureMapping.layer0(texture), this.modelOutput);
+  }
+
+  /** Generated item with a texture in the item folder of the item's namespace */
+  private void generated(ResourceLocation item, String texture) {
+    generated(item, ResourceLocation.fromNamespaceAndPath(item.getNamespace(), texture));
   }
 
   /** Generated item with a texture */
-  @SuppressWarnings("removal")
-  private ItemModelBuilder generated(ResourceLocation item, String texture) {
-    return generated(item, ResourceLocation.fromNamespaceAndPath(item.getNamespace(), texture));
+  private void generated(ItemLike item, String texture) {
+    generated(id(item), texture);
   }
 
-  /** Generated item with a texture */
-  private ItemModelBuilder generated(ItemLike item, String texture) {
-    return generated(id(item), texture);
+  /** Generated item with a texture in the item folder */
+  private void basicItem(ResourceLocation item, String texture) {
+    generated(item, "item/" + texture);
   }
 
-  /** Generated item with a texture */
-  private ItemModelBuilder basicItem(ResourceLocation item, String texture) {
-    return generated(item, "item/" + texture);
+  /** Generated item with a texture in the item folder */
+  private void basicItem(ItemLike item, String texture) {
+    basicItem(id(item), texture);
   }
 
-  /** Generated item with a texture */
-  private ItemModelBuilder basicItem(ItemLike item, String texture) {
-    return basicItem(id(item), texture);
+  /** Item model with the vanilla skull template */
+  private void skullItem(ItemLike head) {
+    this.modelOutput.accept(id(head), () -> new ModelJson()
+      .parent(ResourceLocation.withDefaultNamespace("item/template_skull"))
+      .build());
   }
 
 
   /* Parts */
 
   /** Creates a part model with the given texture */
-  private MaterialModelBuilder<ItemModelBuilder> part(ResourceLocation part, String texture) {
-    return withExistingParent(part.getPath(), "neoforge:item/default")
+  private void part(ResourceLocation part, String texture) {
+    this.modelOutput.accept(getResource("item/" + part.getPath()), () -> new ModelJson()
+      .parent(getResource("item/base/generated"))
       .texture("texture", getResource("item/tool/" + texture))
-      .customLoader(MaterialModelBuilder::new);
+      .loader(new MaterialModelBuilder())
+      .build());
   }
 
-  /** Creates a part model in the parts folder */
-  private MaterialModelBuilder<ItemModelBuilder> part(Item item, String texture) {
-    return part(id(item), texture);
+  /** Creates a part model with the given texture and offset */
+  private void part(ResourceLocation part, String texture, int offsetX, int offsetY) {
+    this.modelOutput.accept(getResource("item/" + part.getPath()), () -> new ModelJson()
+      .parent(getResource("item/base/generated"))
+      .texture("texture", getResource("item/tool/" + texture))
+      .loader(new MaterialModelBuilder().offset(offsetX, offsetY))
+      .build());
   }
 
   /** Creates a part model with the given texture */
-  private MaterialModelBuilder<ItemModelBuilder> part(ItemObject<? extends MaterialItem> part, String texture) {
-    return part(part.getId(), texture);
+  private void part(ItemLike part, String texture) {
+    part(id(part), texture);
+  }
+
+  /** Creates a part model with the given texture and offset */
+  private void part(ItemLike part, String texture, int offsetX, int offsetY) {
+    part(id(part), texture, offsetX, offsetY);
+  }
+
+  /** Creates a part model with the given texture */
+  private void part(ItemObject<? extends MaterialItem> part, String texture) {
+    part(part.getId(), texture);
+  }
+
+  /** Creates a part model with the given texture and offset */
+  private void part(ItemObject<? extends MaterialItem> part, String texture, int offsetX, int offsetY) {
+    part(part.getId(), texture, offsetX, offsetY);
   }
 
   /** Creates a part model in the parts folder */

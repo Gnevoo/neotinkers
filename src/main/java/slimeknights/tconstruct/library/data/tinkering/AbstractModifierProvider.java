@@ -3,10 +3,10 @@ package slimeknights.tconstruct.library.data.tinkering;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.mojang.serialization.JsonOps;
+import net.fabricmc.fabric.api.resource.conditions.v1.ResourceCondition;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.PackOutput.Target;
-import net.neoforged.neoforge.common.conditions.ICondition;
 import slimeknights.mantle.data.GenericDataProvider;
 import slimeknights.tconstruct.library.json.JsonRedirect;
 import slimeknights.tconstruct.library.modifiers.ModifierId;
@@ -34,7 +34,7 @@ public abstract class AbstractModifierProvider extends GenericDataProvider {
   protected abstract void addModifiers();
 
   /** Adds the given builder, handling duplicate modifiers */
-  private void addBuilder(ModifierId id, @Nullable ComposableModifier.Builder builder, @Nullable ICondition condition, JsonRedirect... redirects) {
+  private void addBuilder(ModifierId id, @Nullable ComposableModifier.Builder builder, @Nullable ResourceCondition condition, JsonRedirect... redirects) {
     Composable previous = composableModifiers.putIfAbsent(id, new Composable(builder, condition, redirects));
     if (previous != null) {
       throw new IllegalArgumentException("Duplicate modifier " + id);
@@ -44,7 +44,7 @@ public abstract class AbstractModifierProvider extends GenericDataProvider {
   /* Composable helpers */
 
   /** Sets up a builder for a composable modifier */
-  protected ComposableModifier.Builder buildModifier(ModifierId id, @Nullable ICondition condition, JsonRedirect... redirects) {
+  protected ComposableModifier.Builder buildModifier(ModifierId id, @Nullable ResourceCondition condition, JsonRedirect... redirects) {
     ComposableModifier.Builder builder = ComposableModifier.builder();
     addBuilder(id, builder, condition, redirects);
     return builder;
@@ -56,7 +56,7 @@ public abstract class AbstractModifierProvider extends GenericDataProvider {
   }
 
   /** Sets up a builder for a composable modifier */
-  protected ComposableModifier.Builder buildModifier(DynamicModifier modifier, @Nullable ICondition condition, JsonRedirect... redirects) {
+  protected ComposableModifier.Builder buildModifier(DynamicModifier modifier, @Nullable ResourceCondition condition, JsonRedirect... redirects) {
     return buildModifier(modifier.getId(), condition, redirects);
   }
 
@@ -69,7 +69,7 @@ public abstract class AbstractModifierProvider extends GenericDataProvider {
   /* Redirect helpers */
 
   /** Adds a redirect with no modifier modules */
-  protected void addRedirect(ModifierId id, @Nullable ICondition condition, JsonRedirect... redirects) {
+  protected void addRedirect(ModifierId id, @Nullable ResourceCondition condition, JsonRedirect... redirects) {
     addBuilder(id, null, condition, redirects);
   }
 
@@ -79,7 +79,7 @@ public abstract class AbstractModifierProvider extends GenericDataProvider {
   }
 
   /** Makes a conditional redirect to the given ID */
-  protected JsonRedirect conditionalRedirect(ModifierId id, @Nullable ICondition condition) {
+  protected JsonRedirect conditionalRedirect(ModifierId id, @Nullable ResourceCondition condition) {
     return new JsonRedirect(id, condition);
   }
 
@@ -101,7 +101,7 @@ public abstract class AbstractModifierProvider extends GenericDataProvider {
   }
 
   /** Result for composable too */
-  private record Composable(@Nullable ComposableModifier.Builder builder, @Nullable ICondition condition, JsonRedirect[] redirects) {
+  private record Composable(@Nullable ComposableModifier.Builder builder, @Nullable ResourceCondition condition, JsonRedirect[] redirects) {
     /** Writes this result to JSON */
     public JsonObject serialize() {
       JsonObject json;
@@ -118,7 +118,7 @@ public abstract class AbstractModifierProvider extends GenericDataProvider {
         json.add("redirects", array);
       }
       if (condition != null) {
-        json.add("condition", ICondition.CODEC.encodeStart(JsonOps.INSTANCE, condition).getOrThrow());
+        json.add("condition", ResourceCondition.CODEC.encodeStart(JsonOps.INSTANCE, condition).getOrThrow());
       }
       return json;
     }

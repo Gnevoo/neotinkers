@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tools.entity;
 
+import slimeknights.tconstruct.library.tools.item.IModifiable;
 import lombok.Setter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -34,7 +35,6 @@ import slimeknights.tconstruct.library.modifiers.ModifierHooks;
 import slimeknights.tconstruct.library.modifiers.hook.interaction.EntityInteractionModifierHook;
 import slimeknights.tconstruct.library.modifiers.hook.mining.BreakSpeedContext;
 import slimeknights.tconstruct.library.modifiers.hook.ranged.ScheduledProjectileTaskModifierHook;
-import slimeknights.tconstruct.library.tools.IndestructibleItemEntity;
 import slimeknights.tconstruct.library.tools.context.ToolAttackContext;
 import slimeknights.tconstruct.library.tools.definition.module.ToolHooks;
 import slimeknights.tconstruct.library.tools.definition.module.display.ToolNameHook;
@@ -106,7 +106,7 @@ public class ThrownTool extends ThrownTrident implements ToolProjectile {
     this.entityData.set(STACK, getPickupItemStackOrigin());
     this.entityData.set(ID_LOYALTY, (byte) ModifierUtil.getVolatileInt(getPickupItemStackOrigin(), LOYALTY));
     this.entityData.set(ID_FOIL, ModifierUtil.checkVolatileFlag(getPickupItemStackOrigin(), ModifiableItem.SHINY));
-    this.noDespawn = ModifierUtil.checkVolatileFlag(getPickupItemStackOrigin(), IndestructibleItemEntity.INDESTRUCTIBLE_ENTITY);
+    this.noDespawn = ModifierUtil.checkVolatileFlag(getPickupItemStackOrigin(), IModifiable.INDESTRUCTIBLE_ENTITY);
     if (!level().isClientSide) {
       this.magnet = ModifierUtil.getVolatileInt(getPickupItemStackOrigin(), MAGNET);
     }
@@ -304,7 +304,7 @@ public class ThrownTool extends ThrownTrident implements ToolProjectile {
               ModifierNBT modifiers = tool.getModifiers();
               Direction sideHit = result.getDirection();
               if (!modifiers.isEmpty()) {
-                BreakSpeedContext context = new BreakSpeedContext.Direct(owner, state, pos, sideHit, true, miningSpeed, multiplier);
+                BreakSpeedContext context = new BreakSpeedContext(owner, state, pos, sideHit, true, miningSpeed, multiplier);
                 for (ModifierEntry entry : tool.getModifiers()) {
                   miningSpeed = entry.getHook(ModifierHooks.BREAK_SPEED).modifyBreakSpeed(tool, entry, context, miningSpeed);
                 }

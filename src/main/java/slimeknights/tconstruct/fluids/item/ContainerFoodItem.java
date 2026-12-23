@@ -1,11 +1,11 @@
 package slimeknights.tconstruct.fluids.item;
 
+import slimeknights.mantle.fluid.FluidStack;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.neoforged.neoforge.fluids.FluidStack;
 
 import java.util.List;
 import java.util.function.Supplier;

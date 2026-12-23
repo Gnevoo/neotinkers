@@ -20,7 +20,6 @@ import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.FastColor;
 import net.minecraft.util.FastColor.ABGR32;
 import net.minecraft.util.GsonHelper;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import slimeknights.mantle.data.loadable.common.ColorLoadable;
 import slimeknights.mantle.util.JsonHelper;
 import slimeknights.tconstruct.TConstruct;
@@ -462,22 +461,32 @@ public class GreyToSpriteTransformer implements IRecolorSpriteTransformer {
       init = true;
       ISpriteTransformer.SERIALIZER.registerDeserializer(NAME, DESERIALIZER);
       ISpriteTransformer.SERIALIZER.registerDeserializer(AnimatedGreyToSpriteTransformer.NAME, AnimatedGreyToSpriteTransformer.DESERIALIZER);
-      MaterialPartTextureGenerator.registerCallback(GreyToSpriteTransformer::textureCallback);
+      MaterialPartTextureGenerator.registerCallback(new MaterialPartTextureGenerator.IPartTextureCallback() {
+        @Override
+        public void start(@Nullable ResourceManager manager) {
+          reset();
+          if (manager != null) {
+            READER = new ResourceManagerSpriteReader(manager, TEXTURE_FOLDER);
+          } else {
+            READER = new DataGenSpriteReader(TEXTURE_FOLDER);
+          }
+        }
+
+        @Override
+        public void finish() {
+          reset();
+        }
+      });
     }
   }
 
-  /** Called before generating to set up the reader */
-  private static void textureCallback(@Nullable ExistingFileHelper existingFileHelper, @Nullable ResourceManager manager) {
+  /** Clears cached images and closes the reader */
+  private static void reset() {
     if (READER != null) {
-      MAPPINGS_TO_CLEAR.forEach(mapping -> mapping.image = null);
-      MAPPINGS_TO_CLEAR.clear();
       READER.closeAll();
       READER = null;
     }
-    if (existingFileHelper != null) {
-      READER = new DataGenSpriteReader(existingFileHelper, TEXTURE_FOLDER);
-    } else if (manager != null) {
-      READER = new ResourceManagerSpriteReader(manager, TEXTURE_FOLDER);
-    }
+    MAPPINGS_TO_CLEAR.forEach(mapping -> mapping.image = null);
+    MAPPINGS_TO_CLEAR.clear();
   }
 }

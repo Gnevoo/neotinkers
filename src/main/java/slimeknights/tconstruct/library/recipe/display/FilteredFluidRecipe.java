@@ -1,7 +1,7 @@
 package slimeknights.tconstruct.library.recipe.display;
 
-import net.neoforged.neoforge.fluids.FluidStack;
 
+import slimeknights.mantle.fluid.FluidStack;
 import java.util.function.Predicate;
 
 /**

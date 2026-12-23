@@ -2,12 +2,11 @@ package slimeknights.tconstruct.library.tools.capability.inventory;
 
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
 import slimeknights.tconstruct.library.tools.capability.CompoundIndexHookIterator;
-import slimeknights.tconstruct.library.tools.capability.fluid.ToolFluidCapability;
 import slimeknights.tconstruct.library.tools.capability.inventory.ToolInventoryCapability.InventoryModifierHook;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 
 /**
- * Shared logic to iterate fluid capabilities for {@link ToolFluidCapability}
+ * Shared logic to iterate inventory capabilities for {@link ToolInventoryCapability}
  */
 abstract class InventoryModifierHookIterator<I> extends CompoundIndexHookIterator<InventoryModifierHook,I> {
   /** Entry from {@link #findHook(IToolStackView, int)}, will be set during or before iteration */

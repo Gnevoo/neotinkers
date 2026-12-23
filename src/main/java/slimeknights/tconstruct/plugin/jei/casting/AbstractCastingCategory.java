@@ -1,6 +1,6 @@
 package slimeknights.tconstruct.plugin.jei.casting;
 
-import mezz.jei.api.neoforge.NeoForgeTypes;
+import slimeknights.tconstruct.plugin.jei.util.JeiFluids;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.builder.IRecipeSlotBuilder;
 import mezz.jei.api.gui.builder.ITooltipBuilder;
@@ -22,7 +22,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
-import net.neoforged.neoforge.fluids.FluidStack;
+import slimeknights.mantle.fluid.FluidStack;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.recipe.FluidValues;
 import slimeknights.tconstruct.library.recipe.casting.IDisplayableCastingRecipe;
@@ -129,9 +129,9 @@ public abstract class AbstractCastingCategory extends AbstractRecipeCategory<IDi
     List<FluidStack> inputs = recipe.getFluids(focusStack, focusOutput);
     IRecipeSlotBuilder tank = builder.addInputSlot(3, 3)
            .addRichTooltipCallback(FluidTooltipCallback.UNITS)
-           .setFluidRenderer(capacity, false, 32, 32)
+           .setFluidRenderer(FluidStack.toDroplets(capacity), false, 32, 32)
            .setOverlay(tankOverlay, 0, 0)
-           .addIngredients(NeoForgeTypes.FLUID_STACK, inputs)
+           .addIngredients(JeiFluids.TYPE, JeiFluids.of(inputs))
       .setSlotName(FLUID_SLOT);
     // pouring fluid
     int h = 11;
@@ -140,8 +140,8 @@ public abstract class AbstractCastingCategory extends AbstractRecipeCategory<IDi
     }
     IRecipeSlotBuilder faucet = builder.addSlot(RecipeIngredientRole.RENDER_ONLY, 43, 8)
       .addRichTooltipCallback(FluidTooltipCallback.UNITS)
-      .setFluidRenderer(1, false, 6, h)
-      .addIngredients(NeoForgeTypes.FLUID_STACK, inputs)
+      .setFluidRenderer(FluidStack.toDroplets(1), false, 6, h)
+      .addIngredients(JeiFluids.TYPE, JeiFluids.of(inputs))
       .setSlotName(FAUCET_SLOT);
 
     // if requested, and they are the same size, link output and fluid
@@ -168,9 +168,9 @@ public abstract class AbstractCastingCategory extends AbstractRecipeCategory<IDi
       if (fluid != null) {
         IRecipeSlotDrawable faucet = CategoryUtil.findSlot(recipeSlots, FAUCET_SLOT);
         if (faucet != null) {
-          fluidSlot = new RecipeSlotWrapper<>(fluid, NeoForgeTypes.FLUID_STACK, FluidStack.EMPTY, faucet);
+          fluidSlot = RecipeSlotWrapper.createFluid(fluid, faucet);
         } else {
-          fluidSlot = new RecipeSlotWrapper<>(fluid, NeoForgeTypes.FLUID_STACK, FluidStack.EMPTY);
+          fluidSlot = RecipeSlotWrapper.createFluid(fluid);
         }
       } else {
         fluidSlot = RecipeSlot.EMPTY_FLUID;
@@ -194,7 +194,7 @@ public abstract class AbstractCastingCategory extends AbstractRecipeCategory<IDi
   private record CoolingArrowTooltip(IDisplayableCastingRecipe recipe, IRecipeSlotDrawable fluidSlot) implements IRecipeWidgetTooltipCallback {
     @Override
     public void onTooltip(ITooltipBuilder tooltip) {
-      FluidStack fluid = fluidSlot.getDisplayedIngredient(NeoForgeTypes.FLUID_STACK).orElse(FluidStack.EMPTY);
+      FluidStack fluid = JeiFluids.getDisplayed(fluidSlot);
       tooltip.add(Component.translatable(KEY_COOLING_TIME, recipe.getCoolingTime(fluid) / 20));
     }
   }

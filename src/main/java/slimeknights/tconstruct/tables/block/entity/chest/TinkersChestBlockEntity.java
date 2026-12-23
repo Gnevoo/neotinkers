@@ -1,7 +1,6 @@
 package slimeknights.tconstruct.tables.block.entity.chest;
 
 import lombok.Getter;
-import lombok.Setter;
 import lombok.experimental.Accessors;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -15,13 +14,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.items.ItemStackHandler;
-import slimeknights.mantle.block.entity.MantleBlockEntity;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.tables.TinkerTables;
-import slimeknights.tconstruct.tables.block.entity.inventory.IChestItemHandler;
-
-import javax.annotation.Nullable;
+import slimeknights.tconstruct.tables.block.entity.inventory.AbstractChestItemHandler;
 
 /**
  * Chest holding 64 slots of 16 items each
@@ -105,28 +100,19 @@ public class TinkersChestBlockEntity extends AbstractChestBlockEntity {
   }
 
   /** Item handler for tinkers chests */
-  public static class TinkersChestItemHandler extends ItemStackHandler implements IChestItemHandler {
-    @Setter @Nullable
-    private MantleBlockEntity parent;
+  public static class TinkersChestItemHandler extends AbstractChestItemHandler {
     public TinkersChestItemHandler() {
       super(64);
     }
 
     @Override
-    public int getSlotLimit(int slot) {
+    public int getMaxStackSize() {
       return 16;
     }
 
     @Override
     public int getVisualSize() {
-      return getSlots();
-    }
-
-    @Override
-    protected void onContentsChanged(int slot) {
-      if (parent != null) {
-        parent.setChangedFast();
-      }
+      return getContainerSize();
     }
   }
 }

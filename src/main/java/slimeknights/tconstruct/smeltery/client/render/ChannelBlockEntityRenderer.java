@@ -11,25 +11,20 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Plane;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
-import net.neoforged.neoforge.fluids.FluidStack;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariantAttributes;
 import slimeknights.mantle.client.render.ChannelFluids;
 import slimeknights.mantle.client.render.FluidCuboid;
 import slimeknights.mantle.client.render.FluidRenderer;
 import slimeknights.mantle.client.render.MantleRenderTypes;
 import slimeknights.mantle.client.render.RenderingHelper;
+import slimeknights.mantle.fluid.FluidStack;
+import slimeknights.tconstruct.library.client.RenderUtils;
 import slimeknights.tconstruct.smeltery.block.ChannelBlock;
 import slimeknights.tconstruct.smeltery.block.ChannelBlock.ChannelConnection;
 import slimeknights.tconstruct.smeltery.block.entity.ChannelBlockEntity;
 
 public class ChannelBlockEntityRenderer implements BlockEntityRenderer<ChannelBlockEntity> {
   public ChannelBlockEntityRenderer(Context context) {}
-
-	@Override
-	public net.minecraft.world.phys.AABB getRenderBoundingBox(ChannelBlockEntity te) {
-		BlockPos pos = te.getBlockPos();
-		return new net.minecraft.world.phys.AABB(pos.getX(), pos.getY() - 1, pos.getZ(), pos.getX() + 1, pos.getY() + 1, pos.getZ() + 1);
-	}
 
 	@Override
 	public void render(ChannelBlockEntity te, float partialTicks, PoseStack matrices, MultiBufferSource buffer, int light, int combinedOverlayIn)  {
@@ -51,12 +46,15 @@ public class ChannelBlockEntityRenderer implements BlockEntityRenderer<ChannelBl
 		}
 
 		// fluid attributes
-		IClientFluidTypeExtensions attributes = IClientFluidTypeExtensions.of(fluid.getFluid());
-		TextureAtlasSprite still = FluidRenderer.getBlockSprite(attributes.getStillTexture(fluid));
-		TextureAtlasSprite flowing = FluidRenderer.getBlockSprite(attributes.getFlowingTexture(fluid));
+		RenderUtils.FluidSprites sprites = RenderUtils.FluidSprites.of(fluid);
+		if (sprites == null) {
+			return;
+		}
+		TextureAtlasSprite still = sprites.still();
+		TextureAtlasSprite flowing = sprites.flowing();
 		VertexConsumer builder = buffer.getBuffer(MantleRenderTypes.FLUID);
-		int color = attributes.getTintColor(fluid);
-		light = FluidRenderer.withBlockLight(light, fluid.getFluid().getFluidType().getLightLevel(fluid));
+		int color = sprites.color();
+		light = FluidRenderer.withBlockLight(light, FluidVariantAttributes.getLuminance(fluid.toVariant()));
 
 		// render sides first, while doing so we will determine center "flow"
 		FluidCuboid cube;
@@ -84,12 +82,12 @@ public class ChannelBlockEntityRenderer implements BlockEntityRenderer<ChannelBl
 					}
 					// render the extra edge against other blocks
 					if (!world.getBlockState(pos.relative(direction)).is(state.getBlock())) {
-						FluidRenderer.renderCuboid(matrices, builder, model.side().edge(), 0, still, flowing, color, light, false);
+						FluidRenderer.renderCuboid(matrices, builder, model.side().edge(), still, flowing, color, light);
 					}
 				} else {
 					cube = model.side().still();
 				}
-				FluidRenderer.renderCuboid(matrices, builder, cube, 0, still, flowing, color, light, false);
+				FluidRenderer.renderCuboid(matrices, builder, cube, still, flowing, color, light);
 				// undo rotation
 				if (isRotated) {
 					matrices.popPose();
@@ -106,7 +104,7 @@ public class ChannelBlockEntityRenderer implements BlockEntityRenderer<ChannelBl
 			isRotated = RenderingHelper.applyRotation(matrices, centerFlow);
 		}
 		// render the cube and pop back
-		FluidRenderer.renderCuboid(matrices, builder, cube, 0, still, flowing, color, light, false);
+		FluidRenderer.renderCuboid(matrices, builder, cube, still, flowing, color, light);
 		if (isRotated) {
 			matrices.popPose();
 		}
@@ -114,7 +112,7 @@ public class ChannelBlockEntityRenderer implements BlockEntityRenderer<ChannelBl
 		// render flow downwards
 		if (state.getValue(ChannelBlock.DOWN) && te.isFlowing(Direction.DOWN)) {
 			cube = model.down();
-			FluidRenderer.renderCuboid(matrices, builder, cube, 0, still, flowing, color, light, false);
+			FluidRenderer.renderCuboid(matrices, builder, cube, still, flowing, color, light);
 
 			// render into the block(s) below
 			RenderingHelper.renderFaucetFluids(world, pos, Direction.DOWN, matrices, builder, still, flowing, color, light);

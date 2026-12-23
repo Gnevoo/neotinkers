@@ -3,6 +3,8 @@ package slimeknights.tconstruct.smeltery.block.entity.tank;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
+import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
+import net.fabricmc.fabric.api.transfer.v1.transaction.base.SnapshotParticipant;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -10,21 +12,30 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import slimeknights.mantle.fluid.FluidStack;
+import slimeknights.tconstruct.library.fluid.TankStorage;
 import slimeknights.tconstruct.library.utils.LegacyData;
 import slimeknights.tconstruct.smeltery.block.entity.CastingBlockEntity;
 
-import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
 @RequiredArgsConstructor
-public class CastingFluidHandler implements IFluidHandler {
+public class CastingFluidHandler extends SnapshotParticipant<CastingFluidHandler.Snapshot> implements TankStorage {
   private final CastingBlockEntity tile;
-  @Getter @Setter
+  /** Current fluid, never modified in place so it can be used as a snapshot */
+  @Getter
   private FluidStack fluid = FluidStack.EMPTY;
   @Setter
   private int capacity = 0;
   private Fluid filter = Fluids.EMPTY;
+  /** State before the outermost open transaction, used to apply side effects on final commit */
+  @Nullable
+  private Snapshot beforeTransaction;
+
+  /** Replaces the stored fluid without triggering block entity updates */
+  public void setFluid(FluidStack fluid) {
+    this.fluid = fluid.isEmpty() ? FluidStack.EMPTY : fluid;
+  }
 
   /** Checks if the given fluid is valid */
   public boolean isFluidValid(FluidStack stack) {
@@ -44,7 +55,7 @@ public class CastingFluidHandler implements IFluidHandler {
     return capacity;
   }
 
-  /** Resets the tanks filter */
+  /** Resets the tank's filter, fluid and capacity */
   public void reset() {
     capacity = 0;
     fluid = FluidStack.EMPTY;
@@ -52,98 +63,121 @@ public class CastingFluidHandler implements IFluidHandler {
   }
 
   @Override
-  public int fill(FluidStack resource, FluidAction action) {
+  public int fill(FluidStack resource, TransactionContext transaction) {
     if (resource.isEmpty() || !isFluidValid(resource)) {
       return 0;
     }
 
-    // update filter and capacity
-    int capacity = this.capacity;
-    if (filter == null || this.capacity == 0) {
-      Fluid fluid = resource.getFluid();
-      capacity = tile.initNewCasting(resource, action);
-      if (capacity <= 0) {
+    // query capacity for a new casting recipe without side effects
+    int targetCapacity = this.capacity;
+    boolean init = filter == Fluids.EMPTY || this.capacity == 0;
+    if (init) {
+      targetCapacity = tile.getCastingCapacity(resource);
+      if (targetCapacity <= 0) {
         return 0;
       }
-      if (action.execute()) {
-        this.capacity = capacity;
-        this.filter = fluid;
-      }
     }
 
-    // if no fluid yet, copy it in
+    // determine how much can be filled
+    int filled;
     if (fluid.isEmpty()) {
-      int amount = Math.min(capacity, resource.getAmount());
-      if (action.execute()) {
-        fluid = resource.copyWithAmount(amount);
-        tile.onContentsChanged();
-      }
-      return amount;
-    }
-
-    // safety: should never be false, but good to check
-    if (!FluidStack.isSameFluidSameComponents(resource, fluid)) {
-      return 0;
-    }
-
-    // if full, nothing to do
-    int space = capacity - fluid.getAmount();
-    if (space <= 0) {
-      return 0;
-    }
-    // if it fits, it grows
-    int amount = resource.getAmount();
-    if (amount < space) {
-      if (action.execute()) {
-        fluid.grow(amount);
-        tile.onContentsChanged();
-      }
-      return amount;
+      filled = Math.min(targetCapacity, resource.getAmount());
     } else {
-      // too much? set to max
-      if (action.execute()) {
-        fluid.setAmount(capacity);
-        tile.onContentsChanged();
+      // safety: should never be false, but good to check
+      if (!FluidStack.isSameFluidSameComponents(resource, fluid)) {
+        return 0;
       }
-      return space;
+      int space = targetCapacity - fluid.getAmount();
+      filled = Math.min(space, resource.getAmount());
     }
+    if (filled <= 0) {
+      return 0;
+    }
+
+    updateSnapshots(transaction);
+    if (init) {
+      this.capacity = targetCapacity;
+      this.filter = resource.getFluid();
+    }
+    this.fluid = resource.copyWithAmount(this.fluid.getAmount() + filled);
+    return filled;
   }
 
-  @Nonnull
   @Override
-  public FluidStack drain(FluidStack resource, FluidAction action) {
+  public FluidStack drain(FluidStack resource, TransactionContext transaction) {
     if (resource.isEmpty() || !FluidStack.isSameFluidSameComponents(resource, fluid)) {
       return FluidStack.EMPTY;
     }
-    return this.drain(resource.getAmount(), action);
+    return this.drain(resource.getAmount(), transaction);
   }
 
-  @Nonnull
   @Override
-  public FluidStack drain(int maxDrain, FluidAction action) {
+  public FluidStack drain(int maxDrain, TransactionContext transaction) {
     int drained = Math.min(fluid.getAmount(), maxDrain);
     if (drained <= 0) {
       return FluidStack.EMPTY;
     }
 
     FluidStack stack = fluid.copyWithAmount(drained);
-    if (action.execute()) {
-      fluid.shrink(drained);
-      if (fluid.isEmpty()) {
-        // since empty, assume the current recipe is invalid now
-        // fixes some odd behavior with capacity and recipes going out of sync
-        tile.reset();
-      } else {
-        // called in reset
-        tile.onContentsChanged();
-      }
+    updateSnapshots(transaction);
+    int remaining = fluid.getAmount() - drained;
+    if (remaining <= 0) {
+      reset();
+    } else {
+      fluid = fluid.copyWithAmount(remaining);
     }
     return stack;
   }
 
+
+  /* Snapshots */
+
+  @Override
+  protected Snapshot createSnapshot() {
+    Snapshot snapshot = new Snapshot(fluid, capacity, filter);
+    if (beforeTransaction == null) {
+      beforeTransaction = snapshot;
+    }
+    return snapshot;
+  }
+
+  @Override
+  protected void readSnapshot(Snapshot snapshot) {
+    this.fluid = snapshot.fluid();
+    this.capacity = snapshot.capacity();
+    this.filter = snapshot.filter();
+    if (snapshot == beforeTransaction) {
+      beforeTransaction = null;
+    }
+  }
+
+  @Override
+  protected void onFinalCommit() {
+    Snapshot before = beforeTransaction;
+    beforeTransaction = null;
+    if (before == null) {
+      return;
+    }
+    if (fluid.isEmpty()) {
+      if (!before.fluid().isEmpty()) {
+        // since empty, assume the current recipe is invalid now
+        // fixes some odd behavior with capacity and recipes going out of sync
+        tile.reset();
+      }
+      return;
+    }
+    if (before.capacity() == 0 || before.filter() == Fluids.EMPTY) {
+      tile.applyNewCasting(fluid);
+    }
+    tile.onContentsChanged();
+  }
+
+  /** Immutable snapshot of the casting tank state */
+  protected record Snapshot(FluidStack fluid, int capacity, Fluid filter) {}
+
+
   /* Required */
 
-  @Nonnull
   @Override
   public FluidStack getFluidInTank(int tank) {
     if (tank == 0) {
@@ -159,12 +193,7 @@ public class CastingFluidHandler implements IFluidHandler {
 
   @Override
   public int getTankCapacity(int tank) {
-    return getCapacity();
-  }
-
-  @Override
-  public boolean isFluidValid(int tank, FluidStack stack) {
-    return tank == 0 && isFluidValid(stack);
+    return tank == 0 ? getCapacity() : 0;
   }
 
   /* Tag */
@@ -177,17 +206,22 @@ public class CastingFluidHandler implements IFluidHandler {
     capacity = nbt.getInt(TAG_CAPACITY);
     if (nbt.contains(TAG_FLUID, Tag.TAG_COMPOUND)) {
       setFluid(LegacyData.parseFluid(lookupProvider, nbt.getCompound(TAG_FLUID)));
+    } else {
+      fluid = FluidStack.EMPTY;
     }
     if (nbt.contains(TAG_FILTER, Tag.TAG_STRING)) {
-      filter = BuiltInRegistries.FLUID.get(ResourceLocation.tryParse(nbt.getString(TAG_FILTER)));
+      ResourceLocation id = ResourceLocation.tryParse(nbt.getString(TAG_FILTER));
+      filter = id != null ? BuiltInRegistries.FLUID.get(id) : Fluids.EMPTY;
+    } else {
+      filter = Fluids.EMPTY;
     }
   }
 
-  /** Write the tank from NBT */
+  /** Write the tank to NBT */
   public CompoundTag writeToTag(HolderLookup.Provider lookupProvider, CompoundTag nbt) {
     nbt.putInt(TAG_CAPACITY, capacity);
     if (!fluid.isEmpty()) {
-      nbt.put(TAG_FLUID, fluid.save(lookupProvider, new CompoundTag()));
+      nbt.put(TAG_FLUID, fluid.save(lookupProvider));
     }
     if (filter != Fluids.EMPTY) {
       nbt.putString(TAG_FILTER, BuiltInRegistries.FLUID.getKey(filter).toString());

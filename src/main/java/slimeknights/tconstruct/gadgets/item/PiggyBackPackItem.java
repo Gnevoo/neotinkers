@@ -1,9 +1,5 @@
 package slimeknights.tconstruct.gadgets.item;
 
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Gui;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.inventory.EffectRenderingInventoryScreen;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.protocol.game.ClientboundSetPassengersPacket;
 import net.minecraft.resources.ResourceLocation;
@@ -20,8 +16,6 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.client.extensions.common.IClientMobEffectExtensions;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
 import slimeknights.mantle.item.TooltipItem;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.common.TinkerEffect;
@@ -31,7 +25,6 @@ import slimeknights.tconstruct.gadgets.TinkerGadgets;
 import slimeknights.tconstruct.gadgets.capability.PiggybackCapability;
 
 import javax.annotation.Nonnull;
-import java.util.function.Consumer;
 
 public class PiggyBackPackItem extends TooltipItem {
   private static final int MAX_ENTITY_STACK = 3; // how many entities can be carried at once
@@ -54,7 +47,7 @@ public class PiggyBackPackItem extends TooltipItem {
     if (pickupEntity(playerIn, target)) {
       // unequip old armor
       if (chestArmor.getItem() != this) {
-        ItemHandlerHelper.giveItemToPlayer(playerIn, chestArmor);
+        playerIn.getInventory().placeItemBackInInventory(chestArmor);
         chestArmor = ItemStack.EMPTY;
       }
 
@@ -153,6 +146,7 @@ public class PiggyBackPackItem extends TooltipItem {
     }
   }
 
+  // TODO(fabric): the effect showed its own icons (carry, carry_2, carry_3) per level; vanilla has no per-effect icon hook, so it uses the generic icon
   public static class CarryPotionEffect extends TinkerEffect {
     /** Identifier for the movement speed modifier applied by this effect */
     static final ResourceLocation MODIFIER_ID = TConstruct.getResource("piggyback");
@@ -182,37 +176,5 @@ public class PiggyBackPackItem extends TooltipItem {
       return true;
     }
 
-    @Override
-    public void initializeClient(Consumer<IClientMobEffectExtensions> consumer) {
-      consumer.accept(new IClientMobEffectExtensions() {
-        private final Minecraft mc = Minecraft.getInstance();
-        private static final ResourceLocation[] ICONS = {
-          TConstruct.getResource("carry"),
-          TConstruct.getResource("carry_2"),
-          TConstruct.getResource("carry_3")
-        };
-
-        /** Common logic to render the icon */
-        private void renderIcon(MobEffectInstance effect, GuiGraphics graphics, int x, int y) {
-          int amplifier = effect.getAmplifier();
-          if (amplifier > 2) {
-            amplifier = 2;
-          }
-          graphics.blit(x, y, 0, 18, 18, mc.getMobEffectTextures().getSprite(ICONS[amplifier]));
-        }
-
-        @Override
-        public boolean renderInventoryIcon(MobEffectInstance effect, EffectRenderingInventoryScreen<?> gui, GuiGraphics graphics, int x, int y, int z) {
-          renderIcon(effect, graphics, x, y + 7);
-          return true;
-        }
-
-        @Override
-        public boolean renderGuiIcon(MobEffectInstance effect, Gui gui, GuiGraphics graphics, int x, int y, float z, float alpha) {
-          renderIcon(effect, graphics, x + 3, y + 3);
-          return true;
-        }
-      });
-    }
   }
 }

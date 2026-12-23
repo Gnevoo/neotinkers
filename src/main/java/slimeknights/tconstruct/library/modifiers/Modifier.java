@@ -15,7 +15,6 @@ import net.minecraft.world.item.ItemStack;
 import slimeknights.mantle.client.ResourceColorManager;
 import slimeknights.mantle.registration.object.IdAwareObject;
 import slimeknights.tconstruct.common.TinkerTags;
-import slimeknights.tconstruct.library.modifiers.ModifierManager.ModifierRegistrationEvent;
 import slimeknights.tconstruct.library.modifiers.hook.mining.BreakSpeedContext;
 import slimeknights.tconstruct.library.modifiers.util.ModifierLevelDisplay;
 import slimeknights.tconstruct.library.modifiers.util.ModifierTooltip;
@@ -98,7 +97,7 @@ public class Modifier implements IdAwareObject {
 
   /* Registry methods */
 
-  /** Sets the modifiers ID. Internal as ID is set through {@link ModifierRegistrationEvent} or the dynamic loader */
+  /** Sets the modifiers ID. Internal as ID is set through {@link ModifierManager#registerStatic(ModifierId, Modifier)} or the dynamic loader */
   final void setId(ModifierId name) {
     if (id != null) {
       throw new IllegalStateException("Attempted to set registry name with existing registry name! New: " + name + " Old: " + id);

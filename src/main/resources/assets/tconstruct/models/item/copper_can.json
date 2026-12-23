@@ -1,5 +1,5 @@
 {
-  "parent": "neoforge:item/default",
+  "parent": "tconstruct:item/base/generated",
   "loader": "tconstruct:fluid_container",
   "textures": {
     "base": "tconstruct:item/copper_can",

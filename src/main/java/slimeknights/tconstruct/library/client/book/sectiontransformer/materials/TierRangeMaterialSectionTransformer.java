@@ -18,9 +18,7 @@ import slimeknights.mantle.client.book.repository.BookRepository;
 import slimeknights.mantle.client.book.transformer.BookTransformer;
 import slimeknights.mantle.client.screen.book.element.ItemElement;
 import slimeknights.mantle.client.screen.book.element.SizedBookElement;
-import slimeknights.mantle.data.loadable.field.ContextKey;
 import slimeknights.mantle.data.predicate.IJsonPredicate;
-import slimeknights.mantle.util.DataLoadedConditionContext;
 import slimeknights.mantle.util.JsonHelper;
 import slimeknights.mantle.util.typed.TypedMap;
 import slimeknights.mantle.util.typed.TypedMapBuilder;
@@ -59,7 +57,7 @@ public class TierRangeMaterialSectionTransformer extends BookTransformer {
   /** Range of valid material tiers */
   private static final IntRange TIER = new IntRange(0, Short.MAX_VALUE);
   /** Parsing context for material JSON */
-  private static final TypedMap CONTEXT = TypedMapBuilder.builder().put(ContextKey.CONDITION_CONTEXT, DataLoadedConditionContext.INSTANCE).build();
+  private static final TypedMap CONTEXT = TypedMapBuilder.builder().build();
   /** Map of registered material types */
   private static final Map<ResourceLocation,MaterialType> MATERIAL_TYPES = new HashMap<>();
   /** Transformer instance added to books */

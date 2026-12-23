@@ -10,17 +10,15 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.attributes.AttributeMap;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.entity.living.LivingEvent.LivingJumpEvent;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.common.TinkerEffect;
+import slimeknights.tconstruct.library.events.LivingJumpCallback;
 import slimeknights.tconstruct.shared.TinkerAttributes;
 
 import java.util.function.IntFunction;
@@ -35,7 +33,7 @@ public class AntigravityEffect extends TinkerEffect {
   public AntigravityEffect() {
     super(MobEffectCategory.HARMFUL, 0xff970d, true);
     this.addAttributeModifier(Attributes.GRAVITY, TConstruct.getResource("effect.antigravity"), -2, Operation.ADD_MULTIPLIED_TOTAL);
-    NeoForge.EVENT_BUS.addListener(this::onLivingJump);
+    LivingJumpCallback.EVENT.register(this::onLivingJump);
   }
 
   /** Holder for this effect, used for self-checks */
@@ -82,7 +80,7 @@ public class AntigravityEffect extends TinkerEffect {
           living.setDeltaMovement(velocity.x, lastVelocity.twoTicks, velocity.z);
           BlockPos above = BlockPos.containing(living.getX(), living.getBoundingBox().maxY + 0.1, living.getZ());
           BlockState hit = level.getBlockState(above);
-          float height = (float)(lastVelocity.twoTicks * 10 - 3 - living.getAttributeValue(TinkerAttributes.SAFE_FALL_DISTANCE) - TinkerEffect.getLevel(living, MobEffects.JUMP));
+          float height = (float)(lastVelocity.twoTicks * 10 - 3 - living.getAttributeValue(TinkerAttributes.SAFE_FALL_DISTANCE.holder()) - TinkerEffect.getLevel(living, MobEffects.JUMP));
           if (height > 0.0F) {
             hit.getBlock().fallOn(level, hit, above, living, height);
           }
@@ -113,7 +111,7 @@ public class AntigravityEffect extends TinkerEffect {
       float friction = 1f;
       if (living.verticalCollision && !living.verticalCollisionBelow && !living.shouldDiscardFriction()) {
         BlockPos above = BlockPos.containing(living.getX(), living.getBoundingBox().maxY + 0.1, living.getZ());
-        friction = level.getBlockState(above).getFriction(level, above, living);
+        friction = level.getBlockState(above).getBlock().getFriction();
       }
       // update speed based on ladders and friction
       living.setDeltaMovement(velocity.x * friction, y, velocity.z * friction);
@@ -126,9 +124,8 @@ public class AntigravityEffect extends TinkerEffect {
   // harmless (re-populated via computeIfAbsent) but no longer pruned here.
 
   /** Handles making the player jump down instead of up */
-  private void onLivingJump(LivingJumpEvent event) {
+  private void onLivingJump(LivingEntity entity) {
     // handles jumping down instead of up
-    LivingEntity entity = event.getEntity();
     if (entity.hasEffect(selfHolder()) && entity.getAttributeValue(Attributes.GRAVITY) < 0) {
       Vec3 movement = entity.getDeltaMovement();
       entity.setDeltaMovement(movement.x, -movement.y, movement.z);

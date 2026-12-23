@@ -1,7 +1,7 @@
 {
-  "neoforge:conditions": [
+  "fabric:load_conditions": [
     {
-      "type": "mantle:tag_combination_filled",
+      "condition": "mantle:tag_combination_filled",
       "match": [
         "c:ores/quartz",
         "c:ore_rates/sparse"
@@ -17,8 +17,8 @@
     }
   ],
   "ingredient": {
-    "type": "neoforge:intersection",
-    "children": [
+    "fabric:type": "fabric:all",
+    "ingredients": [
       {
         "tag": "c:ores/quartz"
       },

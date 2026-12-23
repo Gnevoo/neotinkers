@@ -1,24 +1,31 @@
 package slimeknights.tconstruct.smeltery.menu;
 
+import io.netty.buffer.ByteBuf;
 import lombok.Getter;
+import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
+import net.fabricmc.fabric.api.transfer.v1.context.ContainerItemContext;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
+import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import slimeknights.mantle.inventory.BaseContainerMenu;
+import slimeknights.mantle.fluid.FluidStack;
 import slimeknights.mantle.fluid.FluidTransferHelper;
 import slimeknights.mantle.fluid.transfer.FluidContainerTransferManager;
 import slimeknights.mantle.fluid.transfer.IFluidContainerTransfer.TransferDirection;
 import slimeknights.mantle.fluid.transfer.IFluidContainerTransfer.TransferResult;
+import slimeknights.mantle.inventory.BaseContainerMenu;
 import slimeknights.mantle.util.sync.ValidZeroDataSlot;
 import slimeknights.tconstruct.shared.inventory.TriggeringMultiModuleContainerMenu;
 import slimeknights.tconstruct.smeltery.TinkerSmeltery;
@@ -47,7 +54,7 @@ public class HeatingStructureContainerMenu extends TriggeringMultiModuleContaine
     if (inv != null && structure != null) {
       // slots for emptying/filling buckets - do first but filtered
       if (!inv.player.level().isClientSide) {
-        IFluidHandler tank = structure.getTank();
+        Storage<FluidVariant> tank = structure.getTank();
         addSlot(new BucketInputSlot(bucketContainer, 125, 46, tank, this, inv.player));
         bucketResultSlot = addSlot(new BucketResultSlot(bucketContainer, 125, 104, tank, this, inv.player));
       } else {
@@ -58,7 +65,7 @@ public class HeatingStructureContainerMenu extends TriggeringMultiModuleContaine
       // can hold 7 in a column, so try to fill the first column first
       // cap to 4 columns
       MeltingModuleInventory inventory = structure.getMeltingInventory();
-      sideInventory = new SideInventoryContainer<>(TinkerSmeltery.smelteryContainer.get(), id, inv, structure, 0, 0, calcColumns(inventory.getSlots()));
+      sideInventory = new SideInventoryContainer<>(TinkerSmeltery.smelteryContainer.get(), id, inv, structure, inventory, 0, 0, calcColumns(inventory.getContainerSize()));
       addSubContainer(sideInventory, true);
 
       Consumer<DataSlot> referenceConsumer = this::addDataSlot;
@@ -71,8 +78,8 @@ public class HeatingStructureContainerMenu extends TriggeringMultiModuleContaine
     addInventorySlots();
   }
 
-  public HeatingStructureContainerMenu(int id, Inventory inv, FriendlyByteBuf buf) {
-    this(id, inv, readStructure(buf));
+  public HeatingStructureContainerMenu(int id, Inventory inv, OpenData data) {
+    this(id, inv, readStructure(data));
   }
 
   /**
@@ -81,20 +88,26 @@ public class HeatingStructureContainerMenu extends TriggeringMultiModuleContaine
    * @param structure  Structure to open
    */
   public static void open(ServerPlayer player, HeatingStructureBlockEntity structure) {
-    BlockPos pos = structure.getBlockPos();
-    player.openMenu(structure, buffer -> writeOpenData(buffer, pos, structure));
+    player.openMenu(new ExtendedScreenHandlerFactory<OpenData>() {
+      @Override
+      public Component getDisplayName() {
+        return structure.getDisplayName();
+      }
+
+      @Nullable
+      @Override
+      public AbstractContainerMenu createMenu(int id, Inventory inventory, Player p) {
+        return structure.createMenu(id, inventory, p);
+      }
+
+      @Override
+      public OpenData getScreenOpeningData(ServerPlayer p) {
+        return new OpenData(structure.getBlockPos(), structure.getMeltingInventory().getContainerSize());
+      }
+    });
     if (player.containerMenu instanceof BaseContainerMenu<?> menu) {
       menu.syncOnOpen(player);
     }
-  }
-
-  /**
-   * Writes the menu open data: the controller position, then the number of melting slots in the server menu.
-   * @see slimeknights.tconstruct.smeltery.block.controller.HeatingControllerBlock#openGui
-   */
-  public static void writeOpenData(FriendlyByteBuf buffer, BlockPos pos, HeatingStructureBlockEntity structure) {
-    buffer.writeBlockPos(pos);
-    buffer.writeVarInt(structure.getMeltingInventory().getSlots());
   }
 
   /**
@@ -103,18 +116,25 @@ public class HeatingStructureContainerMenu extends TriggeringMultiModuleContaine
    * which disconnects the player with an index out of bounds.
    */
   @Nullable
-  private static HeatingStructureBlockEntity readStructure(@Nullable FriendlyByteBuf buf) {
-    HeatingStructureBlockEntity structure = getTileEntityFromBuf(buf, HeatingStructureBlockEntity.class);
-    // slot count is missing if something opened the menu with just the position
-    if (structure != null && buf.isReadable()) {
-      int slots = buf.readVarInt();
+  private static HeatingStructureBlockEntity readStructure(OpenData data) {
+    HeatingStructureBlockEntity structure = getClientBlockEntity(data.pos(), HeatingStructureBlockEntity.class);
+    if (structure != null) {
       MeltingModuleInventory inventory = structure.getMeltingInventory();
-      if (inventory.getSlots() != slots) {
+      if (inventory.getContainerSize() != data.slots()) {
         // client side, nothing to drop as the server owns the items
-        inventory.resize(slots, stack -> {});
+        inventory.resize(data.slots(), stack -> {});
       }
     }
     return structure;
+  }
+
+  /** Data sent to the client when opening a heating structure menu */
+  public record OpenData(BlockPos pos, int slots) {
+    public static final StreamCodec<ByteBuf, OpenData> STREAM_CODEC = StreamCodec.composite(
+      BlockPos.STREAM_CODEC, OpenData::pos,
+      ByteBufCodecs.VAR_INT, OpenData::slots,
+      OpenData::new
+    );
   }
 
   @Override
@@ -237,16 +257,16 @@ public class HeatingStructureContainerMenu extends TriggeringMultiModuleContaine
 
     @Override
     public boolean mayPlace(ItemStack stack) {
-      return FluidContainerTransferManager.INSTANCE.mayHaveTransfer(stack) || stack.getCapability(Capabilities.FluidHandler.ITEM) != null;
+      return FluidContainerTransferManager.INSTANCE.mayHaveTransfer(stack) || ContainerItemContext.withConstant(stack).find(FluidStorage.ITEM) != null;
     }
   }
 
   /** Bucket input slot - used serverside only to handle draining the bucket when placed in the slot */
   public static class BucketInputSlot extends BucketSlot {
-    private final IFluidHandler tank;
+    private final Storage<FluidVariant> tank;
     private final TransferDirectionSupplier directionSupplier;
     private final Player player;
-    public BucketInputSlot(Container pContainer, int pX, int pY, IFluidHandler tank, TransferDirectionSupplier directionSupplier, Player player) {
+    public BucketInputSlot(Container pContainer, int pX, int pY, Storage<FluidVariant> tank, TransferDirectionSupplier directionSupplier, Player player) {
       super(pContainer, 0, pX, pY);
       this.tank = tank;
       this.directionSupplier = directionSupplier;
@@ -280,10 +300,10 @@ public class HeatingStructureContainerMenu extends TriggeringMultiModuleContaine
 
   /** Bucket result slot - used serverside to trigger fluid transfer when the slot is emptied */
   public static class BucketResultSlot extends ResultSlot {
-    private final IFluidHandler tank;
+    private final Storage<FluidVariant> tank;
     private final TransferDirectionSupplier directionSupplier;
     private final Player player;
-    public BucketResultSlot(Container pContainer, int pX, int pY, IFluidHandler tank, TransferDirectionSupplier directionSupplier, Player player) {
+    public BucketResultSlot(Container pContainer, int pX, int pY, Storage<FluidVariant> tank, TransferDirectionSupplier directionSupplier, Player player) {
       super(pContainer, 1, pX, pY);
       this.tank = tank;
       this.directionSupplier = directionSupplier;

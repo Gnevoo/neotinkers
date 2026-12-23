@@ -7,7 +7,6 @@ import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Recipe;
-import net.neoforged.neoforge.common.conditions.ICondition;
 
 import javax.annotation.Nullable;
 
@@ -27,7 +26,7 @@ public record CraftingNBTWrapper(RecipeOutput base, DataComponentPatch component
   }
 
   @Override
-  public void accept(ResourceLocation id, Recipe<?> recipe, @Nullable AdvancementHolder advancement, ICondition... conditions) {
+  public void accept(ResourceLocation id, Recipe<?> recipe, @Nullable AdvancementHolder advancement) {
     if (!components.isEmpty()) {
       // getResultItem returns the stored result field for shaped/shapeless recipes, ignoring the provider
       ItemStack result = recipe.getResultItem(null);
@@ -35,7 +34,7 @@ public record CraftingNBTWrapper(RecipeOutput base, DataComponentPatch component
         result.applyComponents(components);
       }
     }
-    base.accept(id, recipe, advancement, conditions);
+    base.accept(id, recipe, advancement);
   }
 
   /** Creates a wrapped recipe output, applying the given data components to results passed through it */

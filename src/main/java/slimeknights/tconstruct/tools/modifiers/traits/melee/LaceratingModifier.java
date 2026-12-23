@@ -1,7 +1,6 @@
 package slimeknights.tconstruct.tools.modifiers.traits.melee;
 
 import net.minecraft.core.Holder;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -59,7 +58,7 @@ public class LaceratingModifier extends Modifier implements ProjectileHitModifie
   private static void applyEffect(LivingEntity target, int level, int looting, @Nullable Entity cause) {
     int duration = level * 2 * 20;
     // bleeding is a DeferredHolder with a wildcard registry type, so wrap the effect as a Holder<MobEffect>
-    Holder<MobEffect> bleeding = BuiltInRegistries.MOB_EFFECT.wrapAsHolder(TinkerEffects.bleeding.value());
+    Holder<MobEffect> bleeding = TinkerEffects.bleeding.holder();
     MobEffectInstance existing = target.getEffect(bleeding);
     if (existing != null && existing.getAmplifier() == looting) {
       duration += existing.getDuration();

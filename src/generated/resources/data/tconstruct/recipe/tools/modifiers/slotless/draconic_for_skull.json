@@ -12,8 +12,8 @@
   "level": 1,
   "result": "tconstruct:draconic",
   "tools": {
-    "type": "neoforge:intersection",
-    "children": [
+    "fabric:type": "fabric:all",
+    "ingredients": [
       {
         "tag": "tconstruct:modifiable/bonus_slots"
       },

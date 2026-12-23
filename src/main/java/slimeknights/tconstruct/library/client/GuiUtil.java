@@ -1,5 +1,9 @@
 package slimeknights.tconstruct.library.client;
 
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.client.gui.Font.DisplayMode;
+import net.minecraft.client.gui.Font;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.BufferUploader;
@@ -15,10 +19,9 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.InventoryMenu;
-import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
-import net.neoforged.neoforge.fluids.FluidStack;
 import org.joml.Matrix4f;
 import slimeknights.mantle.client.screen.ElementScreen;
+import slimeknights.mantle.fluid.FluidStack;
 import slimeknights.tconstruct.library.recipe.partbuilder.Pattern;
 
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -128,13 +131,13 @@ public final class GuiUtil {
     if (stack.isEmpty() || width <= 0 || height <= 0) {
       return;
     }
-    IClientFluidTypeExtensions clientFluid = IClientFluidTypeExtensions.of(stack.getFluid());
-    TextureAtlasSprite sprite = screen.getMinecraft().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(clientFluid.getStillTexture(stack));
-    int color = clientFluid.getTintColor(stack);
-    float a = ((color >> 24) & 0xFF) / 255f;
-    if (a <= 0) {
-      a = 1f; // many fluids only provide RGB; treat a missing alpha as opaque
+    RenderUtils.FluidSprites sprites = RenderUtils.FluidSprites.of(stack);
+    if (sprites == null) {
+      return;
     }
+    TextureAtlasSprite sprite = sprites.still();
+    int color = sprites.color();
+    float a = ((color >> 24) & 0xFF) / 255f;
     float r = ((color >> 16) & 0xFF) / 255f;
     float g = ((color >> 8) & 0xFF) / 255f;
     float b = (color & 0xFF) / 255f;
@@ -273,5 +276,11 @@ public final class GuiUtil {
   public static void renderPattern(GuiGraphics graphics, Pattern pattern, int x, int y) {
     TextureAtlasSprite sprite = Minecraft.getInstance().getModelManager().getAtlas(InventoryMenu.BLOCK_ATLAS).getSprite(pattern.getTexture());
     graphics.blit(x, y, 100, 16, 16, sprite);
+  }
+
+  /** Draws text at a position that is not aligned to the pixels, vanilla only supports whole positions */
+  public static void drawString(GuiGraphics graphics, Font font, FormattedCharSequence text, float x, float y, int color, boolean shadow) {
+    font.drawInBatch(text, x, y, color, shadow, graphics.pose().last().pose(), graphics.bufferSource(), DisplayMode.NORMAL, 0, LightTexture.FULL_BRIGHT);
+    graphics.flush();
   }
 }

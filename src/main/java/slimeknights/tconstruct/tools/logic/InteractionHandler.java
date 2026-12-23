@@ -1,8 +1,14 @@
 package slimeknights.tconstruct.tools.logic;
 
+import slimeknights.tconstruct.library.tools.item.ModifiableItem;
+import net.fabricmc.fabric.api.event.Event;
+import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.stats.Stats;
@@ -10,6 +16,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -20,18 +27,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.pattern.BlockInWorld;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.event.EventHooks;
-import net.neoforged.neoforge.common.util.TriState;
-import net.neoforged.neoforge.event.entity.living.LivingShieldBlockEvent;
-import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.EntityInteract;
-import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.LeftClickBlock;
-import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.LeftClickBlock.Action;
-import net.neoforged.bus.api.EventPriority;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
 import slimeknights.mantle.client.TooltipKey;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.common.TinkerTags;
@@ -47,6 +44,7 @@ import slimeknights.tconstruct.library.tools.capability.TinkerDataCapability.Com
 import slimeknights.tconstruct.library.tools.context.ToolAttackContext;
 import slimeknights.tconstruct.library.tools.helper.ToolAttackUtil;
 import slimeknights.tconstruct.library.tools.helper.ToolDamageUtil;
+import slimeknights.tconstruct.library.tools.item.EntityAttackItem;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 import slimeknights.tconstruct.library.tools.nbt.ToolStack;
 import slimeknights.tconstruct.library.tools.stat.ToolStats;
@@ -61,16 +59,30 @@ import java.util.function.Function;
 /**
  * This class handles interaction based event hooks
  */
-@EventBusSubscriber(modid = TConstruct.MOD_ID)
 public class InteractionHandler {
   public static final EquipmentSlot[] HAND_SLOTS = {EquipmentSlot.MAINHAND, EquipmentSlot.OFFHAND};
 
+  /** Phase for the chestplate, which takes over the interaction so it has to run after all other listeners */
+  private static final ResourceLocation CHESTPLATE_PHASE = TConstruct.getResource("chestplate");
+
+  /** Registers the listeners of events */
+  public static void init() {
+    UseEntityCallback.EVENT.addPhaseOrdering(Event.DEFAULT_PHASE, CHESTPLATE_PHASE);
+    UseEntityCallback.EVENT.register(InteractionHandler::beforeEntityInteract);
+    UseEntityCallback.EVENT.register(CHESTPLATE_PHASE, InteractionHandler::afterEntityInteract);
+    UseBlockCallback.EVENT.register(InteractionHandler::toolInteractBeforeBlock);
+    UseBlockCallback.EVENT.addPhaseOrdering(Event.DEFAULT_PHASE, CHESTPLATE_PHASE);
+    UseBlockCallback.EVENT.register(CHESTPLATE_PHASE, InteractionHandler::chestplateInteractWithBlock);
+    AttackBlockCallback.EVENT.register(InteractionHandler::leftClickBlock);
+  }
+
   /** Implements {@link EntityInteractionModifierHook#beforeEntityUse(IToolStackView, ModifierEntry, Player, Entity, InteractionHand, InteractionSource)} */
-  @SubscribeEvent
-  static void beforeEntityInteract(EntityInteract event) {
-    ItemStack stack = event.getItemStack();
-    Player player = event.getEntity();
-    InteractionHand hand = event.getHand();
+  private static InteractionResult beforeEntityInteract(Player player, Level level, InteractionHand hand, Entity target, @Nullable EntityHitResult hit) {
+    // the event runs twice, first with the position of the hit for entities that care about it
+    if (hit != null || player.isSpectator()) {
+      return InteractionResult.PASS;
+    }
+    ItemStack stack = player.getItemInHand(hand);
     InteractionSource source = InteractionSource.RIGHT_CLICK;
     if (!stack.is(TinkerTags.Items.INTERACTABLE_RIGHT)) {
       // if the hand is empty, allow performing chestplate interaction (assuming a modifiable chestplate)
@@ -79,68 +91,66 @@ public class InteractionHandler {
         if (stack.is(TinkerTags.Items.INTERACTABLE_ARMOR)) {
           source = InteractionSource.ARMOR;
         } else {
-          return;
+          return InteractionResult.PASS;
         }
       } else {
-        return;
+        return InteractionResult.PASS;
       }
     }
     if (!player.getCooldowns().isOnCooldown(stack.getItem())) {
       // actual interaction hook
       ToolStack tool = ToolStack.from(stack);
-      Entity target = event.getTarget();
       for (ModifierEntry entry : tool.getModifierList()) {
         // exit on first successful result
         InteractionResult result = entry.getHook(ModifierHooks.ENTITY_INTERACT).beforeEntityUse(tool, entry, player, target, hand, source);
         if (result.consumesAction()) {
-          event.setCanceled(true);
-          event.setCancellationResult(result);
-          return;
+          return result;
         }
       }
     }
+    return InteractionResult.PASS;
   }
 
   /** Implements {@link EntityInteractionModifierHook#afterEntityUse(IToolStackView, ModifierEntry, Player, LivingEntity, InteractionHand, InteractionSource)} for chestplates */
-  @SubscribeEvent(priority = EventPriority.LOWEST)
-  static void afterEntityInteract(EntityInteract event) {
-    Player player = event.getEntity();
-    if (event.getItemStack().isEmpty() && !player.isSpectator()) {
-      ItemStack chestplate = player.getItemBySlot(EquipmentSlot.CHEST);
-      if (chestplate.is(TinkerTags.Items.INTERACTABLE_ARMOR) && !player.getCooldowns().isOnCooldown(chestplate.getItem())) {
-        // from this point on, we are taking over interaction logic, to ensure chestplate hooks run in the right order
-        event.setCanceled(true);
+  private static InteractionResult afterEntityInteract(Player player, Level level, InteractionHand hand, Entity target, @Nullable EntityHitResult hit) {
+    if (hit != null || !canUseChestplate(player, hand)) {
+      return InteractionResult.PASS;
+    }
+    // from this point on, we are taking over interaction logic, to ensure chestplate hooks run in the right order
+    // if nothing consumes the action, vanilla repeats the interaction with the entity, which has nothing to do
+    ItemStack chestplate = player.getItemBySlot(EquipmentSlot.CHEST);
+    ToolStack tool = ToolStack.from(chestplate);
 
-        ToolStack tool = ToolStack.from(chestplate);
-        Entity target = event.getTarget();
-        InteractionHand hand = event.getHand();
+    // initial entity interaction
+    InteractionResult result = target.interact(player, hand);
+    if (result.consumesAction()) {
+      return result;
+    }
 
-        // initial entity interaction
-        InteractionResult result = target.interact(player, hand);
+    // after entity use for chestplates
+    if (target instanceof LivingEntity livingTarget) {
+      for (ModifierEntry entry : tool.getModifierList()) {
+        // exit on first successful result
+        result = entry.getHook(ModifierHooks.ENTITY_INTERACT).afterEntityUse(tool, entry, player, livingTarget, hand, InteractionSource.ARMOR);
         if (result.consumesAction()) {
-          event.setCancellationResult(result);
-          return;
+          return result;
         }
-
-        // after entity use for chestplates
-        if (target instanceof LivingEntity livingTarget) {
-          for (ModifierEntry entry : tool.getModifierList()) {
-            // exit on first successful result
-            result = entry.getHook(ModifierHooks.ENTITY_INTERACT).afterEntityUse(tool, entry, player, livingTarget, hand, InteractionSource.ARMOR);
-            if (result.consumesAction()) {
-              event.setCanceled(true);
-              event.setCancellationResult(result);
-              return;
-            }
-          }
-        }
-
-        // did not interact with an entity? try direct interaction
-        // needs to be run here as the interact empty hook does not fire when targeting entities
-        result = onChestplateUse(player, chestplate, hand);
-        event.setCancellationResult(result);
       }
     }
+
+    // did not interact with an entity? try direct interaction
+    // needs to be run here as the interact empty hook does not fire when targeting entities
+    return onChestplateUse(player, chestplate, hand);
+  }
+
+  /** Checks if the hand is empty and the player has a chestplate that may be used with it */
+  private static boolean canUseChestplate(Player player, InteractionHand hand) {
+    if (player.isSpectator() || !player.getItemInHand(hand).isEmpty()) {
+      return false;
+    }
+    // TODO: add a modifier tag so we only take over the interaction if a modifier needs it
+    ItemStack chestplate = player.getItemBySlot(EquipmentSlot.CHEST);
+    return chestplate.is(TinkerTags.Items.INTERACTABLE_ARMOR) && !player.getCooldowns().isOnCooldown(chestplate.getItem());
   }
 
   /** Runs one of the two blockUse hooks for a chestplate */
@@ -165,85 +175,72 @@ public class InteractionHandler {
     return InteractionResult.PASS;
   }
 
+  /** Runs the modifier hooks of held tools that go before the interaction of the block, the hooks after it run from {@link ModifiableItem#useOn(UseOnContext)} */
+  private static InteractionResult toolInteractBeforeBlock(Player player, Level level, InteractionHand hand, BlockHitResult hit) {
+    ItemStack stack = player.getItemInHand(hand);
+    if (player.isSpectator() || stack.getCount() != 1 || !(stack.getItem() instanceof ModifiableItem) || player.getCooldowns().isOnCooldown(stack.getItem())) {
+      return InteractionResult.PASS;
+    }
+    ToolStack tool = ToolStack.from(stack);
+    if (!ModifiableItem.shouldInteract(player, tool, hand)) {
+      return InteractionResult.PASS;
+    }
+    UseOnContext context = new UseOnContext(player, hand, hit);
+    InteractionResult result = onBlockUse(context, tool, stack, entry -> entry.getHook(ModifierHooks.BLOCK_INTERACT).beforeBlockUse(tool, entry, context, InteractionSource.RIGHT_CLICK));
+    // the client only tells the server about the interaction on success
+    return result.consumesAction() ? InteractionResult.sidedSuccess(level.isClientSide) : InteractionResult.PASS;
+  }
+
   /** Implements modifier hooks for a chestplate right clicking a block with an empty hand */
-  @SubscribeEvent(priority = EventPriority.LOWEST)
-  static void chestplateInteractWithBlock(PlayerInteractEvent.RightClickBlock event) {
-    // only handle chestplate interacts if the current hand is empty
-    Player player = event.getEntity();
-    if (event.getItemStack().isEmpty() && !player.isSpectator()) {
-      // item must be a chestplate
-      // TODO 1.21: add a modifier tag so we only perform the cancellation if a modifier needs it
-      ItemStack chestplate = player.getItemBySlot(EquipmentSlot.CHEST);
-      if (chestplate.is(TinkerTags.Items.INTERACTABLE_ARMOR) && !player.getCooldowns().isOnCooldown(chestplate.getItem())) {
-        // no turning back, from this point we are fully in charge of interaction logic (since we need to ensure order of the hooks)
+  private static InteractionResult chestplateInteractWithBlock(Player player, Level level, InteractionHand hand, BlockHitResult hit) {
+    if (!canUseChestplate(player, hand)) {
+      return InteractionResult.PASS;
+    }
+    // from this point we are fully in charge of interaction logic (since we need to ensure order of the hooks)
+    // if nothing consumes the action, vanilla repeats the interaction with the block, which has nothing to do
+    ItemStack chestplate = player.getItemBySlot(EquipmentSlot.CHEST);
+    ToolStack tool = ToolStack.from(chestplate);
+    UseOnContext context = new UseOnContext(player, hand, hit);
 
-        // begin interaction
-        ToolStack tool = ToolStack.from(chestplate);
-        InteractionHand hand = event.getHand();
-        BlockHitResult trace = event.getHitVec();
-        UseOnContext context = new UseOnContext(player, hand, trace);
+    // first, before block use
+    InteractionResult result = onBlockUse(context, tool, chestplate, entry -> entry.getHook(ModifierHooks.BLOCK_INTERACT).beforeBlockUse(tool, entry, context, InteractionSource.ARMOR));
+    if (result.consumesAction()) {
+      return result;
+    }
 
-        // first, before block use (in forge, onItemUseFirst)
-        if (event.getUseItem() != TriState.FALSE) {
-          InteractionResult result = onBlockUse(context, tool, chestplate, entry -> entry.getHook(ModifierHooks.BLOCK_INTERACT).beforeBlockUse(tool, entry, context, InteractionSource.ARMOR));
-          if (result.consumesAction()) {
-            event.setCanceled(true);
-            event.setCancellationResult(result);
-            return;
-          }
-        }
-
-        // next, block interaction
-        // empty stack automatically bypasses sneak, so no need to check the hand we interacted with, just need to check the other hand
-        BlockPos pos = event.getPos();
-        TriState useBlock = event.getUseBlock();
-        Level level = player.level();
-        if (useBlock == TriState.TRUE || (useBlock != TriState.FALSE
-                                         && (!player.isSecondaryUseActive() || player.getItemInHand(Util.getOpposite(hand)).doesSneakBypassUse(level, pos, player)))) {
-          // 1.21 split block use into a held-item interaction (useItemOn) and an item-less one (useWithoutItem); vanilla
-          // runs the item one first and only falls back to the other. The empty interacting hand still needs useItemOn,
-          // or blocks that keep their right-click logic there (Farmer's Delight cutting board, Etched table) never respond
-          // and we cancel the event over them, so nothing happens (#27).
-          BlockState state = level.getBlockState(pos);
-          ItemInteractionResult itemResult = state.useItemOn(event.getItemStack(), level, player, hand, trace);
-          InteractionResult result;
-          if (itemResult == ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION) {
-            result = state.useWithoutItem(level, player, trace);
-          } else {
-            result = itemResult.result();
-          }
-          if (result.consumesAction()) {
-            if (player instanceof ServerPlayer serverPlayer) {
-              CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger(serverPlayer, pos, ItemStack.EMPTY);
-            }
-            event.setCanceled(true);
-            event.setCancellationResult(result);
-            return;
-          }
-        }
-
-        // regular item interaction: must not be deny, and either be allow or not have a cooldown
-        TriState useItem = event.getUseItem();
-        event.setCancellationResult(InteractionResult.PASS);
-        if (useItem != TriState.FALSE && (useItem == TriState.TRUE || !player.getCooldowns().isOnCooldown(chestplate.getItem()))) {
-          // finally, after block use (in forge, onItemUse)
-          InteractionResult result = onBlockUse(context, tool, chestplate, entry -> entry.getHook(ModifierHooks.BLOCK_INTERACT).afterBlockUse(tool, entry, context, InteractionSource.ARMOR));
-          if (result.consumesAction()) {
-            event.setCanceled(true);
-            event.setCancellationResult(result);
-            if (player instanceof ServerPlayer serverPlayer) {
-              CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger(serverPlayer, pos, ItemStack.EMPTY);
-            }
-            return;
-          }
-        }
-
-        // did not interact with an entity? try direct interaction
-        // needs to be run here as the interact empty hook does not fire when targeting blocks
-        InteractionResult result = onChestplateUse(player, chestplate, hand);
-        event.setCanceled(true);
-        event.setCancellationResult(result);
+    // next, block interaction. Sneaking skips it if there is an item in the other hand
+    BlockPos pos = hit.getBlockPos();
+    if (!player.isSecondaryUseActive() || player.getItemInHand(Util.getOpposite(hand)).isEmpty()) {
+      // vanilla asks the block with the item first even if empty, as some blocks only handle that one
+      BlockState state = level.getBlockState(pos);
+      ItemInteractionResult itemResult = state.useItemOn(player.getItemInHand(hand), level, player, hand, hit);
+      if (itemResult == ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION) {
+        result = state.useWithoutItem(level, player, hit);
+      } else {
+        result = itemResult.result();
       }
+      if (result.consumesAction()) {
+        triggerItemUsed(player, pos);
+        return result;
+      }
+    }
+
+    // finally, after block use
+    result = onBlockUse(context, tool, chestplate, entry -> entry.getHook(ModifierHooks.BLOCK_INTERACT).afterBlockUse(tool, entry, context, InteractionSource.ARMOR));
+    if (result.consumesAction()) {
+      triggerItemUsed(player, pos);
+      return result;
+    }
+
+    // did not interact with the block? try direct interaction
+    // needs to be run here as the interact empty hook does not fire when targeting blocks
+    return onChestplateUse(player, chestplate, hand);
+  }
+
+  /** Triggers the advancement criteria for using an empty hand on a block */
+  private static void triggerItemUsed(Player player, BlockPos pos) {
+    if (player instanceof ServerPlayer serverPlayer) {
+      CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger(serverPlayer, pos, ItemStack.EMPTY);
     }
   }
 
@@ -264,25 +261,24 @@ public class InteractionHandler {
     return InteractionResult.PASS;
   }
 
-  /** Handles attacking using the chestplate */
-  @SubscribeEvent(priority = EventPriority.LOW)
-  static void onChestplateAttack(AttackEntityEvent event) {
-    // Carry On is dumb and fires the attack entity event when they are not attacking entities, causing us to punch instead
-    // they should not be doing that, but the author has not done anything to fix it, so just use a hacky check
-    if (event.getClass() == AttackEntityEvent.class) {
-      Player attacker = event.getEntity();
-      if (attacker.getMainHandItem().isEmpty()) {
-        ItemStack chestplate = attacker.getItemBySlot(EquipmentSlot.CHEST);
-        if (chestplate.is(TinkerTags.Items.UNARMED)) {
-          ToolStack tool = ToolStack.from(chestplate);
-          Entity target = event.getTarget();
-          if (!tool.isBroken() && ToolAttackUtil.isAttackable(attacker, target)) {
-            ToolAttackUtil.performAttack(tool, ToolAttackContext.attacker(attacker).target(target).slot(EquipmentSlot.CHEST, InteractionHand.MAIN_HAND).defaultCooldown().toolAttributes(tool).build());
-            event.setCanceled(true);
-          }
-        }
+  /**
+   * Handles attacking with an item that has its own logic, or with the chestplate if the hand is empty
+   * @return  True to skip the vanilla attack
+   */
+  public static boolean attackEntity(Player attacker, Entity target) {
+    ItemStack held = attacker.getMainHandItem();
+    if (!held.isEmpty()) {
+      return held.getItem() instanceof EntityAttackItem item && item.onLeftClickEntity(held, attacker, target);
+    }
+    ItemStack chestplate = attacker.getItemBySlot(EquipmentSlot.CHEST);
+    if (chestplate.is(TinkerTags.Items.UNARMED)) {
+      ToolStack tool = ToolStack.from(chestplate);
+      if (!tool.isBroken() && ToolAttackUtil.isAttackable(attacker, target)) {
+        ToolAttackUtil.performAttack(tool, ToolAttackContext.attacker(attacker).target(target).slot(EquipmentSlot.CHEST, InteractionHand.MAIN_HAND).defaultCooldown().toolAttributes(tool).build());
+        return true;
       }
     }
+    return false;
   }
 
   /** Armor interaction data class */
@@ -372,22 +368,6 @@ public class InteractionHandler {
     return onLeftClickInteraction(ToolStack.from(held), player, hand);
   }
 
-  /** Sets the event result and swings the hand */
-  private static void setLeftClickEventResult(LeftClickBlock event, InteractionResult result) {
-    if (result.consumesAction()) {
-      // success means swing hand
-      if (result == InteractionResult.SUCCESS) {
-        event.getEntity().swing(event.getHand());
-      }
-      // 1.21 dropped PlayerInteractEvent#setCancellationResult; the consumed result is conveyed by canceling the event
-      // don't cancel the result in survival as it does not actually prevent breaking the block, just causes really weird desyncs
-      // leaving uncanceled lets us still do blocky stuff but if you hold click it digs
-      if (event.getEntity().getAbilities().instabuild) {
-        event.setCanceled(true);
-      }
-    }
-  }
-
   /** Simple class to track the last tick */
   private static class LastTick {
     private long lastTick = 0;
@@ -408,30 +388,19 @@ public class InteractionHandler {
   private static final ComputableDataKey<LastTick> LAST_TICK = TConstruct.createKey("last_tick", LastTick::new);
 
   /** Implements {@link slimeknights.tconstruct.library.modifiers.hook.interaction.BlockInteractionModifierHook} for weapons with left click */
-  @SubscribeEvent
-  static void leftClickBlock(LeftClickBlock event) {
-    if (event.getAction() != Action.START) {
-      return;
+  private static InteractionResult leftClickBlock(Player player, Level level, InteractionHand hand, BlockPos pos, Direction direction) {
+    // must support interaction
+    ItemStack stack = player.getItemInHand(hand);
+    if (player.isSpectator() || !stack.is(TinkerTags.Items.INTERACTABLE_LEFT) || player.getCooldowns().isOnCooldown(stack.getItem())) {
+      return InteractionResult.PASS;
     }
     // ensure we have not fired this tick
-    Player player = event.getEntity();
     TinkerDataCapability.Holder data = TinkerDataCapability.getData(player);
     if (data == null || !data.computeIfAbsent(LAST_TICK).update(player)) {
-      return;
-    }
-    // must support interaction
-    ItemStack stack = event.getItemStack();
-    if (!stack.is(TinkerTags.Items.INTERACTABLE_LEFT) || player.getCooldowns().isOnCooldown(stack.getItem())) {
-      return;
+      return InteractionResult.PASS;
     }
 
     // build usage context
-    InteractionHand hand = event.getHand();
-    BlockPos pos = event.getPos();
-    Direction direction = event.getFace();
-    if (direction == null) {
-      direction = player.getDirection().getOpposite();
-    }
     UseOnContext context = new UseOnContext(player, hand, new BlockHitResult(Util.toHitVec(pos, direction), direction, pos, false));
 
     // run modifier hooks
@@ -440,28 +409,30 @@ public class InteractionHandler {
     for (ModifierEntry entry : modifiers) {
       InteractionResult result = entry.getHook(ModifierHooks.BLOCK_INTERACT).beforeBlockUse(tool, entry, context, InteractionSource.LEFT_CLICK);
       if (result.consumesAction()) {
-        setLeftClickEventResult(event, result);
-        // always cancel block interaction, prevents breaking glows/fires
-        event.setCanceled(true);
-        return;
+        // always skip breaking the block, prevents breaking glows/fires
+        return result;
       }
     }
     // TODO: don't think there is an equivalence to block interactions
     for (ModifierEntry entry : modifiers) {
       InteractionResult result = entry.getHook(ModifierHooks.BLOCK_INTERACT).afterBlockUse(tool, entry, context, InteractionSource.LEFT_CLICK);
       if (result.consumesAction()) {
-        setLeftClickEventResult(event, result);
-        // always cancel block interaction, prevents breaking glows/fires
-        event.setCanceled(true);
-        return;
+        // always skip breaking the block, prevents breaking glows/fires
+        return result;
       }
     }
 
     // fallback to default interaction
     InteractionResult result = onLeftClickInteraction(tool, player, hand);
-    if (result.consumesAction()) {
-      setLeftClickEventResult(event, result);
+    // don't skip breaking in survival as it does not actually prevent breaking the block, just causes really weird desyncs
+    // this way we can still do blocky stuff but if you hold click it digs
+    if (result.consumesAction() && !player.getAbilities().instabuild) {
+      if (result == InteractionResult.SUCCESS) {
+        player.swing(hand);
+      }
+      return InteractionResult.PASS;
     }
+    return result.consumesAction() ? result : InteractionResult.PASS;
   }
 
   /** Checks if the shield block angle allows blocking this attack */
@@ -489,42 +460,38 @@ public class InteractionHandler {
     return blockAngle >= angle;
   }
 
-  /** Implements shield stats */
-  @SubscribeEvent
-  static void onBlock(LivingShieldBlockEvent event) {
-    LivingEntity entity = event.getEntity();
-    ItemStack activeStack = entity.getUseItem();
-    if (!activeStack.isEmpty() && activeStack.is(TinkerTags.Items.MODIFIABLE)) {
-      ToolStack tool = ToolStack.from(activeStack);
-      // first check block angle
-      if (!tool.isBroken() && canBlock(event.getEntity(), event.getDamageSource().getSourcePosition(), tool)) {
-        // TODO: hook for conditioning block amount based on on damage type
-        // handle block amount
-        event.setBlockedDamage(Math.min(event.getBlockedDamage(), tool.getStats().get(ToolStats.BLOCK_AMOUNT)));
+  /** Checks if the item the entity is blocking with covers the angle of the attack. Always true for other shields, vanilla checked these. */
+  public static boolean canShieldBlock(LivingEntity entity, DamageSource source) {
+    ItemStack shield = entity.getUseItem();
+    if (!shield.is(TinkerTags.Items.MODIFIABLE)) {
+      return true;
+    }
+    ToolStack tool = ToolStack.from(shield);
+    return !tool.isBroken() && canBlock(entity, source.getSourcePosition(), tool);
+  }
 
-        // handle damaging the shield ourselves to fix a couple of shield related bugs
-        if (entity instanceof Player player) {
-          // setShieldTakesDamage(false) -> setShieldDamage(0); we damage the shield ourselves below
-          event.setShieldDamage(0);
-          // this code is based on code from Player#hurtCurrentlyUsedShield
-          if (!entity.level().isClientSide) {
-            player.awardStat(Stats.ITEM_USED.get(tool.getItem()));
-          }
-
-          float damage = event.getBlockedDamage();
-          if (damage >= 3) {
-            InteractionHand usingHand = entity.getUsedItemHand();
-            if (ToolDamageUtil.damageAnimated(tool, 1 + Mth.floor(damage), entity, usingHand)) {
-              EventHooks.onPlayerDestroyItem(player, activeStack, usingHand);
-              entity.stopUsingItem();
-              entity.playSound(SoundEvents.SHIELD_BREAK, 0.8F, 0.8F + entity.level().random.nextFloat() * 0.4F);
-            }
-          }
-        }
-      } else {
-        // block angle check failed: cancel the block entirely (setCanceled -> setBlocked(false))
-        event.setBlocked(false);
+  /**
+   * Blocks an attack with the shield in use, damaging it
+   * @param entity  Entity blocking
+   * @param damage  Damage of the attack
+   * @return  Damage blocked, may be just a part. Negative if the entity is not using one of our shields.
+   */
+  public static float blockWithShield(LivingEntity entity, float damage) {
+    ItemStack shield = entity.getUseItem();
+    if (!shield.is(TinkerTags.Items.MODIFIABLE)) {
+      return -1;
+    }
+    // TODO: hook for conditioning block amount based on on damage type
+    ToolStack tool = ToolStack.from(shield);
+    float blocked = Math.min(damage, tool.getStats().get(ToolStats.BLOCK_AMOUNT));
+    // vanilla only damages the shields of players
+    if (entity instanceof Player player) {
+      player.awardStat(Stats.ITEM_USED.get(tool.getItem()));
+      if (blocked >= 3 && ToolDamageUtil.damageAnimated(tool, 1 + Mth.floor(blocked), entity, entity.getUsedItemHand())) {
+        entity.stopUsingItem();
+        entity.playSound(SoundEvents.SHIELD_BREAK, 0.8F, 0.8F + entity.level().random.nextFloat() * 0.4F);
       }
     }
+    return blocked;
   }
 }

@@ -7,12 +7,12 @@ import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
-import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
+import slimeknights.mantle.fluid.FluidStack;
 import slimeknights.mantle.fluid.FluidTransferHelper;
 import slimeknights.mantle.fluid.transfer.IFluidContainerTransfer.TransferDirection;
 import slimeknights.mantle.fluid.transfer.IFluidContainerTransfer.TransferResult;
+import slimeknights.tconstruct.library.fluid.FluidAction;
+import slimeknights.tconstruct.library.fluid.FluidTank;
 import slimeknights.tconstruct.library.modifiers.Modifier;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
 import slimeknights.tconstruct.library.modifiers.ModifierHooks;
@@ -68,7 +68,7 @@ public class TankModule implements HookProvider, FluidModifierHook, VolatileData
       return ToolTankHelper.CAPACITY_STAT.formatValue(capacity);
     } else {
       // fluid, display as: Fluid Name: #,### / #,### mb
-      return fluid.getDisplayName().copy()
+      return fluid.getHoverName().copy()
                   .append(": ")
                   .append(ToolTankHelper.CAPACITY_STAT.formatContents(fluid.getAmount(), capacity));
     }
@@ -123,7 +123,7 @@ public class TankModule implements HookProvider, FluidModifierHook, VolatileData
         return Math.min(resource.getAmount(), capacity);
       }
       // if the fluid matches and we have space, update
-      if (current.getAmount() < capacity && current.isFluidEqual(resource)) {
+      if (current.getAmount() < capacity && FluidStack.isSameFluidSameComponents(current, resource)) {
         int filled = Math.min(resource.getAmount(), capacity - current.getAmount());
         if (filled > 0 && action.execute()) {
           current.grow(filled);
@@ -137,11 +137,10 @@ public class TankModule implements HookProvider, FluidModifierHook, VolatileData
 
   @Override
   public FluidStack drain(IToolStackView tool, ModifierEntry modifier, FluidStack resource, FluidAction action) {
-    modifier.getId();
     if (!resource.isEmpty()) {
       // ensure we have something and it matches the request
       FluidStack current = helper.getFluid(tool);
-      if (!current.isEmpty() && current.isFluidEqual(resource)) {
+      if (!current.isEmpty() && FluidStack.isSameFluidSameComponents(current, resource)) {
         // create the drained stack
         FluidStack drained = current.copyWithAmount(Math.min(current.getAmount(), resource.getAmount()));
         // if executing, removing it
@@ -161,7 +160,6 @@ public class TankModule implements HookProvider, FluidModifierHook, VolatileData
 
   @Override
   public FluidStack drain(IToolStackView tool, ModifierEntry modifier, int maxDrain, FluidAction action) {
-    modifier.getId();
     if (maxDrain > 0) {
       // ensure we have something and it matches the request
       FluidStack current = helper.getFluid(tool);

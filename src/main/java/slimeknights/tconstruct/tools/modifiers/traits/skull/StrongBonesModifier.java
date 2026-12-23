@@ -1,18 +1,14 @@
 package slimeknights.tconstruct.tools.modifiers.traits.skull;
 
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
-import net.neoforged.bus.api.EventPriority;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.common.TinkerTags;
+import slimeknights.tconstruct.library.fluid.FluidAction;
 import slimeknights.tconstruct.library.modifiers.fluid.FluidEffect;
 import slimeknights.tconstruct.library.modifiers.fluid.FluidEffectContext;
 import slimeknights.tconstruct.library.modifiers.impl.SingleLevelModifier;
@@ -32,11 +28,6 @@ public class StrongBonesModifier extends SingleLevelModifier {
   public static final TinkerDataKey<Integer> CALCIFIABLE = TConstruct.createKey("calcifable");
   /** Module to add to any calcifiable modifiers */
   public static final ArmorLevelModule CALCIFIABLE_MODULE = new ArmorLevelModule(CALCIFIABLE, false, TinkerTags.Items.HELD_ARMOR);
-
-  public StrongBonesModifier() {
-    // TODO: move this out of constructor to generalized logic
-    NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, LivingEntityUseItemEvent.Finish.class, StrongBonesModifier::onItemFinishUse);
-  }
 
   @Override
   protected void registerHooks(Builder hookBuilder) {
@@ -64,18 +55,15 @@ public class StrongBonesModifier extends SingleLevelModifier {
     level = ArmorLevelModule.getLevel(living, CALCIFIABLE);
     if (level > 0) {
       // calcifiedEffect is a DeferredHolder with a wildcard registry type, so wrap the effect as a Holder<MobEffect>
-      MobEffectInstance effect = new MobEffectInstance(BuiltInRegistries.MOB_EFFECT.wrapAsHolder(TinkerModifiers.calcifiedEffect.value()), flat + eachLevel * level, 0);
+      MobEffectInstance effect = new MobEffectInstance(TinkerModifiers.calcifiedEffect.holder(), flat + eachLevel * level, 0);
       didSomething |= action.execute() ? living.addEffect(effect) : living.canBeAffected(effect);
     }
     return didSomething;
   }
 
-  /** Called when you finish drinking milk */
-  private static void onItemFinishUse(LivingEntityUseItemEvent.Finish event) {
-    LivingEntity living = event.getEntity();
-    if (event.getItem().getItem() == Items.MILK_BUCKET) {
-      drinkMilk(living, 600, 600, FluidAction.EXECUTE);
-    }
+  /** Called when an entity finishes drinking a bucket of milk, once its effects are cured */
+  public static void onDrinkMilk(LivingEntity living) {
+    drinkMilk(living, 600, 600, FluidAction.EXECUTE);
   }
 
 

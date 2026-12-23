@@ -1,6 +1,6 @@
 {
   "loader": "tconstruct:tool",
-  "parent": "neoforge:item/default-tool",
+  "parent": "tconstruct:item/base/handheld",
   "textures": {
     "head": "tconstruct:item/tool/sword/blade_broken",
     "handle": "tconstruct:item/tool/sword/handle",

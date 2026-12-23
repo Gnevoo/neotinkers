@@ -8,9 +8,8 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
+import net.minecraft.world.entity.player.Player;
 import slimeknights.mantle.network.packet.ISimplePacket;
-import slimeknights.mantle.network.packet.IThreadsafePacket;
 import slimeknights.tconstruct.TConstruct;
 
 import java.util.Map;
@@ -18,7 +17,7 @@ import java.util.Map.Entry;
 
 /** Packet to sync tool definitions to the client */
 @RequiredArgsConstructor
-public class UpdateToolDefinitionDataPacket implements IThreadsafePacket {
+public class UpdateToolDefinitionDataPacket implements ISimplePacket {
   public static final Type<UpdateToolDefinitionDataPacket> TYPE = new Type<>(TConstruct.getResource("update_tool_definition_data"));
   public static final StreamCodec<RegistryFriendlyByteBuf,UpdateToolDefinitionDataPacket> STREAM_CODEC = ISimplePacket.codec(UpdateToolDefinitionDataPacket::new);
 
@@ -62,7 +61,7 @@ public class UpdateToolDefinitionDataPacket implements IThreadsafePacket {
   }
 
   @Override
-  public void handleThreadsafe(IPayloadContext context) {
+  public void handle(Player player) {
     ToolDefinitionLoader.getInstance().updateDataFromServer(dataMap);
   }
 }

@@ -1,6 +1,6 @@
 {
   "loader": "mantle:item_layer",
-  "parent": "neoforge:item/default-tool",
+  "parent": "tconstruct:item/base/handheld",
   "display": {
     "head": {
       "rotation": [ 0, 0, -45 ],

@@ -522,6 +522,8 @@
   "fluid.tconstruct.powdered_snow": "Powder Snow",
   "fluid.tconstruct.powdered_snow.fluid_effect": "Powder snow is a useful fluid for nether combat, dealing bonus damage to blazing mobs.",
 
+  "fluid.tconstruct.milk": "Milk",
+
   "_comment": "Food",
 
   "block.tconstruct.honey_fluid": "Honey",

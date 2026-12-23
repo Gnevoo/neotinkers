@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.tools.entity;
 
+import slimeknights.tconstruct.tools.logic.ToolEvents;
+import slimeknights.tconstruct.library.tools.item.IModifiable;
 import lombok.Getter;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -20,7 +22,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.event.EventHooks;
 import slimeknights.mantle.util.CombatHelper;
 import slimeknights.tconstruct.common.TinkerDamageTypes;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
@@ -30,7 +31,6 @@ import slimeknights.tconstruct.library.modifiers.entity.ProjectileWithPower;
 import slimeknights.tconstruct.library.modifiers.entity.ReusableProjectile;
 import slimeknights.tconstruct.library.modifiers.hook.build.ConditionalStatModifierHook;
 import slimeknights.tconstruct.library.modifiers.hook.ranged.ScheduledProjectileTaskModifierHook;
-import slimeknights.tconstruct.library.tools.IndestructibleItemEntity;
 import slimeknights.tconstruct.library.tools.capability.EntityModifierCapability;
 import slimeknights.tconstruct.library.tools.capability.PersistentDataCapability;
 import slimeknights.tconstruct.library.tools.helper.ModifierUtil;
@@ -90,7 +90,7 @@ public class ThrownShuriken extends Projectile implements ToolProjectile, Projec
   private void setStack(ItemStack stack) {
     this.stack = stack;
     this.entityData.set(STACK, stack);
-    this.reclaim = ModifierUtil.checkVolatileFlag(stack, IndestructibleItemEntity.INDESTRUCTIBLE_ENTITY);
+    this.reclaim = ModifierUtil.checkVolatileFlag(stack, IModifiable.INDESTRUCTIBLE_ENTITY);
   }
 
   /**
@@ -131,7 +131,7 @@ public class ThrownShuriken extends Projectile implements ToolProjectile, Projec
       super.shoot(pX, pY, pZ, velocity, inaccuracy);
 
       // run modifier hooks from the arrow's perspective
-      ModDataNBT arrowData = PersistentDataCapability.getOrWarn(this);
+      ModDataNBT arrowData = PersistentDataCapability.getData(this);
       for (ModifierEntry entry : tool.getModifiers()) {
         entry.getHook(ModifierHooks.PROJECTILE_SHOT).onProjectileShoot(tool, entry, shooter, stack, this, null, arrowData, true);
       }
@@ -158,7 +158,7 @@ public class ThrownShuriken extends Projectile implements ToolProjectile, Projec
       if (!stack.isEmpty() && type == HitResult.Type.ENTITY && ModifierUtil.canPerformAction(getTool(), TinkerToolActions.SHIELD_DISABLE)) {
         ModifierUtil.disableShield(((EntityHitResult)hit).getEntity());
       }
-      if (!EventHooks.onProjectileImpact(this, hit)) {
+      if (!ToolEvents.onProjectileImpact(this, hit)) {
         this.onHit(hit);
       }
     }

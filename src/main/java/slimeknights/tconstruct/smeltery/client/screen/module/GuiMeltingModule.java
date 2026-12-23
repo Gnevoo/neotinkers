@@ -47,13 +47,13 @@ public class GuiMeltingModule {
   public void drawHeatBars(GuiGraphics graphics) {
     int temperature = this.temperature.getAsInt();
     AbstractContainerMenu menu = screen.getMenu();
-    for (int i = 0; i < inventory.getSlots(); i++) {
+    for (int i = 0; i < inventory.getContainerSize(); i++) {
       Slot slot = menu.slots.get(i + indexOffset);
       if (slot.hasItem() && slotPredicate.test(slot)) {
         // determine the bar to draw and the progress
         ScalableElementScreen bar = progressBars.progress;
 
-        int index = slot.getSlotIndex(); // note this is the inventory index, not the index in the slots list
+        int index = slot.getContainerSlot(); // note this is the inventory index, not the index in the slots list
         int currentTemp = inventory.getCurrentTime(index);
         int requiredTime = inventory.getRequiredTime(index);
 
@@ -90,13 +90,13 @@ public class GuiMeltingModule {
     int checkY = mouseY - screen.topPos;
     int temperature = this.temperature.getAsInt();
     AbstractContainerMenu menu = screen.getMenu();
-    for (int i = 0; i < inventory.getSlots(); i++) {
+    for (int i = 0; i < inventory.getContainerSize(); i++) {
       Slot slot = menu.slots.get(i + indexOffset);
       // must have a stack
       if (slot.hasItem() && slotPredicate.test(slot)) {
         // mouse must be within the slot
         if (GuiUtil.isHovered(checkX, checkY, slot.x - 5, slot.y - 1, progressBars.width() + 1, progressBars.height() + 2)) {
-          int index = slot.getSlotIndex(); // note this is the inventory index, not the index in the slots list
+          int index = slot.getContainerSlot(); // note this is the inventory index, not the index in the slots list
           Component tooltip = null;
 
           // NaN means 0 progress for 0 need, unmeltable
@@ -104,7 +104,7 @@ public class GuiMeltingModule {
             tooltip = TOOLTIP_UNMELTABLE;
           }
           // -1 error state if temperature is too low
-          else if (inventory.getRequiredTemp(slot.getSlotIndex()) > temperature) {
+          else if (inventory.getRequiredTemp(slot.getContainerSlot()) > temperature) {
             tooltip = TOOLTIP_NO_HEAT;
           }
           // 2x error state if no space

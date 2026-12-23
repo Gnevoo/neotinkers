@@ -1,6 +1,6 @@
 package slimeknights.tconstruct.library.recipe.display;
 
-import net.neoforged.neoforge.fluids.FluidStack;
+import slimeknights.mantle.fluid.FluidStack;
 
 /** Interface to help with builders for {@link FilteredFluidRecipe} */
 @FunctionalInterface

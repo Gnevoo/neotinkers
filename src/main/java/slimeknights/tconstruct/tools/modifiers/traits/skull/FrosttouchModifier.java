@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.tools.modifiers.traits.skull;
 
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -31,7 +30,7 @@ public class FrosttouchModifier extends NoLevelsModifier implements DamageDealtM
     // must drink milk to melee slowness. Always can range slowness
     if (isDirectDamage) {
       // calcifiedEffect is a DeferredHolder with a wildcard registry type, so wrap the effect as a Holder<MobEffect>
-      boolean isCalcified = context.getEntity().hasEffect(BuiltInRegistries.MOB_EFFECT.wrapAsHolder(TinkerModifiers.calcifiedEffect.value()));
+      boolean isCalcified = context.getEntity().hasEffect(TinkerModifiers.calcifiedEffect.holder());
       if (isCalcified || source.is(DamageTypeTags.IS_PROJECTILE)) {
         target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 300, isCalcified ? 1 : 0), context.getEntity());
       }

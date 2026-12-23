@@ -1,0 +1,103 @@
+package slimeknights.tconstruct.library.tools.helper;
+
+import com.mojang.datafixers.util.Pair;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.item.AxeItem;
+import net.minecraft.world.item.HoeItem;
+import net.minecraft.world.item.HoneycombItem;
+import net.minecraft.world.item.ShovelItem;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.CampfireBlock;
+import net.minecraft.world.level.block.WeatheringCopper;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gameevent.GameEvent;
+import slimeknights.mantle.item.action.ToolAction;
+import slimeknights.mantle.item.action.ToolActions;
+
+import javax.annotation.Nullable;
+import java.util.function.Consumer;
+import java.util.function.Predicate;
+
+/**
+ * Changes that tools make to blocks on right click, such as stripping logs or tilling dirt.
+ * Reads the same maps as the vanilla tools, so it includes any block that other mods register through the Fabric API.
+ */
+public final class ToolActionTransforms {
+  private ToolActionTransforms() {}
+
+  /** Checks if the action changes the block at the position of the context */
+  public static boolean canTransform(BlockState state, UseOnContext context, ToolAction action) {
+    if (action == ToolActions.HOE_TILL) {
+      return getTilling(state, context) != null;
+    }
+    return getTransformed(state, action) != null;
+  }
+
+  /**
+   * Changes the block at the position of the context. The block only changes on the server, sounds and tool damage are up to the caller.
+   * @return  True if the action changes the block
+   */
+  public static boolean transform(BlockState state, UseOnContext context, ToolAction action) {
+    Level level = context.getLevel();
+    if (action == ToolActions.HOE_TILL) {
+      Consumer<UseOnContext> tilling = getTilling(state, context);
+      if (tilling == null) {
+        return false;
+      }
+      if (!level.isClientSide) {
+        tilling.accept(context);
+      }
+      return true;
+    }
+
+    BlockState transformed = getTransformed(state, action);
+    if (transformed == null) {
+      return false;
+    }
+    BlockPos pos = context.getClickedPos();
+    if (action == ToolActions.SHOVEL_DOUSE) {
+      CampfireBlock.dowse(context.getPlayer(), level, pos, state);
+    }
+    if (!level.isClientSide) {
+      level.setBlock(pos, transformed, Block.UPDATE_ALL_IMMEDIATE);
+      level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(context.getPlayer(), transformed));
+    }
+    return true;
+  }
+
+  /** Gets the action to till the block, null if it cannot be tilled */
+  @Nullable
+  private static Consumer<UseOnContext> getTilling(BlockState state, UseOnContext context) {
+    Pair<Predicate<UseOnContext>,Consumer<UseOnContext>> tilling = HoeItem.TILLABLES.get(state.getBlock());
+    return tilling != null && tilling.getFirst().test(context) ? tilling.getSecond() : null;
+  }
+
+  /** Gets the state after using the action, null if it does nothing to the block */
+  @Nullable
+  private static BlockState getTransformed(BlockState state, ToolAction action) {
+    if (action == ToolActions.AXE_STRIP) {
+      return withProperties(AxeItem.STRIPPABLES.get(state.getBlock()), state);
+    }
+    if (action == ToolActions.AXE_SCRAPE) {
+      return WeatheringCopper.getPrevious(state).orElse(null);
+    }
+    if (action == ToolActions.AXE_WAX_OFF) {
+      return withProperties(HoneycombItem.WAX_OFF_BY_BLOCK.get().get(state.getBlock()), state);
+    }
+    if (action == ToolActions.SHOVEL_FLATTEN) {
+      return ShovelItem.FLATTENABLES.get(state.getBlock());
+    }
+    if (action == ToolActions.SHOVEL_DOUSE && state.getBlock() instanceof CampfireBlock && state.getValue(CampfireBlock.LIT)) {
+      return state.setValue(CampfireBlock.LIT, false);
+    }
+    return null;
+  }
+
+  /** Gets the state of the block with the properties it shares with the original */
+  @Nullable
+  private static BlockState withProperties(@Nullable Block block, BlockState original) {
+    return block == null ? null : block.withPropertiesOf(original);
+  }
+}

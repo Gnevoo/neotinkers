@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.fluids.fluids;
 
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponents;
@@ -10,64 +11,27 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.PotionContents;
-import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidType;
-import slimeknights.mantle.fluid.texture.ClientTextureFluidType;
+import slimeknights.mantle.fluid.FluidAttributes;
+import slimeknights.mantle.fluid.FluidStack;
 import slimeknights.mantle.recipe.helper.FluidOutput;
 import slimeknights.tconstruct.fluids.TinkerFluids;
 
 import javax.annotation.Nullable;
 import java.util.Objects;
-import java.util.Optional;
-import java.util.function.Consumer;
 
-public class PotionFluidType extends FluidType {
+public class PotionFluidType extends FluidAttributes {
   public PotionFluidType(Properties properties) {
     super(properties);
   }
 
-  /** Gets the potion contents stored on the fluid stack, or empty if none */
-  private static PotionContents getContents(FluidStack stack) {
-    PotionContents contents = stack.get(DataComponents.POTION_CONTENTS);
-    return contents != null ? contents : PotionContents.EMPTY;
+  /** Gets the potion contents of the fluid, or empty if none */
+  public static PotionContents getContents(FluidVariant variant) {
+    return variant.getComponentMap().getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY);
   }
 
   @Override
-  public String getDescriptionId(FluidStack stack) {
-    return Potion.getName(getContents(stack).potion(), "item.minecraft.potion.effect.");
-  }
-
-  @Override
-  public ItemStack getBucket(FluidStack fluidStack) {
-    ItemStack itemStack = new ItemStack(fluidStack.getFluid().getBucket());
-    PotionContents contents = fluidStack.get(DataComponents.POTION_CONTENTS);
-    if (contents != null) {
-      itemStack.set(DataComponents.POTION_CONTENTS, contents);
-    }
-    return itemStack;
-  }
-
-  @Override
-  public void initializeClient(Consumer<IClientFluidTypeExtensions> consumer) {
-    consumer.accept(new ClientTextureFluidType(this) {
-      /**
-       * Gets the color, based on {@link PotionContents#getColor()}
-       * @param stack  Fluid stack instance
-       * @return  Color for the fluid
-       */
-      @Override
-      public int getTintColor(FluidStack stack) {
-        PotionContents contents = stack.get(DataComponents.POTION_CONTENTS);
-        if (contents == null || contents == PotionContents.EMPTY) {
-          return getTintColor();
-        }
-        if (contents.customColor().isPresent()) {
-          return contents.customColor().get() | 0xFF000000;
-        }
-        return contents.getColor() | 0xFF000000;
-      }
-    });
+  public String getDescriptionId(FluidVariant variant) {
+    return Potion.getName(getContents(variant).potion(), "item.minecraft.potion.effect.");
   }
 
   /** Creates the legacy potion tag, used for datagen serialization of potion fluid outputs */
@@ -114,12 +78,6 @@ public class PotionFluidType extends FluidType {
   @Nullable
   public static Holder<Potion> getPotion(FluidStack stack) {
     PotionContents contents = stack.get(DataComponents.POTION_CONTENTS);
-    if (contents != null) {
-      Optional<Holder<Potion>> potion = contents.potion();
-      if (potion.isPresent()) {
-        return potion.get();
-      }
-    }
-    return null;
+    return contents != null ? contents.potion().orElse(null) : null;
   }
 }

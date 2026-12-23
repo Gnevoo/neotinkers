@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.library.json.loot.equipment;
 
+import net.minecraft.util.RandomSource;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSyntaxException;
@@ -10,16 +12,11 @@ import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.profiling.ProfilerFiller;
-import com.mojang.serialization.JsonOps;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.common.conditions.ICondition;
-import net.neoforged.neoforge.common.conditions.ICondition.IContext;
-import net.neoforged.neoforge.event.AddReloadListenerEvent;
-import net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent;
-import net.neoforged.bus.api.EventPriority;
 import org.jetbrains.annotations.ApiStatus.Internal;
+import slimeknights.mantle.data.LoadedTags;
+import slimeknights.mantle.data.listener.ReloadListeners;
 import slimeknights.mantle.data.loadable.Loadable;
 import slimeknights.mantle.data.loadable.Loadables;
 import slimeknights.mantle.data.loadable.field.ContextKey;
@@ -43,10 +40,8 @@ public class MobEquipmentManager extends SimpleJsonResourceReloadListener {
   private static final MobEquipmentManager INSTANCE = new MobEquipmentManager();
   /** Loadable for the list of entities */
   private static final Loadable<List<EntityType<?>>> ENTITY_LIST = Loadables.ENTITY_TYPE.list(1);
-
   /** Map of active replacements */
   private Map<EntityType<?>,List<MobEquipment>> replacements = Map.of();
-  private IContext context = IContext.EMPTY;
 
   private MobEquipmentManager() {
     super(JsonHelper.DEFAULT_GSON, FOLDER);
@@ -55,8 +50,12 @@ public class MobEquipmentManager extends SimpleJsonResourceReloadListener {
   /** @apiNote no need for addons to call this */
   @Internal
   public static void init() {
-    NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, AddReloadListenerEvent.class, INSTANCE::addDataPackListeners);
-    NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, FinalizeSpawnEvent.class, INSTANCE::finalizeSpawn);
+    ReloadListeners.data(TConstruct.getResource("mob_equipment"), INSTANCE);
+    ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
+      if (entity instanceof Mob mob && ((FreshMob)mob).tconstruct$takeFresh()) {
+        INSTANCE.replaceEquipment(mob);
+      }
+    });
   }
 
   @Override
@@ -71,13 +70,6 @@ public class MobEquipmentManager extends SimpleJsonResourceReloadListener {
       ResourceLocation key = entry.getKey();
       try {
         JsonObject json = GsonHelper.convertToJsonObject(entry.getValue(), key.toString());
-        // skip if conditions fail
-        if (json.has("conditions")) {
-          List<ICondition> conditions = ICondition.LIST_CODEC.parse(JsonOps.INSTANCE, json.get("conditions")).getOrThrow(JsonSyntaxException::new);
-          if (!conditions.stream().allMatch(condition -> condition.test(context))) {
-            continue;
-          }
-        }
         // parse the object
         List<MobEquipment> equipment = MobEquipment.LIST_LOADABLE.getIfPresent(json, "equip", TypedMapBuilder.builder().put(ContextKey.ID, key).put(ContextKey.DEBUG, "Mob Equipment " + key).build());
 
@@ -88,9 +80,9 @@ public class MobEquipmentManager extends SimpleJsonResourceReloadListener {
           String type = entityElement.getAsString();
           // starting with # is a tag
           if (type.charAt(0) == '#') {
-            // need to use the condition context to fetch tag values as they are not yet in the mananger
+            // the tags of the reload are not in the registries yet, read them from the loaded tags
             TagKey<EntityType<?>> tag = Loadables.ENTITY_TYPE_TAG.parseString(type.substring(1), "entity");
-            for (Holder<EntityType<?>> holder : context.getTag(tag)) {
+            for (Holder<EntityType<?>> holder : LoadedTags.get(tag)) {
               parsed.computeIfAbsent(holder.value(), ifAbsent).addAll(equipment);
             }
           } else {
@@ -108,7 +100,7 @@ public class MobEquipmentManager extends SimpleJsonResourceReloadListener {
         // add the value to the map
         loaded++;
       } catch (Exception e) {
-        TConstruct.LOG.error("Failed to replacement from {}", key, e);
+        TConstruct.LOG.error("Failed to load mob equipment from {}", key, e);
       }
     }
 
@@ -124,23 +116,19 @@ public class MobEquipmentManager extends SimpleJsonResourceReloadListener {
     return replacements.getOrDefault(type, List.of());
   }
 
-
-  /* Events */
-
-  /** Adds the managers as datapack listeners */
-  private void addDataPackListeners(AddReloadListenerEvent event) {
-    event.addListener(this);
-    context = event.getConditionContext();
+  /** Replaces the equipment of a mob that just spawned, after it got all its natural equipment */
+  private void replaceEquipment(Mob mob) {
+    RandomSource random = mob.getRandom();
+    for (MobEquipment equipment : get(mob.getType())) {
+      if (random.nextFloat() < equipment.chance()) {
+        equipment.apply(mob);
+      }
+    }
   }
 
-  /** Handler for the finalize spawn event */
-  private void finalizeSpawn(FinalizeSpawnEvent event) {
-    Mob mob = event.getEntity();
-    List<MobEquipment> equipment = get(mob.getType());
-    if (!equipment.isEmpty() && MobEquipment.apply(equipment, mob, event)) {
-      // cancel only vanilla's finalizeSpawn (MobEquipment.apply already ran ours and set the tool); NeoForge keeps the
-      // mob. setSpawnCancelled would instead delete the fully equipped mob, so it never spawns (issue #24).
-      event.setCanceled(true);
-    }
+  /** Implemented by all mobs through a mixin, to tell which ones entering the level have just spawned instead of loading from disk */
+  public interface FreshMob {
+    /** Checks if the mob just spawned, only returns true once */
+    boolean tconstruct$takeFresh();
   }
 }

@@ -1,18 +1,13 @@
 package slimeknights.tconstruct.library.fluid;
 
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 import slimeknights.mantle.block.entity.MantleBlockEntity;
 import slimeknights.tconstruct.common.network.TinkerNetwork;
-import slimeknights.tconstruct.library.utils.LegacyData;
 import slimeknights.tconstruct.smeltery.network.FluidUpdatePacket;
 
+/** Tank of a block entity, saves and syncs it when the fluid changes */
 public class FluidTankBase<T extends MantleBlockEntity> extends FluidTank {
-
-  protected T parent;
+  protected final T parent;
 
   public FluidTankBase(int capacity, T parent) {
     super(capacity);
@@ -20,61 +15,14 @@ public class FluidTankBase<T extends MantleBlockEntity> extends FluidTank {
   }
 
   @Override
-  public FluidTank readFromNBT(HolderLookup.Provider lookupProvider, CompoundTag nbt) {
-    // tanks saved by 1.20.1 hold the fluid keys directly
-    return super.readFromNBT(lookupProvider, LegacyData.upgradeTank(nbt));
-  }
-
-  // override to fix bug with onContentsChanged during fill
-  @Override
-  public int fill(FluidStack resource, FluidAction action) {
-    if (resource.isEmpty() || !isFluidValid(resource)) {
-      return 0;
-    }
-    if (action.simulate()) {
-      if (fluid.isEmpty()) {
-        return Math.min(capacity, resource.getAmount());
-      }
-      if (!FluidStack.isSameFluidSameComponents(fluid, resource)) {
-        return 0;
-      }
-      return Math.min(capacity - fluid.getAmount(), resource.getAmount());
-    }
-    if (fluid.isEmpty()) {
-      // FIX: the Forge implementation returns fluid.getAmount() here, which may be wrong if the fluid gets changed during onContentsChanged()
-      // we instead use a local variable for the amount filled to guarantee its accurate
-      int filled = Math.min(capacity, resource.getAmount());
-      fluid = resource.copyWithAmount(filled);
-      onContentsChanged();
-      return filled;
-    }
-    if (!FluidStack.isSameFluidSameComponents(fluid, resource)) {
-      return 0;
-    }
-    int filled = capacity - fluid.getAmount();
-
-    if (resource.getAmount() < filled) {
-      fluid.grow(resource.getAmount());
-      filled = resource.getAmount();
-    } else {
-      fluid.setAmount(capacity);
-    }
-    if (filled > 0) {
-      onContentsChanged();
-    }
-    return filled;
-  }
-
-  @Override
   public void onContentsChanged() {
-    if (parent instanceof IFluidTankUpdater) {
-      ((IFluidTankUpdater) parent).onTankContentsChanged();
+    if (parent instanceof IFluidTankUpdater updater) {
+      updater.onTankContentsChanged();
     }
-
     parent.setChanged();
     Level level = parent.getLevel();
-    if(level != null && !level.isClientSide) {
-      TinkerNetwork.getInstance().sendToClientsAround(new FluidUpdatePacket(parent.getBlockPos(), this.getFluid()), level, parent.getBlockPos());
+    if (level != null && !level.isClientSide) {
+      TinkerNetwork.getInstance().sendToClientsAround(new FluidUpdatePacket(parent.getBlockPos(), getFluid()), level, parent.getBlockPos());
     }
   }
 }

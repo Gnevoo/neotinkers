@@ -1,30 +1,28 @@
 package slimeknights.tconstruct.library.data.tinkering;
 
+import net.minecraft.core.registries.Registries;
 import com.google.errorprone.annotations.CanIgnoreReturnValue;
 import com.google.errorprone.annotations.CheckReturnValue;
 import com.google.gson.JsonObject;
 import lombok.RequiredArgsConstructor;
+import net.fabricmc.fabric.api.resource.conditions.v1.ResourceCondition;
+import net.fabricmc.fabric.api.resource.conditions.v1.ResourceConditions;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.PackOutput.Target;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.tags.FluidTags;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import com.mojang.serialization.JsonOps;
-import net.neoforged.neoforge.common.conditions.ICondition;
-import net.neoforged.neoforge.common.conditions.ModLoadedCondition;
-import net.neoforged.neoforge.common.conditions.OrCondition;
-import net.neoforged.neoforge.fluids.FluidStack;
 import slimeknights.mantle.data.GenericDataProvider;
 import slimeknights.mantle.data.predicate.IJsonPredicate;
 import slimeknights.mantle.data.predicate.entity.LivingEntityPredicate;
+import slimeknights.mantle.fluid.FluidStack;
 import slimeknights.mantle.recipe.condition.TagFilledCondition;
 import slimeknights.mantle.recipe.ingredient.FluidIngredient;
 import slimeknights.mantle.registration.object.FluidObject;
@@ -136,17 +134,17 @@ public abstract class AbstractFluidEffectProvider extends GenericDataProvider {
 
   /** Adds a conditional fluid effect */
   protected Builder compatFluid(String name, int amount) {
-    return compatFluid(FluidTags.create(commonResource(name)), amount);
+    return compatFluid(TagKey.create(Registries.FLUID, commonResource(name)), amount);
   }
 
   /** Adds a conditional fluid effect */
   protected Builder compatFluid(String modId, TagKey<Fluid> fluid, int amount) {
-    return addFluid(fluid, amount).addCondition(new ModLoadedCondition(modId));
+    return addFluid(fluid, amount).addCondition(ResourceConditions.allModsLoaded(modId));
   }
 
   /** Adds a conditional fluid effect */
   protected Builder compatFluid(String modId, String name, int amount) {
-    return compatFluid(modId, FluidTags.create(commonResource(name)), amount);
+    return compatFluid(modId, TagKey.create(Registries.FLUID, commonResource(name)), amount);
   }
 
   /** Builder for a metal based fluid */
@@ -201,7 +199,7 @@ public abstract class AbstractFluidEffectProvider extends GenericDataProvider {
   @RequiredArgsConstructor
   @CanIgnoreReturnValue
   protected static class Builder {
-    private final List<ICondition> conditions = new ArrayList<>();
+    private final List<ResourceCondition> conditions = new ArrayList<>();
     private final FluidIngredient ingredient;
     private final List<FluidEffect<? super FluidEffectContext.Block>> blockEffects = new ArrayList<>();
     private final List<FluidEffect<? super FluidEffectContext.Entity>> entityEffects = new ArrayList<>();
@@ -214,19 +212,19 @@ public abstract class AbstractFluidEffectProvider extends GenericDataProvider {
     }
 
     /** Adds a condition to the builder */
-    public Builder addCondition(ICondition condition) {
+    public Builder addCondition(ResourceCondition condition) {
       this.conditions.add(condition);
       return this;
     }
 
     /** Adds conditions for a metal fluid based on any of the given list of ingots being present */
     public Builder metalCondition(String... names) {
-      ICondition[] conditions = new ICondition[names.length + 1];
+      ResourceCondition[] conditions = new ResourceCondition[names.length + 1];
       conditions[0] = ConfigEnabledCondition.FORCE_INTEGRATION_MATERIALS;
       for (int i = 0; i < names.length; i++) {
-        conditions[i+1] = new TagFilledCondition<>(ItemTags.create(commonResource("ingots/" + names[i])));
+        conditions[i+1] = new TagFilledCondition<>(TagKey.create(Registries.ITEM, commonResource("ingots/" + names[i])));
       }
-      return addCondition(new OrCondition(List.of(conditions)));
+      return addCondition(ResourceConditions.or(conditions));
     }
 
     /** Adds an effect to the given fluid */
@@ -336,7 +334,7 @@ public abstract class AbstractFluidEffectProvider extends GenericDataProvider {
     private JsonObject build(ResourceLocation id) {
       JsonObject json = new JsonObject();
       if (!conditions.isEmpty()) {
-        json.add("conditions", ICondition.LIST_CODEC.encodeStart(JsonOps.INSTANCE, conditions).getOrThrow());
+        json.add(ResourceConditions.CONDITIONS_KEY, ResourceCondition.LIST_CODEC.encodeStart(JsonOps.INSTANCE, conditions).getOrThrow());
       }
       if (blockEffects.isEmpty() && entityEffects.isEmpty()) {
         throw new IllegalStateException("Must have at least 1 effect");

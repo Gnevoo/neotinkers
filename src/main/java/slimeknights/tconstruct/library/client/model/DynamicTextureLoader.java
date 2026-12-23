@@ -8,8 +8,9 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.inventory.InventoryMenu;
-import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
+import slimeknights.mantle.data.listener.ReloadListeners;
 import slimeknights.mantle.data.listener.ResourceValidator;
+import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.common.config.Config;
 
 import java.util.concurrent.CompletableFuture;
@@ -45,8 +46,8 @@ public class DynamicTextureLoader extends ResourceValidator {
   }
 
   /** Registers this manager */
-  public static void init(RegisterClientReloadListenersEvent event) {
-    event.registerReloadListener(INSTANCE);
+  public static void init() {
+    ReloadListeners.resources(TConstruct.getResource("dynamic_textures"), INSTANCE);
   }
 
   /**

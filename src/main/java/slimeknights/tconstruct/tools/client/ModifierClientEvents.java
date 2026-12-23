@@ -1,5 +1,9 @@
 package slimeknights.tconstruct.tools.client;
 
+import net.minecraft.network.chat.Component;
+import slimeknights.tconstruct.common.TinkerEffect;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -23,23 +27,11 @@ import net.minecraft.world.item.MapItem;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.saveddata.maps.MapId;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut;
-import net.neoforged.neoforge.client.event.ComputeFovModifierEvent;
-import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
-import net.neoforged.neoforge.client.event.RenderHandEvent;
-import net.neoforged.neoforge.client.extensions.common.IClientMobEffectExtensions;
-import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
-import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.common.EventBusSubscriber.Bus;
 import org.joml.Matrix4f;
-import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.common.TinkerTags;
 import slimeknights.tconstruct.common.config.Config;
 import slimeknights.tconstruct.library.client.Icons;
-import slimeknights.tconstruct.library.events.ToolEquipmentChangeEvent;
+import slimeknights.tconstruct.library.events.ToolEquipmentChangeCallback;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
 import slimeknights.tconstruct.library.modifiers.data.FloatMultiplier;
 import slimeknights.tconstruct.library.modifiers.modules.technical.ArmorLevelModule;
@@ -63,41 +55,35 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** Modifier event hooks that run client side */
-@EventBusSubscriber(modid = TConstruct.MOD_ID, value = Dist.CLIENT, bus = Bus.GAME)
 public class ModifierClientEvents {
-  @SubscribeEvent
-  static void onTooltipEvent(ItemTooltipEvent event) {
-    // suppress durability from advanced, we display our own
-    if (event.getItemStack().getItem() instanceof IModifiableDisplay) {
-      event.getToolTip().removeIf(text -> {
+  /** Registers the client event listeners */
+  public static void init() {
+    ToolEquipmentChangeCallback.EVENT.register(ModifierClientEvents::equipmentChange);
+    ItemTooltipCallback.EVENT.register((stack, context, flag, tooltip) -> removeDurability(stack, tooltip));
+    ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(ModifierClientEvents::clearItems));
+  }
 
-        if (text.getContents() instanceof TranslatableContents translatable) {
-          return translatable.getKey().equals("item.durability");
-        }
-        return false;
-      });
+  /** Suppress durability from advanced tooltips, we display our own */
+  private static void removeDurability(ItemStack stack, List<Component> tooltip) {
+    if (stack.getItem() instanceof IModifiableDisplay) {
+      tooltip.removeIf(text -> text.getContents() instanceof TranslatableContents translatable && translatable.getKey().equals("item.durability"));
     }
   }
 
-  /** Determines whether to render the given hand based on modifiers */
-  @SubscribeEvent
-  static void renderHand(RenderHandEvent event) {
-    Player player = Minecraft.getInstance().player;
-    if (player == null) {
-      return;
-    }
+  /**
+   * Determines whether to render the given hand based on modifiers, called by a mixin of the item in hand renderer
+   * @return  True to skip the vanilla rendering
+   */
+  public static boolean renderHand(Player player, InteractionHand hand, ItemStack held, PoseStack matrices, MultiBufferSource buffer, int light, float equipProgress, float swingProgress) {
     // when firing your melee weapon with ballista, don't render it in the other hand; makes it look like you duplicated your weapon
-    InteractionHand hand = event.getHand();
-    ItemStack held = player.getItemInHand(hand);
     ItemStack opposite = player.getItemInHand(Util.getOpposite(hand));
     if (!held.isEmpty() && !opposite.isEmpty() && opposite.is(TinkerTags.Items.BALLISTAS) && ModifierUtil.getPersistentInt(opposite, ModifiableBowItem.KEY_BALLISTA, 0) == ModifiableBowItem.FLAG_BALLISTA_HELD) {
-      event.setCanceled(true);
-      return;
+      return true;
     }
 
     // the remainder of this listener renders the hand when it wouldn't normally, so skip if invisible
     if (player.isInvisible()) {
-      return;
+      return false;
     }
 
     boolean showHand;
@@ -109,52 +95,41 @@ public class ModifierClientEvents {
       showHand = held.is(TinkerTags.Items.SHOW_HAND);
     }
     if (showHand) {
-      PoseStack matrices = event.getPoseStack();
       matrices.pushPose();
       HumanoidArm side = player.getMainArm();
       if (hand == InteractionHand.OFF_HAND) {
         side = side.getOpposite();
       }
-      Minecraft.getInstance().getEntityRenderDispatcher().getItemInHandRenderer().renderPlayerArm(matrices, event.getMultiBufferSource(), event.getPackedLight(), event.getEquipProgress(), event.getSwingProgress(), side);
+      Minecraft.getInstance().getEntityRenderDispatcher().getItemInHandRenderer().renderPlayerArm(matrices, buffer, light, equipProgress, swingProgress, side);
       matrices.popPose();
-      if (held.isEmpty()) {
-        event.setCanceled(true);
-      }
+      return held.isEmpty();
     }
+    return false;
   }
 
-  /** Handles the zoom modifier zooming */
-  @SubscribeEvent
-  static void handleZoom(ComputeFovModifierEvent event) {
-    TinkerDataCapability.Holder data = TinkerDataCapability.getData(event.getPlayer());
+  /**
+   * Applies the zoom of modifiers, called by a mixin of the player
+   * @param player  Local player
+   * @param fov     Field of view modifier before the setting for the effects
+   * @param scale   Scale of the effects from the settings
+   * @param scaled  Field of view modifier after the setting for the effects
+   * @return  New field of view modifier
+   */
+  public static float handleZoom(Player player, float fov, float scale, float scaled) {
+    TinkerDataCapability.Holder data = TinkerDataCapability.getData(player);
     if (data == null) {
-      return;
+      return scaled;
     }
-    float newFov = event.getNewFovModifier();
-
-    // scaled effects only apply if we have FOV scaling, nothing to do if 0
-    float effectScale = Minecraft.getInstance().options.fovEffectScale().get().floatValue();
-    if (effectScale > 0) {
-      FloatMultiplier scaledZoom = data.get(TinkerDataKeys.SCALED_FOV_MODIFIER);
-      if (scaledZoom != null) {
-        // much easier when 1, save some effort
-        if (effectScale == 1) {
-          newFov *= scaledZoom.getValue();
-        } else {
-          // unlerp the fov before multiplitying to make sure we apply the proper amount
-          // we could use the original FOV, but someone else may have modified it
-          float original = event.getFovModifier();
-          newFov *= Mth.lerp(effectScale, 1.0F, scaledZoom.getValue() * original) / original;
-        }
-      }
+    // scaled effects only apply if we have FOV scaling
+    FloatMultiplier scaledZoom = data.get(TinkerDataKeys.SCALED_FOV_MODIFIER);
+    if (scaledZoom != null) {
+      scaled = Mth.lerp(scale, 1.0F, fov * scaledZoom.getValue());
     }
-
-    // non-scaled effects are much easier to deal with
     FloatMultiplier constZoom = data.get(TinkerDataKeys.FOV_MODIFIER);
     if (constZoom != null) {
-      newFov *= constZoom.getValue();
+      scaled *= constZoom.getValue();
     }
-    event.setNewFovModifier(newFov);
+    return scaled;
   }
 
 
@@ -175,19 +150,18 @@ public class ModifierClientEvents {
   /** Items to render for the item frame modifier */
   private static final List<ItemStack> itemFrames = new ArrayList<>();
 
-  @SubscribeEvent
-  static void playerLoggedOut(LoggingOut event) {
+  /** Clears the items when leaving the world */
+  private static void clearItems() {
     nextOffhand = ItemStack.EMPTY;
+    currentSleeve = ItemStack.EMPTY;
     itemFrames.clear();
   }
 
   /** Update the slot in the first shield slot */
-  @SubscribeEvent
-  static void equipmentChange(ToolEquipmentChangeEvent event) {
-    if (event.getEntity() != Minecraft.getInstance().player) {
+  static void equipmentChange(EquipmentChangeContext context) {
+    if (context.getEntity() != Minecraft.getInstance().player) {
       return;
     }
-    EquipmentChangeContext context = event.getContext();
     if (Config.CLIENT.renderShieldSlotItem.get()) {
       if (context.getChangedSlot() == EquipmentSlot.LEGS) {
         IToolStackView tool = context.getToolInSlot(EquipmentSlot.LEGS);
@@ -232,8 +206,8 @@ public class ModifierClientEvents {
   /** Gets the offset to apply for potion effects on the player */
   private static int getEffectOffset(Player player) {
     boolean hasBeneficial = false;
-    for (MobEffectInstance instance : player.getActiveEffects()) {
-      if (instance.showIcon() && IClientMobEffectExtensions.of(instance).isVisibleInGui(instance)) {
+    for (MobEffectInstance instance : TinkerEffect.removeHidden(player.getActiveEffects())) {
+      if (instance.showIcon()) {
         if (instance.getEffect().value().isBeneficial()) {
           hasBeneficial = true;
         } else {
@@ -246,12 +220,11 @@ public class ModifierClientEvents {
     return hasBeneficial ? 26 : 0;
   }
 
-  /** Render the item in the first shield slot */
-  @SubscribeEvent
-  public static void renderHotbar(RenderGuiLayerEvent.Post event) {
+  /** Renders the items of modifiers next to the hotbar, called by a mixin of the GUI after drawing it */
+  public static void renderHotbar(GuiGraphics graphics, DeltaTracker partialTicks) {
     Minecraft mc = Minecraft.getInstance();
     Player player = mc.player;
-    if (mc.options.hideGui || !event.getName().equals(VanillaGuiLayers.HOTBAR) || player == null || player != mc.getCameraEntity()) {
+    if (mc.options.hideGui || player == null || player != mc.getCameraEntity()) {
       return;
     }
     boolean renderShield = Config.CLIENT.renderShieldSlotItem.get() && !nextOffhand.isEmpty();
@@ -276,8 +249,6 @@ public class ModifierClientEvents {
 
       int scaledWidth = mc.getWindow().getGuiScaledWidth();
       int scaledHeight = mc.getWindow().getGuiScaledHeight();
-      GuiGraphics graphics = event.getGuiGraphics();
-      DeltaTracker partialTicks = event.getPartialTick();
 
       // want just above the normal offhand item
       boolean emptyOffhand = player.getOffhandItem().isEmpty();

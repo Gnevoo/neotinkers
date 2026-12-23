@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.modifiers.modules.armor;
 
+import slimeknights.tconstruct.library.tools.helper.ToolActionTransforms;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import net.minecraft.core.BlockPos;
@@ -12,12 +13,11 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.common.ItemAbility;
 import org.jetbrains.annotations.ApiStatus.Internal;
 import slimeknights.mantle.data.loadable.Loadables;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
+import slimeknights.mantle.item.action.ToolAction;
 import slimeknights.tconstruct.library.json.LevelingValue;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
 import slimeknights.tconstruct.library.modifiers.ModifierHooks;
@@ -43,16 +43,16 @@ import java.util.List;
  * @param radius     Radius to cover
  * @param condition  Standard module condition
  */
-public record ToolActionWalkerTransformModule(ItemAbility action, SoundEvent sound, LevelingValue radius, ModifierCondition<IToolStackView> condition) implements ModifierModule, ArmorWalkRadiusModule<MutableUseOnContext>, ToolActionModifierHook, ConditionalModule<IToolStackView> {
+public record ToolActionWalkerTransformModule(ToolAction action, SoundEvent sound, LevelingValue radius, ModifierCondition<IToolStackView> condition) implements ModifierModule, ArmorWalkRadiusModule<MutableUseOnContext>, ToolActionModifierHook, ConditionalModule<IToolStackView> {
   private static final List<ModuleHook<?>> DEFAULT_HOOKS = HookProvider.<ToolActionWalkerTransformModule>defaultHooks(ModifierHooks.BOOT_WALK, ModifierHooks.TOOL_ACTION);
   public static final RecordLoadable<ToolActionWalkerTransformModule> LOADER = RecordLoadable.create(
-    Loadables.ITEM_ABILITY.requiredField("tool_action", ToolActionWalkerTransformModule::action),
+    Loadables.TOOL_ACTION.requiredField("tool_action", ToolActionWalkerTransformModule::action),
     Loadables.SOUND_EVENT.requiredField("sound", ToolActionWalkerTransformModule::sound),
     LevelingValue.LOADABLE.requiredField("radius", ToolActionWalkerTransformModule::radius),
     ModifierCondition.TOOL_FIELD,
     ToolActionWalkerTransformModule::new);
   
-  /** @apiNote Internal constructor, use {@link #builder(ItemAbility, SoundEvent)} */
+  /** @apiNote Internal constructor, use {@link #builder(ToolAction, SoundEvent)} */
   @Internal
   public ToolActionWalkerTransformModule {}
 
@@ -67,7 +67,7 @@ public record ToolActionWalkerTransformModule(ItemAbility action, SoundEvent sou
   }
 
   @Override
-  public boolean canPerformAction(IToolStackView tool, ModifierEntry modifier, ItemAbility toolAction) {
+  public boolean canPerformAction(IToolStackView tool, ModifierEntry modifier, ToolAction toolAction) {
     return condition.matches(tool, modifier) && toolAction == this.action;
   }
 
@@ -90,10 +90,7 @@ public record ToolActionWalkerTransformModule(ItemAbility action, SoundEvent sou
       mutable.set(target.getX(), target.getY() - 1, target.getZ());
       context.setOffsetPos(mutable);
       // transform the block
-      BlockState original = world.getBlockState(mutable);
-      BlockState transformed = original.getToolModifiedState(context, action, false);
-      if (transformed != null) {
-        world.setBlock(mutable, transformed, Block.UPDATE_ALL_IMMEDIATE);
+      if (ToolActionTransforms.transform(world.getBlockState(mutable), context, action)) {
         world.destroyBlock(target, true);
         world.playSound(null, mutable, sound, SoundSource.BLOCKS, 1.0F, 1.0F);
         ToolDamageUtil.damageAnimated(tool, 1, living, EquipmentSlot.FEET, entry.getId());
@@ -111,13 +108,13 @@ public record ToolActionWalkerTransformModule(ItemAbility action, SoundEvent sou
   /* Builder */
 
   /** Creates a builder instance */
-  public static Builder builder(ItemAbility action, SoundEvent sound) {
+  public static Builder builder(ToolAction action, SoundEvent sound) {
     return new Builder(action, sound);
   }
 
   @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
   public static class Builder extends ModuleBuilder.Stack<Builder> implements LevelingValue.Builder<ToolActionWalkerTransformModule> {
-    private final ItemAbility action;
+    private final ToolAction action;
     private final SoundEvent sound;
 
     @Override

@@ -3,8 +3,8 @@ package slimeknights.tconstruct.library.json;
 import com.google.gson.JsonObject;
 import com.mojang.serialization.JsonOps;
 import lombok.Data;
+import net.fabricmc.fabric.api.resource.conditions.v1.ResourceCondition;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.neoforge.common.conditions.ICondition;
 import slimeknights.mantle.util.JsonHelper;
 
 import javax.annotation.Nullable;
@@ -15,14 +15,14 @@ import javax.annotation.Nullable;
 public class JsonRedirect {
   private final ResourceLocation id;
   @Nullable
-  private final ICondition condition;
+  private final ResourceCondition condition;
 
   /** Serializes this to JSON */
   public JsonObject toJson() {
     JsonObject json = new JsonObject();
     json.addProperty("id", id.toString());
     if (condition != null) {
-      json.add("condition", ICondition.CODEC.encodeStart(JsonOps.INSTANCE, condition).getOrThrow(JsonRedirect::conditionError));
+      json.add("condition", ResourceCondition.CODEC.encodeStart(JsonOps.INSTANCE, condition).getOrThrow(JsonRedirect::conditionError));
     }
     return json;
   }
@@ -30,9 +30,9 @@ public class JsonRedirect {
   /** Deserializes this from JSON */
   public static JsonRedirect fromJson(JsonObject json) {
     ResourceLocation id = JsonHelper.getResourceLocation(json, "id");
-    ICondition condition = null;
+    ResourceCondition condition = null;
     if (json.has("condition")) {
-      condition = ICondition.CODEC.parse(JsonOps.INSTANCE, json.get("condition")).getOrThrow(JsonRedirect::conditionError);
+      condition = ResourceCondition.CODEC.parse(JsonOps.INSTANCE, json.get("condition")).getOrThrow(JsonRedirect::conditionError);
     }
     return new JsonRedirect(id, condition);
   }

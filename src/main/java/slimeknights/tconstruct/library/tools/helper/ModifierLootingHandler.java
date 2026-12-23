@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.tools.helper;
 
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
@@ -14,8 +15,6 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent;
 import slimeknights.tconstruct.common.TinkerDamageTypes;
 import slimeknights.tconstruct.common.TinkerEffect;
 import slimeknights.tconstruct.common.TinkerTags;
@@ -54,7 +53,7 @@ public class ModifierLootingHandler {
     // minecraft:looting enchantment level off the killer's main hand (see the minecraft:enchanted_count_increase loot
     // function), which our tools never carry. Instead of an event, ToolAttackUtil calls applyLooting around the attack
     // to temporarily write the computed level onto the stack, mirroring the fortune/silk touch block drop fix.
-    NeoForge.EVENT_BUS.addListener(ModifierLootingHandler::onLeaveServer);
+    ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> LOOTING_OFFHAND.remove(handler.player.getUUID()));
   }
 
   /**
@@ -168,7 +167,7 @@ public class ModifierLootingHandler {
     if (level == base) {
       return null;
     }
-    ItemEnchantments original = mainHand.getTagEnchantments();
+    ItemEnchantments original = mainHand.getEnchantments();
     ItemEnchantments.Mutable mutable = new ItemEnchantments.Mutable(original);
     // set handles a level of 0 by removing the enchantment, which is what we want when a hook cancelled looting
     mutable.set(looting, level);
@@ -176,8 +175,4 @@ public class ModifierLootingHandler {
     return original;
   }
 
-  /** Called when a player leaves the server to clear the face */
-  private static void onLeaveServer(PlayerLoggedOutEvent event) {
-    LOOTING_OFFHAND.remove(event.getEntity().getUUID());
-  }
 }

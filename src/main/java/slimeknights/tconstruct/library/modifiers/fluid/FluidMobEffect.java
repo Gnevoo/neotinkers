@@ -9,11 +9,11 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
 import slimeknights.mantle.data.loadable.Loadables;
 import slimeknights.mantle.data.loadable.primitive.IntLoadable;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
 import slimeknights.tconstruct.TConstruct;
+import slimeknights.tconstruct.library.fluid.FluidAction;
 import slimeknights.tconstruct.library.modifiers.fluid.block.MobEffectCloudFluidEffect;
 import slimeknights.tconstruct.library.modifiers.fluid.entity.MobEffectFluidEffect;
 import slimeknights.tconstruct.library.utils.TinkerEffectCures;
@@ -31,7 +31,6 @@ import java.util.Locale;
  */
 public record FluidMobEffect(Holder<MobEffect> effect, int time, int level, @Nullable List<Item> curativeItems) {
   private static final String TRANSLATION_ROOT = TConstruct.makeTranslationKey("fluid_effect", "mob_effect.");
-  /** 1.21: MobEffectInstance and LivingEntity#getEffect take Holder<MobEffect>, so we store the holder. Loadable still resolves raw MobEffect then wraps. */
   @SuppressWarnings("deprecation")
   public static final RecordLoadable<FluidMobEffect> LOADABLE = RecordLoadable.create(
     Loadables.MOB_EFFECT.<Holder<MobEffect>>xmap((effect, error) -> BuiltInRegistries.MOB_EFFECT.wrapAsHolder(effect), (holder, error) -> holder.value()).requiredField("effect", e -> e.effect),
@@ -57,7 +56,6 @@ public record FluidMobEffect(Holder<MobEffect> effect, int time, int level, @Nul
   /** Creates the final effect */
   public MobEffectInstance effectWithTime(int time) {
     MobEffectInstance instance = new MobEffectInstance(effect, time, this.level - 1);
-    // 1.21: per-stack curative items became EffectCure tokens. null keeps the effect's default cures (milk etc.); a list (possibly empty) replaces them with per-item cure tokens.
     TinkerEffectCures.setCures(instance, curativeItems);
     return instance;
   }

@@ -19,8 +19,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.ItemAbilities;
-import net.neoforged.neoforge.common.ItemAbility;
+import slimeknights.mantle.item.action.ToolAction;
+import slimeknights.mantle.item.action.ToolActions;
 import slimeknights.tconstruct.common.TinkerTags;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
 import slimeknights.tconstruct.library.modifiers.ModifierHooks;
@@ -201,7 +201,7 @@ public final class ModifierUtil {
   }
 
   /** Checks if a tool can perform the given action */
-  public static boolean canPerformAction(IToolStackView tool, ItemAbility action) {
+  public static boolean canPerformAction(IToolStackView tool, ToolAction action) {
     if (!tool.isBroken()) {
       // can the tool do this action inherently?
       if (tool.getHook(ToolHooks.TOOL_ACTION).canPerformAction(tool, action)) {
@@ -221,7 +221,7 @@ public final class ModifierUtil {
    * Allows your tool to block while charging up.
    */
   public static UseAnim blockWhileCharging(IToolStackView tool, UseAnim fallback) {
-    return canPerformAction(tool, ItemAbilities.SHIELD_BLOCK) ? UseAnim.BLOCK : fallback;
+    return canPerformAction(tool, ToolActions.SHIELD_BLOCK) ? UseAnim.BLOCK : fallback;
   }
 
   /** Calculates inaccuracy from the conditional tool stat. */
@@ -270,9 +270,9 @@ public final class ModifierUtil {
       ItemStack stack = living.getMainHandItem();
       InteractionHand hand = InteractionHand.MAIN_HAND;
       // must be able to cast
-      if (!stack.canPerformAction(ItemAbilities.FISHING_ROD_CAST)) {
+      if (!ToolActions.FISHING_ROD_CAST.canPerform(stack)) {
         stack = living.getOffhandItem();
-        if (!stack.canPerformAction(ItemAbilities.FISHING_ROD_CAST)) {
+        if (!ToolActions.FISHING_ROD_CAST.canPerform(stack)) {
           return null;
         }
         hand = InteractionHand.OFF_HAND;

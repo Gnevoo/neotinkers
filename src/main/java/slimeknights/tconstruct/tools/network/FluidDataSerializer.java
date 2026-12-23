@@ -1,9 +1,9 @@
 package slimeknights.tconstruct.tools.network;
 
+import slimeknights.mantle.fluid.FluidStack;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.syncher.EntityDataSerializer;
-import net.neoforged.neoforge.fluids.FluidStack;
 
 /** Serializer for fluid stack data in entities */
 public class FluidDataSerializer implements EntityDataSerializer<FluidStack> {

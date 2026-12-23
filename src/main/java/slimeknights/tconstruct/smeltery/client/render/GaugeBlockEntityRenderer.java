@@ -4,11 +4,11 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider.Context;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import slimeknights.mantle.client.render.FluidCuboid;
 import slimeknights.mantle.client.render.FluidRenderer;
 import slimeknights.mantle.client.render.MantleRenderTypes;
+import slimeknights.mantle.fluid.FluidStack;
+import slimeknights.mantle.fluid.FluidTransferHelper;
 import slimeknights.tconstruct.smeltery.block.entity.GaugeBlockEntity;
 
 import java.util.List;
@@ -21,12 +21,10 @@ public class GaugeBlockEntityRenderer implements BlockEntityRenderer<GaugeBlockE
   public void render(GaugeBlockEntity tile, float pPartialTick, PoseStack matrices, MultiBufferSource buffer, int light, int pPackedOverlay) {
     List<FluidCuboid> fluids = FluidCuboid.REGISTRY.get(tile.getBlockState(), List.of());
     if (!fluids.isEmpty()) {
-      IFluidHandler tank = tile.getTank();
-      if (tank.getTanks() > 0) {
-        FluidStack fluid = tank.getFluidInTank(0);
-        if (!fluids.isEmpty()) {
-          FluidRenderer.renderCuboids(matrices, buffer.getBuffer(MantleRenderTypes.FLUID), fluids, fluid, light);
-        }
+      // gauge has no tank of its own, renders the fluid of the neighbor it points to
+      FluidStack fluid = FluidTransferHelper.getDrainable(tile.getTank(), null);
+      if (!fluid.isEmpty()) {
+        FluidRenderer.renderCuboids(matrices, buffer.getBuffer(MantleRenderTypes.FLUID), fluids, fluid, light);
       }
     }
   }

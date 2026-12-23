@@ -2,21 +2,21 @@
   "redirect": [
     {
       "condition": {
-        "type": "mantle:tag_filled",
+        "condition": "mantle:tag_filled",
         "tag": "c:ingots/lead"
       },
       "id": "tconstruct:lead"
     },
     {
       "condition": {
-        "type": "neoforge:or",
+        "condition": "fabric:or",
         "values": [
           {
-            "type": "mantle:tag_filled",
+            "condition": "mantle:tag_filled",
             "tag": "c:ingots/invar"
           },
           {
-            "type": "mantle:tag_filled",
+            "condition": "mantle:tag_filled",
             "tag": "c:ingots/nickel"
           }
         ]

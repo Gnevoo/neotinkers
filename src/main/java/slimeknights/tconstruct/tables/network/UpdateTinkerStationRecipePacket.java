@@ -6,11 +6,10 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
 import slimeknights.mantle.network.packet.BlockEntityPacket;
 import slimeknights.mantle.network.packet.ISimplePacket;
-import slimeknights.mantle.network.packet.IThreadsafePacket;
 import slimeknights.mantle.recipe.helper.RecipeHelper;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.recipe.tinkerstation.ITinkerStationRecipe;
@@ -21,7 +20,7 @@ import slimeknights.tconstruct.tables.client.inventory.TinkerStationScreen;
  * Packet to send the current crafting recipe to a player who opens the tinker station.
  * TODO 1.21: make record.
  */
-public class UpdateTinkerStationRecipePacket implements IThreadsafePacket {
+public class UpdateTinkerStationRecipePacket implements ISimplePacket {
   public static final Type<UpdateTinkerStationRecipePacket> TYPE = new Type<>(TConstruct.getResource("update_tinker_station_recipe"));
   public static final StreamCodec<RegistryFriendlyByteBuf,UpdateTinkerStationRecipePacket> STREAM_CODEC = ISimplePacket.codec(UpdateTinkerStationRecipePacket::new);
 
@@ -49,7 +48,7 @@ public class UpdateTinkerStationRecipePacket implements IThreadsafePacket {
   }
 
   @Override
-  public void handleThreadsafe(IPayloadContext context) {
+  public void handle(Player player) {
     HandleClient.handle(this);
   }
 

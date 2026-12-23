@@ -1,17 +1,16 @@
 package slimeknights.tconstruct.library.tools.item.armor;
 
+import slimeknights.tconstruct.library.tools.item.EnderMaskItem;
+import slimeknights.tconstruct.library.tools.item.DurableToolItem;
 import com.google.common.collect.ImmutableMultimap;
 import com.google.common.collect.Multimap;
 import lombok.Getter;
-import net.minecraft.core.Holder;
-import net.minecraft.core.HolderLookup.RegistryLookup;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.SlotAccess;
@@ -19,7 +18,6 @@ import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.monster.EnderMan;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ClickAction;
 import net.minecraft.world.inventory.Slot;
@@ -28,20 +26,15 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
-import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.common.ItemAbility;
 import slimeknights.mantle.client.SafeClientAccess;
 import slimeknights.mantle.client.TooltipKey;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
 import slimeknights.tconstruct.library.modifiers.ModifierHooks;
-import slimeknights.tconstruct.library.modifiers.hook.behavior.EnchantmentModifierHook;
 import slimeknights.tconstruct.library.modifiers.hook.display.DurabilityDisplayModifierHook;
 import slimeknights.tconstruct.library.modifiers.hook.interaction.SlotStackModifierHook;
 import slimeknights.tconstruct.library.modifiers.modules.build.RarityModule;
-import slimeknights.tconstruct.library.tools.IndestructibleItemEntity;
 import slimeknights.tconstruct.library.tools.capability.inventory.ToolInventoryCapability;
 import slimeknights.tconstruct.library.tools.definition.ModifiableArmorMaterial;
 import slimeknights.tconstruct.library.tools.definition.ToolDefinition;
@@ -50,7 +43,6 @@ import slimeknights.tconstruct.library.tools.helper.ModifierUtil;
 import slimeknights.tconstruct.library.tools.helper.ToolBuildHandler;
 import slimeknights.tconstruct.library.tools.helper.ToolDamageUtil;
 import slimeknights.tconstruct.library.tools.helper.TooltipUtil;
-import slimeknights.tconstruct.library.tools.item.IModifiableDisplay;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 import slimeknights.tconstruct.library.tools.nbt.StatsNBT;
 import slimeknights.tconstruct.library.tools.nbt.ToolStack;
@@ -63,9 +55,8 @@ import javax.annotation.Nullable;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.BiConsumer;
-import java.util.function.Consumer;
 
-public class ModifiableArmorItem extends ArmorItem implements IModifiableDisplay {
+public class ModifiableArmorItem extends ArmorItem implements DurableToolItem, EnderMaskItem {
   /** Volatile modifier tag to make piglins neutal when worn */
   public static final ResourceLocation PIGLIN_NEUTRAL = TConstruct.getResource("piglin_neutral");
   /** Volatile modifier tag to make this item an elytra */
@@ -96,34 +87,14 @@ public class ModifiableArmorItem extends ArmorItem implements IModifiableDisplay
 
   /* Basic properties */
 
-  @Override
-  public int getMaxStackSize(ItemStack stack) {
-    return 1;
-  }
-
-  @Override
-  public boolean makesPiglinsNeutral(ItemStack stack, LivingEntity wearer) {
-    return ModifierUtil.checkVolatileFlag(stack, PIGLIN_NEUTRAL);
-  }
-
-  @Override
-  public boolean canWalkOnPowderedSnow(ItemStack stack, LivingEntity wearer) {
+  /** Checks if the wearer does not sink in powder snow */
+  public boolean canWalkOnPowderedSnow(ItemStack stack) {
     return type == Type.BOOTS && ModifierUtil.checkVolatileFlag(stack, SNOW_BOOTS);
   }
 
   @Override
-  public boolean isEnderMask(ItemStack stack, Player player, EnderMan endermanEntity) {
+  public boolean isEnderMask(ItemStack stack) {
     return type == Type.HELMET && ModifierUtil.checkVolatileFlag(stack, ENDERMASK);
-  }
-
-  @Override
-  public boolean canPerformAction(ItemStack stack, ItemAbility itemAbility) {
-    return ModifierUtil.canPerformAction(ToolStack.from(stack), itemAbility);
-  }
-
-  @Override
-  public boolean isNotReplaceableByPickAction(ItemStack stack, Player player, int inventorySlot) {
-    return true;
   }
 
 
@@ -135,26 +106,9 @@ public class ModifiableArmorItem extends ArmorItem implements IModifiableDisplay
   }
 
   @Override
-  public int getEnchantmentValue(ItemStack stack) {
+  public int getEnchantmentValue() {
     return 0;
   }
-
-  @Override
-  public boolean isBookEnchantable(ItemStack stack, ItemStack book) {
-    return false;
-  }
-  /** Reports the tool's virtual modifier enchantments to gameplay logic, they are never stored in NBT */
-  @Override
-  public int getEnchantmentLevel(ItemStack stack, Holder<Enchantment> enchantment) {
-    return EnchantmentModifierHook.getEnchantmentLevel(stack, enchantment);
-  }
-
-  /** Reports the tool's virtual modifier enchantments to gameplay logic, they are never stored in NBT */
-  @Override
-  public ItemEnchantments getAllEnchantments(ItemStack stack, RegistryLookup<Enchantment> lookup) {
-    return EnchantmentModifierHook.getEnchantmentComponent(stack);
-  }
-
 
   /* Loading */
 
@@ -189,55 +143,12 @@ public class ModifiableArmorItem extends ArmorItem implements IModifiableDisplay
   /* Item entity */
 
   @Override
-  public boolean hasCustomEntity(ItemStack stack) {
-    return IndestructibleItemEntity.hasCustomEntity(stack);
-  }
-
-  @Nullable
-  @Override
-  public Entity createEntity(Level level, Entity original, ItemStack stack) {
-    return IndestructibleItemEntity.createFrom(level, original, stack);
-  }
-
-  @Override
-  public void onDestroyed(ItemEntity entity, DamageSource damageSource) {
+  public void onDestroyed(ItemEntity entity) {
     ToolInventoryCapability.onDestroyed(entity);
   }
 
 
   /* Damage/Durability */
-
-  @Override
-  public boolean isRepairable(ItemStack stack) {
-    // handle in the tinker station
-    return false;
-  }
-
-  @Override
-  public int getMaxDamage(ItemStack stack) {
-    return ToolDamageUtil.getFakeMaxDamage(stack);
-  }
-
-  @Override
-  public int getDamage(ItemStack stack) {
-    return ToolStack.from(stack).getDamage();
-  }
-
-  @Override
-  public void setDamage(ItemStack stack, int damage) {
-    ToolStack.from(stack).setDamage(damage);
-  }
-
-  @Override
-  public <T extends LivingEntity> int damageItem(ItemStack stack, int amount, T damager, Consumer<Item> onBroken) {
-    // We basically emulate Itemstack.damageItem here. We always return 0 to skip the handling in ItemStack.
-    // If we don't tools ignore our damage logic
-    if (ToolDamageUtil.damage(ToolStack.from(stack), amount, damager, stack)) {
-      onBroken.accept(stack.getItem());
-    }
-
-    return 0;
-  }
 
 
   /* Durability display */
@@ -310,30 +221,35 @@ public class ModifiableArmorItem extends ArmorItem implements IModifiableDisplay
 
   /* Elytra */
 
-  @Override
-  public boolean canElytraFly(ItemStack stack, LivingEntity entity) {
-    return type == Type.CHESTPLATE && !ToolDamageUtil.isBroken(stack) && ModifierUtil.checkVolatileFlag(stack, ELYTRA);
-  }
-
-  @Override
-  public boolean elytraFlightTick(ItemStack stack, LivingEntity entity, int flightTicks) {
-    if (type == Type.CHESTPLATE) {
-      ToolStack tool = ToolStack.from(stack);
-      if (!tool.isBroken() && tool.getVolatileData().getBoolean(ELYTRA)) {
-        // if any modifier says stop flying, stop flying
-        for (ModifierEntry entry : tool.getModifierList()) {
-          if (entry.getHook(ModifierHooks.ELYTRA_FLIGHT).elytraFlightTick(tool, entry, entity, flightTicks)) {
-            return false;
-          }
+  /**
+   * Checks if the chestplate of the entity keeps it flying
+   * @param entity  Entity wearing the chestplate
+   * @param tick    If true, the entity is flying so the chestplate needs to be damaged. If false, it may be on the client
+   * @return  True if the entity can fly
+   */
+  public static boolean useElytra(LivingEntity entity, boolean tick) {
+    ItemStack stack = entity.getItemBySlot(EquipmentSlot.CHEST);
+    if (!(stack.getItem() instanceof ModifiableArmorItem)) {
+      return false;
+    }
+    ToolStack tool = ToolStack.from(stack);
+    if (tool.isBroken() || !tool.getVolatileData().getBoolean(ELYTRA)) {
+      return false;
+    }
+    if (tick) {
+      // if any modifier says stop flying, stop flying
+      int flightTicks = entity.getFallFlyingTicks();
+      for (ModifierEntry entry : tool.getModifierList()) {
+        if (entry.getHook(ModifierHooks.ELYTRA_FLIGHT).elytraFlightTick(tool, entry, entity, flightTicks)) {
+          return false;
         }
-        // damage the tool and keep flying
-        if (!entity.level().isClientSide && (flightTicks + 1) % 20 == 0) {
-          ToolDamageUtil.damageAnimated(tool, 1, entity, EquipmentSlot.CHEST);
-        }
-        return true;
+      }
+      // damage the tool and keep flying
+      if (!entity.level().isClientSide && (flightTicks + 1) % 20 == 0) {
+        ToolDamageUtil.damageAnimated(tool, 1, entity, EquipmentSlot.CHEST);
       }
     }
-    return false;
+    return true;
   }
 
 
@@ -379,7 +295,7 @@ public class ModifiableArmorItem extends ArmorItem implements IModifiableDisplay
 
   @Override
   public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-    TooltipUtil.addInformation(this, stack, context.level(), tooltip, SafeClientAccess.getTooltipKey(), flag);
+    TooltipUtil.addInformation(this, stack, context, tooltip, SafeClientAccess.getTooltipKey(), flag);
   }
 
   @Override

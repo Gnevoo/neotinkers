@@ -11,7 +11,7 @@ import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.Slot;
 import slimeknights.mantle.client.screen.ElementScreen;
 import slimeknights.tconstruct.TConstruct;
-import slimeknights.tconstruct.library.fluid.SimpleFluidTank;
+import slimeknights.tconstruct.library.fluid.TankStorage;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
 import slimeknights.tconstruct.library.recipe.partbuilder.Pattern;
 import slimeknights.tconstruct.library.tools.capability.inventory.ToolInventoryCapability;
@@ -67,7 +67,7 @@ public class ToolContainerScreen extends AbstractContainerScreen<ToolContainerMe
   private final GuiTankModule tank;
   public ToolContainerScreen(ToolContainerMenu menu, Inventory inv, Component title) {
     super(menu, inv, title);
-    int slots = menu.getItemHandler().getSlots();
+    int slots = menu.getItemHandler().getContainerSize();
     if (menu.isShowOffhand()) {
       slots++;
     }
@@ -83,8 +83,8 @@ public class ToolContainerScreen extends AbstractContainerScreen<ToolContainerMe
     this.slotsInLastRow = slotsInLastRow;
     int craftingHeight = menu.getCraftingHeight() * SLOT_SIZE;
     this.imageHeight = UI_START + TITLE_SIZE + PLAYER_INVENTORY_HEIGHT + this.inventoryRows * SLOT_SIZE + craftingHeight;
-    SimpleFluidTank tank = menu.getTank();
-    if (tank.getCapacity() > 0) {
+    TankStorage tank = menu.getTank();
+    if (tank.getTankCapacity(0) > 0) {
       this.imageHeight += FLUID_TANK.h;
       this.tank = new GuiTankModule(this, tank, 8, this.imageHeight - PLAYER_INVENTORY_HEIGHT - 9, 160, 8, true, null);
     } else {
@@ -99,7 +99,7 @@ public class ToolContainerScreen extends AbstractContainerScreen<ToolContainerMe
   @Override
   protected void slotClicked(Slot slot, int slotId, int index, ClickType type) {
     // disallow swapping the tool slot
-    if (type == ClickType.SWAP && slot.container == menu.getPlayer().getInventory() && slot.getSlotIndex() == menu.getSlotIndex()) {
+    if (type == ClickType.SWAP && slot.container == menu.getPlayer().getInventory() && slot.getContainerSlot() == menu.getSlotIndex()) {
       return;
     }
     super.slotClicked(slot, slotId, index, type);

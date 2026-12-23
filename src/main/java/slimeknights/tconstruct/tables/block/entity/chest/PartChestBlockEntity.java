@@ -21,16 +21,19 @@ public class PartChestBlockEntity extends AbstractChestBlockEntity {
   /** Item handler for part chests */
   public static class PartChestItemHandler extends ScalingChestItemHandler {
     @Override
-    public int getSlotLimit(int slot) {
+    public int getMaxStackSize() {
       return 8;
     }
 
     @Override
-    public boolean isItemValid(int slot, ItemStack stack) {
+    public boolean canPlaceItem(int slot, ItemStack stack) {
+      if (!super.canPlaceItem(slot, stack)) {
+        return false;
+      }
       // check if there is no other slot containing that item
-      for (int i = 0; i < this.getSlots(); i++) {
+      for (int i = 0; i < this.getContainerSize(); i++) {
         // don't compare count
-        if (ItemStack.isSameItemSameComponents(stack, this.getStackInSlot(i))) {
+        if (ItemStack.isSameItemSameComponents(stack, this.getItem(i))) {
           return i == slot; // only allowed in the same slot
         }
       }

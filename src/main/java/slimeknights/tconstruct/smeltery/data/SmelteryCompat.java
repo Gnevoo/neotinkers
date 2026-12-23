@@ -1,13 +1,14 @@
 package slimeknights.tconstruct.smeltery.data;
 
+import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.TagKey;
 import lombok.Getter;
 import net.minecraft.core.HolderSet.Named;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Item;
-import net.neoforged.neoforge.fluids.BaseFlowingFluid;
 import org.jetbrains.annotations.ApiStatus.Internal;
 import org.jetbrains.annotations.Nullable;
+import slimeknights.mantle.fluid.MantleFlowingFluid;
 import slimeknights.mantle.registration.object.FluidObject;
 import slimeknights.tconstruct.fluids.TinkerFluids;
 import slimeknights.tconstruct.library.materials.MaterialRegistry;
@@ -64,7 +65,7 @@ public enum SmelteryCompat {
 
   @Getter
   private final String name = this.name().toLowerCase(Locale.US);
-  private final FluidObject<? extends BaseFlowingFluid> fluid;
+  private final FluidObject<? extends MantleFlowingFluid> fluid;
   @Getter
   private final CompatType type;
   /** @deprecated use {@link #isPresent()}. No longer does anything. */
@@ -76,14 +77,14 @@ public enum SmelteryCompat {
   private final MaterialId material;
 
   /** Creates a compat using a material for the JEI condition. Will show fluids if the material is present. */
-  SmelteryCompat(FluidObject<? extends BaseFlowingFluid> fluid, CompatType type, @Nullable MaterialId material) {
+  SmelteryCompat(FluidObject<? extends MantleFlowingFluid> fluid, CompatType type, @Nullable MaterialId material) {
     this.fluid = fluid;
     this.type = type;
     this.material = material;
   }
 
   /** Creates compat using just the local name as JEI condition. */
-  SmelteryCompat(FluidObject<? extends BaseFlowingFluid> fluid, CompatType type) {
+  SmelteryCompat(FluidObject<? extends MantleFlowingFluid> fluid, CompatType type) {
     this(fluid, type, null);
   }
 
@@ -129,7 +130,7 @@ public enum SmelteryCompat {
   /** Checks if the given tag exists */
   @SuppressWarnings("deprecation")
   private static boolean ingotPresent(String name) {
-    Optional<Named<Item>> tag = BuiltInRegistries.ITEM.getTag(ItemTags.create(commonResource("ingots/" + name)));
+    Optional<Named<Item>> tag = BuiltInRegistries.ITEM.getTag(TagKey.create(Registries.ITEM, commonResource("ingots/" + name)));
     return tag.isPresent() && tag.get().size() > 0;
   }
 }

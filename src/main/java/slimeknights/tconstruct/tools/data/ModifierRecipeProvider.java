@@ -1,5 +1,8 @@
 package slimeknights.tconstruct.tools.data;
 
+import net.fabricmc.fabric.api.recipe.v1.ingredient.DefaultCustomIngredients;
+import net.fabricmc.fabric.api.tag.convention.v2.ConventionalFluidTags;
+import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.ResourceLocation;
@@ -12,14 +15,9 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Blocks;
-import net.neoforged.neoforge.common.Tags;
-import net.neoforged.neoforge.common.Tags.Fluids;
-import net.neoforged.neoforge.common.crafting.CompoundIngredient;
-import net.neoforged.neoforge.common.crafting.DifferenceIngredient;
-import net.neoforged.neoforge.common.crafting.IntersectionIngredient;
-import net.neoforged.neoforge.fluids.FluidType;
 import slimeknights.mantle.data.predicate.IJsonPredicate;
 import slimeknights.mantle.datagen.MantleTags;
+import slimeknights.mantle.fluid.FluidStack;
 import slimeknights.mantle.recipe.condition.TagFilledCondition;
 import slimeknights.mantle.recipe.data.ItemNameIngredient;
 import slimeknights.mantle.recipe.helper.ItemOutput;
@@ -98,7 +96,7 @@ public class ModifierRecipeProvider extends BaseRecipeProvider {
   }
 
   @Override
-  protected void buildRecipes(RecipeOutput consumer) {
+  public void buildRecipes(RecipeOutput consumer) {
     addItemRecipes(consumer);
     addModifierRecipes(consumer);
     addTextureRecipes(consumer);
@@ -195,19 +193,19 @@ public class ModifierRecipeProvider extends BaseRecipeProvider {
     // gems are special, I'd like them to be useful on all types of tools
     ModifierRecipeBuilder.modifier(ModifierIds.emerald)
                          .setTools(TinkerTags.Items.DURABILITY)
-                         .addInput(Tags.Items.GEMS_EMERALD)
+                         .addInput(ConventionalItemTags.EMERALD_GEMS)
                          .setMaxLevel(1)
                          .setSlots(SlotType.UPGRADE, 1)
                          .saveSalvage(consumer, prefix(ModifierIds.emerald, upgradeSalvage))
                          .save(consumer, prefix(ModifierIds.emerald, upgradeFolder));
     ModifierRecipeBuilder.modifier(ModifierIds.diamond)
                          .setTools(TinkerTags.Items.DURABILITY)
-                         .addInput(Tags.Items.GEMS_DIAMOND)
+                         .addInput(ConventionalItemTags.DIAMOND_GEMS)
                          .setMaxLevel(1)
                          .setSlots(SlotType.UPGRADE, 1)
                          .saveSalvage(consumer, prefix(ModifierIds.diamond, upgradeSalvage))
                          .save(consumer, prefix(ModifierIds.diamond, upgradeFolder));
-    Ingredient multiuse = DifferenceIngredient.of(Ingredient.of(TinkerTags.Items.MODIFIABLE), Ingredient.of(TinkerTags.Items.SINGLE_USE));
+    Ingredient multiuse = DefaultCustomIngredients.difference(Ingredient.of(TinkerTags.Items.MODIFIABLE), Ingredient.of(TinkerTags.Items.SINGLE_USE));
     ModifierRecipeBuilder.modifier(ModifierIds.worldbound)
       .setTools(multiuse)
       .addInput(TinkerTags.Items.INGOTS_NETHERITE_SCRAP)
@@ -228,7 +226,7 @@ public class ModifierRecipeProvider extends BaseRecipeProvider {
     ModifierRecipeBuilder.modifier(ModifierIds.netherite)
                          .setTools(TinkerTags.Items.DURABILITY)
                          .addInput(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE)
-                         .addInput(Tags.Items.INGOTS_NETHERITE)
+                         .addInput(ConventionalItemTags.NETHERITE_INGOTS)
                          .setMaxLevel(1)
                          .setSlots(SlotType.UPGRADE, 1)
                          .saveSalvage(consumer, prefix(ModifierIds.netherite, upgradeSalvage))
@@ -307,7 +305,7 @@ public class ModifierRecipeProvider extends BaseRecipeProvider {
     Ingredient sighted = ingredientFromTags(TinkerTags.Items.HELD, TinkerTags.Items.ARMOR);
     IncrementalModifierRecipeBuilder.modifier(ModifierIds.farsighted)
                                     .setTools(sighted)
-                                    .setInput(Tags.Items.CROPS_CARROT, 1, 45)
+                                    .setInput(ConventionalItemTags.CARROT_CROPS, 1, 45)
                                     .save(consumer, prefix(ModifierIds.farsighted, slotlessFolder));
     IncrementalModifierRecipeBuilder.modifier(ModifierIds.nearsighted)
                                     .setTools(sighted)
@@ -343,14 +341,14 @@ public class ModifierRecipeProvider extends BaseRecipeProvider {
     hasteRecipes(consumer, ModifierIds.haste, ingredientFromTags(TinkerTags.Items.HARVEST, TinkerTags.Items.CHESTPLATES), 5, upgradeFolder, upgradeSalvage);
     IncrementalModifierRecipeBuilder.modifier(ModifierIds.blasting)
                                     .setTools(TinkerTags.Items.STONE_HARVEST)
-                                    .setInput(Tags.Items.GUNPOWDERS, 1, 20)
+                                    .setInput(ConventionalItemTags.GUNPOWDERS, 1, 20)
                                     .setMaxLevel(5) // +50 mining speed at max, conditionally
                                     .setSlots(SlotType.UPGRADE, 1)
                                     .saveSalvage(consumer, prefix(ModifierIds.blasting, upgradeSalvage))
                                     .save(consumer, prefix(ModifierIds.blasting, upgradeFolder));
     IncrementalModifierRecipeBuilder.modifier(ModifierIds.hydraulic)
                                     .setTools(TinkerTags.Items.HARVEST)
-                                    .setInput(Tags.Items.GEMS_PRISMARINE, 1, 36) // renamed to gems in NeoForge convention
+                                    .setInput(ConventionalItemTags.PRISMARINE_GEMS, 1, 36) // renamed to gems in NeoForge convention
                                     .setMaxLevel(5)
                                     .setSlots(SlotType.UPGRADE, 1)
                                     .saveSalvage(consumer, prefix(ModifierIds.hydraulic, upgradeSalvage))
@@ -372,7 +370,7 @@ public class ModifierRecipeProvider extends BaseRecipeProvider {
                                     .setSlots(SlotType.UPGRADE, 1)
                                     .save(consumer, wrap(ModifierIds.hydraulic, upgradeFolder, "_from_bricks"));
     IncrementalModifierRecipeBuilder lightspeed = IncrementalModifierRecipeBuilder.modifier(ModifierIds.lightspeed)
-      .setInput(Tags.Items.DUSTS_GLOWSTONE, 1, 64)
+      .setInput(ConventionalItemTags.GLOWSTONE_DUSTS, 1, 64)
       .setMaxLevel(5) // +45 mining speed at max, conditionally
       .setSlots(SlotType.UPGRADE, 1)
       .setTools(ingredientFromTags(TinkerTags.Items.HARVEST, TinkerTags.Items.BOOTS))
@@ -486,14 +484,14 @@ public class ModifierRecipeProvider extends BaseRecipeProvider {
     // killager uses both types of lapis
     IncrementalModifierRecipeBuilder.modifier(ModifierIds.killager)
                                     .setTools(TinkerTags.Items.MELEE)
-                                    .setInput(Tags.Items.GEMS_LAPIS, 1, 45)
+                                    .setInput(ConventionalItemTags.LAPIS_GEMS, 1, 45)
                                     .setMaxLevel(5) // +12.5 illager damage
                                     .setSlots(SlotType.UPGRADE, 1)
                                     .saveSalvage(consumer, prefix(ModifierIds.killager, upgradeSalvage))
                                     .save(consumer, wrap(ModifierIds.killager, upgradeFolder, "_from_dust"));
     IncrementalModifierRecipeBuilder.modifier(ModifierIds.killager)
                                     .setTools(TinkerTags.Items.MELEE)
-                                    .setInput(Tags.Items.STORAGE_BLOCKS_LAPIS, 9, 45)
+                                    .setInput(ConventionalItemTags.STORAGE_BLOCKS_LAPIS, 9, 45)
                                     .setMaxLevel(5) // +12.5 illager damage
                                     .disallowCrystal()
                                     .setSlots(SlotType.UPGRADE, 1)
@@ -501,7 +499,7 @@ public class ModifierRecipeProvider extends BaseRecipeProvider {
     // sharpness can use shards or blocks
     IncrementalModifierRecipeBuilder.modifier(ModifierIds.sharpness)
                                     .setTools(TinkerTags.Items.MELEE)
-                                    .setInput(Tags.Items.GEMS_QUARTZ, 1, 36)
+                                    .setInput(ConventionalItemTags.QUARTZ_GEMS, 1, 36)
                                     .setMaxLevel(5) // +5 damage
                                     .setSlots(SlotType.UPGRADE, 1)
                                     .saveSalvage(consumer, prefix(ModifierIds.sharpness, upgradeSalvage))
@@ -619,7 +617,7 @@ public class ModifierRecipeProvider extends BaseRecipeProvider {
                          .setSlots(SlotType.ABILITY, 1)
                          .setTools(TinkerTags.Items.BOWS)
                          .saveSalvage(consumer, prefix(ModifierIds.trickQuiver, abilitySalvage))
-                         .setTools(IntersectionIngredient.of(Ingredient.of(TinkerTags.Items.BOWS), Ingredient.of(TinkerTags.Items.INTERACTABLE)))
+                         .setTools(DefaultCustomIngredients.all(Ingredient.of(TinkerTags.Items.BOWS), Ingredient.of(TinkerTags.Items.INTERACTABLE)))
                          .save(consumer, prefix(ModifierIds.trickQuiver, abilityFolder));
     ModifierRecipeBuilder.modifier(ModifierIds.sliver)
       .addInput(TinkerModifiers.silkyCloth)
@@ -672,9 +670,9 @@ public class ModifierRecipeProvider extends BaseRecipeProvider {
                          .saveSalvage(consumer, prefix(ModifierIds.crystalshot, abilitySalvage));
     ModifierRecipeBuilder.modifier(ModifierIds.barebow)
       .setTools(TinkerTags.Items.BOWS)
-      .addInput(Tags.Items.STRINGS)
-      .addInput(Tags.Items.RODS_WOODEN)
-      .addInput(Tags.Items.STRINGS)
+      .addInput(ConventionalItemTags.STRINGS)
+      .addInput(ConventionalItemTags.WOODEN_RODS)
+      .addInput(ConventionalItemTags.STRINGS)
       .setMaxLevel(1)
       .save(consumer, prefix(ModifierIds.barebow, slotlessFolder));
     ModifierRecipeBuilder.modifier(ModifierIds.multishot)
@@ -694,7 +692,7 @@ public class ModifierRecipeProvider extends BaseRecipeProvider {
                          .addInput(TinkerMaterials.slimesteel.getIngotTag())
                          .setMaxLevel(1).checkTraitLevel()
                          .setSlots(SlotType.UPGRADE, 1)
-                         .setTools(IntersectionIngredient.of(Ingredient.of(TinkerTags.Items.CROSSBOWS), Ingredient.of(TinkerTags.Items.INTERACTABLE_LEFT))) // this is the same recipes as dual wielding, but crossbows do not interact on left
+                         .setTools(DefaultCustomIngredients.all(Ingredient.of(TinkerTags.Items.CROSSBOWS), Ingredient.of(TinkerTags.Items.INTERACTABLE_LEFT))) // this is the same recipes as dual wielding, but crossbows do not interact on left
                          .saveSalvage(consumer, prefix(TinkerModifiers.sinistral, upgradeSalvage))
                          .save(consumer, prefix(TinkerModifiers.sinistral, upgradeFolder));
     ModifierRecipeBuilder.modifier(ModifierIds.scope)
@@ -747,7 +745,7 @@ public class ModifierRecipeProvider extends BaseRecipeProvider {
     // throwing
     Ingredient bowLimb = MaterialIngredient.of(TinkerToolParts.bowLimb.get()).toVanilla();
     ModifierRecipeBuilder.modifier(ModifierIds.throwing)
-      .setTools(IntersectionIngredient.of(
+      .setTools(DefaultCustomIngredients.all(
         Ingredient.of(TinkerTags.Items.DURABILITY),
         Ingredient.of(TinkerTags.Items.INTERACTABLE_CHARGE),
         ingredientFromTags(TinkerTags.Items.MELEE_WEAPON, TinkerTags.Items.HARVEST)
@@ -820,7 +818,7 @@ public class ModifierRecipeProvider extends BaseRecipeProvider {
     IncrementalModifierRecipeBuilder.modifier(ModifierIds.blockade)
       .setInput(TinkerCommons.obsidianPane, 1, 10)
       .setSlots(SlotType.UPGRADE, 1)
-      .setTools(IntersectionIngredient.of(Ingredient.of(TinkerTags.Items.INTERACTABLE_CHARGE), Ingredient.of(TinkerTags.Items.DURABILITY)))
+      .setTools(DefaultCustomIngredients.all(Ingredient.of(TinkerTags.Items.INTERACTABLE_CHARGE), Ingredient.of(TinkerTags.Items.DURABILITY)))
       .setMaxLevel(3)
       .saveSalvage(consumer, prefix(ModifierIds.blockade, upgradeSalvage))
       .save(consumer, prefix(ModifierIds.blockade, upgradeFolder));
@@ -844,9 +842,9 @@ public class ModifierRecipeProvider extends BaseRecipeProvider {
                          .save(consumer, prefix(ModifierIds.knockbackResistance, defenseFolder));
     //noinspection removal
     ModifierRecipeBuilder.modifier(TinkerModifiers.golden)
-                         .addInput(Tags.Items.INGOTS_GOLD)
-                         .addInput(Tags.Items.INGOTS_GOLD)
-                         .addInput(Tags.Items.INGOTS_GOLD)
+                         .addInput(ConventionalItemTags.GOLD_INGOTS)
+                         .addInput(ConventionalItemTags.GOLD_INGOTS)
+                         .addInput(ConventionalItemTags.GOLD_INGOTS)
                          .setSlots(SlotType.DEFENSE, 1)
                          .setMaxLevel(1).checkTraitLevel()
                          .setTools(TinkerTags.Items.WORN_ARMOR) // allow salvage on all worn armor
@@ -900,7 +898,7 @@ public class ModifierRecipeProvider extends BaseRecipeProvider {
     ModifierRecipeBuilder.modifier(ModifierIds.respiration)
                          .setTools(TinkerTags.Items.HELMETS)
                          .addInput(ItemTags.FISHES)
-                         .addInput(Tags.Items.GLASS_BLOCKS_COLORLESS)
+                         .addInput(ConventionalItemTags.GLASS_BLOCKS_COLORLESS)
                          .addInput(ItemTags.FISHES)
                          .addInput(Items.KELP)
                          .addInput(Items.KELP)
@@ -919,7 +917,7 @@ public class ModifierRecipeProvider extends BaseRecipeProvider {
     ModifierRecipeBuilder.modifier(ModifierIds.minimap)
       .setTools(TinkerTags.Items.HELMETS)
       .addInput(Items.COMPASS)
-      .addInput(Tags.Items.SLIMEBALLS)
+      .addInput(ConventionalItemTags.SLIME_BALLS)
       .addInput(Items.PAPER)
       .setSlots(SlotType.UPGRADE, 1)
       .saveSalvage(consumer, prefix(ModifierIds.minimap, upgradeSalvage))
@@ -1020,9 +1018,9 @@ public class ModifierRecipeProvider extends BaseRecipeProvider {
     // helmet
     ModifierRecipeBuilder.modifier(ModifierIds.zoom)
                          .setTools(ingredientFromTags(TinkerTags.Items.HELMETS, TinkerTags.Items.INTERACTABLE_CHARGE))
-                         .addInput(Tags.Items.STRINGS)
+                         .addInput(ConventionalItemTags.STRINGS)
                          .addInput(Items.SPYGLASS)
-                         .addInput(Tags.Items.STRINGS)
+                         .addInput(ConventionalItemTags.STRINGS)
                          .setSlots(SlotType.UPGRADE, 1)
                          .setMaxLevel(1).checkTraitLevel()
                          .saveSalvage(consumer, prefix(ModifierIds.zoom, upgradeSalvage))
@@ -1032,8 +1030,8 @@ public class ModifierRecipeProvider extends BaseRecipeProvider {
                          .addInput(Items.GLASS_BOTTLE)
                          .addInput(tanks)
                          .addInput(Items.GLASS_BOTTLE)
-                         .addInput(Tags.Items.INGOTS_COPPER)
-                         .addInput(Tags.Items.INGOTS_COPPER)
+                         .addInput(ConventionalItemTags.COPPER_INGOTS)
+                         .addInput(ConventionalItemTags.COPPER_INGOTS)
                          .setSlots(SlotType.ABILITY, 1)
                          .setTools(ingredientFromTags(TinkerTags.Items.HELMETS, TinkerTags.Items.INTERACTABLE_CHARGE))
                          .saveSalvage(consumer, prefix(ModifierIds.slurping, abilitySalvage))
@@ -1053,10 +1051,10 @@ public class ModifierRecipeProvider extends BaseRecipeProvider {
     ModifierRecipeBuilder.modifier(TinkerModifiers.ambidextrous)
                          .setTools(TinkerTags.Items.UNARMED)
                          .addInput(Items.LEATHER)
-                         .addInput(Tags.Items.GEMS_DIAMOND)
+                         .addInput(ConventionalItemTags.DIAMOND_GEMS)
                          .addInput(Items.LEATHER)
-                         .addInput(Tags.Items.STRINGS)
-                         .addInput(Tags.Items.STRINGS)
+                         .addInput(ConventionalItemTags.STRINGS)
+                         .addInput(ConventionalItemTags.STRINGS)
                          .setMaxLevel(1).checkTraitLevel()
                          .setSlots(SlotType.ABILITY, 1)
                          .saveSalvage(consumer, prefix(TinkerModifiers.ambidextrous, abilitySalvage))
@@ -1089,7 +1087,7 @@ public class ModifierRecipeProvider extends BaseRecipeProvider {
     ModifierRecipeBuilder.modifier(ModifierIds.pockets)
                          .setTools(TinkerTags.Items.LEGGINGS)
                          .addInput(Items.SHULKER_SHELL)
-                         .addInput(Tags.Items.INGOTS_IRON)
+                         .addInput(ConventionalItemTags.IRON_INGOTS)
                          .addInput(Items.SHULKER_SHELL)
                          .addInput(Items.LEATHER)
                          .addInput(Items.LEATHER)
@@ -1122,8 +1120,8 @@ public class ModifierRecipeProvider extends BaseRecipeProvider {
       }
       builder.save(consumer, wrap(ModifierIds.toolBelt, abilityFolder, "_" + level));
     };
-    toolBeltRecipe.accept(1, Tags.Items.INGOTS_IRON);
-    toolBeltRecipe.accept(2, Tags.Items.INGOTS_GOLD);
+    toolBeltRecipe.accept(1, ConventionalItemTags.IRON_INGOTS);
+    toolBeltRecipe.accept(2, ConventionalItemTags.GOLD_INGOTS);
     toolBeltRecipe.accept(3, TinkerMaterials.roseGold.getIngotTag());
     toolBeltRecipe.accept(4, TinkerMaterials.cobalt.getIngotTag());
     toolBeltRecipe.accept(5, TinkerMaterials.hepatizon.getIngotTag());
@@ -1154,11 +1152,11 @@ public class ModifierRecipeProvider extends BaseRecipeProvider {
                          .saveSalvage(consumer, prefix(ModifierIds.craftingTable, abilitySalvage))
                          .save(consumer, prefix(ModifierIds.craftingTable, abilityFolder));
     ModifierRecipeBuilder.modifier(TinkerModifiers.wetting)
-                         .addInput(Tags.Items.DUSTS_REDSTONE)
+                         .addInput(ConventionalItemTags.REDSTONE_DUSTS)
                          .addInput(tanks)
-                         .addInput(Tags.Items.DUSTS_REDSTONE)
-                         .addInput(Tags.Items.INGOTS_COPPER)
-                         .addInput(Tags.Items.INGOTS_COPPER)
+                         .addInput(ConventionalItemTags.REDSTONE_DUSTS)
+                         .addInput(ConventionalItemTags.COPPER_INGOTS)
+                         .addInput(ConventionalItemTags.COPPER_INGOTS)
                          .setSlots(SlotType.ABILITY, 1)
                          .setTools(ingredientFromTags(TinkerTags.Items.LEGGINGS, TinkerTags.Items.SHIELDS))
                          .saveSalvage(consumer, prefix(TinkerModifiers.wetting, abilitySalvage))
@@ -1210,7 +1208,7 @@ public class ModifierRecipeProvider extends BaseRecipeProvider {
                          .save(consumer, prefix(ModifierIds.snowdrift, abilityFolder));
 
     // transform ingredients
-    Ingredient bootsWithDuraibility = IntersectionIngredient.of(Ingredient.of(TinkerTags.Items.BOOTS), Ingredient.of(TinkerTags.Items.DURABILITY));
+    Ingredient bootsWithDuraibility = DefaultCustomIngredients.all(Ingredient.of(TinkerTags.Items.BOOTS), Ingredient.of(TinkerTags.Items.DURABILITY));
     ModifierRecipeBuilder.modifier(ModifierIds.flamewake)
                          .setTools(bootsWithDuraibility)
                          .addInput(Items.FLINT)
@@ -1237,22 +1235,22 @@ public class ModifierRecipeProvider extends BaseRecipeProvider {
     Ingredient luckSupporting = ingredientFromTags(TinkerTags.Items.MELEE_WEAPON, TinkerTags.Items.HARVEST, TinkerTags.Items.LAUNCHERS);
     ModifierRecipeBuilder.modifier(ModifierIds.luck)
                          .setTools(luckSupporting)
-                         .addInput(Tags.Items.INGOTS_COPPER)
+                         .addInput(ConventionalItemTags.COPPER_INGOTS)
                          .addInput(SizedIngredient.fromItems(Items.CORNFLOWER, Items.BLUE_ORCHID))
-                         .addInput(Tags.Items.INGOTS_COPPER)
-                         .addInput(Tags.Items.STORAGE_BLOCKS_LAPIS)
-                         .addInput(Tags.Items.STORAGE_BLOCKS_LAPIS)
+                         .addInput(ConventionalItemTags.COPPER_INGOTS)
+                         .addInput(ConventionalItemTags.STORAGE_BLOCKS_LAPIS)
+                         .addInput(ConventionalItemTags.STORAGE_BLOCKS_LAPIS)
                          .setMaxLevel(1)
                          .setSlots(SlotType.ABILITY, 1)
                          .allowCrystal()
                          .save(consumer, wrap(ModifierIds.luck, abilityFolder, "_level_1"));
     ModifierRecipeBuilder.modifier(ModifierIds.luck)
                          .setTools(luckSupporting)
-                         .addInput(Tags.Items.INGOTS_GOLD)
+                         .addInput(ConventionalItemTags.GOLD_INGOTS)
                          .addInput(Items.GOLDEN_CARROT)
-                         .addInput(Tags.Items.INGOTS_GOLD)
-                         .addInput(Tags.Items.ENDER_PEARLS)
-                         .addInput(Tags.Items.ENDER_PEARLS)
+                         .addInput(ConventionalItemTags.GOLD_INGOTS)
+                         .addInput(ConventionalItemTags.ENDER_PEARLS)
+                         .addInput(ConventionalItemTags.ENDER_PEARLS)
                          .disallowCrystal() // would allow a cost cheese
                          .exactLevel(2)
                          .save(consumer, wrap(ModifierIds.luck, abilityFolder, "_level_2"));
@@ -1261,7 +1259,7 @@ public class ModifierRecipeProvider extends BaseRecipeProvider {
                          .addInput(TinkerMaterials.roseGold.getIngotTag())
                          .addInput(Items.RABBIT_FOOT)
                          .addInput(TinkerMaterials.roseGold.getIngotTag())
-                         .addInput(Tags.Items.GEMS_DIAMOND)
+                         .addInput(ConventionalItemTags.DIAMOND_GEMS)
                          .addInput(Items.NAME_TAG)
                          .disallowCrystal() // would allow a cost cheese
                          .exactLevel(3)
@@ -1296,19 +1294,19 @@ public class ModifierRecipeProvider extends BaseRecipeProvider {
                          .addInput(Items.STICKY_PISTON)
                          .addInput(TinkerMaterials.hepatizon.getIngotTag())
                          .addInput(Items.STICKY_PISTON)
-                         .addInput(Tags.Items.ENDER_PEARLS)
-                         .addInput(Tags.Items.ENDER_PEARLS)
+                         .addInput(ConventionalItemTags.ENDER_PEARLS)
+                         .addInput(ConventionalItemTags.ENDER_PEARLS)
                          .setMaxLevel(1).checkTraitLevel()
                          .setSlots(SlotType.ABILITY, 1)
                          .setTools(TinkerTags.Items.HARVEST)
                          .saveSalvage(consumer, prefix(TinkerModifiers.exchanging, abilitySalvage))
                          .save(consumer, prefix(TinkerModifiers.exchanging, abilityFolder));
     ModifierRecipeBuilder.modifier(ModifierIds.autosmelt)
-                         .addInput(Tags.Items.RAW_MATERIALS)
+                         .addInput(ConventionalItemTags.RAW_MATERIALS)
                          .addInput(Blocks.BLAST_FURNACE)
-                         .addInput(Tags.Items.INGOTS)
-                         .addInput(Tags.Items.STORAGE_BLOCKS_COAL)
-                         .addInput(Tags.Items.STORAGE_BLOCKS_COAL)
+                         .addInput(ConventionalItemTags.INGOTS)
+                         .addInput(ConventionalItemTags.STORAGE_BLOCKS_COAL)
+                         .addInput(ConventionalItemTags.STORAGE_BLOCKS_COAL)
                          .setMaxLevel(1)
                          .setSlots(SlotType.ABILITY, 1)
                          .setTools(ingredientFromTags(TinkerTags.Items.HARVEST, TinkerTags.Items.FISHING_RODS))
@@ -1365,8 +1363,8 @@ public class ModifierRecipeProvider extends BaseRecipeProvider {
                          .addInput(channels)
                          .addInput(tanks)
                          .addInput(channels)
-                         .addInput(Tags.Items.INGOTS_COPPER)
-                         .addInput(Tags.Items.INGOTS_COPPER)
+                         .addInput(ConventionalItemTags.COPPER_INGOTS)
+                         .addInput(ConventionalItemTags.COPPER_INGOTS)
                          .setSlots(SlotType.ABILITY, 1)
                          .setTools(TinkerTags.Items.MELEE)
                          .saveSalvage(consumer, prefix(ModifierIds.spilling, abilitySalvage))
@@ -1375,18 +1373,18 @@ public class ModifierRecipeProvider extends BaseRecipeProvider {
                          .addInput(MantleTags.Items.SPLASH_BOTTLE)
                          .addInput(tanks)
                          .addInput(MantleTags.Items.SPLASH_BOTTLE)
-                         .addInput(Tags.Items.INGOTS_COPPER)
-                         .addInput(Tags.Items.INGOTS_COPPER)
+                         .addInput(ConventionalItemTags.COPPER_INGOTS)
+                         .addInput(ConventionalItemTags.COPPER_INGOTS)
                          .setSlots(SlotType.ABILITY, 1)
-                         .setTools(IntersectionIngredient.of(Ingredient.of(TinkerTags.Items.DURABILITY), Ingredient.of(TinkerTags.Items.INTERACTABLE)))
+                         .setTools(DefaultCustomIngredients.all(Ingredient.of(TinkerTags.Items.DURABILITY), Ingredient.of(TinkerTags.Items.INTERACTABLE)))
                          .saveSalvage(consumer, prefix(ModifierIds.splashing, abilitySalvage))
                          .save(consumer, prefix(ModifierIds.splashing, abilityFolder));
     ModifierRecipeBuilder.modifier(TinkerModifiers.bursting)
                          .addInput(Blocks.CACTUS)
                          .addInput(tanks)
                          .addInput(Blocks.CACTUS)
-                         .addInput(Tags.Items.INGOTS_COPPER)
-                         .addInput(Tags.Items.INGOTS_COPPER)
+                         .addInput(ConventionalItemTags.COPPER_INGOTS)
+                         .addInput(ConventionalItemTags.COPPER_INGOTS)
                          .setSlots(SlotType.ABILITY, 1)
                          .setTools(ingredientFromTags(TinkerTags.Items.CHESTPLATES, TinkerTags.Items.SHIELDS))
                          .saveSalvage(consumer, prefix(TinkerModifiers.bursting, abilitySalvage))
@@ -1398,7 +1396,7 @@ public class ModifierRecipeProvider extends BaseRecipeProvider {
       .setSlots(SlotType.ABILITY, 1)
       .setMaxLevel(3).checkTraitLevel()
       // swasher gets spitting to get multishot, rest get to spit with their non-spit. No spitting with arrows
-      .setTools(IntersectionIngredient.of(
+      .setTools(DefaultCustomIngredients.all(
         Ingredient.of(TinkerTags.Items.DURABILITY),
         Ingredient.of(TinkerTags.Items.INTERACTABLE_CHARGE_MODIFIER)
       ))
@@ -1446,8 +1444,8 @@ public class ModifierRecipeProvider extends BaseRecipeProvider {
                          .saveSalvage(consumer, prefix(ModifierIds.reach, abilitySalvage))
                          .save(consumer, prefix(ModifierIds.reach, abilityFolder));
     // block transformers
-    Ingredient interactableWithDurability = IntersectionIngredient.of(Ingredient.of(TinkerTags.Items.DURABILITY), Ingredient.of(TinkerTags.Items.INTERACTABLE));
-    Ingredient interactableBootsWithDurability = IntersectionIngredient.of(Ingredient.of(TinkerTags.Items.DURABILITY), ingredientFromTags(TinkerTags.Items.INTERACTABLE, TinkerTags.Items.BOOTS));
+    Ingredient interactableWithDurability = DefaultCustomIngredients.all(Ingredient.of(TinkerTags.Items.DURABILITY), Ingredient.of(TinkerTags.Items.INTERACTABLE));
+    Ingredient interactableBootsWithDurability = DefaultCustomIngredients.all(Ingredient.of(TinkerTags.Items.DURABILITY), ingredientFromTags(TinkerTags.Items.INTERACTABLE, TinkerTags.Items.BOOTS));
     SizedIngredient roundPlate = SizedIngredient.of(MaterialIngredient.of(TinkerToolParts.adzeHead.get()).toVanilla());
     SizedIngredient smallBlade = SizedIngredient.of(MaterialIngredient.of(TinkerToolParts.smallBlade.get()).toVanilla());
     SizedIngredient toolBinding = SizedIngredient.of(MaterialIngredient.of(TinkerToolParts.toolBinding.get()).toVanilla());
@@ -1479,9 +1477,9 @@ public class ModifierRecipeProvider extends BaseRecipeProvider {
                          .saveSalvage(consumer, prefix(ModifierIds.tilling, abilitySalvage))
                          .save(consumer, prefix(ModifierIds.tilling, abilityFolder));
     ModifierRecipeBuilder.modifier(ModifierIds.brushing)
-      .setTools(IntersectionIngredient.of(Ingredient.of(TinkerTags.Items.DURABILITY), Ingredient.of(TinkerTags.Items.INTERACTABLE_RIGHT)))
-      .addInput(Tags.Items.FEATHERS)
-      .addInput(Tags.Items.INGOTS_COPPER)
+      .setTools(DefaultCustomIngredients.all(Ingredient.of(TinkerTags.Items.DURABILITY), Ingredient.of(TinkerTags.Items.INTERACTABLE_RIGHT)))
+      .addInput(ConventionalItemTags.FEATHERS)
+      .addInput(ConventionalItemTags.COPPER_INGOTS)
       .setMaxLevel(1).checkTraitLevel()
       .setSlots(SlotType.ABILITY, 1)
       .saveSalvage(consumer, prefix(ModifierIds.brushing, abilitySalvage))
@@ -1514,7 +1512,7 @@ public class ModifierRecipeProvider extends BaseRecipeProvider {
                          .saveSalvage(consumer, prefix(ModifierIds.fireprimer, upgradeSalvage))
                          .save(consumer, prefix(ModifierIds.fireprimer, upgradeFolder));
     // slings
-    Ingredient blockWhileCharging = IntersectionIngredient.of(Ingredient.of(TinkerTags.Items.DURABILITY), Ingredient.of(TinkerTags.Items.INTERACTABLE_CHARGE));
+    Ingredient blockWhileCharging = DefaultCustomIngredients.all(Ingredient.of(TinkerTags.Items.DURABILITY), Ingredient.of(TinkerTags.Items.INTERACTABLE_CHARGE));
     ModifierRecipeBuilder.modifier(ModifierIds.flinging)
                          .setTools(blockWhileCharging)
                          .addInput(Blocks.VINE)
@@ -1566,8 +1564,8 @@ public class ModifierRecipeProvider extends BaseRecipeProvider {
                          .addInput(Items.SHULKER_SHELL)
                          .addInput(Items.DRAGON_BREATH)
                          .addInput(Items.SHULKER_SHELL)
-                         .addInput(Tags.Items.INGOTS_NETHERITE)
-                         .addInput(Tags.Items.INGOTS_NETHERITE)
+                         .addInput(ConventionalItemTags.NETHERITE_INGOTS)
+                         .addInput(ConventionalItemTags.NETHERITE_INGOTS)
                          .setMaxLevel(1).checkTraitLevel()
                          .setSlots(SlotType.ABILITY, 1)
                          .saveSalvage(consumer, prefix(ModifierIds.unbreakable, abilitySalvage))
@@ -1579,12 +1577,12 @@ public class ModifierRecipeProvider extends BaseRecipeProvider {
                          .addInput(TinkerMaterials.slimesteel.getIngotTag())
                          .setMaxLevel(1).checkTraitLevel()
                          .setSlots(SlotType.ABILITY, 1)
-                         .setTools(DifferenceIngredient.of(IntersectionIngredient.of(Ingredient.of(TinkerTags.Items.MELEE_WEAPON), Ingredient.of(TinkerTags.Items.INTERACTABLE_RIGHT)), Ingredient.of(TinkerTools.dagger)))
+                         .setTools(DefaultCustomIngredients.difference(DefaultCustomIngredients.all(Ingredient.of(TinkerTags.Items.MELEE_WEAPON), Ingredient.of(TinkerTags.Items.INTERACTABLE_RIGHT)), Ingredient.of(TinkerTools.dagger)))
                          .saveSalvage(consumer, prefix(TinkerModifiers.dualWielding, abilitySalvage))
                          .save(consumer, prefix(TinkerModifiers.dualWielding, abilityFolder));
     ModifierRecipeBuilder.modifier(ModifierIds.blocking)
-                         .setTools(DifferenceIngredient.of(
-                           IntersectionIngredient.of(Ingredient.of(TinkerTags.Items.INTERACTABLE_CHARGE), Ingredient.of(TinkerTags.Items.DURABILITY)),
+                         .setTools(DefaultCustomIngredients.difference(
+                           DefaultCustomIngredients.all(Ingredient.of(TinkerTags.Items.INTERACTABLE_CHARGE), Ingredient.of(TinkerTags.Items.DURABILITY)),
                            ingredientFromTags(TinkerTags.Items.PARRY, TinkerTags.Items.SHIELDS)))
                          .addInput(ItemTags.PLANKS)
                          .addInput(TinkerMaterials.steel.getIngotTag())
@@ -1626,25 +1624,25 @@ public class ModifierRecipeProvider extends BaseRecipeProvider {
                          .save(consumer, prefix(ModifierIds.writable, slotlessFolder));
     ModifierRecipeBuilder.modifier(ModifierIds.harmonious)
                          .setTools(TinkerTags.Items.BONUS_SLOTS)
-                         .addInput(Tags.Items.MUSIC_DISCS)
+                         .addInput(ConventionalItemTags.MUSIC_DISCS)
                          .setMaxLevel(1)
                          .save(consumer, prefix(ModifierIds.harmonious, slotlessFolder));
-    Ingredient bonusNoSkull = DifferenceIngredient.of(Ingredient.of(TinkerTags.Items.BONUS_SLOTS), Ingredient.of(TinkerTags.Items.SKULLS));
-    SizedIngredient standardSkulls = SizedIngredient.of(DifferenceIngredient.of(Ingredient.of(ItemTags.SKULLS), Ingredient.of(Items.DRAGON_HEAD)));
+    Ingredient bonusNoSkull = DefaultCustomIngredients.difference(Ingredient.of(TinkerTags.Items.BONUS_SLOTS), Ingredient.of(TinkerTags.Items.SKULLS));
+    SizedIngredient standardSkulls = SizedIngredient.of(DefaultCustomIngredients.difference(Ingredient.of(ItemTags.SKULLS), Ingredient.of(Items.DRAGON_HEAD)));
     ModifierRecipeBuilder.modifier(ModifierIds.recapitated)
       .setTools(bonusNoSkull)
       .addInput(standardSkulls)
       .setMaxLevel(1)
       .save(consumer, prefix(ModifierIds.recapitated, slotlessFolder));
-    Ingredient bonusSkulls = IntersectionIngredient.of(Ingredient.of(TinkerTags.Items.BONUS_SLOTS), Ingredient.of(TinkerTags.Items.SKULLS));
+    Ingredient bonusSkulls = DefaultCustomIngredients.all(Ingredient.of(TinkerTags.Items.BONUS_SLOTS), Ingredient.of(TinkerTags.Items.SKULLS));
     ModifierRecipeBuilder.modifier(ModifierIds.recapitated)
       .setTools(bonusSkulls)
-      .addInput(standardSkulls).addInput(Tags.Items.SLIMEBALLS)
+      .addInput(standardSkulls).addInput(ConventionalItemTags.SLIME_BALLS)
       .setMaxLevel(1)
       .save(consumer, wrap(ModifierIds.recapitated, slotlessFolder, "_for_skull"));
     ModifierRecipeBuilder.modifier(ModifierIds.forecast)
                          .setTools(TinkerTags.Items.BONUS_SLOTS)
-                         .addInput(ingredientFromTags(Tags.Items.ORES_DIAMOND, Tags.Items.ORES_EMERALD, TinkerTags.Items.ORES_COBALT))
+                         .addInput(ingredientFromTags(ConventionalItemTags.DIAMOND_ORES, ConventionalItemTags.EMERALD_ORES, TinkerTags.Items.ORES_COBALT))
                          .setMaxLevel(1)
                          .save(consumer, prefix(ModifierIds.forecast, slotlessFolder));
     ModifierRecipeBuilder.modifier(ModifierIds.embossed)
@@ -1659,7 +1657,7 @@ public class ModifierRecipeProvider extends BaseRecipeProvider {
       .save(consumer, wrap(ModifierIds.draconic, slotlessFolder, "_from_head"));
     ModifierRecipeBuilder.modifier(ModifierIds.draconic)
       .setTools(bonusSkulls)
-      .addInput(Items.DRAGON_HEAD).addInput(Tags.Items.SLIMEBALLS)
+      .addInput(Items.DRAGON_HEAD).addInput(ConventionalItemTags.SLIME_BALLS)
       .setMaxLevel(1)
       .save(consumer, wrap(ModifierIds.draconic, slotlessFolder, "_for_skull"));
     ModifierRecipeBuilder.modifier(ModifierIds.draconic)
@@ -1683,7 +1681,7 @@ public class ModifierRecipeProvider extends BaseRecipeProvider {
       .disallowCrystal()
       .save(consumer, wrap(ModifierIds.rebalanced, slotlessFolder, "_" + SlotType.UPGRADE.getName()));
     SwappableModifierRecipeBuilder.modifier(ModifierIds.rebalanced, SlotType.DEFENSE.getName())
-      .setTools(IntersectionIngredient.of(ingredientFromTags(TinkerTags.Items.ARMOR, TinkerTags.Items.HELD), Ingredient.of(TinkerTags.Items.BONUS_SLOTS)))
+      .setTools(DefaultCustomIngredients.all(ingredientFromTags(TinkerTags.Items.ARMOR, TinkerTags.Items.HELD), Ingredient.of(TinkerTags.Items.BONUS_SLOTS)))
       .addInput(TinkerMaterials.cobalt.getNuggetTag())
       .addInput(Items.END_CRYSTAL)
       .addInput(TinkerMaterials.cobalt.getNuggetTag())
@@ -1744,7 +1742,7 @@ public class ModifierRecipeProvider extends BaseRecipeProvider {
       .modifierPredicate(removable)
       .save(consumer, location(worktableFolder + "remove_modifier_sponge"));
     ModifierRemovalRecipeBuilder.removal()
-      .addInput(CompoundIngredient.of(
+      .addInput(DefaultCustomIngredients.any(
         FluidContainerIngredient.fromFluid(TinkerFluids.venom).toVanilla(),
         FluidContainerIngredient.fromIngredient(TinkerFluids.venom.ingredient(FluidValues.BOTTLE), Ingredient.of(TinkerFluids.venomBottle)).toVanilla())
       )
@@ -1754,7 +1752,7 @@ public class ModifierRecipeProvider extends BaseRecipeProvider {
     IJsonPredicate<ModifierId> extractBlacklist = ModifierPredicate.tag(TinkerTags.Modifiers.EXTRACT_MODIFIER_BLACKLIST).inverted();
     for (boolean dagger : new boolean[]{false, true}) {
       String suffix = dagger ? "_dagger" : "";
-      SizedIngredient tools = dagger ? SizedIngredient.fromItems(2, TinkerTools.dagger) : SizedIngredient.of(DifferenceIngredient.of(Ingredient.of(TinkerTags.Items.MODIFIABLE), Ingredient.of(TinkerTags.Items.UNSALVAGABLE)));
+      SizedIngredient tools = dagger ? SizedIngredient.fromItems(2, TinkerTools.dagger) : SizedIngredient.of(DefaultCustomIngredients.difference(Ingredient.of(TinkerTags.Items.MODIFIABLE), Ingredient.of(TinkerTags.Items.UNSALVAGABLE)));
       ModifierRemovalRecipeBuilder.extract()
                                   .setTools(tools)
                                   .setName("slotless")
@@ -1809,7 +1807,7 @@ public class ModifierRecipeProvider extends BaseRecipeProvider {
                                      .save(consumer, location(worktableFolder + "invisible_ink_adding"));
     ModifierSetWorktableRecipeBuilder.setRemoving(hiddenModifiers)
                                      .modifierPredicate(blacklist)
-                                     .addInput(FluidContainerIngredient.fromIngredient(FluidIngredient.of(Fluids.MILK, FluidType.BUCKET_VOLUME), Ingredient.of(Items.MILK_BUCKET)).toVanilla())
+                                     .addInput(FluidContainerIngredient.fromIngredient(FluidIngredient.of(ConventionalFluidTags.MILK, FluidStack.BUCKET), Ingredient.of(Items.MILK_BUCKET)).toVanilla())
                                      .save(consumer, location(worktableFolder + "invisible_ink_removing"));
 
     // swapping hands
@@ -1828,18 +1826,18 @@ public class ModifierRecipeProvider extends BaseRecipeProvider {
                                         .save(consumer, location(worktableFolder + "enchantment_converting/slotless" + suffix));
       EnchantmentConvertingRecipeBuilder.converting("upgrades", matchBook)
                                         .addInput(TinkerWorld.skyGeode.asItem())
-                                        .addInput(Tags.Items.GEMS_LAPIS, 3)
+                                        .addInput(ConventionalItemTags.LAPIS_GEMS, 3)
                                         .modifierPredicate(ModifierPredicate.and(new SlotTypeModifierPredicate(SlotType.UPGRADE),
                                           ModifierPredicate.tag(TinkerTags.Modifiers.EXTRACT_UPGRADE_BLACKLIST).inverted()))
                                         .save(consumer, location(worktableFolder + "enchantment_converting/upgrade" + suffix));
       EnchantmentConvertingRecipeBuilder.converting("defense", matchBook)
                                         .addInput(TinkerWorld.earthGeode.asItem())
-                                        .addInput(Tags.Items.INGOTS_GOLD, 1)
+                                        .addInput(ConventionalItemTags.GOLD_INGOTS, 1)
                                         .modifierPredicate(new SlotTypeModifierPredicate(SlotType.DEFENSE))
                                         .save(consumer, location(worktableFolder + "enchantment_converting/defense" + suffix));
       EnchantmentConvertingRecipeBuilder.converting("abilities", matchBook)
                                         .addInput(TinkerWorld.ichorGeode.asItem())
-                                        .addInput(Tags.Items.GEMS_DIAMOND)
+                                        .addInput(ConventionalItemTags.DIAMOND_GEMS)
                                         .modifierPredicate(new SlotTypeModifierPredicate(SlotType.ABILITY))
                                         .save(consumer, location(worktableFolder + "enchantment_converting/ability" + suffix));
       EnchantmentConvertingRecipeBuilder.converting("modifiers", matchBook)
@@ -2069,7 +2067,7 @@ public class ModifierRecipeProvider extends BaseRecipeProvider {
     IncrementalModifierRecipeBuilder builder = IncrementalModifierRecipeBuilder
       .modifier(modifier)
       .setTools(tools)
-      .setInput(Tags.Items.DUSTS_REDSTONE, 1, 45)
+      .setInput(ConventionalItemTags.REDSTONE_DUSTS, 1, 45)
       .setMaxLevel(maxLevel)
       .setSlots(SlotType.UPGRADE, 1);
     if (salvageFolder != null) {
@@ -2079,7 +2077,7 @@ public class ModifierRecipeProvider extends BaseRecipeProvider {
       builder.save(consumer, wrap(modifier, recipeFolder, "_from_dust"));
       IncrementalModifierRecipeBuilder.modifier(modifier)
                                       .setTools(tools)
-                                      .setInput(Tags.Items.STORAGE_BLOCKS_REDSTONE, 9, 45)
+                                      .setInput(ConventionalItemTags.STORAGE_BLOCKS_REDSTONE, 9, 45)
                                       .setLeftover(new ItemStack(Items.REDSTONE))
                                       .setMaxLevel(maxLevel)
                                       .setSlots(SlotType.UPGRADE, 1)
@@ -2109,6 +2107,6 @@ public class ModifierRecipeProvider extends BaseRecipeProvider {
     for (int i = 0; i < tags.length; i++) {
       tagIngredients[i] = Ingredient.of(tags[i]);
     }
-    return CompoundIngredient.of(tagIngredients);
+    return DefaultCustomIngredients.any(tagIngredients);
   }
 }

@@ -1,5 +1,8 @@
 package slimeknights.tconstruct.tools.entity;
 
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariantAttributes;
+import slimeknights.tconstruct.tools.logic.ToolEvents;
+import slimeknights.tconstruct.smeltery.block.entity.FluidCannonBlockEntity;
 import lombok.Getter;
 import lombok.Setter;
 import net.minecraft.core.BlockPos;
@@ -21,18 +24,13 @@ import net.minecraft.world.entity.projectile.LlamaSpit;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.event.EventHooks;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.IItemHandlerModifiable;
+import slimeknights.mantle.fluid.FluidStack;
 import slimeknights.tconstruct.fluids.TinkerFluids;
+import slimeknights.tconstruct.library.fluid.FluidAction;
 import slimeknights.tconstruct.library.modifiers.entity.ProjectileWithKnockback;
 import slimeknights.tconstruct.library.modifiers.entity.ProjectileWithPower;
 import slimeknights.tconstruct.library.modifiers.fluid.FluidEffectContext;
@@ -134,17 +132,15 @@ public class FluidEffectProjectile extends Projectile implements ProjectileWithK
 
   @Override
   protected Component getTypeName() {
-    return getFluid().getDisplayName();
+    return getFluid().getHoverName();
   }
 
-  /** Gets the cannon tank */
+  /** Gets the cannon that shot this, or null if there is none or it no longer exists */
   @Nullable
-  private IItemHandlerModifiable getCannonInventory() {
+  private FluidCannonBlockEntity getCannon() {
     Level level = level();
-    if (this.cannon != null && level.isLoaded(this.cannon)) {
-      if (level.getCapability(Capabilities.ItemHandler.BLOCK, this.cannon, null) instanceof IItemHandlerModifiable modifiable) {
-        return modifiable;
-      }
+    if (this.cannon != null && level.isLoaded(this.cannon) && level.getBlockEntity(this.cannon) instanceof FluidCannonBlockEntity blockEntity) {
+      return blockEntity;
     }
     return null;
   }
@@ -157,22 +153,18 @@ public class FluidEffectProjectile extends Projectile implements ProjectileWithK
     if (owner != null) {
       builder.user(owner);
     }
-    if (this.cannon != null) {
-      IItemHandler handler = getCannonInventory();
-      if (handler != null) {
-        builder.stack(handler.getStackInSlot(0).copy());
-      }
+    FluidCannonBlockEntity cannon = getCannon();
+    if (cannon != null) {
+      builder.stack(cannon.getItemHandler().getStack().copy());
     }
     return builder;
   }
 
   /** Updates the stack for the fluid cannon */
   private void updateCannonStack(FluidEffectContext context) {
+    FluidCannonBlockEntity cannon = getCannon();
     if (cannon != null) {
-      IItemHandlerModifiable handler = getCannonInventory();
-      if (handler != null) {
-        handler.setStackInSlot(0, context.getStack());
-      }
+      cannon.getItemHandler().setStack(context.getStack());
     }
   }
 
@@ -181,7 +173,7 @@ public class FluidEffectProjectile extends Projectile implements ProjectileWithK
     super.tick();
     HitResult hitResult = ProjectileUtil.getHitResultOnMoveVector(this, this::canHitEntity);
     HitResult.Type hitType = hitResult.getType();
-    if (hitType != HitResult.Type.MISS && !EventHooks.onProjectileImpact(this, hitResult)) {
+    if (hitType != HitResult.Type.MISS && !ToolEvents.onProjectileImpact(this, hitResult)) {
       this.onHit(hitResult);
     }
     if (!this.isRemoved()) {
@@ -205,7 +197,7 @@ public class FluidEffectProjectile extends Projectile implements ProjectileWithK
       // TODO: reduce when underwater without fins
       if (!this.isNoGravity()) {
         FluidStack fluid = getFluid();
-        velocity = velocity.add(0, fluid.getFluid().getFluidType().isLighterThanAir() ? 0.06 : -0.06, 0);
+        velocity = velocity.add(0, FluidVariantAttributes.isLighterThanAir(fluid.toVariant()) ? 0.06 : -0.06, 0);
       }
       this.setDeltaMovement(velocity);
       this.setPos(newLocation);

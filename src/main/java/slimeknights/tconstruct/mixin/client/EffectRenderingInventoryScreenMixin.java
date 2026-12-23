@@ -1,0 +1,19 @@
+package slimeknights.tconstruct.mixin.client;
+
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import net.minecraft.client.gui.screens.inventory.EffectRenderingInventoryScreen;
+import net.minecraft.world.effect.MobEffectInstance;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import slimeknights.tconstruct.common.TinkerEffect;
+
+import java.util.Collection;
+
+/** Hides effects that should not show in the inventory effect display */
+@Mixin(EffectRenderingInventoryScreen.class)
+abstract class EffectRenderingInventoryScreenMixin {
+  @ModifyExpressionValue(method = "renderEffects", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;getActiveEffects()Ljava/util/Collection;"))
+  private Collection<MobEffectInstance> tconstruct$filterHidden(Collection<MobEffectInstance> original) {
+    return TinkerEffect.removeHiddenInInventory(original);
+  }
+}

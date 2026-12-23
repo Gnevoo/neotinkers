@@ -6,17 +6,14 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.Container;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.items.IItemHandlerModifiable;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
 import slimeknights.mantle.network.packet.ISimplePacket;
-import slimeknights.mantle.network.packet.IThreadsafePacket;
 import slimeknights.tconstruct.TConstruct;
 
-public class InventorySlotSyncPacket implements IThreadsafePacket {
+public class InventorySlotSyncPacket implements ISimplePacket {
   public static final Type<InventorySlotSyncPacket> TYPE = new Type<>(TConstruct.getResource("inventory_slot_sync"));
   public static final StreamCodec<RegistryFriendlyByteBuf,InventorySlotSyncPacket> STREAM_CODEC = ISimplePacket.codec(InventorySlotSyncPacket::new);
 
@@ -28,6 +25,12 @@ public class InventorySlotSyncPacket implements IThreadsafePacket {
     this.itemStack = itemStack;
     this.slot = slot;
     this.pos = pos;
+  }
+
+  /** Block entities that are not a {@link Container} but expose a container whose slots are synced by this packet */
+  public interface Target {
+    /** Gets the container to set the synced item on, slot indices must match the server container */
+    Container getSyncedContainer();
   }
 
   public InventorySlotSyncPacket(FriendlyByteBuf buffer) {
@@ -49,7 +52,7 @@ public class InventorySlotSyncPacket implements IThreadsafePacket {
   }
 
   @Override
-  public void handleThreadsafe(IPayloadContext context) {
+  public void handle(Player player) {
     HandleClient.handle(this);
   }
 
@@ -58,26 +61,20 @@ public class InventorySlotSyncPacket implements IThreadsafePacket {
     private static void handle(InventorySlotSyncPacket packet) {
       Level world = Minecraft.getInstance().level;
       if (world != null && world.isLoaded(packet.pos)) {
-        // Set the item directly on the block entity's container using the RAW slot index. The old
-        // path went through the ItemHandler.BLOCK capability, which for the casting table/basin is a
-        // SidedInvWrapper(DOWN) that remaps slot indices via getSlotsForFace, so the synced item
-        // landed on the wrong slot (or out of range) and the in-world renderer saw an empty slot.
-        // Block entities that are not a Container (smeltery, foundry, melter, duct, proxy tank, fluid cannon) still go
-        // through the unsided item handler, which for all of them indexes slots the same way as the server module.
+        // Set the item directly on the block entity's container using the RAW slot index. Passing a sided
+        // view or an item handler that remaps slot indices via getSlotsForFace (such as the casting table or
+        // basin) would put the synced item on the wrong slot and the in-world renderer would see an empty slot.
+        // Block entities that are not a Container (smeltery, foundry, melter, duct, proxy tank, fluid cannon)
+        // implement Target so they can hand over the container their slots match.
         BlockEntity te = world.getBlockEntity(packet.pos);
-        boolean updated = false;
-        if (te instanceof Container container) {
-          if (packet.slot >= 0 && packet.slot < container.getContainerSize()) {
-            container.setItem(packet.slot, packet.itemStack);
-            updated = true;
-          }
-        } else if (te != null && world.getCapability(Capabilities.ItemHandler.BLOCK, packet.pos, null) instanceof IItemHandlerModifiable modifiable) {
-          if (packet.slot >= 0 && packet.slot < modifiable.getSlots()) {
-            modifiable.setStackInSlot(packet.slot, packet.itemStack);
-            updated = true;
-          }
+        Container container = null;
+        if (te instanceof Container self) {
+          container = self;
+        } else if (te instanceof Target target) {
+          container = target.getSyncedContainer();
         }
-        if (updated) {
+        if (container != null && packet.slot >= 0 && packet.slot < container.getContainerSize()) {
+          container.setItem(packet.slot, packet.itemStack);
           //noinspection ConstantConditions
           Minecraft.getInstance().levelRenderer.blockChanged(null, packet.pos, null, null, 0);
         }

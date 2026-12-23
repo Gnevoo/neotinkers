@@ -1,8 +1,7 @@
 package slimeknights.tconstruct.shared.data;
 
-import net.minecraft.advancements.Criterion;
-import net.minecraft.advancements.critereon.InventoryChangeTrigger;
-import net.minecraft.advancements.critereon.ItemPredicate;
+import slimeknights.tconstruct.library.utils.DyeTags;
+import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
@@ -11,15 +10,11 @@ import net.minecraft.data.recipes.ShapelessRecipeBuilder;
 import net.minecraft.data.recipes.SimpleCookingRecipeBuilder;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
-import net.minecraft.tags.TagKey;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.WeatheringCopper.WeatherState;
-import net.neoforged.neoforge.common.Tags;
 import slimeknights.mantle.recipe.data.ConsumerWrapperBuilder;
 import slimeknights.mantle.recipe.data.ICommonRecipeHelper;
 import slimeknights.tconstruct.common.TinkerTags;
@@ -49,7 +44,7 @@ public class CommonRecipeProvider extends BaseRecipeProvider implements ICommonR
   }
 
   @Override
-  protected void buildRecipes(RecipeOutput consumer) {
+  public void buildRecipes(RecipeOutput consumer) {
     this.addCommonRecipes(consumer);
     this.addMaterialRecipes(consumer);
   }
@@ -74,34 +69,34 @@ public class CommonRecipeProvider extends BaseRecipeProvider implements ICommonR
 
     // gold
     ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, TinkerCommons.goldBars, 16)
-                       .define('#', Tags.Items.INGOTS_GOLD)
+                       .define('#', ConventionalItemTags.GOLD_INGOTS)
                        .pattern("###")
                        .pattern("###")
-                       .unlockedBy("has_ingot", has(Tags.Items.INGOTS_GOLD))
+                       .unlockedBy("has_ingot", has(ConventionalItemTags.GOLD_INGOTS))
                        .save(consumer, location("common/gold_bars"));
     ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, TinkerCommons.goldPlatform, 4)
-                       .define('#', Tags.Items.INGOTS_GOLD)
-                       .define('.', Tags.Items.NUGGETS_GOLD)
+                       .define('#', ConventionalItemTags.GOLD_INGOTS)
+                       .define('.', ConventionalItemTags.GOLD_NUGGETS)
                        .pattern("#.#")
                        .pattern(". .")
                        .pattern("#.#")
-                       .unlockedBy("has_gold", has(Tags.Items.INGOTS_GOLD))
+                       .unlockedBy("has_gold", has(ConventionalItemTags.GOLD_INGOTS))
                        .save(consumer, location("common/gold_platform"));
     ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, TinkerCommons.ironPlatform, 4)
-                       .define('#', Tags.Items.INGOTS_IRON)
-                       .define('.', Tags.Items.NUGGETS_IRON)
+                       .define('#', ConventionalItemTags.IRON_INGOTS)
+                       .define('.', ConventionalItemTags.IRON_NUGGETS)
                        .pattern("#.#")
                        .pattern(". .")
                        .pattern("#.#")
-                       .unlockedBy("has_bars", has(Tags.Items.INGOTS_IRON))
+                       .unlockedBy("has_bars", has(ConventionalItemTags.IRON_INGOTS))
                        .save(consumer, location("common/iron_platform"));
     ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, TinkerCommons.copperPlatform.get(WeatherState.UNAFFECTED), 4)
-                       .define('#', Tags.Items.INGOTS_COPPER)
+                       .define('#', ConventionalItemTags.COPPER_INGOTS)
                        .define('.', TinkerTags.Items.NUGGETS_COPPER)
                        .pattern("#.#")
                        .pattern(". .")
                        .pattern("#.#")
-                       .unlockedBy("has_bars", has(Tags.Items.INGOTS_COPPER))
+                       .unlockedBy("has_bars", has(ConventionalItemTags.COPPER_INGOTS))
                        .save(consumer, location("common/copper_platform"));
     ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, TinkerCommons.cobaltPlatform, 4)
                        .define('#', TinkerMaterials.cobalt.getIngotTag())
@@ -120,7 +115,6 @@ public class CommonRecipeProvider extends BaseRecipeProvider implements ICommonR
                             .unlockedBy("has_block", has(unwaxed))
                             .save(consumer, location("common/copper_platform_waxing_" + age.toString().toLowerCase(Locale.ROOT)));
     });
-
 
 
     // book
@@ -165,7 +159,7 @@ public class CommonRecipeProvider extends BaseRecipeProvider implements ICommonR
       Block block = TinkerCommons.clearStainedGlass.get(color);
       ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, block, 8)
                          .define('#', TinkerCommons.clearGlass)
-                         .define('X', color.getDye().getTag())
+                         .define('X', DyeTags.get(color.getDye()))
                          .pattern("###")
                          .pattern("#X#")
                          .pattern("###")
@@ -183,7 +177,7 @@ public class CommonRecipeProvider extends BaseRecipeProvider implements ICommonR
                          .save(consumer, prefix(paneId, folder));
       ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, pane, 8)
                          .define('#', TinkerCommons.clearGlassPane)
-                         .define('X', color.getDye().getTag())
+                         .define('X', DyeTags.get(color.getDye()))
                          .pattern("###")
                          .pattern("#X#")
                          .pattern("###")
@@ -196,7 +190,7 @@ public class CommonRecipeProvider extends BaseRecipeProvider implements ICommonR
     RecipeOutput vanillaGlassConsumer = withCondition(consumer, ConfigEnabledCondition.GLASS_RECIPE_FIX);
     ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Blocks.BEACON)
                        .define('S', Items.NETHER_STAR)
-                       .define('G', Tags.Items.GLASS_BLOCKS_COLORLESS)
+                       .define('G', ConventionalItemTags.GLASS_BLOCKS_COLORLESS)
                        .define('O', Blocks.OBSIDIAN)
                        .pattern("GGG")
                        .pattern("GSG")
@@ -205,7 +199,7 @@ public class CommonRecipeProvider extends BaseRecipeProvider implements ICommonR
                        .save(vanillaGlassConsumer, prefix(id(Blocks.BEACON), glassVanillaFolder));
     ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, Blocks.DAYLIGHT_DETECTOR)
                        .define('Q', Items.QUARTZ)
-                       .define('G', Tags.Items.GLASS_BLOCKS_COLORLESS)
+                       .define('G', ConventionalItemTags.GLASS_BLOCKS_COLORLESS)
                        .define('W', ItemTags.WOODEN_SLABS)
                        .pattern("GGG")
                        .pattern("QQQ")
@@ -215,17 +209,17 @@ public class CommonRecipeProvider extends BaseRecipeProvider implements ICommonR
     ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, Items.END_CRYSTAL)
                        .define('T', Items.GHAST_TEAR)
                        .define('E', Items.ENDER_EYE)
-                       .define('G', Tags.Items.GLASS_BLOCKS_COLORLESS)
+                       .define('G', ConventionalItemTags.GLASS_BLOCKS_COLORLESS)
                        .pattern("GGG")
                        .pattern("GEG")
                        .pattern("GTG")
                        .unlockedBy("has_ender_eye", has(Items.ENDER_EYE))
                        .save(vanillaGlassConsumer, prefix(id(Items.END_CRYSTAL), glassVanillaFolder));
     ShapedRecipeBuilder.shaped(RecipeCategory.BREWING, Items.GLASS_BOTTLE, 3)
-                       .define('#', Tags.Items.GLASS_BLOCKS_COLORLESS)
+                       .define('#', ConventionalItemTags.GLASS_BLOCKS_COLORLESS)
                        .pattern("# #")
                        .pattern(" # ")
-                       .unlockedBy("has_glass", has(Tags.Items.GLASS_BLOCKS_COLORLESS))
+                       .unlockedBy("has_glass", has(ConventionalItemTags.GLASS_BLOCKS_COLORLESS))
                        .save(vanillaGlassConsumer, prefix(id(Items.GLASS_BOTTLE), glassVanillaFolder));
 
 

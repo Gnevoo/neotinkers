@@ -1,9 +1,12 @@
 package slimeknights.tconstruct.tools.menu;
 
 import lombok.Getter;
-import net.minecraft.network.FriendlyByteBuf;
+import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
+import net.fabricmc.fabric.api.transfer.v1.transaction.base.SnapshotParticipant;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.Container;
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -17,20 +20,17 @@ import net.minecraft.world.inventory.TransientCraftingContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.IItemHandlerModifiable;
-import net.neoforged.neoforge.items.ItemStackHandler;
+import slimeknights.mantle.fluid.FluidStack;
 import slimeknights.mantle.fluid.FluidTransferHelper;
 import slimeknights.mantle.fluid.transfer.IFluidContainerTransfer.TransferDirection;
 import slimeknights.mantle.fluid.transfer.IFluidContainerTransfer.TransferResult;
-import slimeknights.mantle.inventory.EmptyItemHandler;
-import slimeknights.mantle.inventory.SmartItemHandlerSlot;
+import slimeknights.mantle.inventory.EmptyContainer;
+import slimeknights.mantle.inventory.SmartContainerSlot;
 import slimeknights.tconstruct.common.TinkerTags;
+import slimeknights.tconstruct.common.config.Config;
 import slimeknights.tconstruct.common.config.Config.ToolSyncType;
 import slimeknights.tconstruct.common.network.TinkerNetwork;
-import slimeknights.tconstruct.library.fluid.SimpleFluidTank;
+import slimeknights.tconstruct.library.fluid.TankStorage;
 import slimeknights.tconstruct.library.tools.capability.fluid.ToolTankHelper;
 import slimeknights.tconstruct.library.tools.capability.inventory.ToolInventoryCapability;
 import slimeknights.tconstruct.library.tools.capability.inventory.ToolInventoryCapability.CraftingType;
@@ -41,7 +41,6 @@ import slimeknights.tconstruct.library.tools.nbt.ToolStack;
 import slimeknights.tconstruct.tools.TinkerTools;
 import slimeknights.tconstruct.tools.network.ToolContainerFluidUpdatePacket;
 
-import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 /** Container for a tool inventory */
@@ -61,12 +60,12 @@ public class ToolContainerMenu extends AbstractContainerMenu {
   /** Tool hosting this tank */
   @Getter
   private final IToolStackView tool;
-  /** Item handler being rendered */
+  /** Item container being rendered */
   @Getter
-  private final IItemHandler itemHandler;
+  private final Container itemHandler;
   /** Tank in the tool */
   @Getter
-  private final SimpleFluidTank tank;
+  private final ToolFluidHandler tank;
   @Getter
   private final Player player;
   @Getter
@@ -84,58 +83,56 @@ public class ToolContainerMenu extends AbstractContainerMenu {
   @Getter
   private final int playerInventoryStart;
 
-  public ToolContainerMenu(int id, Inventory playerInventory, ItemStack stack, IItemHandler itemHandler, int slotIndex) {
+  public ToolContainerMenu(int id, Inventory playerInventory, ItemStack stack, Container itemHandler, int slotIndex) {
     this(TinkerTools.toolContainer.get(), id, playerInventory, stack, itemHandler, slotIndex);
   }
 
-  // TODO 1.21: probably ditch this constructor
-  protected ToolContainerMenu(@Nullable MenuType<?> type, int id, Inventory playerInventory, ItemStack stack, IItemHandler handler, int slotIndex) {
+  protected ToolContainerMenu(@Nullable MenuType<?> type, int id, Inventory playerInventory, ItemStack stack, Container handler, int slotIndex) {
     this(type, id, playerInventory, stack, handler, slotIndex, CraftingType.fromStack(stack), ModifierUtil.checkVolatileFlag(stack, ToolInventoryCapability.INCLUDE_OFFHAND));
   }
 
   /** Creates a new instance of this container on the client side */
-  public static ToolContainerMenu forClient(int id, Inventory inventory, FriendlyByteBuf buffer) {
-    int slotIndex = buffer.readVarInt();
-    ToolSyncType syncType = buffer.readEnum(ToolSyncType.class);
+  public static ToolContainerMenu forClient(int id, Inventory inventory, OpenData data) {
+    int slotIndex = data.slotIndex();
     // when syncing the full stack, overwrite the spot in the inventory
     ItemStack stack;
-    if (syncType == ToolSyncType.FULL_STACK) {
-      stack = ItemStack.OPTIONAL_STREAM_CODEC.decode((RegistryFriendlyByteBuf) buffer);
+    if (data.syncType() == ToolSyncType.FULL_STACK) {
+      stack = data.stack();
       inventory.setItem(slotIndex, stack);
     } else {
       stack = inventory.getItem(slotIndex);
     }
 
-    // with minimal syncing, key details will be in the packet
+    // with minimal syncing, key details are in the packet
     CraftingType craftingType;
     boolean includeOffhand;
     int size;
-    if (syncType == ToolSyncType.MINIMAL) {
-      size = buffer.readVarInt();
-      craftingType = buffer.readEnum(CraftingType.class);
-      includeOffhand = buffer.readBoolean();
+    if (data.syncType() == ToolSyncType.MINIMAL) {
+      size = data.size();
+      craftingType = data.craftingType();
+      includeOffhand = data.includeOffhand();
     } else {
       size = ModifierUtil.getVolatileInt(stack, ToolInventoryCapability.TOTAL_SLOTS);
       craftingType = CraftingType.fromStack(stack);
       includeOffhand = ModifierUtil.checkVolatileFlag(stack, ToolInventoryCapability.INCLUDE_OFFHAND);
     }
-    // if the stack looks like it could be our tool, fetch the handler from it
-    IItemHandler handler;
+    // if the stack looks like it could be our tool, fetch the inventory from it
+    Container handler;
     if (stack.has(ToolDataComponents.TOOL_DATA.get()) && stack.is(TinkerTags.Items.MODIFIABLE)) {
-      IItemHandler cap = stack.getCapability(Capabilities.ItemHandler.ITEM);
-      handler = cap instanceof IItemHandlerModifiable ? cap : EmptyItemHandler.INSTANCE;
+      ToolInventoryCapability found = ToolInventoryCapability.find(stack);
+      handler = found != null ? found : EmptyContainer.INSTANCE;
       // wrong number of slots means something went wrong, use a dummy
-      if (handler.getSlots() != size) {
-        handler = new ItemStackHandler(size);
+      if (handler.getContainerSize() != size) {
+        handler = new SimpleContainer(size);
       }
     } else {
       // stack doesn't look right? use a dummy
-      handler = new ItemStackHandler(size);
+      handler = new SimpleContainer(size);
     }
     return new ToolContainerMenu(TinkerTools.toolContainer.get(), id, inventory, stack, handler, slotIndex, craftingType, includeOffhand);
   }
 
-  protected ToolContainerMenu(@Nullable MenuType<?> type, int id, Inventory playerInventory, ItemStack stack, IItemHandler handler, int slotIndex, CraftingType craftingType, boolean includeOffhand) {
+  protected ToolContainerMenu(@Nullable MenuType<?> type, int id, Inventory playerInventory, ItemStack stack, Container handler, int slotIndex, CraftingType craftingType, boolean includeOffhand) {
     super(type, id);
     this.stack = stack;
     this.tool = ToolStack.from(stack);
@@ -145,7 +142,7 @@ public class ToolContainerMenu extends AbstractContainerMenu {
     this.slotIndex = slotIndex;
 
     // if requested, add 3x3 crafting area
-    int slots = itemHandler.getSlots();
+    int slots = itemHandler.getContainerSize();
     int craftingOffset = (slots == 0 ? REPEAT_BACKGROUND_START : UI_START) + 1;
     if (craftingType == CraftingType.FULL) {
       this.craftingContainer = new TransientCraftingContainer(this, 3, 3);
@@ -305,58 +302,177 @@ public class ToolContainerMenu extends AbstractContainerMenu {
     return false;
   }
 
-  private static class ToolContainerSlot extends SmartItemHandlerSlot {
-    private final int index;
+  /** Data sent to the client when opening a tool inventory menu */
+  public record OpenData(int slotIndex, ToolSyncType syncType, ItemStack stack, int size, CraftingType craftingType, boolean includeOffhand) {
+    public static final StreamCodec<RegistryFriendlyByteBuf, OpenData> STREAM_CODEC = StreamCodec.ofMember(OpenData::encode, OpenData::decode);
 
-    public ToolContainerSlot(IItemHandler itemHandler, int index, int xPosition, int yPosition) {
-      super(itemHandler, index, xPosition, yPosition);
-      this.index = index;
+    /** Builds opening data from the held tool stack */
+    public static OpenData fromStack(ItemStack stack, int slotIndex) {
+      ToolSyncType syncType = Config.COMMON.toolInventorySync.get();
+      return switch (syncType) {
+        case FULL_STACK -> new OpenData(slotIndex, syncType, stack, 0, CraftingType.NONE, false);
+        case MINIMAL -> new OpenData(slotIndex, syncType, ItemStack.EMPTY,
+          ModifierUtil.getVolatileInt(stack, ToolInventoryCapability.TOTAL_SLOTS),
+          CraftingType.fromStack(stack),
+          ModifierUtil.checkVolatileFlag(stack, ToolInventoryCapability.INCLUDE_OFFHAND));
+        case DISABLED -> new OpenData(slotIndex, syncType, ItemStack.EMPTY, 0, CraftingType.NONE, false);
+      };
+    }
+
+    private void encode(RegistryFriendlyByteBuf buf) {
+      buf.writeVarInt(slotIndex);
+      buf.writeEnum(syncType);
+      if (syncType == ToolSyncType.FULL_STACK) {
+        ItemStack.OPTIONAL_STREAM_CODEC.encode(buf, stack);
+      } else if (syncType == ToolSyncType.MINIMAL) {
+        buf.writeVarInt(size);
+        buf.writeEnum(craftingType);
+        buf.writeBoolean(includeOffhand);
+      }
+    }
+
+    private static OpenData decode(RegistryFriendlyByteBuf buf) {
+      int slotIndex = buf.readVarInt();
+      ToolSyncType syncType = buf.readEnum(ToolSyncType.class);
+      if (syncType == ToolSyncType.FULL_STACK) {
+        return new OpenData(slotIndex, syncType, ItemStack.OPTIONAL_STREAM_CODEC.decode(buf), 0, CraftingType.NONE, false);
+      } else if (syncType == ToolSyncType.MINIMAL) {
+        return new OpenData(slotIndex, syncType, ItemStack.EMPTY, buf.readVarInt(), buf.readEnum(CraftingType.class), buf.readBoolean());
+      }
+      return new OpenData(slotIndex, syncType, ItemStack.EMPTY, 0, CraftingType.NONE, false);
+    }
+  }
+
+  private static class ToolContainerSlot extends SmartContainerSlot {
+    public ToolContainerSlot(Container container, int index, int xPosition, int yPosition) {
+      super(container, index, xPosition, yPosition);
     }
 
     @Override
-    public boolean mayPickup(Player playerIn) {
-      return true;
+    public int getMaxStackSize() {
+      return container instanceof ToolInventoryCapability toolInv ? toolInv.getSlotLimit(getContainerSlot()) : super.getMaxStackSize();
     }
 
     @Override
-    public void set(@Nonnull ItemStack stack) {
-      // using set as an indicator it changed, so no need to call setChanged anymore here
-      ((IItemHandlerModifiable) this.getItemHandler()).setStackInSlot(index, stack);
+    public void set(ItemStack stack) {
+      this.container.setItem(getContainerSlot(), stack);
     }
 
     @Override
     public void setChanged() {
-      // no proper setChanged method on item handler, so just set the existing stack
-      set(getItem());
+      this.container.setItem(getContainerSlot(), getItem());
     }
   }
 
-  /** Logic handling the fluid tank in the UI */
-  private record ToolFluidHandler(IToolStackView tool, @Nullable Player player) implements SimpleFluidTank {
-    @Nonnull
-    @Override
+  /** Logic handling the fluid tank in the UI, editing the held tool in place */
+  public static class ToolFluidHandler extends SnapshotParticipant<FluidStack> implements TankStorage {
+    private final IToolStackView tool;
+    @Nullable
+    private final Player player;
+
+    private ToolFluidHandler(IToolStackView tool, @Nullable Player player) {
+      this.tool = tool;
+      this.player = player;
+    }
+
+    /** Gets the current fluid in the tool tank */
     public FluidStack getFluid() {
       return ToolTankHelper.TANK_HELPER.getFluid(tool);
     }
 
-    @Override
+    /** Sets the fluid in the tool tank directly */
     public void setFluid(FluidStack fluid) {
       ToolTankHelper.TANK_HELPER.setFluid(tool, fluid);
     }
 
-    @Override
-    public void updateFluid(FluidStack updated, int change) {
-      if (change != 0) {
-        setFluid(updated);
-        if (player != null) {
-          TinkerNetwork.getInstance().sendTo(new ToolContainerFluidUpdatePacket(updated), player);
-        }
-      }
+    /** Gets the tank capacity of the tool */
+    public int getCapacity() {
+      return ToolTankHelper.TANK_HELPER.getCapacity(tool);
     }
 
     @Override
-    public int getCapacity() {
-      return ToolTankHelper.TANK_HELPER.getCapacity(tool);
+    public int getTanks() {
+      return 1;
+    }
+
+    @Override
+    public FluidStack getFluidInTank(int tank) {
+      return tank == 0 ? getFluid() : FluidStack.EMPTY;
+    }
+
+    @Override
+    public int getTankCapacity(int tank) {
+      return tank == 0 ? getCapacity() : 0;
+    }
+
+    @Override
+    public int fill(FluidStack resource, TransactionContext transaction) {
+      if (resource.isEmpty()) {
+        return 0;
+      }
+      FluidStack fluid = getFluid();
+      if (!fluid.isEmpty() && !FluidStack.isSameFluidSameComponents(fluid, resource)) {
+        return 0;
+      }
+      int capacity = getCapacity();
+      int filled = Math.min(capacity - fluid.getAmount(), resource.getAmount());
+      if (filled > 0) {
+        updateSnapshots(transaction);
+        setFluid(resource.copyWithAmount(fluid.getAmount() + filled));
+      }
+      return filled;
+    }
+
+    @Override
+    public FluidStack drain(FluidStack resource, TransactionContext transaction) {
+      if (resource.isEmpty()) {
+        return FluidStack.EMPTY;
+      }
+      FluidStack fluid = getFluid();
+      if (fluid.isEmpty() || !FluidStack.isSameFluidSameComponents(fluid, resource)) {
+        return FluidStack.EMPTY;
+      }
+      return drain(fluid, resource.getAmount(), transaction);
+    }
+
+    @Override
+    public FluidStack drain(int maxDrain, TransactionContext transaction) {
+      if (maxDrain <= 0) {
+        return FluidStack.EMPTY;
+      }
+      FluidStack fluid = getFluid();
+      if (fluid.isEmpty()) {
+        return FluidStack.EMPTY;
+      }
+      return drain(fluid, maxDrain, transaction);
+    }
+
+    private FluidStack drain(FluidStack fluid, int maxDrain, TransactionContext transaction) {
+      int drained = Math.min(maxDrain, fluid.getAmount());
+      if (drained <= 0) {
+        return FluidStack.EMPTY;
+      }
+      FluidStack result = fluid.copyWithAmount(drained);
+      updateSnapshots(transaction);
+      setFluid(fluid.copyWithAmount(fluid.getAmount() - drained));
+      return result;
+    }
+
+    @Override
+    protected FluidStack createSnapshot() {
+      return getFluid();
+    }
+
+    @Override
+    protected void readSnapshot(FluidStack snapshot) {
+      setFluid(snapshot);
+    }
+
+    @Override
+    protected void onFinalCommit() {
+      if (player != null) {
+        TinkerNetwork.getInstance().sendTo(new ToolContainerFluidUpdatePacket(getFluid()), player);
+      }
     }
   }
 }

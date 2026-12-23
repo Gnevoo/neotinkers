@@ -6,10 +6,9 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
+import net.minecraft.world.entity.player.Player;
 import slimeknights.mantle.client.TooltipKey;
 import slimeknights.mantle.network.packet.ISimplePacket;
-import slimeknights.mantle.network.packet.IThreadsafePacket;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.shared.TinkerEffects;
 import slimeknights.tconstruct.tools.logic.DoubleJumpHandler;
@@ -19,7 +18,7 @@ import slimeknights.tconstruct.tools.logic.InteractionHandler;
  * Generic packet for various controls the client may send to the server
  */
 @RequiredArgsConstructor
-public enum TinkerControlPacket implements IThreadsafePacket {
+public enum TinkerControlPacket implements ISimplePacket {
   DOUBLE_JUMP,
   ANTIGRAVITY_JUMP,
   // helmet
@@ -79,8 +78,8 @@ public enum TinkerControlPacket implements IThreadsafePacket {
   }
 
   @Override
-  public void handleThreadsafe(IPayloadContext context) {
-    if (context.player() instanceof ServerPlayer player) {
+  public void handle(Player sender) {
+    if (sender instanceof ServerPlayer player) {
       switch (this) {
         case DOUBLE_JUMP -> DoubleJumpHandler.extraJump(player);
         case ANTIGRAVITY_JUMP -> TinkerEffects.antigravity.get().antigravityJump(player);

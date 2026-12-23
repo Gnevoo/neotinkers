@@ -2,13 +2,15 @@ package slimeknights.tconstruct.smeltery.block.entity;
 
 import lombok.Getter;
 import lombok.Setter;
+import net.fabricmc.fabric.api.transfer.v1.context.ContainerItemContext;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import java.util.Objects;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -16,21 +18,16 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.BlockHitResult;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.client.model.data.ModelData;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidType;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
-import net.neoforged.neoforge.items.wrapper.SidedInvWrapper;
+import slimeknights.mantle.fluid.FluidStack;
 import slimeknights.mantle.fluid.FluidTransferHelper;
 import slimeknights.mantle.fluid.transfer.FluidContainerTransferManager;
 import slimeknights.mantle.fluid.transfer.IFluidContainerTransfer;
 import slimeknights.mantle.fluid.transfer.IFluidContainerTransfer.TransferResult;
+import slimeknights.mantle.util.typed.TypedMap;
+import slimeknights.mantle.util.typed.TypedMapBuilder;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.common.Sounds;
 import slimeknights.tconstruct.library.client.model.ModelProperties;
@@ -44,10 +41,11 @@ import slimeknights.tconstruct.smeltery.block.entity.component.TankBlockEntity.I
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import java.util.Objects;
 
 public class CastingTankBlockEntity extends TableBlockEntity implements ITankBlockEntity.ITankInventoryBlockEntity, WorldlyContainer {
   /** Max capacity for the tank */
-  public static final int DEFAULT_CAPACITY = FluidType.BUCKET_VOLUME * 4;
+  public static final int DEFAULT_CAPACITY = FluidStack.BUCKET * 4;
   // slots
   public static final int INPUT = 0;
   public static final int OUTPUT = 1;
@@ -96,11 +94,15 @@ public class CastingTankBlockEntity extends TableBlockEntity implements ITankBlo
   protected CastingTankBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state, ITankBlock block) {
     super(type, pos, state, NAME, 2, 1);
     tank = new FluidTankAnimated(block.getCapacity(), this);
-    itemHandler = new SidedInvWrapper(this, Direction.DOWN);
+  }
+
+  @Override
+  public Container getItemHandler() {
+    return this;
   }
 
   /**
-   * Called from {@link slimeknights.tconstruct.smeltery.block.CastingTankBlock#use(BlockState, Level, BlockPos, Player, InteractionHand, BlockHitResult)}
+   * Called from {@link CastingTankBlock}
    * @param player Player activating the block.
    */
   public void interact(Player player, InteractionHand hand, boolean clickedTank) {
@@ -122,11 +124,11 @@ public class CastingTankBlockEntity extends TableBlockEntity implements ITankBlo
       // if there is an item in the output slot, take it
       if (!output.isEmpty()) {
         setItem(OUTPUT, ItemStack.EMPTY);
-        ItemHandlerHelper.giveItemToPlayer(player, output, player.getInventory().selected);
+        player.getInventory().placeItemBackInInventory(output);
         // next try to take the item from the input slot
       } else if (!input.isEmpty()) {
         setItem(INPUT, ItemStack.EMPTY);
-        ItemHandlerHelper.giveItemToPlayer(player, input, player.getInventory().selected);
+        player.getInventory().placeItemBackInInventory(input);
         // if no item in the tank, try to place a held item in the input
       } else if (!held.isEmpty() && canPlaceItem(INPUT, held)) {
         setItem(INPUT, held.split(1));
@@ -154,7 +156,7 @@ public class CastingTankBlockEntity extends TableBlockEntity implements ITankBlo
       return getItem(INPUT).isEmpty() && getItem(OUTPUT).isEmpty() && !pStack.isEmpty() && (
         // check the various options for some sort of fluid-containing stack
         FluidContainerTransferManager.INSTANCE.mayHaveTransfer(pStack)
-          || pStack.getCapability(Capabilities.FluidHandler.ITEM) != null
+          || ContainerItemContext.withConstant(pStack).find(FluidStorage.ITEM) != null
       );
     }
     return false;
@@ -230,12 +232,12 @@ public class CastingTankBlockEntity extends TableBlockEntity implements ITankBlo
    * Tank methods
    */
 
-  @Nonnull
   @Override
-  public ModelData getModelData() {
-    return ModelData.builder()
-      .with(ModelProperties.FLUID_STACK, tank.getFluid())
-      .with(ModelProperties.TANK_CAPACITY, tank.getCapacity()).build();
+  public TypedMap getRenderData() {
+    return TypedMapBuilder.builder()
+      .put(ModelProperties.FLUID_STACK, tank.getFluid())
+      .put(ModelProperties.TANK_CAPACITY, tank.getCapacity())
+      .build();
   }
 
   @Override
@@ -243,8 +245,12 @@ public class CastingTankBlockEntity extends TableBlockEntity implements ITankBlo
     ITankInventoryBlockEntity.super.onTankContentsChanged();
     tryToProcessItem();
     if (this.level != null) {
-      TankBlockEntity.updateLight(this, tank);
-      this.requestModelDataUpdate();
+      if (this.level.isClientSide) {
+        BlockState state = getBlockState();
+        this.level.sendBlockUpdated(worldPosition, state, state, 0);
+      } else {
+        TankBlockEntity.updateLight(this, tank);
+      }
     }
   }
 

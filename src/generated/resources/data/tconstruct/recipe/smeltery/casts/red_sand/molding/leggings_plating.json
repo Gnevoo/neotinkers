@@ -3,16 +3,19 @@
   "material": {
     "tag": "tconstruct:casts/red_sand"
   },
-  "pattern": [
-    {
-      "item": "tconstruct:leggings_plating_dummy"
-    },
-    {
-      "type": "tconstruct:material",
-      "match": {
-        "item": "tconstruct:leggings_plating"
+  "pattern": {
+    "fabric:type": "fabric:any",
+    "ingredients": [
+      {
+        "item": "tconstruct:leggings_plating_dummy"
+      },
+      {
+        "fabric:type": "tconstruct:material",
+        "match": {
+          "item": "tconstruct:leggings_plating"
+        }
       }
-    }
-  ],
+    ]
+  },
   "result": "tconstruct:leggings_plating_red_sand_cast"
 }

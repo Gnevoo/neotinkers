@@ -1,6 +1,6 @@
 {
   "condition": {
-    "type": "mantle:tag_filled",
+    "condition": "mantle:tag_filled",
     "tag": "tconstruct:boss_trophies"
   },
   "level_display": "tconstruct:single_level",

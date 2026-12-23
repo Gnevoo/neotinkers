@@ -1,27 +1,27 @@
 {
-  "neoforge:conditions": [
+  "fabric:load_conditions": [
     {
-      "type": "neoforge:or",
+      "condition": "fabric:or",
       "values": [
         {
-          "type": "tconstruct:config",
+          "condition": "tconstruct:config",
           "prop": "allow_ingotless_alloys"
         },
         {
-          "type": "mantle:tag_filled",
+          "condition": "mantle:tag_filled",
           "tag": "c:ingots/pewter"
         }
       ]
     },
     {
-      "type": "neoforge:and",
+      "condition": "fabric:and",
       "values": [
         {
-          "type": "mantle:tag_filled",
+          "condition": "mantle:tag_filled",
           "tag": "c:ingots/lead"
         },
         {
-          "type": "mantle:tag_filled",
+          "condition": "mantle:tag_filled",
           "tag": "c:ingots/tin"
         }
       ]

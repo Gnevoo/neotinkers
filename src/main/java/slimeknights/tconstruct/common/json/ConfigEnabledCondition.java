@@ -3,12 +3,15 @@ package slimeknights.tconstruct.common.json;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.fabricmc.fabric.api.resource.conditions.v1.ResourceCondition;
+import net.fabricmc.fabric.api.resource.conditions.v1.ResourceConditionType;
+import net.minecraft.core.HolderLookup;
+import org.jetbrains.annotations.Nullable;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.level.storage.loot.predicates.LootItemConditionType;
-import net.neoforged.neoforge.common.ModConfigSpec.BooleanValue;
-import net.neoforged.neoforge.common.conditions.ICondition;
+import slimeknights.mantle.config.ConfigFile.Value;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.common.config.Config;
 import slimeknights.tconstruct.shared.TinkerCommons;
@@ -18,7 +21,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.function.BooleanSupplier;
 
-public class ConfigEnabledCondition implements ICondition, LootItemCondition {
+public class ConfigEnabledCondition implements ResourceCondition {
   public static final ResourceLocation ID = TConstruct.getResource("config");
   /* Map of config names to condition cache */
   private static final Map<String,ConfigEnabledCondition> PROPS = new HashMap<>();
@@ -27,6 +30,8 @@ public class ConfigEnabledCondition implements ICondition, LootItemCondition {
   public static final MapCodec<ConfigEnabledCondition> CODEC = RecordCodecBuilder.mapCodec(builder -> builder
     .group(Codec.STRING.fieldOf("prop").forGetter(c -> c.configName))
     .apply(builder, ConfigEnabledCondition::resolve));
+
+  public static final ResourceConditionType<ConfigEnabledCondition> TYPE = ResourceConditionType.create(ID, CODEC);
 
   private final String configName;
   private final BooleanSupplier supplier;
@@ -46,23 +51,13 @@ public class ConfigEnabledCondition implements ICondition, LootItemCondition {
   }
 
   @Override
-  public boolean test(IContext context) {
+  public boolean test(@Nullable HolderLookup.Provider registries) {
     return supplier.getAsBoolean();
   }
 
   @Override
-  public boolean test(LootContext lootContext) {
-    return supplier.getAsBoolean();
-  }
-
-  @Override
-  public MapCodec<? extends ICondition> codec() {
-    return CODEC;
-  }
-
-  @Override
-  public LootItemConditionType getType() {
-    return TinkerCommons.lootConfig.get();
+  public ResourceConditionType<?> getType() {
+    return TYPE;
   }
 
   /**
@@ -83,8 +78,13 @@ public class ConfigEnabledCondition implements ICondition, LootItemCondition {
    * @param supplier Config value
    * @return Added condition
    */
-  private static ConfigEnabledCondition add(String prop, BooleanValue supplier) {
+  private static ConfigEnabledCondition add(String prop, Value<Boolean> supplier) {
     return add(prop, supplier::get);
+  }
+
+  /** Gets the same condition for loot tables */
+  public LootItemCondition forLoot() {
+    return new Loot(this);
   }
 
   @Override
@@ -106,4 +106,19 @@ public class ConfigEnabledCondition implements ICondition, LootItemCondition {
   public static final ConfigEnabledCondition FORCE_INTEGRATION_MATERIALS = add("force_integration_materials", Config.COMMON.forceIntegrationMaterials);
   public static final ConfigEnabledCondition SLIMY_LOOT_CHESTS = add("slimy_loot_chests", Config.COMMON.slimyLootChests);
   public static final ConfigEnabledCondition SYNC_KNOCKBACK_RESISTANCE = add("sync_knockback_resistance", Config.COMMON.syncKnockbackResistance);
+
+  /** Loot condition reading the same options, separate as both condition types declare a {@code getType()} */
+  public record Loot(ConfigEnabledCondition condition) implements LootItemCondition {
+    public static final MapCodec<Loot> CODEC = ConfigEnabledCondition.CODEC.xmap(Loot::new, Loot::condition);
+
+    @Override
+    public boolean test(LootContext context) {
+      return condition.supplier.getAsBoolean();
+    }
+
+    @Override
+    public LootItemConditionType getType() {
+      return TinkerCommons.lootConfig.get();
+    }
+  }
 }

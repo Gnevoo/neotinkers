@@ -1,14 +1,12 @@
 package slimeknights.tconstruct.tools.modifiers.traits.harvest;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.TooltipFlag;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent.BreakSpeed;
 import slimeknights.mantle.client.TooltipKey;
 import slimeknights.mantle.data.predicate.damage.DamageSourcePredicate;
 import slimeknights.tconstruct.TConstruct;
@@ -19,6 +17,7 @@ import slimeknights.tconstruct.library.modifiers.hook.armor.ProtectionModifierHo
 import slimeknights.tconstruct.library.modifiers.hook.behavior.ToolDamageModifierHook;
 import slimeknights.tconstruct.library.modifiers.hook.build.ConditionalStatModifierHook;
 import slimeknights.tconstruct.library.modifiers.hook.display.TooltipModifierHook;
+import slimeknights.tconstruct.library.modifiers.hook.mining.BreakSpeedContext;
 import slimeknights.tconstruct.library.modifiers.hook.mining.BreakSpeedModifierHook;
 import slimeknights.tconstruct.library.modifiers.modules.armor.ProtectionModule;
 import slimeknights.tconstruct.library.module.ModuleHookMap.Builder;
@@ -31,7 +30,6 @@ import slimeknights.tconstruct.tools.stats.ToolType;
 
 import javax.annotation.Nullable;
 import java.util.List;
-import java.util.Optional;
 
 import static slimeknights.tconstruct.library.modifiers.modules.behavior.ReduceToolDamageModule.reduceDamage;
 
@@ -85,16 +83,17 @@ public class TemperateModifier extends Modifier implements ConditionalStatModifi
   }
 
   @Override
-  public void onBreakSpeed(IToolStackView tool, ModifierEntry modifier, BreakSpeed event, Direction sideHit, boolean isEffective, float miningSpeedModifier) {
+  public float modifyBreakSpeed(IToolStackView tool, ModifierEntry modifier, BreakSpeedContext context, float speed) {
     // break faster in the cold
-    Optional<BlockPos> pos = event.getPosition();
-    if (isEffective && pos.isPresent()) {
-      float bonus = getBonus(event.getEntity(), pos.get());
+    BlockPos pos = context.pos();
+    if (context.isEffective() && pos != null) {
+      float bonus = getBonus(context.player(), pos);
       if (bonus < 0) {
         // temperature ranges from 0 to 1.25. Division makes it 0 to 0.125 per level
-        event.setNewSpeed(event.getNewSpeed() - (bonus * MAX_MINING_BOOST * tool.getMultiplier(ToolStats.MINING_SPEED) * miningSpeedModifier * modifier.getEffectiveLevel()));
+        speed -= bonus * MAX_MINING_BOOST * tool.getMultiplier(ToolStats.MINING_SPEED) * context.miningSpeedMultiplier() * modifier.getEffectiveLevel();
       }
     }
+    return speed;
   }
 
   @Override

@@ -17,10 +17,9 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.client.model.data.ModelData;
-import net.neoforged.neoforge.event.EventHooks;
 import org.apache.commons.lang3.StringUtils;
 import slimeknights.mantle.util.RetexturedHelper;
+import slimeknights.mantle.util.typed.TypedMap;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.common.SoundUtils;
 import slimeknights.tconstruct.common.Sounds;
@@ -33,7 +32,7 @@ import slimeknights.tconstruct.library.recipe.TinkerRecipeTypes;
 import slimeknights.tconstruct.library.recipe.tinkerstation.ITinkerStationRecipe;
 import slimeknights.tconstruct.library.tools.helper.TooltipUtil;
 import slimeknights.tconstruct.library.tools.nbt.LazyToolStack;
-import slimeknights.tconstruct.shared.inventory.ConfigurableInvWrapperCapability;
+import slimeknights.tconstruct.library.tools.nbt.ToolStack;
 import slimeknights.tconstruct.tables.TinkerTables;
 import slimeknights.tconstruct.tables.block.TinkerStationBlock;
 import slimeknights.tconstruct.tables.block.entity.inventory.LazyResultContainer;
@@ -89,7 +88,6 @@ public class TinkerStationBlockEntity extends RetexturedTableBlockEntity impleme
 
   public TinkerStationBlockEntity(BlockPos pos, BlockState state, int slots) {
     super(TinkerTables.tinkerStationTile.get(), pos, state, NAME, slots);
-    this.itemHandler = new ConfigurableInvWrapperCapability(this, false, false);
     this.inventoryWrapper = new TinkerStationContainerWrapper(this);
     this.craftingResult = new LazyResultContainer(this);
   }
@@ -122,14 +120,6 @@ public class TinkerStationBlockEntity extends RetexturedTableBlockEntity impleme
     // if we return null that means there is no result, not its not calculated.
     craftingResult.getResult();
     return result;
-  }
-
-  /** @deprecated use {@link #getResult()} */
-  @SuppressWarnings("unused")
-  @Deprecated(forRemoval = true)
-  @Nullable
-  public LazyToolStack getResult(@Nullable Player player) {
-    return getResult();
   }
 
   @Override
@@ -225,7 +215,7 @@ public class TinkerStationBlockEntity extends RetexturedTableBlockEntity impleme
 
     // fire crafting events
     resultItem.onCraftedBy(this.level, player, amount);
-    EventHooks.firePlayerCraftingEvent(player, resultItem, this.inventoryWrapper);
+    // TODO(fabric): the player crafting event is not fired, Fabric API has no equivalent
     this.playCraftSound(player);
 
     // fetch this before updating inputs so they can do input sensitive shrinking
@@ -320,9 +310,9 @@ public class TinkerStationBlockEntity extends RetexturedTableBlockEntity impleme
   /* Texture */
 
   @Override
-  public ModelData getModelData() {
+  public TypedMap getRenderData() {
     // include material and texture, practically only one of the two should do anything
-    return RetexturedHelper.getModelDataBuilder(texture).with(ModelProperties.MATERIAL, material).build();
+    return RetexturedHelper.getRenderDataBuilder(texture).put(ModelProperties.MATERIAL, material).build();
   }
 
   @Override

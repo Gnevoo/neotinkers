@@ -2,6 +2,8 @@ package slimeknights.tconstruct.tables.menu;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
@@ -15,14 +17,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.fml.loading.FMLEnvironment;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.IItemHandlerModifiable;
 import org.apache.commons.lang3.tuple.Pair;
-import slimeknights.mantle.inventory.EmptyItemHandler;
 import slimeknights.mantle.util.RegistryHelper;
 import slimeknights.tconstruct.common.TinkerTags;
 import slimeknights.tconstruct.common.config.Config;
@@ -110,48 +107,41 @@ public class TabbedContainerMenu<TILE extends BlockEntity> extends TriggeringMul
       return;
     }
     Level world = tile.getLevel();
-    if (world != null) {
-      // detect side inventory
-      BlockEntity inventoryTE = null;
-      Direction accessDir = null;
+    if (world == null) {
+      return;
+    }
+    // detect side inventory
+    BlockEntity inventoryTE = null;
+    Container inventoryContainer = null;
 
-      BlockPos pos = tile.getBlockPos();
-      horizontals:
-      for (Direction dir : Direction.Plane.HORIZONTAL) {
-        // skip any tables in this multiblock
-        BlockPos neighbor = pos.relative(dir);
-        for (Pair<BlockPos,BlockState> tinkerPos : this.stationBlocks) {
-          if (tinkerPos.getLeft().equals(neighbor)) {
-            continue horizontals;
-          }
-        }
-
-        // fetch tile entity
-        BlockEntity te = world.getBlockEntity(neighbor);
-        if (te != null && isUsable(te, inv.player)) {
-          // try internal access first
-          if (hasItemHandler(world, te, null)) {
-            inventoryTE = te;
-            break;
-          }
-
-          // try sided access next
-          Direction side = dir.getOpposite();
-          if (hasItemHandler(world, te, side)) {
-            inventoryTE = te;
-            accessDir = side;
-            break;
-          }
+    BlockPos pos = tile.getBlockPos();
+    horizontals:
+    for (Direction dir : Direction.Plane.HORIZONTAL) {
+      // skip any tables in this multiblock
+      BlockPos neighbor = pos.relative(dir);
+      for (Pair<BlockPos,BlockState> tinkerPos : this.stationBlocks) {
+        if (tinkerPos.getLeft().equals(neighbor)) {
+          continue horizontals;
         }
       }
 
-      // if we found something, add the side inventory
-      if (inventoryTE != null) {
-        IItemHandler invHandler = world.getCapability(Capabilities.ItemHandler.BLOCK, inventoryTE.getBlockPos(), accessDir);
-        int invSlots = (invHandler != null ? invHandler : EmptyItemHandler.INSTANCE).getSlots();
-        int columns = Mth.clamp((invSlots - 1) / 9 + 1, 3, 6);
-        this.addSubContainer(new SideInventoryContainer<>(TinkerTables.craftingStationContainer.get(), containerId, inv, inventoryTE, accessDir, -6 - 18 * 6, 8, columns), false);
+      // fetch tile entity
+      BlockEntity te = world.getBlockEntity(neighbor);
+      if (te != null && isUsable(te, inv.player)) {
+        Container container = HopperBlockEntity.getContainerAt(world, neighbor);
+        if (container != null) {
+          inventoryTE = te;
+          inventoryContainer = container;
+          break;
+        }
       }
+    }
+
+    // if we found something, add the side inventory
+    if (inventoryTE != null && inventoryContainer != null) {
+      int invSlots = inventoryContainer.getContainerSize();
+      int columns = Mth.clamp((invSlots - 1) / 9 + 1, 3, 6);
+      this.addSubContainer(new SideInventoryContainer<>(TinkerTables.craftingStationContainer.get(), containerId, inv, inventoryTE, -6 - 18 * 6, 8, columns), false);
     }
   }
 
@@ -167,18 +157,6 @@ public class TabbedContainerMenu<TILE extends BlockEntity> extends TriggeringMul
            && (!(tileEntity instanceof Container) || ((Container)tileEntity).stillValid(player));
   }
 
-  /**
-   * Checks to see if the given Tile Entity has an item handler that's compatible with the side inventory
-   * The Tile Entity's item handler must be an instance of IItemHandlerModifiable
-   * @param level      Level containing the tile
-   * @param tileEntity Tile to check
-   * @param direction the given direction
-   * @return True if compatible.
-   */
-  private static boolean hasItemHandler(Level level, BlockEntity tileEntity, @Nullable Direction direction) {
-    return level.getCapability(Capabilities.ItemHandler.BLOCK, tileEntity.getBlockPos(), direction) instanceof IItemHandlerModifiable;
-  }
-
 
   /**
    * Sends a update to the client's current screen.
@@ -186,7 +164,7 @@ public class TabbedContainerMenu<TILE extends BlockEntity> extends TriggeringMul
   public void updateScreen() {
     if (this.tile != null) {
       if (this.tile.getLevel() != null) {
-        if (this.tile.getLevel().isClientSide && FMLEnvironment.dist == Dist.CLIENT) {
+        if (this.tile.getLevel().isClientSide && FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT) {
           ClientOnly.clientScreenUpdate();
         }
       }
@@ -199,7 +177,7 @@ public class TabbedContainerMenu<TILE extends BlockEntity> extends TriggeringMul
   public void error(final MutableComponent message) {
     if (this.tile != null) {
       if (this.tile.getLevel() != null) {
-        if (this.tile.getLevel().isClientSide && FMLEnvironment.dist == Dist.CLIENT) {
+        if (this.tile.getLevel().isClientSide && FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT) {
           ClientOnly.clientError(message);
         }
       }
@@ -212,7 +190,7 @@ public class TabbedContainerMenu<TILE extends BlockEntity> extends TriggeringMul
   public void warning(final MutableComponent message) {
     if (this.tile != null) {
       if (this.tile.getLevel() != null) {
-        if (this.tile.getLevel().isClientSide && FMLEnvironment.dist == Dist.CLIENT) {
+        if (this.tile.getLevel().isClientSide && FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT) {
           ClientOnly.clientWarning(message);
         }
       }

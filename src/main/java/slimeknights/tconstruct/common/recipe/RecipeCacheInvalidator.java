@@ -4,11 +4,12 @@ import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.server.packs.resources.ResourceManager;
-import net.neoforged.neoforge.event.AddReloadListenerEvent;
-import net.neoforged.neoforge.server.ServerLifecycleHooks;
-import slimeknights.mantle.recipe.helper.RecipeHelper;
 import slimeknights.mantle.data.listener.IEarlySafeManagerReloadListener;
+import slimeknights.mantle.data.listener.ReloadListeners;
+import slimeknights.mantle.recipe.helper.RecipeHelper;
+import slimeknights.tconstruct.TConstruct;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -20,6 +21,15 @@ import java.util.List;
 public class RecipeCacheInvalidator implements IEarlySafeManagerReloadListener {
   private static final RecipeCacheInvalidator INSTANCE = new RecipeCacheInvalidator();
   private static final List<BooleanConsumer> listeners = new ArrayList<>();
+  /** True while a server is running in this process, used to detect an integrated server */
+  private static volatile boolean serverRunning = false;
+
+  /** Registers the reload listener and tracks the server lifecycle, called during mod setup */
+  public static void init() {
+    ServerLifecycleEvents.SERVER_STARTING.register(server -> serverRunning = true);
+    ServerLifecycleEvents.SERVER_STOPPED.register(server -> serverRunning = false);
+    ReloadListeners.data(TConstruct.getResource("recipe_cache"), INSTANCE);
+  }
 
   /**
    * Adds a new listener that runs every time the recipes are reloaded
@@ -48,7 +58,7 @@ public class RecipeCacheInvalidator implements IEarlySafeManagerReloadListener {
    * @return  True if the recipe should not register
    */
   public static boolean skipRegistration() {
-    return RecipeHelper.isNetworkDecode() && ServerLifecycleHooks.getCurrentServer() != null;
+    return RecipeHelper.isNetworkDecode() && serverRunning;
   }
 
   /**
@@ -63,14 +73,6 @@ public class RecipeCacheInvalidator implements IEarlySafeManagerReloadListener {
   @Override
   public void onReloadSafe(ResourceManager resourceManager) {
     reload(false);
-  }
-
-  /**
-   * Called when resource managers reload
-   * @param event  Reload event
-   */
-  public static void onReloadListenerReload(AddReloadListenerEvent event) {
-    event.addListener(INSTANCE);
   }
 
   /** Logic to respond properly to late running of the client */

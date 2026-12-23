@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tables.menu.slot;
 
+import com.mojang.datafixers.util.Pair;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
@@ -26,7 +27,11 @@ public class ArmorSlot extends Slot {
     super(inv, 36 + slotType.getIndex(), xPosition, yPosition);
     this.player = inv.player;
     this.slotType = slotType;
-    setBackground(InventoryMenu.BLOCK_ATLAS, ARMOR_SLOT_BACKGROUNDS[slotType.getIndex()]);
+  }
+
+  @Override
+  public Pair<ResourceLocation,ResourceLocation> getNoItemIcon() {
+    return Pair.of(InventoryMenu.BLOCK_ATLAS, ARMOR_SLOT_BACKGROUNDS[slotType.getIndex()]);
   }
 
   @Override
@@ -36,7 +41,7 @@ public class ArmorSlot extends Slot {
 
   @Override
   public boolean mayPlace(ItemStack stack) {
-    return stack.canEquip(slotType, player);
+    return player.getEquipmentSlotForItem(stack) == slotType;
   }
 
   @Override

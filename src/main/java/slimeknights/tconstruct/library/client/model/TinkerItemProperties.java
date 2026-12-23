@@ -1,5 +1,9 @@
 package slimeknights.tconstruct.library.client.model;
 
+import javax.annotation.Nullable;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.item.ClampedItemPropertyFunction;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.client.renderer.item.ItemPropertyFunction;
 import net.minecraft.nbt.CompoundTag;
@@ -10,7 +14,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.level.ItemLike;
-import net.neoforged.neoforge.common.ItemAbilities;
+import slimeknights.mantle.item.action.ToolActions;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.modifiers.hook.interaction.GeneralInteractionModifierHook;
 import slimeknights.tconstruct.library.tools.helper.ModifierUtil;
@@ -86,10 +90,10 @@ public class TinkerItemProperties {
   private static final ItemPropertyFunction CAST = (stack, level, holder, seed) -> {
     // must be a fishing rod, and the player must be fishing
     // does player check first since its the fastest, avoids NBT parsing
-    if (holder instanceof Player player && player.fishing != null && stack.canPerformAction(ItemAbilities.FISHING_ROD_CAST)) {
+    if (holder instanceof Player player && player.fishing != null && ToolActions.FISHING_ROD_CAST.canPerform(stack)) {
       // must be in a hand, but if both hands have fishing rods, must be the one in the main hand
       ItemStack mainhand = holder.getMainHandItem();
-      if (mainhand == stack || holder.getOffhandItem() == stack && !mainhand.canPerformAction(ItemAbilities.FISHING_ROD_CAST)) {
+      if (mainhand == stack || holder.getOffhandItem() == stack && !ToolActions.FISHING_ROD_CAST.canPerform(mainhand)) {
         return 1;
       }
     }
@@ -98,21 +102,39 @@ public class TinkerItemProperties {
 
   /** Registers properties for a tool, including the option to have charge/block animations */
   public static void registerBrokenProperty(Item item) {
-    ItemProperties.register(item, BROKEN_ID, BROKEN);
+    register(item, BROKEN_ID, BROKEN);
   }
 
   /** Registers properties for a tool, including the option to have charge/block animations */
   public static void registerToolProperties(ItemLike itemlike) {
     Item item = itemlike.asItem();
     registerBrokenProperty(item);
-    ItemProperties.register(item, CHARGING_ID, CHARGING);
-    ItemProperties.register(item, CHARGE_ID, CHARGE);
-    ItemProperties.register(item, CAST_ID, CAST);
+    register(item, CHARGING_ID, CHARGING);
+    register(item, CHARGE_ID, CHARGE);
+    register(item, CAST_ID, CAST);
   }
 
   /** Registers properties for a bow */
   public static void registerCrossbowProperties(ItemLike item) {
     registerToolProperties(item);
-    ItemProperties.register(item.asItem(), AMMO_ID, AMMO);
+    register(item.asItem(), AMMO_ID, AMMO);
+  }
+
+  /** Registers a property without the vanilla limit of 1, as our models use larger values */
+  private static void register(Item item, ResourceLocation id, ItemPropertyFunction function) {
+    ItemProperties.register(item, id, new UnclampedProperty(function));
+  }
+
+  /** Property that keeps the value of the function, vanilla only registers properties that limit it to 1 */
+  private record UnclampedProperty(ItemPropertyFunction function) implements ClampedItemPropertyFunction {
+    @Override
+    public float call(ItemStack stack, @Nullable ClientLevel level, @Nullable LivingEntity entity, int seed) {
+      return function.call(stack, level, entity, seed);
+    }
+
+    @Override
+    public float unclampedCall(ItemStack stack, @Nullable ClientLevel level, @Nullable LivingEntity entity, int seed) {
+      return function.call(stack, level, entity, seed);
+    }
   }
 }

@@ -21,6 +21,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.boss.EnderDragonPart;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.Item;
@@ -29,9 +30,7 @@ import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.common.CommonHooks;
-import net.neoforged.neoforge.entity.PartEntity;
-import net.neoforged.neoforge.event.entity.player.CriticalHitEvent;
+import slimeknights.mantle.event.CriticalHitCallback;
 import slimeknights.mantle.util.CombatHelper;
 import slimeknights.mantle.util.OffhandCooldownTracker;
 import slimeknights.tconstruct.TConstruct;
@@ -91,12 +90,11 @@ public class ToolAttackUtil {
     // 1.21: attributes live in the ItemAttributeModifiers data component instead of ItemStack#getAttributeModifiers(slot)
     ItemStack mainStack = CombatHelper.getMainhandAttributeStack(holder);
     if (!mainStack.isEmpty()) {
-      for (ItemAttributeModifiers.Entry entry : mainStack.getAttributeModifiers().modifiers()) {
-        if (entry.attribute().equals(attribute) && entry.slot().test(EquipmentSlot.MAINHAND)) {
-          AttributeModifier modifier = entry.modifier();
+      mainStack.forEachModifier(EquipmentSlot.MAINHAND, (check, modifier) -> {
+        if (check.equals(attribute)) {
           modifiers.get(modifier.operation()).removeIf(existing -> existing.id().equals(modifier.id()));
         }
-      }
+      });
     }
 
     // start adding in "mainhand" attributes for the given slot and attribute
@@ -125,9 +123,7 @@ public class ToolAttackUtil {
 
     float criticalModifier = isCritical ? 1.5f : 1.0f;
     if (attackerPlayer != null) {
-      // 1.21: fireCriticalHit always returns an event; the hit is critical only if the event says so
-      CriticalHitEvent hitResult = CommonHooks.fireCriticalHit(attackerPlayer, target, isCritical, criticalModifier);
-      criticalModifier = hitResult.isCriticalHit() ? hitResult.getDamageMultiplier() : 1;
+      criticalModifier = CriticalHitCallback.EVENT.invoker().getMultiplier(attackerPlayer, target, criticalModifier);
     }
     return criticalModifier;
   }
@@ -139,8 +135,8 @@ public class ToolAttackUtil {
    */
   @Nullable
   public static LivingEntity getLivingEntity(Entity entity) {
-    if (entity instanceof PartEntity<?> part) {
-      entity = part.getParent();
+    if (entity instanceof EnderDragonPart part) {
+      entity = part.parentMob;
     }
     return entity instanceof LivingEntity living ? living : null;
   }

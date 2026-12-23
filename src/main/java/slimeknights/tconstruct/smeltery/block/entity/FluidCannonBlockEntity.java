@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.smeltery.block.entity;
 
+import net.minecraft.world.Container;
 import lombok.Getter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -20,17 +21,16 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
+import slimeknights.mantle.fluid.FluidStack;
 import slimeknights.mantle.fluid.FluidTransferHelper;
-import slimeknights.mantle.inventory.SingleItemHandler;
+import slimeknights.mantle.inventory.SingleItemContainer;
 import slimeknights.tconstruct.common.network.InventorySlotSyncPacket;
 import slimeknights.tconstruct.common.network.TinkerNetwork;
+import slimeknights.tconstruct.library.fluid.FluidAction;
 import slimeknights.tconstruct.library.modifiers.fluid.FluidEffectContext;
 import slimeknights.tconstruct.library.modifiers.fluid.FluidEffectManager;
 import slimeknights.tconstruct.library.modifiers.fluid.FluidEffects;
 import slimeknights.tconstruct.library.utils.LegacyData;
-import slimeknights.tconstruct.library.utils.NBTTags;
 import slimeknights.tconstruct.library.utils.Util;
 import slimeknights.tconstruct.shared.TinkerCommons;
 import slimeknights.tconstruct.shared.particle.FluidParticleData;
@@ -39,16 +39,13 @@ import slimeknights.tconstruct.smeltery.block.entity.ITankBlockEntity.ITankInven
 import slimeknights.tconstruct.smeltery.block.entity.component.TankBlockEntity;
 import slimeknights.tconstruct.tools.entity.FluidEffectProjectile;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
-
 import static net.minecraft.world.level.block.DirectionalBlock.FACING;
 
 /** Tank block entity which also shoots a fluid */
-public class FluidCannonBlockEntity extends TankBlockEntity implements ITankInventoryBlockEntity {
+public class FluidCannonBlockEntity extends TankBlockEntity implements ITankInventoryBlockEntity, InventorySlotSyncPacket.Target {
   private final IFluidCannon block;
   @Getter
-  private final FluidCannonItemHandler itemHandler = new FluidCannonItemHandler();
+  private final SingleItemContainer<FluidCannonBlockEntity> itemHandler = new FluidCannonItemHandler();
 
   public FluidCannonBlockEntity(BlockPos pos, BlockState state) {
     this(pos, state, state.getBlock() instanceof IFluidCannon tank
@@ -122,9 +119,7 @@ public class FluidCannonBlockEntity extends TankBlockEntity implements ITankInve
           if (consumed > 0) {
             Vec3 location = hit.getLocation();
             level.sendParticles(new FluidParticleData(TinkerCommons.fluidParticle.get(), fluid), location.x(), location.y(), location.z(), 10, 0.1, 0.2, 0.1, 0.2);
-            fluid.shrink(consumed);
-            tank.setFluid(fluid);
-            tank.onContentsChanged();
+            tank.drain(consumed, FluidAction.EXECUTE);
             itemHandler.setStack(stack);
             level.levelEvent(LevelEvent.PARTICLES_SHOOT_SMOKE, worldPosition, facing.get3DDataValue());
             return;
@@ -145,9 +140,7 @@ public class FluidCannonBlockEntity extends TankBlockEntity implements ITankInve
           level.addFreshEntity(projectile);
           level.playSound(null, projectile.getX(), projectile.getY(), projectile.getZ(), SoundEvents.LLAMA_SPIT, SoundSource.BLOCKS, 1.0F, 1.0F / (random.nextFloat() * 0.4F + 1.2F) + 0.5F);
 
-          fluid.shrink(amount);
-          tank.setFluid(fluid);
-          tank.onContentsChanged();
+          tank.drain(amount, FluidAction.EXECUTE);
           level.levelEvent(LevelEvent.PARTICLES_SHOOT_SMOKE, worldPosition, facing.get3DDataValue());
           return;
         }
@@ -166,7 +159,6 @@ public class FluidCannonBlockEntity extends TankBlockEntity implements ITankInve
   @Override
   public void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
     super.loadAdditional(tag, registries);
-    tank.readFromNBT(registries, LegacyData.upgradeTank(tag.getCompound(NBTTags.TANK)));
     if (tag.contains(TAG_ITEM, Tag.TAG_COMPOUND)) {
       itemHandler.readFromNBT(LegacyData.upgradeItem(tag.getCompound(TAG_ITEM)), registries);
     }
@@ -191,7 +183,7 @@ public class FluidCannonBlockEntity extends TankBlockEntity implements ITankInve
     float getInaccuracy();
   }
 
-  private class FluidCannonItemHandler extends SingleItemHandler<FluidCannonBlockEntity> {
+  private class FluidCannonItemHandler extends SingleItemContainer<FluidCannonBlockEntity> {
     public FluidCannonItemHandler() {
       super(FluidCannonBlockEntity.this, 64);
     }
@@ -211,5 +203,10 @@ public class FluidCannonBlockEntity extends TankBlockEntity implements ITankInve
         TinkerNetwork.getInstance().sendToClientsAround(new InventorySlotSyncPacket(newStack, 0, pos), world, pos);
       }
     }
+  }
+
+  @Override
+  public Container getSyncedContainer() {
+    return itemHandler;
   }
 }

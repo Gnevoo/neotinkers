@@ -1,10 +1,11 @@
 package slimeknights.tconstruct.smeltery.block.entity.controller;
 
+import net.minecraft.world.Container;
+import slimeknights.tconstruct.common.network.InventorySlotSyncPacket;
 import lombok.Getter;
 import lombok.Setter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.MutableComponent;
@@ -15,9 +16,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.client.model.data.ModelData;
-import org.jetbrains.annotations.NotNull;
 import slimeknights.mantle.block.entity.NameableBlockEntity;
+import slimeknights.mantle.util.typed.TypedMap;
+import slimeknights.mantle.util.typed.TypedMapBuilder;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.common.TinkerTags;
 import slimeknights.tconstruct.common.config.Config;
@@ -33,10 +34,9 @@ import slimeknights.tconstruct.smeltery.block.entity.module.MeltingModuleInvento
 import slimeknights.tconstruct.smeltery.block.entity.module.SolidFuelModule;
 import slimeknights.tconstruct.smeltery.menu.MelterContainerMenu;
 
-import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
-public class MelterBlockEntity extends NameableBlockEntity implements ITankInventoryBlockEntity {
+public class MelterBlockEntity extends NameableBlockEntity implements ITankInventoryBlockEntity, InventorySlotSyncPacket.Target {
 
   /** Max capacity for the tank */
   private static final int TANK_CAPACITY = FluidValues.INGOT * 24;
@@ -94,10 +94,11 @@ public class MelterBlockEntity extends NameableBlockEntity implements ITankInven
    */
 
   @Override
-  public @NotNull ModelData getModelData() {
-    return ModelData.builder()
-                    .with(ModelProperties.FLUID_STACK, tank.getFluid())
-                    .with(ModelProperties.TANK_CAPACITY, tank.getCapacity()).build();
+  public TypedMap getRenderData() {
+    return TypedMapBuilder.builder()
+      .put(ModelProperties.FLUID_STACK, tank.getFluid())
+      .put(ModelProperties.TANK_CAPACITY, tank.getCapacity())
+      .build();
   }
 
   /*
@@ -186,5 +187,10 @@ public class MelterBlockEntity extends NameableBlockEntity implements ITankInven
   public void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
     super.saveAdditional(tag, registries);
     fuelModule.writeToTag(tag);
+  }
+
+  @Override
+  public Container getSyncedContainer() {
+    return meltingInventory;
   }
 }

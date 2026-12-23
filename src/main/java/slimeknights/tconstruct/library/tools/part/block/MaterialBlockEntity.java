@@ -7,9 +7,10 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.client.model.data.ModelData;
 import slimeknights.mantle.block.entity.MantleBlockEntity;
 import slimeknights.mantle.util.RetexturedHelper;
+import slimeknights.mantle.util.typed.TypedMap;
+import slimeknights.mantle.util.typed.TypedMapBuilder;
 import slimeknights.tconstruct.library.client.model.ModelProperties;
 import slimeknights.tconstruct.library.materials.definition.MaterialId;
 import slimeknights.tconstruct.library.materials.definition.MaterialVariantId;
@@ -37,8 +38,8 @@ public class MaterialBlockEntity extends MantleBlockEntity {
   }
 
   @Override
-  public ModelData getModelData() {
-    return ModelData.builder().with(ModelProperties.MATERIAL, material).build();
+  public TypedMap getRenderData() {
+    return TypedMapBuilder.builder().put(ModelProperties.MATERIAL, material).build();
   }
 
   /** Called to update the material on the block. */

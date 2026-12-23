@@ -1,14 +1,14 @@
 package slimeknights.tconstruct.tools.data.material;
 
+import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.TagKey;
+import net.fabricmc.fabric.api.resource.conditions.v1.ResourceConditions;
 import net.minecraft.data.PackOutput;
-import net.minecraft.tags.FluidTags;
-import net.neoforged.neoforge.common.conditions.OrCondition;
 import slimeknights.mantle.recipe.condition.TagFilledCondition;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.data.material.AbstractMaterialDataProvider;
 import slimeknights.tconstruct.library.materials.definition.MaterialId;
 
-import java.util.List;
 
 import static slimeknights.mantle.Mantle.commonResource;
 
@@ -144,7 +144,7 @@ public class MaterialDataProvider extends AbstractMaterialDataProvider {
     material(MaterialIds.ironwood).tier(2).sort(ORDER_COMPAT + ORDER_GENERAL).craftable().compatMetal();
     // treated wood comes from treated wood or creosote oil
     material(MaterialIds.treatedWood).tier(2).sort(ORDER_COMPAT + ORDER_GENERAL).craftable()
-      .compat(tagExistsCondition("treated_wood"), new TagFilledCondition<>(FluidTags.create(commonResource("creosote"))));
+      .compat(tagExistsCondition("treated_wood"), new TagFilledCondition<>(TagKey.create(Registries.FLUID, commonResource("creosote"))));
     // tier 3 (mod integration)
     material(MaterialIds.electrum       ).tier(3).sort(ORDER_COMPAT + ORDER_GENERAL).compatAlloy("silver");
     material(MaterialIds.bronze         ).tier(3).sort(ORDER_COMPAT + ORDER_HARVEST).compatAlloy("tin");
@@ -168,7 +168,7 @@ public class MaterialDataProvider extends AbstractMaterialDataProvider {
     material("platinum").redirect(MaterialIds.searedStone);
     material("tungsten")
       .redirect(MaterialIds.lead, tagExistsCondition("ingots/lead"))
-      .redirect(MaterialIds.invar, new OrCondition(List.of(tagExistsCondition("ingots/invar"), tagExistsCondition("ingots/nickel"))))
+      .redirect(MaterialIds.invar, ResourceConditions.or(tagExistsCondition("ingots/invar"), tagExistsCondition("ingots/nickel")))
       .redirect(MaterialIds.iron);
   }
 

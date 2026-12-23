@@ -1,27 +1,30 @@
 {
   "type": "tconstruct:melting",
-  "ingredient": [
-    {
-      "tag": "tconstruct:scorched_blocks"
-    },
-    {
-      "type": "neoforge:compound",
-      "children": [
-        {
-          "item": "tconstruct:scorched_ladder"
-        },
-        {
-          "item": "tconstruct:scorched_lamp"
-        },
-        {
-          "item": "tconstruct:scorched_bricks_stairs"
-        },
-        {
-          "item": "tconstruct:scorched_road_stairs"
-        }
-      ]
-    }
-  ],
+  "ingredient": {
+    "fabric:type": "fabric:any",
+    "ingredients": [
+      {
+        "tag": "tconstruct:scorched_blocks"
+      },
+      {
+        "fabric:type": "fabric:any",
+        "ingredients": [
+          {
+            "item": "tconstruct:scorched_ladder"
+          },
+          {
+            "item": "tconstruct:scorched_lamp"
+          },
+          {
+            "item": "tconstruct:scorched_bricks_stairs"
+          },
+          {
+            "item": "tconstruct:scorched_road_stairs"
+          }
+        ]
+      }
+    ]
+  },
   "result": {
     "amount": 1000,
     "fluid": "tconstruct:scorched_stone"

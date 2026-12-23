@@ -1,13 +1,17 @@
 package slimeknights.tconstruct.smeltery.block.entity.inventory;
 
+import net.fabricmc.fabric.api.transfer.v1.context.ContainerItemContext;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
+import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
+import net.fabricmc.fabric.api.transfer.v1.storage.StorageView;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidUtil;
-import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
-import slimeknights.mantle.inventory.SingleItemHandler;
+import slimeknights.mantle.fluid.FluidStack;
+import slimeknights.mantle.inventory.SingleItemContainer;
 import slimeknights.tconstruct.common.TinkerTags;
 import slimeknights.tconstruct.common.network.InventorySlotSyncPacket;
 import slimeknights.tconstruct.common.network.TinkerNetwork;
@@ -19,7 +23,7 @@ import java.util.function.Consumer;
 /**
  * Item handler for the duct
  */
-public class DuctItemHandler extends SingleItemHandler<DuctBlockEntity> {
+public class DuctItemHandler extends SingleItemContainer<DuctBlockEntity> {
   private final WeakListenerList onUpdate = new WeakListenerList();
   private FluidStack fluid = null;
   public DuctItemHandler(DuctBlockEntity parent) {
@@ -65,17 +69,31 @@ public class DuctItemHandler extends SingleItemHandler<DuctBlockEntity> {
   }
 
   @Override
+  public void readFromNBT(CompoundTag nbt, HolderLookup.Provider registries) {
+    super.readFromNBT(nbt, registries);
+    updateFluid();
+  }
+
+  /** Gets the first fluid stored in the item fluid storage */
+  private static FluidStack getFluidFromStorage(Storage<FluidVariant> storage) {
+    for (StorageView<FluidVariant> view : storage) {
+      return FluidStack.of(view.getResource(), FluidStack.fromDroplets(view.getAmount()));
+    }
+    return FluidStack.EMPTY;
+  }
+
+  @Override
   protected boolean isItemValid(ItemStack stack) {
     // the item or its container must be in the tag
     if (!stack.is(TinkerTags.Items.DUCT_CONTAINERS)) {
-      ItemStack container = stack.getCraftingRemainingItem();
+      ItemStack container = stack.getRecipeRemainder();
       if (container.isEmpty() || !container.is(TinkerTags.Items.DUCT_CONTAINERS)) {
         return false;
       }
     }
     // the item must contain fluid (no empty cans or buckets)
-    IFluidHandlerItem cap = stack.getCapability(Capabilities.FluidHandler.ITEM);
-    return cap != null && !cap.getFluidInTank(0).isEmpty();
+    Storage<FluidVariant> storage = ContainerItemContext.withConstant(stack).find(FluidStorage.ITEM);
+    return storage != null && !getFluidFromStorage(storage).isEmpty();
   }
 
   /**
@@ -88,9 +106,8 @@ public class DuctItemHandler extends SingleItemHandler<DuctBlockEntity> {
       if (stack.isEmpty()) {
         fluid = FluidStack.EMPTY;
       } else {
-        fluid = FluidUtil.getFluidHandler(stack)
-          .map(handler -> handler.getFluidInTank(0))
-          .orElse(FluidStack.EMPTY);
+        Storage<FluidVariant> storage = ContainerItemContext.withConstant(stack).find(FluidStorage.ITEM);
+        fluid = storage != null ? getFluidFromStorage(storage) : FluidStack.EMPTY;
       }
     }
     return fluid;

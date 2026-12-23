@@ -1,12 +1,11 @@
 package slimeknights.tconstruct.smeltery.block.entity.tank;
 
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import slimeknights.mantle.fluid.FluidStack;
+import slimeknights.tconstruct.library.fluid.TankStorage;
 
 import javax.annotation.Nullable;
 import java.util.List;
 
-// TODO: reassess
 public interface ISmelteryTankHandler {
   /**
    * Updates the fluids in the tank with data from the packet, should only be called client side
@@ -20,11 +19,11 @@ public interface ISmelteryTankHandler {
   SmelteryTank<?> getTank();
 
   /**
-   * Gets the fluid capability for this smeltery. Provided here as the smeltery itself does not expose this
-   * @return  Fluid capability, or null if the structure is not currently formed
+   * Gets the fluid storage for this smeltery. Provided here as the smeltery itself does not expose this
+   * @return  Fluid storage, or null if the structure is not currently formed
    */
   @Nullable
-  IFluidHandler getFluidCapability();
+  TankStorage getFluidCapability();
 
   /**
    * Called when the tank adds or removes a fluid to notify listeners

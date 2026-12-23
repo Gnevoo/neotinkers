@@ -1,117 +1,55 @@
 package slimeknights.tconstruct.smeltery.block.entity.inventory;
 
-import it.unimi.dsi.fastutil.ints.IntArrayList;
-import it.unimi.dsi.fastutil.ints.IntList;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import slimeknights.tconstruct.library.fluid.IMultitankListChange;
+import com.google.common.collect.Iterators;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
+import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
+import net.fabricmc.fabric.api.transfer.v1.storage.StorageView;
+import net.fabricmc.fabric.api.transfer.v1.storage.base.FilteringStorage;
+import slimeknights.mantle.fluid.FluidStack;
 
-import java.util.function.Consumer;
+import java.util.Iterator;
 
-public class DuctTankWrapper implements IFluidHandler {
-  private final IFluidHandler parent;
+/** Fluid storage wrapper for the duct that only permits inserting and extracting the filtered fluid */
+public class DuctTankWrapper extends FilteringStorage<FluidVariant> {
   private final DuctItemHandler itemHandler;
-  private int[] tankMapping;
+  private long filterVersion = 0;
 
-  public DuctTankWrapper(IFluidHandler parent, DuctItemHandler itemHandler) {
-    this.parent = parent;
+  public DuctTankWrapper(Storage<FluidVariant> parent, DuctItemHandler itemHandler) {
+    super(parent);
     this.itemHandler = itemHandler;
-    // clear cache when the fluid changes or the smeltery list changes
-    Consumer<DuctTankWrapper> consumer = self -> self.tankMapping = null;
-    itemHandler.addListener(this, consumer);
-    if (parent instanceof IMultitankListChange notifier) {
-      notifier.addTankListListener(this, consumer);
-    }
+    itemHandler.addListener(this, self -> self.filterVersion++);
   }
 
-  /** Gets the mapping from index to matching tank */
-  private int[] getTankMapping() {
-    if (tankMapping == null) {
-      FluidStack filter = itemHandler.getFluid();
-      int count = parent.getTanks();
-      if (filter.isEmpty()) {
-        FluidStack last = parent.getFluidInTank(count - 1);
-        if (last.isEmpty()) {
-          tankMapping = new int[] { count - 1 };
-        } else {
-          tankMapping = new int[0];
-        }
-      } else {
-        IntList list = new IntArrayList(count);
-        for (int i = 0; i < count; i++) {
-          FluidStack contained = parent.getFluidInTank(i);
-          if (contained.isEmpty() || filter.isFluidEqual(contained)) {
-            list.add(i);
-          }
-        }
-        tankMapping = list.toIntArray();
-      }
+  private boolean matches(FluidVariant resource) {
+    if (resource.isBlank()) {
+      return false;
     }
-    return tankMapping;
-  }
-
-
-  /* Properties */
-
-  @Override
-  public int getTanks() {
-    return getTankMapping().length;
+    FluidStack filter = itemHandler.getFluid();
+    return !filter.isEmpty() && filter.toVariant().equals(resource);
   }
 
   @Override
-  public FluidStack getFluidInTank(int tank) {
-    if (tank < 0) {
-      return FluidStack.EMPTY;
-    }
-    int[] mapping = getTankMapping();
-    if (tank >= mapping.length) {
-      return FluidStack.EMPTY;
-    }
-    return parent.getFluidInTank(mapping[tank]);
+  protected boolean canInsert(FluidVariant resource) {
+    return matches(resource);
   }
 
   @Override
-  public int getTankCapacity(int tank) {
-    if (tank < 0) {
-      return 0;
-    }
-    int[] mapping = getTankMapping();
-    if (tank >= mapping.length) {
-      return 0;
-    }
-    return parent.getTankCapacity(mapping[tank]);
+  protected boolean canExtract(FluidVariant resource) {
+    return matches(resource);
   }
 
   @Override
-  public boolean isFluidValid(int tank, FluidStack stack) {
-    return itemHandler.getFluid().isFluidEqual(stack);
-  }
-
-
-  /* Interactions */
-
-  @Override
-  public int fill(FluidStack resource, FluidAction action) {
-    if (resource.isEmpty() || !itemHandler.getFluid().isFluidEqual(resource)) {
-      return 0;
+  public Iterator<StorageView<FluidVariant>> iterator() {
+    FluidStack filter = itemHandler.getFluid();
+    if (filter.isEmpty()) {
+      return Iterators.filter(super.iterator(), StorageView::isResourceBlank);
     }
-    return parent.fill(resource, action);
+    FluidVariant filterVariant = filter.toVariant();
+    return Iterators.filter(super.iterator(), view -> view.isResourceBlank() || filterVariant.equals(view.getResource()));
   }
 
   @Override
-  public FluidStack drain(int maxDrain, FluidAction action) {
-    FluidStack fluid = itemHandler.getFluid();
-    if (fluid.isEmpty()) {
-      return FluidStack.EMPTY;
-    }
-    return parent.drain(fluid.copyWithAmount(maxDrain), action);
-  }
-
-  @Override
-  public FluidStack drain(FluidStack resource, FluidAction action) {
-    if (resource.isEmpty() || !itemHandler.getFluid().isFluidEqual(resource)) {
-      return FluidStack.EMPTY;
-    }
-    return parent.drain(resource, action);
+  public long getVersion() {
+    return 31 * super.getVersion() + filterVersion;
   }
 }

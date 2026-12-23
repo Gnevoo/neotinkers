@@ -1,8 +1,8 @@
 package slimeknights.tconstruct.common;
 
+import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
+import net.minecraft.client.Minecraft;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.client.color.block.BlockColors;
-import net.minecraft.client.color.item.ItemColors;
 import slimeknights.mantle.registration.object.EnumObject;
 
 import java.util.function.Supplier;
@@ -12,34 +12,28 @@ import java.util.function.Supplier;
  */
 public abstract class ClientEventBase {
   /**
-   * Registers a block colors alias for the given block
-   * @param blockColors  BlockColors instance
-   * @param itemColors   ItemColors instance
-   * @param block        Block to register
+   * Registers an item color for the given block whose color matches the block's color
+   * @param block  Block to register
    */
-  protected static void registerBlockItemColorAlias(BlockColors blockColors, ItemColors itemColors, Block block) {
-    itemColors.register((stack, index) -> blockColors.getColor(block.defaultBlockState(), null, null, index), block);
+  protected static void registerBlockItemColorAlias(Block block) {
+    ColorProviderRegistry.ITEM.register((stack, index) -> Minecraft.getInstance().getBlockColors().getColor(block.defaultBlockState(), null, null, index), block);
   }
 
   /**
-   * Registers a block colors alias for the given block suppliers
-   * @param blockColors  BlockColors instance
-   * @param itemColors   ItemColors instance
-   * @param block        Block to register
+   * Registers an item color for the given block whose color matches the block's color
+   * @param block  Block to register
    */
-  protected static void registerBlockItemColorAlias(BlockColors blockColors, ItemColors itemColors, Supplier<? extends Block> block) {
-    registerBlockItemColorAlias(blockColors, itemColors, block.get());
+  protected static void registerBlockItemColorAlias(Supplier<? extends Block> block) {
+    registerBlockItemColorAlias(block.get());
   }
 
   /**
-   * Registers a block colors alias for all blocks in the given instance
-   * @param blockColors  BlockColors instance
-   * @param itemColors   ItemColors instance
-   * @param blocks       EnumBlock instance
+   * Registers item colors for all blocks in the given instance whose colors match the blocks' colors
+   * @param blocks  EnumBlock instance
    */
-  protected static <B extends Block> void registerBlockItemColorAlias(BlockColors blockColors, ItemColors itemColors, EnumObject<?,B> blocks) {
+  protected static <B extends Block> void registerBlockItemColorAlias(EnumObject<?,B> blocks) {
     for (B block : blocks.values()) {
-      registerBlockItemColorAlias(blockColors, itemColors, block);
+      registerBlockItemColorAlias(block);
     }
   }
 }

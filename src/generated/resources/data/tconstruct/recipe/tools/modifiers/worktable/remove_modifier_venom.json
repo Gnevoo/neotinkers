@@ -2,28 +2,31 @@
   "type": "tconstruct:remove_modifier",
   "inputs": [
     {
-      "ingredient": [
-        {
-          "type": "mantle:fluid_container",
-          "display": {
-            "item": "tconstruct:venom_bucket"
+      "ingredient": {
+        "fabric:type": "fabric:any",
+        "ingredients": [
+          {
+            "fabric:type": "mantle:fluid_container",
+            "display": {
+              "item": "tconstruct:venom_bucket"
+            },
+            "fluid": {
+              "amount": 1000,
+              "tag": "tconstruct:venom"
+            }
           },
-          "fluid": {
-            "amount": 1000,
-            "tag": "tconstruct:venom"
+          {
+            "fabric:type": "mantle:fluid_container",
+            "display": {
+              "item": "tconstruct:venom_bottle"
+            },
+            "fluid": {
+              "amount": 250,
+              "tag": "tconstruct:venom"
+            }
           }
-        },
-        {
-          "type": "mantle:fluid_container",
-          "display": {
-            "item": "tconstruct:venom_bottle"
-          },
-          "fluid": {
-            "amount": 250,
-            "tag": "tconstruct:venom"
-          }
-        }
-      ]
+        ]
+      }
     }
   ],
   "modifier_predicate": {

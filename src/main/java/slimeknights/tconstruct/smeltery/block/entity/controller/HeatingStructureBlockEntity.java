@@ -1,8 +1,11 @@
 package slimeknights.tconstruct.smeltery.block.entity.controller;
 
+import net.minecraft.world.Container;
+import slimeknights.tconstruct.common.network.InventorySlotSyncPacket;
+import slimeknights.tconstruct.smeltery.block.entity.ServerLoadListener;
 import lombok.Getter;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
@@ -21,20 +24,17 @@ import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.core.HolderLookup;
-import net.neoforged.neoforge.client.model.data.ModelData;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
 import slimeknights.mantle.block.entity.IRetexturedBlockEntity;
 import slimeknights.mantle.block.entity.NameableBlockEntity;
+import slimeknights.mantle.fluid.FluidStack;
 import slimeknights.mantle.util.BlockEntityHelper;
 import slimeknights.mantle.util.RetexturedHelper;
+import slimeknights.mantle.util.typed.TypedMap;
 import slimeknights.tconstruct.common.multiblock.IMasterLogic;
 import slimeknights.tconstruct.common.multiblock.IServantLogic;
 import slimeknights.tconstruct.common.network.TinkerNetwork;
 import slimeknights.tconstruct.library.client.model.ModelProperties;
+import slimeknights.tconstruct.library.fluid.TankStorage;
 import slimeknights.tconstruct.smeltery.block.controller.ControllerBlock;
 import slimeknights.tconstruct.smeltery.block.controller.SmelteryControllerBlock;
 import slimeknights.tconstruct.smeltery.block.entity.module.EntityMeltingModule;
@@ -62,7 +62,7 @@ import java.util.function.Consumer;
 
 import static slimeknights.mantle.util.RetexturedHelper.TAG_TEXTURE;
 
-public abstract class HeatingStructureBlockEntity extends NameableBlockEntity implements IMasterLogic, ISmelteryTankHandler, IRetexturedBlockEntity {
+public abstract class HeatingStructureBlockEntity extends NameableBlockEntity implements IMasterLogic, ISmelteryTankHandler, IRetexturedBlockEntity, ServerLoadListener, InventorySlotSyncPacket.Target {
   private static final String TAG_STRUCTURE = "multiblock";
   private static final String TAG_TANK = "tank";
   private static final String TAG_INVENTORY = "inventory";
@@ -81,7 +81,7 @@ public abstract class HeatingStructureBlockEntity extends NameableBlockEntity im
   private BlockPos errorPos;
   /** Number of ticks the error will remain visible for */
   private int errorVisibleFor = 0;
-  /** Temporary hack until forge fixes {@link #onLoad()}, do a first tick listener here as drains don't tick */
+  /** Tracks whether client fluid listeners have been registered on the first tick, as drains do not tick */
   private boolean addedFluidListeners = false;
 
   /* Saved data, written to Tag */
@@ -91,13 +91,9 @@ public abstract class HeatingStructureBlockEntity extends NameableBlockEntity im
   /** Tank instance for this smeltery */
   @Getter
   protected final SmelteryTank<HeatingStructureBlockEntity> tank = new SmelteryTank<>(this);
-  /**
-   * Fluid handler to pass to drains for fluid handling, or null when the structure is not formed.
-   * Replaces the Forge {@code LazyOptional}; the orchestrator wires the drain-side fluid capability to
-   * {@link #getFluidCapability()} via {@code RegisterCapabilitiesEvent}.
-   */
+  /** Fluid storage exposed to drains, or null when the structure is not formed */
   @Nullable
-  private IFluidHandler fluidCapability = null;
+  private TankStorage fluidCapability = null;
 
   /** Inventory handling melting items */
   @Getter
@@ -123,8 +119,6 @@ public abstract class HeatingStructureBlockEntity extends NameableBlockEntity im
   private boolean structureUpdateQueued = false;
   /** If true, fluids have changed since the last update and should be synced to the client, synced at most once every 4 ticks */
   private boolean fluidUpdateQueued = false;
-  /** Cache of the bounds for the case of no structure */
-  private AABB defaultBounds;
   @Nonnull
   @Getter
   private Block texture = Blocks.AIR;
@@ -215,8 +209,7 @@ public abstract class HeatingStructureBlockEntity extends NameableBlockEntity im
     if (errorVisibleFor > 0) {
       errorVisibleFor--;
     }
-    // forge's onLoad method is called before reading from NBT client side
-    // so a first tick handler is our only choice for reading this
+    // register drain display listeners once NBT has loaded on the client
     if (!addedFluidListeners) {
       addedFluidListeners = true;
       if (structure != null) {
@@ -307,13 +300,13 @@ public abstract class HeatingStructureBlockEntity extends NameableBlockEntity im
 
   /* Load */
 
+  /** Notifies servants when this controller loads into a server level */
   @Override
-  public void onLoad() {
-    super.onLoad();
+  public void onServerLoad() {
     // just to clear out invalid references to the old master/no master, nothing should actually change behavior
-    if (level != null && !level.isClientSide && structure != null) {
+    if (level != null && structure != null) {
       structure.forEachContained(pos -> {
-        if (level.getBlockEntity(pos) instanceof IServantLogic servant) {
+        if (BlockEntityHelper.getLoaded(level, pos) instanceof IServantLogic servant) {
           servant.onMasterLoad(this);
         }
       });
@@ -331,12 +324,11 @@ public abstract class HeatingStructureBlockEntity extends NameableBlockEntity im
   /* Capability */
 
   /**
-   * Fluid handler exposed to drains, or null when the structure is not formed.
-   * Wired into {@code RegisterCapabilitiesEvent} by the orchestrator.
+   * Fluid storage exposed to drains, or null when the structure is not formed.
    */
   @Nullable
   @Override
-  public IFluidHandler getFluidCapability() {
+  public TankStorage getFluidCapability() {
     return fluidCapability;
   }
 
@@ -390,8 +382,6 @@ public abstract class HeatingStructureBlockEntity extends NameableBlockEntity im
       // update tank capability, do first for update listeners on the drain blocks
       if (fluidCapability == null) {
         fluidCapability = tank;
-        // invalidate so drains re-fetch the now-present smeltery fluid handler
-        invalidateCapabilities();
       }
 
       // set master positions
@@ -399,11 +389,7 @@ public abstract class HeatingStructureBlockEntity extends NameableBlockEntity im
       setStructure(newStructure);
     } else {
       // remove tank capability
-      if (fluidCapability != null) {
-        fluidCapability = null;
-        // invalidate so drains stop talking to an invalid smeltery
-        invalidateCapabilities();
-      }
+      fluidCapability = null;
 
       // clear positions
       if (oldStructure != null) {
@@ -468,10 +454,9 @@ public abstract class HeatingStructureBlockEntity extends NameableBlockEntity im
     }
   }
 
-  @Nonnull
   @Override
-  public ModelData getModelData() {
-    return RetexturedHelper.getModelDataBuilder(getTexture()).with(ModelProperties.FLUID_STACK, displayFluid).build();
+  public TypedMap getRenderData() {
+    return RetexturedHelper.getRenderDataBuilder(getTexture()).put(ModelProperties.FLUID_STACK, displayFluid).build();
   }
 
   /**
@@ -482,7 +467,6 @@ public abstract class HeatingStructureBlockEntity extends NameableBlockEntity im
     if (level != null && level.isClientSide) {
       // update ourself
       this.displayFluid = fluid.copy();
-      this.requestModelDataUpdate();
       BlockState state = getBlockState();
       level.sendBlockUpdated(worldPosition, state, state, 48);
       updateListeners(displayFluid);
@@ -497,16 +481,6 @@ public abstract class HeatingStructureBlockEntity extends NameableBlockEntity im
     // mark that fluids need an update on the client
     fluidUpdateQueued = true;
     this.setChangedFast();
-  }
-
-  /** Gets the render bounding box for this multiblock; called from the renderer in 1.21 (was a BlockEntity override) */
-  public AABB getRenderBoundingBox() {
-    if (structure != null) {
-      return structure.getBounds();
-    } else if (defaultBounds == null) {
-      defaultBounds = new AABB(worldPosition);
-    }
-    return defaultBounds;
   }
 
   /* Heating helpers */
@@ -525,9 +499,20 @@ public abstract class HeatingStructureBlockEntity extends NameableBlockEntity im
   /**
    * Inserts an item into the inventory
    * @param stack  Stack to insert
+   * @return  Remainder that did not fit
    */
   private ItemStack insertIntoInventory(ItemStack stack) {
-    return ItemHandlerHelper.insertItem(meltingInventory, stack, false);
+    if (stack.isEmpty()) {
+      return ItemStack.EMPTY;
+    }
+    ItemStack remaining = stack.copy();
+    int size = meltingInventory.getContainerSize();
+    for (int i = 0; i < size && !remaining.isEmpty(); i++) {
+      if (meltingInventory.getItem(i).isEmpty() && meltingInventory.canPlaceItem(i, remaining)) {
+        meltingInventory.setItem(i, remaining.split(1));
+      }
+    }
+    return remaining;
   }
 
 
@@ -681,5 +666,10 @@ public abstract class HeatingStructureBlockEntity extends NameableBlockEntity im
   @Nullable
   public static <HAVE extends HeatingStructureBlockEntity, RET extends BlockEntity> BlockEntityTicker<RET> getTicker(Level level, BlockEntityType<RET> expected, BlockEntityType<HAVE> have) {
     return BlockEntityHelper.castTicker(expected, have, level.isClientSide ? CLIENT_TICKER : SERVER_TICKER);
+  }
+
+  @Override
+  public Container getSyncedContainer() {
+    return meltingInventory;
   }
 }

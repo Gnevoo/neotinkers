@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.fluids.data;
 
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariantAttributes;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
 import com.google.gson.JsonObject;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.CachedOutput;
@@ -22,10 +24,10 @@ public class FluidBucketModelProvider extends GenericDataProvider {
   @SuppressWarnings("deprecation")  // best way to get keys
   private static JsonObject makeJson(BucketItem bucket) {
     JsonObject json = new JsonObject();
-    json.addProperty("parent", "neoforge:item/bucket_drip");
+    json.addProperty("parent", "tconstruct:item/base/bucket");
     // using our own model as the forge one expects us to use item colors to handle tints, when we could just bake it in
     json.addProperty("loader", "tconstruct:fluid_container");
-    json.addProperty("flip_gas", bucket.content.getFluidType().isLighterThanAir());
+    json.addProperty("flip_gas", FluidVariantAttributes.isLighterThanAir(FluidVariant.of(bucket.content)));
     json.addProperty("fluid", BuiltInRegistries.FLUID.getKey(bucket.content).toString());
     return json;
   }

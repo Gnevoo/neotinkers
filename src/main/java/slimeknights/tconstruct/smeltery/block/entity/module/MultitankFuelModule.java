@@ -1,18 +1,18 @@
 package slimeknights.tconstruct.smeltery.block.entity.module;
 
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
+import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
+import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
-import net.minecraft.nbt.Tag;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.templates.EmptyFluidHandler;
 import slimeknights.mantle.block.entity.MantleBlockEntity;
+import slimeknights.mantle.fluid.FluidStack;
+import slimeknights.mantle.fluid.FluidTransferHelper;
+import slimeknights.tconstruct.library.fluid.TankStorage;
 import slimeknights.tconstruct.library.utils.TagUtil;
 
-import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -20,78 +20,62 @@ import java.util.Map;
 import java.util.function.Supplier;
 
 /** Fuel module that supports multiple tanks, selecting just one for the fuel result */
-public class MultitankFuelModule extends FuelModule implements IFluidHandler {
+public class MultitankFuelModule extends FuelModule implements TankStorage {
   /** Block position that will never be valid in world, used for sync */
   private static final BlockPos NULL_POS = new BlockPos(0, Short.MIN_VALUE, 0);
 
   /** Supplier for the list of valid tank positions */
   private final Supplier<List<BlockPos>> tankSupplier;
-  /** Position of the last fluid handler */
+  /** Position of the last fluid storage */
   private BlockPos lastPos = NULL_POS;
 
-  /** Map of all tank handlers at each relevant position. Used for fast switching between handlers, notably in the UI */
-  private Map<BlockPos,IFluidHandler> tankHandlers;
+  /** Map of all tank storages at each relevant position. Used for fast switching between storages, notably in the UI */
+  private Map<BlockPos,Storage<FluidVariant>> tankHandlers;
 
   public MultitankFuelModule(MantleBlockEntity parent, Supplier<List<BlockPos>> tankSupplier) {
     super(parent);
     this.tankSupplier = tankSupplier;
   }
 
-  /** Resets just the last fluid listener */
+  /** Resets just the active fluid storage reference */
   private void clearLastListener() {
     super.resetHandler(null);
   }
 
   @Override
-  protected void resetHandler(@Nullable IFluidHandler source) {
+  protected void resetHandler(@Nullable Storage<FluidVariant> source) {
     if (source == null || source == fluidHandler) {
       this.lastPos = NULL_POS;
     }
     super.resetHandler(source);
   }
 
-  /** Called on structure rebuild to clear the gui handler list */
+  /** Called on structure rebuild to clear the cached tank storages */
   public void clearFluidListeners() {
     tankHandlers = null;
     invalidateHandlerCaches();
-    // Drop the cached ACTIVE fuel handler so findFuel() re-resolves a swapped/added/removed tank (a swapped-out lava
-    // tank's dead handler would otherwise stick and a hotter fuel like blazing blood would never be read -> "not hot
-    // enough"). This is the port's stand-in for upstream's LazyOptional invalidation listener, which never fires.
-    // Use clearLastListener(), NOT resetHandler(null): the latter also wipes lastPos, which is the fuel-tank position
-    // the client GUI needs to render the fuel gauge. Structure re-checks fire routinely (inner-block checks, servant
-    // loads, world load), so wiping lastPos here left reopened menus with a blank fuel gauge / "no fuel source" even
-    // though fuel was still being consumed (issue #7 regression). findFuel() still re-resolves correctly: with
-    // fluidHandler null it takes the lastPos branch and refetches through the rebuilt, self-healing handler map.
+    // drop the active fluid storage without clearing lastPos so the client fuel gauge keeps its tank position across structure re-checks
     clearLastListener();
   }
 
-  /** Called on servant load to ensure the handler is present in the cache */
+  /** Called on servant load to ensure the storage is present in the cache */
   public void ensureTankPresent(BlockEntity be) {
     BlockPos pos = be.getBlockPos();
     if (tankHandlers != null && !tankHandlers.containsKey(pos)) {
-      IFluidHandler handler = getHandlerAt(pos);
+      Storage<FluidVariant> handler = getHandlerAt(pos);
       if (handler != null) {
         tankHandlers.put(pos, handler);
       }
     }
   }
 
-  /**
-   * Gets the map from position to fluid handler.
-   * The handlers are resolved through {@link #getHandlerAt} so each entry is backed by a {@link net.neoforged.neoforge.capabilities.BlockCapabilityCache}
-   * on the server (self-healing on invalidation) and re-queried on the client. We rebuild the map whenever it is null,
-   * empty, or its key set no longer matches the structure's tank positions, so a transiently-missing capability (e.g.
-   * right after a world reload, which previously left the fuel tank rendering empty / 0 temperature) recovers on a
-   * later tick rather than sticking forever.
-   */
-  private Map<BlockPos,IFluidHandler> getTankHandlers() {
+  /** Gets the map from position to fluid storage, rebuilding when any tank position is missing */
+  private Map<BlockPos,Storage<FluidVariant>> getTankHandlers() {
     List<BlockPos> positions = tankSupplier.get();
-    // rebuild when the cache is null, empty, or no longer resolves every tank position. The latter is what makes the
-    // display recover after a world reload: positions that returned null on a previous (too-early) query are retried.
     if (tankHandlers == null || tankHandlers.size() != positions.size()) {
-      Map<BlockPos,IFluidHandler> handlers = new LinkedHashMap<>();
+      Map<BlockPos,Storage<FluidVariant>> handlers = new LinkedHashMap<>();
       for (BlockPos pos : positions) {
-        IFluidHandler handler = getHandlerAt(pos);
+        Storage<FluidVariant> handler = getHandlerAt(pos);
         if (handler != null) {
           handlers.put(pos, handler);
         }
@@ -110,9 +94,9 @@ public class MultitankFuelModule extends FuelModule implements IFluidHandler {
    * @return   Temperature of the consumed fuel, 0 if none found
    */
   private int tryFuelPosition(BlockPos pos, boolean consume) {
-    IFluidHandler tankCap = getTankHandlers().get(pos);
+    Storage<FluidVariant> tankCap = getTankHandlers().get(pos);
     if (tankCap != null) {
-      // if we find a valid cap, try to consume fuel from it
+      // if we find a valid storage, try to consume fuel from it
       int temperature = tryLiquidFuel(tankCap, consume);
       if (temperature > 0) {
         clearLastListener();
@@ -130,22 +114,21 @@ public class MultitankFuelModule extends FuelModule implements IFluidHandler {
    */
   @Override
   public int findFuel(boolean consume) {
-    // only fetch a handler if we haven't done so
+    // only fetch a storage if we haven't done so
     if (fluidHandler != null) {
-      // if we have a handler, try to use that if possible
       int temperature = tryLiquidFuel(fluidHandler, consume);
       if (temperature > 0) {
         return temperature;
       }
     } else if (lastPos != NULL_POS) {
-      // if no handler, try to find one at the last position
+      // if no storage, try to find one at the last position
       int posTemp = tryFuelPosition(lastPos, consume);
       if (posTemp > 0) {
         return posTemp;
       }
     }
 
-    // find a new handler among our tanks
+    // find a new storage among our tanks
     for (BlockPos pos : tankSupplier.get()) {
       // already checked the last position above, no reason to try again
       if (!pos.equals(lastPos)) {
@@ -156,7 +139,7 @@ public class MultitankFuelModule extends FuelModule implements IFluidHandler {
       }
     }
 
-    // no handler found, tell client of the lack of fuel
+    // no storage found, tell client of the lack of fuel
     if (consume) {
       temperature = 0;
       rate = 0;
@@ -224,27 +207,21 @@ public class MultitankFuelModule extends FuelModule implements IFluidHandler {
 
   @Override
   public FuelInfo getFuelInfo() {
-    // fetch the primary fuel handler, the tank we last pulled fuel from
+    // fetch the primary fuel storage, the tank we last pulled fuel from
     // Y of big negative is how the UI syncs null, meaning we have not yet consumed fuel
-    // Re-resolve from the (self-healing) handler map each call rather than caching it once, so the display recovers
-    // if the handler was missing/stale on an earlier query (e.g. right after a world reload).
-    Map<BlockPos,IFluidHandler> handlers = getTankHandlers();
+    Map<BlockPos,Storage<FluidVariant>> handlers = getTankHandlers();
     fluidHandler = lastPos.getY() != NULL_POS.getY() ? handlers.get(lastPos) : null;
 
-    // two cases leave us with no tank to show despite the structure holding fuel: we never consumed fuel so we have no handler,
-    // and the tank we did consume from was drained dry while we are still burning the fuel we took out of it
-    // in both cases promote the first tank containing fuel. The port searches for a valid fuel fluid rather than any fluid,
-    // so a freshly (re)opened menu does not show an output tank holding a non-fuel.
-    if (fluidHandler == null || fluidHandler.getFluidInTank(0).isEmpty()) {
-      for (IFluidHandler handler : handlers.values()) {
-        FluidStack fluid = handler.getFluidInTank(0);
+    // promote the first tank holding a valid fuel fluid if none is selected or the last tank is empty
+    if (fluidHandler == null || getFirstFluid(fluidHandler).isEmpty()) {
+      for (Storage<FluidVariant> handler : handlers.values()) {
+        FluidStack fluid = getFirstFluid(handler);
         if (!fluid.isEmpty() && findRecipe(fluid.getFluid()) != null) {
           fluidHandler = handler;
           break;
         }
       }
-      // no tank currently holds fuel and we never consumed any: fall back to the first structural tank (may be empty)
-      // as the search runs every frame, the gauge recovers as soon as fuel returns
+      // no tank currently holds fuel: fall back to the first structural tank
       if (fluidHandler == null) {
         List<BlockPos> positions = tankSupplier.get();
         if (positions.isEmpty()) {
@@ -254,21 +231,21 @@ public class MultitankFuelModule extends FuelModule implements IFluidHandler {
       }
     }
 
-    // determine what fluid we have and hpw many other fluids we have
+    // determine what fluid we have and how many other fluids we have
     FuelInfo info = super.getFuelInfo();
     // add extra fluid display
     if (!info.isEmpty()) {
-      // add display info from each handler
+      // add display info from each storage
       FluidStack currentFuel = info.getFluid();
-      for (IFluidHandler handler : handlers.values()) {
+      for (Storage<FluidVariant> handler : handlers.values()) {
         // skip the main tank, the info above is already its contents
         if (handler != fluidHandler) {
           // sum if empty (more capacity) or the same fluid (more amount and capacity)
-          FluidStack fluid = handler.getFluidInTank(0);
+          FluidStack fluid = getFirstFluid(handler);
           if (fluid.isEmpty()) {
-            info.add(0, handler.getTankCapacity(0));
+            info.add(0, getFirstCapacity(handler));
           } else if (FluidStack.isSameFluidSameComponents(currentFuel, fluid)) {
-            info.add(fluid.getAmount(), handler.getTankCapacity(0));
+            info.add(fluid.getAmount(), getFirstCapacity(handler));
           }
         }
       }
@@ -278,12 +255,12 @@ public class MultitankFuelModule extends FuelModule implements IFluidHandler {
   }
 
 
-  /* Fluid handler */
+  /* Fluid storage */
 
   /** Gets the most recently used fluid */
   public FluidStack getLastFluid() {
     if (fluidHandler != null) {
-      return fluidHandler.getFluidInTank(0);
+      return getFirstFluid(fluidHandler);
     }
     BlockPos pos;
     if (lastPos.getY() != NULL_POS.getY()) {
@@ -296,7 +273,7 @@ public class MultitankFuelModule extends FuelModule implements IFluidHandler {
         return FluidStack.EMPTY;
       }
     }
-    return getTankHandlers().getOrDefault(pos, EmptyFluidHandler.INSTANCE).getFluidInTank(0);
+    return getFirstFluid(getTankHandlers().getOrDefault(pos, Storage.empty()));
   }
 
   @Override
@@ -305,85 +282,72 @@ public class MultitankFuelModule extends FuelModule implements IFluidHandler {
   }
 
   /** Gets the tank at the given index */
-  private IFluidHandler getTank(int tank) {
+  private Storage<FluidVariant> getTank(int tank) {
     if (tank >= 0) {
       List<BlockPos> positions = tankSupplier.get();
       if (tank < positions.size()) {
-        return getTankHandlers().getOrDefault(positions.get(tank), EmptyFluidHandler.INSTANCE);
+        return getTankHandlers().getOrDefault(positions.get(tank), Storage.empty());
       }
     }
-    return EmptyFluidHandler.INSTANCE;
+    return Storage.empty();
   }
 
-  @Nonnull
   @Override
   public FluidStack getFluidInTank(int tank) {
-    // getTank(tank) returns the single-slot handler for that outer index; its inner slot is always 0
-    return getTank(tank).getFluidInTank(0);
+    return getFirstFluid(getTank(tank));
   }
 
   @Override
   public int getTankCapacity(int tank) {
-    return getTank(tank).getTankCapacity(0);
+    return getFirstCapacity(getTank(tank));
   }
 
   @Override
-  public boolean isFluidValid(int tank, @Nonnull FluidStack stack) {
-    return getTank(tank).isFluidValid(0, stack);
-  }
-
-  @Override
-  public int fill(FluidStack resource, FluidAction action) {
+  public int fill(FluidStack resource, TransactionContext transaction) {
+    if (resource.isEmpty()) {
+      return 0;
+    }
     int totalFilled = 0;
-    resource = resource.copy();
-    // try each handler, updating the amount we filled as we go
-    // note the map internally is a linked hash map so order is consistent
-    for (IFluidHandler handler : getTankHandlers().values()) {
-      int filled = handler.fill(resource, action);
+    FluidStack remaining = resource;
+    // try each storage in consistent order
+    for (Storage<FluidVariant> handler : getTankHandlers().values()) {
+      int filled = FluidTransferHelper.fill(handler, remaining, transaction);
       if (filled > 0) {
-        // if we finished filling, we are done, return that value
-        // this is a quick exit that might save us a copy
         totalFilled += filled;
-        if (filled >= resource.getAmount()) {
+        if (filled >= remaining.getAmount()) {
           break;
         }
-        // if this was our first fill, copy the resource
         if (totalFilled == filled) {
-          resource = resource.copyWithAmount(resource.getAmount() - filled);
+          remaining = remaining.copyWithAmount(remaining.getAmount() - filled);
         } else {
-          resource.shrink(filled);
+          remaining.shrink(filled);
         }
-        // resource will never be empty, as if it was the above break would be hit
       }
     }
     return totalFilled;
   }
 
-  @Nonnull
   @Override
-  public FluidStack drain(FluidStack resource, FluidAction action) {
+  public FluidStack drain(FluidStack resource, TransactionContext transaction) {
+    if (resource.isEmpty()) {
+      return FluidStack.EMPTY;
+    }
     FluidStack drainedSoFar = FluidStack.EMPTY;
-    // try each handler, updating the amount we filled as we go
-    // note the map internally is a linked hash map so order is consistent
-    for (IFluidHandler handler : getTankHandlers().values()) {
-      FluidStack drained = handler.drain(resource, action);
+    FluidStack remaining = resource;
+    // try each storage in consistent order
+    for (Storage<FluidVariant> handler : getTankHandlers().values()) {
+      FluidStack drained = FluidTransferHelper.drain(handler, remaining, transaction);
       if (!drained.isEmpty()) {
-        // if we managed to drain something, add it into our current drained stack, and decrease the amount we still want to drain
         if (drainedSoFar.isEmpty()) {
           drainedSoFar = drained;
-          // if the first success, make a copy of the resource before shrinking it, need to shrink to prevent passing in too much to future hooks
-          // though we can skip copying if the first one is all we need
-          // note the >= part is just for redundancy, practically its always either = or less than
-          if (drained.getAmount() >= resource.getAmount()) {
+          if (drained.getAmount() >= remaining.getAmount()) {
             break;
           }
-          resource = resource.copyWithAmount(resource.getAmount() - drained.getAmount());
+          remaining = remaining.copyWithAmount(remaining.getAmount() - drained.getAmount());
         } else {
-          // resource is guaranteed a copy, and drainedSoFar is a newly created stack, both safe to mutate
           drainedSoFar.grow(drained.getAmount());
-          resource.shrink(drained.getAmount());
-          // if we drained everything desired, we are done
-          if (resource.isEmpty()) {
+          remaining.shrink(drained.getAmount());
+          if (remaining.isEmpty()) {
             break;
           }
         }
@@ -392,33 +356,33 @@ public class MultitankFuelModule extends FuelModule implements IFluidHandler {
     return drainedSoFar;
   }
 
-  @Nonnull
   @Override
-  public FluidStack drain(int maxDrain, FluidAction action) {
+  public FluidStack drain(int maxDrain, TransactionContext transaction) {
+    if (maxDrain <= 0) {
+      return FluidStack.EMPTY;
+    }
     FluidStack drainedSoFar = FluidStack.EMPTY;
     FluidStack toDrain = FluidStack.EMPTY;
-    // try each handler, updating the amount we filled as we go
-    // note the map internally is a linked hash map so order is consistent
-    for (IFluidHandler handler : getTankHandlers().values()) {
-      // if we have not drained anything yet, can use typeless hook
+    // try each storage in consistent order
+    for (Storage<FluidVariant> handler : getTankHandlers().values()) {
       if (toDrain.isEmpty()) {
-        FluidStack drained = handler.drain(maxDrain, action);
-        if (!drained.isEmpty()) {
-          drainedSoFar = drained;
-          // if we finished draining, we are done, otherwise we need to create a filter for future drain attempts
-          // note the >= part is just for redundancy, practically its always either = or less than
-          if (drained.getAmount() >= maxDrain) {
-            break;
+        FluidStack available = FluidTransferHelper.getDrainable(handler, transaction);
+        if (!available.isEmpty()) {
+          available.limitSize(maxDrain);
+          FluidStack drained = FluidTransferHelper.drain(handler, available, transaction);
+          if (!drained.isEmpty()) {
+            drainedSoFar = drained;
+            if (drained.getAmount() >= maxDrain) {
+              break;
+            }
+            toDrain = drained.copyWithAmount(maxDrain - drained.getAmount());
           }
-          toDrain = drained.copyWithAmount(maxDrain - drained.getAmount());
         }
       } else {
-        // if we already drained some fluid, type sensitive and increase our results
-        FluidStack drained = handler.drain(toDrain, action);
+        FluidStack drained = FluidTransferHelper.drain(handler, toDrain, transaction);
         if (!drained.isEmpty()) {
           drainedSoFar.grow(drained.getAmount());
           toDrain.shrink(drained.getAmount());
-          // if we drained everything desired, we are done
           if (toDrain.isEmpty()) {
             break;
           }

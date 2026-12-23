@@ -1,5 +1,9 @@
 package slimeknights.tconstruct.tables.data;
 
+import net.minecraft.core.registries.Registries;
+import net.fabricmc.fabric.api.recipe.v1.ingredient.DefaultCustomIngredients;
+import net.fabricmc.fabric.api.resource.conditions.v1.ResourceConditions;
+import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
@@ -14,9 +18,6 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.neoforged.neoforge.common.Tags;
-import net.neoforged.neoforge.common.crafting.DifferenceIngredient;
-import net.neoforged.neoforge.common.conditions.ModLoadedCondition;
 import slimeknights.mantle.Mantle;
 import slimeknights.mantle.recipe.crafting.ShapedRetexturedRecipeBuilder;
 import slimeknights.mantle.recipe.data.ItemNameIngredient;
@@ -54,7 +55,7 @@ public class TableRecipeProvider extends BaseRecipeProvider {
   }
 
   @Override
-  protected void buildRecipes(RecipeOutput consumer) {
+  public void buildRecipes(RecipeOutput consumer) {
     this.tableRecipes(consumer);
     this.damageRecipes(consumer);
     this.recyclingRecipes(consumer);
@@ -64,11 +65,11 @@ public class TableRecipeProvider extends BaseRecipeProvider {
     String folder = "tables/";
     // pattern
     ShapedRecipeBuilder.shaped(RecipeCategory.MISC, TinkerTables.pattern, 6)
-      .define('s', Tags.Items.RODS_WOODEN)
+      .define('s', ConventionalItemTags.WOODEN_RODS)
       .define('p', ItemTags.PLANKS)
       .pattern("ps")
       .pattern("sp")
-      .unlockedBy("has_item", has(Tags.Items.RODS_WOODEN))
+      .unlockedBy("has_item", has(ConventionalItemTags.WOODEN_RODS))
       .save(consumer, prefix(TinkerTables.pattern, folder));
 
     // book from patterns and slime
@@ -76,7 +77,7 @@ public class TableRecipeProvider extends BaseRecipeProvider {
                           .requires(Items.PAPER)
                           .requires(Items.PAPER)
                           .requires(Items.PAPER)
-                          .requires(Tags.Items.SLIMEBALLS)
+                          .requires(ConventionalItemTags.SLIME_BALLS)
                           .requires(TinkerTables.pattern)
                           .requires(TinkerTables.pattern)
                           .unlockedBy("has_item", has(TinkerTables.pattern))
@@ -85,7 +86,7 @@ public class TableRecipeProvider extends BaseRecipeProvider {
     // crafting station -> crafting table upgrade
     ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, TinkerTables.craftingStation)
       .define('p', TinkerTables.pattern)
-      .define('w', DifferenceIngredient.of(Ingredient.of(TinkerTags.Items.WORKBENCHES), Ingredient.of(TinkerTables.craftingStation.get())))
+      .define('w', DefaultCustomIngredients.difference(Ingredient.of(TinkerTags.Items.WORKBENCHES), Ingredient.of(TinkerTables.craftingStation.get())))
       .pattern("p")
       .pattern("w")
       .unlockedBy("has_item", has(TinkerTables.pattern))
@@ -103,11 +104,11 @@ public class TableRecipeProvider extends BaseRecipeProvider {
     ShapedRetexturedRecipeBuilder.fromShaped(
       ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, TinkerTables.craftingStation)
         .define('p', TinkerTables.pattern)
-        .define('w', DifferenceIngredient.of(Ingredient.of(TinkerTags.Items.TABLES), Ingredient.of(TinkerTables.craftingStation.get())))
+        .define('w', DefaultCustomIngredients.difference(Ingredient.of(TinkerTags.Items.TABLES), Ingredient.of(TinkerTables.craftingStation.get())))
         .pattern("p")
         .pattern("w")
         .unlockedBy("has_item", has(TinkerTables.pattern)))
-      .setSource(DifferenceIngredient.of(Ingredient.of(TinkerTags.Items.TABLES), Ingredient.of(TinkerTables.craftingStation.get())))
+      .setSource(DefaultCustomIngredients.difference(Ingredient.of(TinkerTags.Items.TABLES), Ingredient.of(TinkerTables.craftingStation.get())))
       .build(consumer, wrap(TinkerTables.craftingStation, folder, "_from_tables"));
 
     // part builder
@@ -139,8 +140,8 @@ public class TableRecipeProvider extends BaseRecipeProvider {
     ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, TinkerTables.partChest)
                        .define('p', TinkerTables.pattern)
                        .define('w', ItemTags.PLANKS)
-                       .define('s', Tags.Items.RODS_WOODEN)
-                       .define('C', Tags.Items.CHESTS_WOODEN)
+                       .define('s', ConventionalItemTags.WOODEN_RODS)
+                       .define('C', ConventionalItemTags.WOODEN_CHESTS)
                        .pattern(" p ")
                        .pattern("sCs")
                        .pattern("sws")
@@ -150,8 +151,8 @@ public class TableRecipeProvider extends BaseRecipeProvider {
     ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, TinkerTables.tinkersChest)
                        .define('p', TinkerTables.pattern)
                        .define('w', ItemTags.PLANKS)
-                       .define('l', Tags.Items.GEMS_LAPIS)
-                       .define('C', Tags.Items.CHESTS_WOODEN)
+                       .define('l', ConventionalItemTags.LAPIS_GEMS)
+                       .define('C', ConventionalItemTags.WOODEN_CHESTS)
                        .pattern(" p " )
                        .pattern("lCl")
                        .pattern("lwl")
@@ -162,7 +163,7 @@ public class TableRecipeProvider extends BaseRecipeProvider {
                        .define('c', TinkerTags.Items.GOLD_CASTS)
                        .define('b', TinkerSmeltery.searedBrick)
                        .define('B', TinkerSmeltery.searedBricks)
-                       .define('C', Tags.Items.CHESTS_WOODEN)
+                       .define('C', ConventionalItemTags.WOODEN_CHESTS)
                        .pattern(" c ")
                        .pattern("bCb")
                        .pattern("bBb")
@@ -275,9 +276,9 @@ public class TableRecipeProvider extends BaseRecipeProvider {
       .save(materialConsumer, location(folder + "scorched_forge_material"));
 
     // part swapping
-    TinkerStationPartSwappingBuilder.tools(DifferenceIngredient.of(Ingredient.of(TinkerTags.Items.MULTIPART_TOOL), Ingredient.of(TinkerTags.Items.UNSWAPPABLE_PARTS)))
+    TinkerStationPartSwappingBuilder.tools(DefaultCustomIngredients.difference(Ingredient.of(TinkerTags.Items.MULTIPART_TOOL), Ingredient.of(TinkerTags.Items.UNSWAPPABLE_PARTS)))
       .save(consumer, location(folder + "tinker_station_part_swapping"));
-    TinkerStationPartSwappingBuilder.tools(DifferenceIngredient.of(Ingredient.of(TinkerTags.Items.MULTIPART_TOOL), Ingredient.of(TinkerTags.Items.UNSWAPPABLE_TOOLS)))
+    TinkerStationPartSwappingBuilder.tools(DefaultCustomIngredients.difference(Ingredient.of(TinkerTags.Items.MULTIPART_TOOL), Ingredient.of(TinkerTags.Items.UNSWAPPABLE_TOOLS)))
       .fromTool().save(consumer, location(folder + "tool_material_swapping"));
     TinkerStationPartSwappingBuilder.tools(Ingredient.of(TinkerTools.arrow.get(), TinkerTools.shuriken.get()))
       .maxStackSize(4)
@@ -336,7 +337,7 @@ public class TableRecipeProvider extends BaseRecipeProvider {
     PartBuilderRecycleBuilder.tool(Items.CROSSBOW)
       .result(rod, Items.STICK, 3)
       .result(string, Items.STRING, 2)
-      .result(ingot, Tags.Items.INGOTS_IRON, 1)
+      .result(ingot, ConventionalItemTags.IRON_INGOTS, 1)
       .save(consumer, location(folder + "crossbow"));
     PartBuilderRecycleBuilder.tool(Items.FISHING_ROD)
       .result(rod, Items.STICK, 3)
@@ -383,7 +384,7 @@ public class TableRecipeProvider extends BaseRecipeProvider {
     // twilight forest
     String tfId = "twilightforest";
     Function<String,ResourceLocation> tf = name -> ResourceLocation.fromNamespaceAndPath(tfId, name);
-    RecipeOutput tfConsumer = withCondition(consumer, new ModLoadedCondition(tfId));
+    RecipeOutput tfConsumer = withCondition(consumer, ResourceConditions.allModsLoaded(tfId));
     // naga scale armor
     ResourceLocation nagaScale = tf.apply("naga_scale");
     PartBuilderRecycleBuilder.tool(ItemNameIngredient.from(tf.apply("naga_chestplate")).toVanilla())
@@ -393,7 +394,7 @@ public class TableRecipeProvider extends BaseRecipeProvider {
       .result(scale, ItemNameOutput.fromName(nagaScale, 7))
       .save(tfConsumer, location(folder + "twilightforest/naga_leggings"));
     // ironwood armor and tools
-    TagKey<Item> ironwoodIngot = ItemTags.create(Mantle.commonResource("ingots/ironwood"));
+    TagKey<Item> ironwoodIngot = TagKey.create(Registries.ITEM, Mantle.commonResource("ingots/ironwood"));
     PartBuilderRecycleBuilder.tool(ItemNameIngredient.from(tf.apply("ironwood_pickaxe"), tf.apply("ironwood_axe")).toVanilla())
       .result(ingot, ironwoodIngot, 3)
       .save(tfConsumer, location(folder + "twilightforest/ironwood_axe"));

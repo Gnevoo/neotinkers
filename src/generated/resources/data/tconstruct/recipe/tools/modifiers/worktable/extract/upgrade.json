@@ -27,7 +27,7 @@
   },
   "name": "upgrades",
   "tools": {
-    "type": "neoforge:difference",
+    "fabric:type": "fabric:difference",
     "base": {
       "tag": "tconstruct:modifiable"
     },

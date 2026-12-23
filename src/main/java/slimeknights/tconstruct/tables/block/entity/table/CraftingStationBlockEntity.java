@@ -15,12 +15,8 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.AABB;
-import net.neoforged.neoforge.common.CommonHooks;
-import net.neoforged.neoforge.event.EventHooks;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.common.network.TinkerNetwork;
-import slimeknights.tconstruct.shared.inventory.ConfigurableInvWrapperCapability;
 import slimeknights.tconstruct.tables.TinkerTables;
 import slimeknights.tconstruct.tables.block.entity.inventory.CraftingContainerWrapper;
 import slimeknights.tconstruct.tables.block.entity.inventory.LazyResultContainer;
@@ -46,7 +42,6 @@ public class CraftingStationBlockEntity extends RetexturedTableBlockEntity imple
 
   public CraftingStationBlockEntity(BlockPos pos, BlockState state) {
     super(TinkerTables.craftingStationTile.get(), pos, state, NAME, 9);
-    this.itemHandler = new ConfigurableInvWrapperCapability(this, false, false);
     this.craftingInventory = new CraftingContainerWrapper(this, 3, 3);
     this.craftingResult = new LazyResultContainer(this);
   }
@@ -55,11 +50,6 @@ public class CraftingStationBlockEntity extends RetexturedTableBlockEntity imple
   @Override
   public AbstractContainerMenu createMenu(int menuId, Inventory playerInventory, Player playerEntity) {
     return new CraftingStationContainerMenu(menuId, playerInventory, this);
-  }
-
-  @Override
-  public AABB getRenderBoundingBox() {
-    return AABB.encapsulatingFullBlocks(worldPosition, worldPosition.offset(1, 2, 1));
   }
 
   /* Crafting */
@@ -72,11 +62,11 @@ public class CraftingStationBlockEntity extends RetexturedTableBlockEntity imple
     // assume empty unless we learn otherwise
     ItemStack result = ItemStack.EMPTY;
     CraftingInput input = this.craftingInventory.asCraftInput();
+    // TODO(fabric): recipes cannot see the crafting player during matching and assembly, there is no hook for it
     if (!this.level.isClientSide && this.level.getServer() != null) {
       RecipeManager manager = this.level.getServer().getRecipeManager();
 
       // first, try the cached recipe
-      CommonHooks.setCraftingPlayer(player);
       RecipeHolder<CraftingRecipe> recipe = lastRecipe;
       // if it does not match, find a new recipe
       // note we intentionally have no player access during matches, that could lead to an unstable recipe
@@ -94,12 +84,9 @@ public class CraftingStationBlockEntity extends RetexturedTableBlockEntity imple
           this.syncToRelevantPlayers(this::syncRecipe);
         }
       }
-      CommonHooks.setCraftingPlayer(null);
     }
     else if (this.lastRecipe != null && this.lastRecipe.value().matches(input, this.level)) {
-      CommonHooks.setCraftingPlayer(player);
       result = this.lastRecipe.value().assemble(input, level.registryAccess());
-      CommonHooks.setCraftingPlayer(null);
     }
     return result;
   }
@@ -110,38 +97,17 @@ public class CraftingStationBlockEntity extends RetexturedTableBlockEntity imple
    * @return  Player sensitive result
    */
   public ItemStack getResultForPlayer(Player player) {
-    CommonHooks.setCraftingPlayer(player);
     RecipeHolder<CraftingRecipe> recipe = this.lastRecipe; // local variable just to prevent race conditions if the field changes, though that is unlikely
     CraftingInput input = this.craftingInventory.asCraftInput();
 
-    // try matches again now that we have player access
+    // try matches again
     if (recipe == null || this.level == null || !recipe.value().matches(input, level)) {
-      CommonHooks.setCraftingPlayer(null);
       return ItemStack.EMPTY;
     }
 
-    // check if the player has access to the recipe, if not give up
-    // Disabled because this is an absolute mess of logic, and the gain is rather small, treating this like a furnace instead
-    // note the gamerule is client side only anyways, so you would have to sync it, such as in the container
-    // if you want limited crafting, disable the crafting station, the design of the station is incompatible with the game rule and vanilla syncing
-//    if (!recipe.isDynamic() && world.getGameRules().getBoolean(GameRules.DO_LIMITED_CRAFTING)) {
-//      // mojang, why can't PlayerEntity just have a RecipeBook getter, why must I go through the sided classes? grr
-//      boolean locked;
-//      if (!world.isRemote) {
-//        locked = player instanceof ServerPlayerEntity && !((ServerPlayerEntity) player).getRecipeBook().isUnlocked(recipe);
-//      } else {
-//        locked = DistExecutor.unsafeCallWhenOn(Dist.CLIENT, () -> () -> player instanceof ClientPlayerEntity && !((ClientPlayerEntity) player).getRecipeBook().isUnlocked(recipe));
-//      }
-//      // if the player cannot craft this, block crafting
-//      if (locked) {
-//        ForgeHooks.setCraftingPlayer(null);
-//        return ItemStack.EMPTY;
-//      }
-//    }
-
-    ItemStack result = recipe.value().assemble(input, level.registryAccess());
-    CommonHooks.setCraftingPlayer(null);
-    return result;
+    // Limited crafting is not enforced: the game rule is client side only and the station cannot sync it, so the
+    // station treats crafting like a furnace instead.
+    return recipe.value().assemble(input, level.registryAccess());
   }
 
   /**
@@ -171,13 +137,11 @@ public class CraftingStationBlockEntity extends RetexturedTableBlockEntity imple
     int left = positioned.left();
     int top = positioned.top();
     int gridWidth = this.craftingInventory.getWidth();
-    EventHooks.firePlayerCraftingEvent(player, result, this.craftingInventory);
+    // TODO(fabric): the player crafting event is not fired, Fabric API has no equivalent
 
     // update all slots in the inventory
     // remove remaining items
-    CommonHooks.setCraftingPlayer(player);
     NonNullList<ItemStack> remaining = recipe.value().getRemainingItems(input);
-    CommonHooks.setCraftingPlayer(null);
     for (int i = 0; i < remaining.size(); ++i) {
       // translate the trimmed-input index back to the full grid slot
       int slot = (top + i / input.width()) * gridWidth + (left + i % input.width());

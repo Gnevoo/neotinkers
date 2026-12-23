@@ -1,5 +1,8 @@
 package slimeknights.tconstruct.tools.data;
 
+import net.fabricmc.fabric.api.recipe.v1.ingredient.DefaultCustomIngredients;
+import net.fabricmc.fabric.api.resource.conditions.v1.ResourceConditions;
+import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.RecipeCategory;
@@ -11,10 +14,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
-import net.neoforged.neoforge.common.Tags;
-import net.neoforged.neoforge.common.crafting.CompoundIngredient;
-import net.neoforged.neoforge.common.crafting.DifferenceIngredient;
-import net.neoforged.neoforge.common.conditions.ModLoadedCondition;
 import slimeknights.mantle.data.predicate.IJsonPredicate;
 import slimeknights.mantle.recipe.data.ItemNameIngredient;
 import slimeknights.mantle.recipe.helper.ItemOutput;
@@ -75,7 +74,7 @@ public class ToolsRecipeProvider extends BaseRecipeProvider implements IMaterial
   }
 
   @Override
-  protected void buildRecipes(RecipeOutput consumer) {
+  public void buildRecipes(RecipeOutput consumer) {
     this.addToolBuildingRecipes(consumer);
     this.addPartRecipes(consumer);
     this.addRecycleRecipes(consumer);
@@ -177,7 +176,7 @@ public class ToolsRecipeProvider extends BaseRecipeProvider implements IMaterial
                        .pattern(" W ")
                        .define('C', TinkerWorld.enderGeode)
                        .define('W', TinkerWorld.enderbark.getLogItemTag())
-                       .define('I', Tags.Items.INGOTS_NETHERITE)
+                       .define('I', ConventionalItemTags.NETHERITE_INGOTS)
                        .unlockedBy("has_wood", has(TinkerWorld.enderbark.getLogItemTag()))
                        .save(consumer, prefix(TinkerTools.enderStaff, folder));
 
@@ -185,7 +184,7 @@ public class ToolsRecipeProvider extends BaseRecipeProvider implements IMaterial
     String travelersFolder = armorFolder + "travelers/";
     RecipeOutput shapedMaterial = MaterialsConsumerBuilder.shaped("cl").build(consumer);
     // fake ingot allows things like bronze and pewter to craft it even if their ingot form is not registered
-    Function<MaterialStatsId,Ingredient> travelersMaterial = type -> CompoundIngredient.of(
+    Function<MaterialStatsId,Ingredient> travelersMaterial = type -> DefaultCustomIngredients.any(
       MaterialValueIngredient.of(MaterialPredicate.and(MaterialPredicate.or(MaterialPredicate.CASTABLE, MaterialPredicate.COMPOSITE), new MaterialStatTypePredicate(type)), 1).toVanilla(),
       MaterialIngredient.of(TinkerToolParts.fakeIngot, new MaterialStatTypePredicate(type)).toVanilla()
     );
@@ -197,8 +196,8 @@ public class ToolsRecipeProvider extends BaseRecipeProvider implements IMaterial
       .pattern("c c")
       .define('c', travelersMaterial.apply(PlatingMaterialStats.HELMET.getId()))
       .define('l', cuirass)
-      .define('g', Tags.Items.GLASS_PANES_COLORLESS)
-      .unlockedBy("has_item", has(Tags.Items.INGOTS_COPPER))
+      .define('g', ConventionalItemTags.GLASS_PANES_COLORLESS)
+      .unlockedBy("has_item", has(ConventionalItemTags.COPPER_INGOTS))
       .save(shapedMaterial, location(travelersFolder + "goggles"));
     ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, TinkerTools.travelersGear.get(ArmorItem.Type.CHESTPLATE))
       .pattern("lsl")
@@ -206,8 +205,8 @@ public class ToolsRecipeProvider extends BaseRecipeProvider implements IMaterial
       .pattern("lcl")
       .define('c', travelersMaterial.apply(PlatingMaterialStats.CHESTPLATE.getId()))
       .define('l', cuirass)
-      .define('s', Tags.Items.STRINGS)
-      .unlockedBy("has_item", has(Tags.Items.INGOTS_COPPER))
+      .define('s', ConventionalItemTags.STRINGS)
+      .unlockedBy("has_item", has(ConventionalItemTags.COPPER_INGOTS))
       .save(shapedMaterial, location(travelersFolder + "chestplate"));
     ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, TinkerTools.travelersGear.get(ArmorItem.Type.LEGGINGS))
       .pattern("lfl")
@@ -216,7 +215,7 @@ public class ToolsRecipeProvider extends BaseRecipeProvider implements IMaterial
       .define('c', travelersMaterial.apply(PlatingMaterialStats.LEGGINGS.getId()))
       .define('l', cuirass)
       .define('f', Items.FLINT)
-      .unlockedBy("has_item", has(Tags.Items.INGOTS_COPPER))
+      .unlockedBy("has_item", has(ConventionalItemTags.COPPER_INGOTS))
       .save(shapedMaterial, location(travelersFolder + "pants"));
     ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, TinkerTools.travelersGear.get(ArmorItem.Type.BOOTS))
       .pattern("s s")
@@ -224,8 +223,8 @@ public class ToolsRecipeProvider extends BaseRecipeProvider implements IMaterial
       .pattern("l l")
       .define('c', travelersMaterial.apply(PlatingMaterialStats.BOOTS.getId()))
       .define('l', cuirass)
-      .define('s', Tags.Items.STRINGS)
-      .unlockedBy("has_item", has(Tags.Items.INGOTS_COPPER))
+      .define('s', ConventionalItemTags.STRINGS)
+      .unlockedBy("has_item", has(ConventionalItemTags.COPPER_INGOTS))
       .save(shapedMaterial, location(travelersFolder + "boots"));
     // shield needs no special ingots, no compat shield cores exist
     ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, TinkerTools.travelersShield)
@@ -233,8 +232,8 @@ public class ToolsRecipeProvider extends BaseRecipeProvider implements IMaterial
       .pattern("lcl")
       .define('l', cuirass)
       .define('c', MaterialValueIngredient.of(new MaterialStatTypePredicate(StatlessMaterialStats.SHIELD_CORE.getIdentifier()), 1).toVanilla())
-      .define('s', Tags.Items.RODS_WOODEN)
-      .unlockedBy("has_item", has(Tags.Items.LEATHERS))
+      .define('s', ConventionalItemTags.WOODEN_RODS)
+      .unlockedBy("has_item", has(ConventionalItemTags.LEATHERS))
       .save(shapedMaterial, location(travelersFolder + "shield"));
 
     // travelers part swapping - cuirass casting
@@ -347,7 +346,7 @@ public class ToolsRecipeProvider extends BaseRecipeProvider implements IMaterial
     String folder = "tools/recycling/";
 
     // main recycling recipe - uses tool definition for parts list
-    PartBuilderToolRecycleBuilder.tools(SizedIngredient.of(DifferenceIngredient.of(Ingredient.of(TinkerTags.Items.MULTIPART_TOOL), Ingredient.of(TinkerTags.Items.UNRECYCLABLE))))
+    PartBuilderToolRecycleBuilder.tools(SizedIngredient.of(DefaultCustomIngredients.difference(Ingredient.of(TinkerTags.Items.MULTIPART_TOOL), Ingredient.of(TinkerTags.Items.UNRECYCLABLE))))
         .save(consumer, location(folder + "general"));
     // daggers want to enforce stack size 2 when recycling to prevent dupes
     PartBuilderToolRecycleBuilder.tools(SizedIngredient.fromItems(2, TinkerTools.dagger))
@@ -423,7 +422,7 @@ public class ToolsRecipeProvider extends BaseRecipeProvider implements IMaterial
     PartBuilderRecycleBuilder.tool(TinkerTools.enderStaff)
       .result(crystal, TinkerWorld.enderGeode, 2)
       .result(log, TinkerWorld.enderbark.getLog(), 2)
-      .result(ingot, Tags.Items.INGOTS_NETHERITE, 1)
+      .result(ingot, ConventionalItemTags.NETHERITE_INGOTS, 1)
       .save(consumer, location(folder + "ender_staff"));
 
 
@@ -451,7 +450,7 @@ public class ToolsRecipeProvider extends BaseRecipeProvider implements IMaterial
       .part(TinkerToolParts.smallAxeHead)
       .part(TinkerToolParts.repairKit)
       .part(TinkerToolParts.toolHandle)
-      .save(withCondition(consumer, new ModLoadedCondition("twilightforest")), location(folder + "minotaur_axe"));
+      .save(withCondition(consumer, ResourceConditions.allModsLoaded("twilightforest")), location(folder + "minotaur_axe"));
   }
 
   private void addPartRecipes(RecipeOutput consumer) {
@@ -516,7 +515,7 @@ public class ToolsRecipeProvider extends BaseRecipeProvider implements IMaterial
     uncastablePart(consumer, TinkerToolParts.shell.get(), 4, null, partFolder);
     uncastablePart(consumer, TinkerToolParts.laces.get(), 2, null, partFolder);
     // arrow parts are just part builder, no composite currently
-    Ingredient arrowPattern = CompoundIngredient.of(Ingredient.of(TinkerTags.Items.DEFAULT_PATTERNS), Ingredient.of(TinkerSmeltery.arrowCast));
+    Ingredient arrowPattern = DefaultCustomIngredients.any(Ingredient.of(TinkerTags.Items.DEFAULT_PATTERNS), Ingredient.of(TinkerSmeltery.arrowCast));
     PartRecipeBuilder.partRecipe(TinkerToolParts.arrowHead.get())
       .setPattern(TinkerToolParts.arrowHead)
       .setPatternItem(arrowPattern)

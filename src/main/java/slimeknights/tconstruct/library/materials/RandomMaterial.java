@@ -6,10 +6,10 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
+import net.fabricmc.fabric.api.resource.conditions.v1.ResourceCondition;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.RandomSource;
-import net.neoforged.neoforge.common.conditions.ICondition;
 import slimeknights.mantle.data.loadable.LegacyLoadable;
 import slimeknights.mantle.data.loadable.field.ContextKey;
 import slimeknights.mantle.data.loadable.mapping.ConditionalLoadable.ConditionalObject;
@@ -85,7 +85,7 @@ public abstract class RandomMaterial implements IHaveLoader {
   }
 
   /** Creates a new conditional random material for datagen. */
-  public static RandomMaterial conditional(RandomMaterial ifTrue, RandomMaterial ifFalse, ICondition... conditions) {
+  public static RandomMaterial conditional(RandomMaterial ifTrue, RandomMaterial ifFalse, ResourceCondition... conditions) {
     return new Conditional(ifTrue, ifFalse, conditions);
   }
 
@@ -301,7 +301,7 @@ public abstract class RandomMaterial implements IHaveLoader {
   private static class Conditional extends RandomMaterial implements ConditionalObject<RandomMaterial> {
     private final RandomMaterial ifTrue;
     private final RandomMaterial ifFalse;
-    private final ICondition[] conditions;
+    private final ResourceCondition[] conditions;
 
     @Override
     public MaterialVariantId getMaterial(MaterialStatsId statType, RandomSource random) {

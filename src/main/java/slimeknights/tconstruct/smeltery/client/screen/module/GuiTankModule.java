@@ -9,9 +9,9 @@ import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import slimeknights.tconstruct.library.fluid.TankStorage;
 import slimeknights.mantle.Mantle;
+import slimeknights.mantle.fluid.FluidStack;
 import slimeknights.mantle.fluid.tooltip.FluidTooltipHandler;
 import slimeknights.tconstruct.library.client.GuiUtil;
 import slimeknights.tconstruct.smeltery.client.screen.IScreenWithFluidTank;
@@ -30,18 +30,18 @@ public class GuiTankModule implements IScreenWithFluidTank, ClickableTankModule 
 
   private static final int TANK_INDEX = 0;
   private final AbstractContainerScreen<?> screen;
-  private final IFluidHandler tank;
+  private final TankStorage tank;
   @Getter
   private final int x, y, width, height;
   private final boolean horizontal;
   private final Rect2i fluidLoc;
   private final BiConsumer<Integer,List<Component>> formatter;
 
-  public GuiTankModule(AbstractContainerScreen<?> screen, IFluidHandler tank, int x, int y, int width, int height, @Nullable ResourceLocation tooltipId) {
+  public GuiTankModule(AbstractContainerScreen<?> screen, TankStorage tank, int x, int y, int width, int height, @Nullable ResourceLocation tooltipId) {
     this(screen, tank, x, y, width, height, false, tooltipId);
   }
 
-  public GuiTankModule(AbstractContainerScreen<?> screen, IFluidHandler tank, int x, int y, int width, int height, boolean horizontal, @Nullable ResourceLocation tooltipId) {
+  public GuiTankModule(AbstractContainerScreen<?> screen, TankStorage tank, int x, int y, int width, int height, boolean horizontal, @Nullable ResourceLocation tooltipId) {
     this.screen = screen;
     this.tank = tank;
     this.x = x;
@@ -178,7 +178,6 @@ public class GuiTankModule implements IScreenWithFluidTank, ClickableTankModule 
         }
       }
 
-      // TODO: renderComponentTooltip->renderTooltip
       graphics.renderComponentTooltip(screen.font, tooltip, mouseX, mouseY);
     }
   }

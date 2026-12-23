@@ -3,7 +3,7 @@
   "modules": [
     {
       "type": "tconstruct:attribute",
-      "attribute": "neoforge:swim_speed",
+      "attribute": "tconstruct:generic.swim_speed",
       "each_level": 0.1,
       "operation": "add_multiplied_total",
       "slots": [

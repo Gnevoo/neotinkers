@@ -3,7 +3,9 @@ package slimeknights.tconstruct.gadgets.entity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -11,6 +13,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.server.level.ServerEntity;
 import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -19,17 +22,18 @@ import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.HitResult;
-import net.neoforged.neoforge.entity.IEntityWithComplexSpawn;
 import slimeknights.tconstruct.common.Sounds;
 import slimeknights.tconstruct.gadgets.TinkerGadgets;
 import slimeknights.tconstruct.library.utils.Util;
 
-public class FancyItemFrameEntity extends ItemFrame implements IEntityWithComplexSpawn {
+public class FancyItemFrameEntity extends ItemFrame {
   private static final int DIAMOND_TIMER = 300;
   private static final EntityDataAccessor<Integer> VARIANT = SynchedEntityData.defineId(FancyItemFrameEntity.class, EntityDataSerializers.INT);
   private static final String TAG_VARIANT = "Variant";
   private static final String TAG_ROTATION_TIMER = "RotationTimer";
+  /** Number of bits needed for the facing direction in the spawn packet data */
+  private static final int DIRECTION_BITS = 3;
+  private static final int DIRECTION_MASK = (1 << DIRECTION_BITS) - 1;
 
   private int rotationTimer = 0;
   public FancyItemFrameEntity(EntityType<? extends FancyItemFrameEntity> type, Level level) {
@@ -129,7 +133,7 @@ public class FancyItemFrameEntity extends ItemFrame implements IEntityWithComple
   }
 
   @Override
-  protected void setRotation(int rotationIn, boolean updateComparator) {
+  public void setRotation(int rotationIn, boolean updateComparator) {
     this.rotationTimer = 0;
     // diamond, manyullyn, and netherite goes 0-8 rotation
     int id = getFrameId();
@@ -179,7 +183,7 @@ public class FancyItemFrameEntity extends ItemFrame implements IEntityWithComple
   }
 
   @Override
-  public ItemStack getPickedResult(HitResult target) {
+  public ItemStack getPickResult() {
     ItemStack held = this.getItem();
     if (held.isEmpty()) {
       return new ItemStack(getFrameItem());
@@ -233,17 +237,17 @@ public class FancyItemFrameEntity extends ItemFrame implements IEntityWithComple
   }
 
   @Override
-  public void writeSpawnData(RegistryFriendlyByteBuf buffer) {
-    buffer.writeVarInt(this.getFrameId());
-    buffer.writeBlockPos(this.pos);
-    buffer.writeVarInt(this.direction.get3DDataValue());
+  public Packet<ClientGamePacketListener> getAddEntityPacket(ServerEntity entity) {
+    // the spawn data holds the frame type in the high bits and the facing direction in the low 3 bits
+    return new ClientboundAddEntityPacket(this, (getFrameId() << DIRECTION_BITS) | this.direction.get3DDataValue(), this.getPos());
   }
 
   @Override
-  public void readSpawnData(RegistryFriendlyByteBuf buffer) {
-    this.entityData.set(VARIANT, buffer.readVarInt());
-    this.pos = buffer.readBlockPos();
-    this.setDirection(Direction.from3DDataValue(buffer.readVarInt()));
+  public void recreateFromPacket(ClientboundAddEntityPacket packet) {
+    super.recreateFromPacket(packet);
+    int data = packet.getData();
+    this.setDirection(Direction.from3DDataValue(data & DIRECTION_MASK));
+    this.entityData.set(VARIANT, data >> DIRECTION_BITS);
   }
 
 

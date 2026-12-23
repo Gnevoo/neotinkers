@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tools.modules.interaction;
 
+import net.fabricmc.fabric.api.util.TriState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
@@ -15,11 +16,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.phys.BlockHitResult;
-import slimeknights.tconstruct.library.events.TinkerToolEvent.Result;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
 import slimeknights.mantle.data.loadable.record.SingletonLoader;
 import slimeknights.tconstruct.common.TinkerTags;
-import slimeknights.tconstruct.library.events.TinkerToolEvent.ToolHarvestEvent;
+import slimeknights.tconstruct.library.events.ToolHarvestCallback;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
 import slimeknights.tconstruct.library.modifiers.ModifierHooks;
 import slimeknights.tconstruct.library.modifiers.hook.interaction.AreaOfEffectHighlightModifierHook;
@@ -155,7 +155,7 @@ public enum HarvestModule implements ModifierModule, BlockInteractionModifierHoo
       world.setBlockAndUpdate(pos, replant);
       state.spawnAfterBreak(world, pos, stack, true);
       // set block state will not play sounds, destory block will
-      world.playSound(null, pos, state.getSoundType(world, pos, player).getBreakSound(), SoundSource.BLOCKS, 1.0f, 1.0f);
+      world.playSound(null, pos, state.getSoundType().getBreakSound(), SoundSource.BLOCKS, 1.0f, 1.0f);
     } else {
       world.destroyBlock(pos, false);
     }
@@ -187,9 +187,9 @@ public enum HarvestModule implements ModifierModule, BlockInteractionModifierHoo
     }
     // try harvest event
     boolean didHarvest = false;
-    Result result = new ToolHarvestEvent(tool, context, world, state, pos, source).fire();
-    if (result != Result.DEFAULT) {
-      didHarvest = result == Result.ALLOW;
+    TriState result = ToolHarvestCallback.EVENT.invoker().onHarvest(ToolHarvestCallback.Context.of(tool, context, world, state, pos, source));
+    if (result != TriState.DEFAULT) {
+      didHarvest = result == TriState.TRUE;
 
       // crops that work based on right click interact (berry bushes)
     } else if (player != null && holder.is(TinkerTags.Blocks.HARVESTABLE_INTERACT)) {

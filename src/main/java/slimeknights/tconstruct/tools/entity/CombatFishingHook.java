@@ -30,7 +30,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.ItemAbilities;
+import slimeknights.mantle.item.action.ToolActions;
 import slimeknights.mantle.util.CombatHelper;
 import slimeknights.tconstruct.common.TinkerDamageTypes;
 import slimeknights.tconstruct.common.TinkerTags;
@@ -176,9 +176,9 @@ public class CombatFishingHook extends FishingHook implements ProjectileWithKnoc
       ItemStack stack = living.getMainHandItem();
       InteractionHand hand = InteractionHand.MAIN_HAND;
       // must be able to cast
-      if (!stack.canPerformAction(ItemAbilities.FISHING_ROD_CAST)) {
+      if (!ToolActions.FISHING_ROD_CAST.canPerform(stack)) {
         stack = living.getOffhandItem();
-        if (!stack.canPerformAction(ItemAbilities.FISHING_ROD_CAST)) {
+        if (!ToolActions.FISHING_ROD_CAST.canPerform(stack)) {
           return;
         }
         hand = InteractionHand.OFF_HAND;
@@ -247,9 +247,9 @@ public class CombatFishingHook extends FishingHook implements ProjectileWithKnoc
             modifierHook: {
               // find out which stack was used
               ItemStack stack = ownerLiving.getMainHandItem();
-              if (!stack.canPerformAction(ItemAbilities.FISHING_ROD_CAST)) {
+              if (!ToolActions.FISHING_ROD_CAST.canPerform(stack)) {
                 stack = ownerLiving.getOffhandItem();
-                if (!stack.canPerformAction(ItemAbilities.FISHING_ROD_CAST)) {
+                if (!ToolActions.FISHING_ROD_CAST.canPerform(stack)) {
                   break modifierHook;
                 }
               }

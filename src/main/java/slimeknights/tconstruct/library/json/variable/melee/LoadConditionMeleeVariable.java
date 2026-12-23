@@ -1,7 +1,7 @@
 package slimeknights.tconstruct.library.json.variable.melee;
 
+import net.fabricmc.fabric.api.resource.conditions.v1.ResourceCondition;
 import net.minecraft.world.entity.LivingEntity;
-import net.neoforged.neoforge.common.conditions.ICondition;
 import slimeknights.mantle.data.loadable.mapping.ConditionalLoadable.ConditionalObject;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
 import slimeknights.tconstruct.library.tools.context.ToolAttackContext;
@@ -17,7 +17,7 @@ import javax.annotation.Nullable;
  * @param conditions  Conditions to evaluate.
  */
 @SuppressWarnings("unused") // API
-public record LoadConditionMeleeVariable(MeleeVariable ifTrue, MeleeVariable ifFalse, ICondition... conditions) implements MeleeVariable, ConditionalObject<MeleeVariable> {
+public record LoadConditionMeleeVariable(MeleeVariable ifTrue, MeleeVariable ifFalse, ResourceCondition... conditions) implements MeleeVariable, ConditionalObject<MeleeVariable> {
   @Override
   public float getValue(IToolStackView tool, @Nullable ToolAttackContext context, @Nullable LivingEntity attacker) {
     return (Util.testConditions(conditions) ? ifTrue : ifFalse).getValue(tool, context, attacker);

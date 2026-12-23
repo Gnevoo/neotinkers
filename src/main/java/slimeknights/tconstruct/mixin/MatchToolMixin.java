@@ -1,0 +1,34 @@
+package slimeknights.tconstruct.mixin;
+
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import net.minecraft.advancements.critereon.ItemPredicate;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.level.storage.loot.predicates.MatchTool;
+import org.spongepowered.asm.mixin.Final;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.injection.At;
+import slimeknights.mantle.item.action.ToolActions;
+import slimeknights.tconstruct.common.TinkerTags;
+
+import java.util.Optional;
+
+/** Lets our tools that act as shears get the drops of the loot tables that ask for shears, such as those of vanilla leaves */
+@Mixin(MatchTool.class)
+abstract class MatchToolMixin {
+  @Shadow @Final private Optional<ItemPredicate> predicate;
+
+  @ModifyReturnValue(method = "test(Lnet/minecraft/world/level/storage/loot/LootContext;)Z", at = @At("RETURN"))
+  private boolean tconstruct$matchShears(boolean original, LootContext context) {
+    if (original || predicate.isEmpty()) {
+      return original;
+    }
+    ItemStack tool = context.getParamOrNull(LootContextParams.TOOL);
+    return tool != null && tool.is(TinkerTags.Items.MODIFIABLE)
+      && ToolActions.SHEARS_DIG.canPerform(tool)
+      && predicate.get().test(new ItemStack(Items.SHEARS));
+  }
+}

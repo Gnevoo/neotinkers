@@ -1,5 +1,8 @@
 package slimeknights.tconstruct.library.recipe.ingredient;
 
+import java.util.List;
+import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredient;
+import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredientSerializer;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -11,8 +14,6 @@ import net.minecraft.world.item.Instrument;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
-import net.neoforged.neoforge.common.crafting.ICustomIngredient;
-import net.neoforged.neoforge.common.crafting.IngredientType;
 import slimeknights.mantle.data.loadable.Loadables;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
 import slimeknights.mantle.recipe.helper.LoadableIngredientSerializer;
@@ -21,10 +22,9 @@ import slimeknights.tconstruct.library.json.TinkerLoadables;
 
 import javax.annotation.Nullable;
 import java.util.Objects;
-import java.util.stream.Stream;
 
 /** Ingredient matching an {@link net.minecraft.world.item.InstrumentItem} with a particular instrument. */
-public class InstrumentIngredient implements ICustomIngredient {
+public class InstrumentIngredient implements CustomIngredient {
   public static final ResourceLocation ID = TConstruct.getResource("instrument");
   /** Loadable for parsing and serializing this ingredient */
   public static final RecordLoadable<InstrumentIngredient> LOADABLE = RecordLoadable.create(
@@ -39,7 +39,7 @@ public class InstrumentIngredient implements ICustomIngredient {
     return ingredient;
   });
   /** Ingredient type instance, registered under {@link #ID} */
-  public static final IngredientType<InstrumentIngredient> TYPE = new LoadableIngredientSerializer<>(LOADABLE).type();
+  public static final CustomIngredientSerializer<InstrumentIngredient> TYPE = new LoadableIngredientSerializer<>(ID, LOADABLE);
 
   private final Item item;
   @Nullable
@@ -64,8 +64,8 @@ public class InstrumentIngredient implements ICustomIngredient {
   }
 
   @Override
-  public boolean isSimple() {
-    return false;
+  public boolean requiresTesting() {
+    return true;
   }
 
   @Override
@@ -89,17 +89,17 @@ public class InstrumentIngredient implements ICustomIngredient {
   }
 
   @Override
-  public Stream<ItemStack> getItems() {
+  public List<ItemStack> getMatchingStacks() {
     ItemStack stack = new ItemStack(item);
     // set the instrument on the stack
     if (instrument != null) {
       BuiltInRegistries.INSTRUMENT.getHolder(instrument).ifPresent(holder -> stack.set(DataComponents.INSTRUMENT, holder));
     }
-    return Stream.of(stack);
+    return List.of(stack);
   }
 
   @Override
-  public IngredientType<?> getType() {
+  public CustomIngredientSerializer<?> getSerializer() {
     return TYPE;
   }
 

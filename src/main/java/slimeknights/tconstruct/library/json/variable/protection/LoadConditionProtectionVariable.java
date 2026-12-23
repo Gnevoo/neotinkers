@@ -1,9 +1,9 @@
 package slimeknights.tconstruct.library.json.variable.protection;
 
+import net.fabricmc.fabric.api.resource.conditions.v1.ResourceCondition;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
-import net.neoforged.neoforge.common.conditions.ICondition;
 import slimeknights.mantle.data.loadable.mapping.ConditionalLoadable.ConditionalObject;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
 import slimeknights.tconstruct.library.tools.context.EquipmentContext;
@@ -19,7 +19,7 @@ import javax.annotation.Nullable;
  * @param conditions  Conditions to evaluate.
  */
 @SuppressWarnings("unused") // API
-public record LoadConditionProtectionVariable(ProtectionVariable ifTrue, ProtectionVariable ifFalse, ICondition... conditions) implements ProtectionVariable, ConditionalObject<ProtectionVariable> {
+public record LoadConditionProtectionVariable(ProtectionVariable ifTrue, ProtectionVariable ifFalse, ResourceCondition... conditions) implements ProtectionVariable, ConditionalObject<ProtectionVariable> {
   @Override
   public float getValue(IToolStackView tool, @Nullable EquipmentContext context, @Nullable LivingEntity target, @Nullable DamageSource source, @Nullable EquipmentSlot slotType) {
     return (Util.testConditions(conditions) ? ifTrue : ifFalse).getValue(tool, context, target, source, slotType);

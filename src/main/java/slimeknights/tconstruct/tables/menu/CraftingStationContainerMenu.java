@@ -1,6 +1,6 @@
 package slimeknights.tconstruct.tables.menu;
 
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -51,10 +51,10 @@ public class CraftingStationContainerMenu extends TabbedContainerMenu<CraftingSt
    * Factory constructor
    * @param id   Window ID
    * @param inv  Player inventory
-   * @param buf  Buffer for fetching tile
+   * @param pos  Position of the block entity
    */
-  public CraftingStationContainerMenu(int id, Inventory inv, FriendlyByteBuf buf) {
-    this(id, inv, getTileEntityFromBuf(buf, CraftingStationBlockEntity.class));
+  public CraftingStationContainerMenu(int id, Inventory inv, BlockPos pos) {
+    this(id, inv, getClientBlockEntity(pos, CraftingStationBlockEntity.class));
   }
 
   @Override

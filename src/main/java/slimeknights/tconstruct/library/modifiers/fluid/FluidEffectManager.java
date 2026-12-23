@@ -4,26 +4,21 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSyntaxException;
 import lombok.Getter;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.level.material.Fluid;
-import com.mojang.serialization.JsonOps;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.common.conditions.ICondition;
-import net.neoforged.neoforge.common.conditions.ICondition.IContext;
-import net.neoforged.neoforge.event.AddReloadListenerEvent;
-import net.neoforged.neoforge.event.OnDatapackSyncEvent;
-import net.neoforged.bus.api.EventPriority;
 import org.jetbrains.annotations.ApiStatus.Internal;
+import slimeknights.mantle.data.listener.ReloadListeners;
 import slimeknights.mantle.data.loadable.field.ContextKey;
 import slimeknights.mantle.recipe.ingredient.FluidIngredient;
 import slimeknights.mantle.util.JsonHelper;
 import slimeknights.mantle.util.typed.TypedMapBuilder;
 import slimeknights.tconstruct.TConstruct;
-import slimeknights.tconstruct.library.utils.JsonUtils;
+import slimeknights.tconstruct.common.network.TinkerNetwork;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -31,6 +26,7 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
+import java.util.stream.Stream;
 
 /** Manager for spilling fluids for spilling, slurping, and wetting */
 public class FluidEffectManager extends SimpleJsonResourceReloadListener {
@@ -49,10 +45,8 @@ public class FluidEffectManager extends SimpleJsonResourceReloadListener {
   /** Empty spilling fluid instance */
   private static final FluidEffects EMPTY = new FluidEffects(FluidIngredient.EMPTY, List.of(), List.of(), true);
 
-  /** Condition context for recipe loading */
-  private IContext conditionContext = IContext.EMPTY;
-  /** Registry access for resolving data-driven registry entries (e.g. enchantments) during parsing */
-  private net.minecraft.core.RegistryAccess registryAccess = net.minecraft.core.RegistryAccess.EMPTY;
+  /** Registries used to resolve data-driven registry entries (e.g. enchantments) during parsing */
+  private HolderLookup.Provider registries = HolderLookup.Provider.create(Stream.empty());
 
   private FluidEffectManager() {
     super(JsonHelper.DEFAULT_GSON, FOLDER);
@@ -60,38 +54,16 @@ public class FluidEffectManager extends SimpleJsonResourceReloadListener {
 
   /** For internal use only */
   public void init() {
-    NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, AddReloadListenerEvent.class, this::addDataPackListeners);
-    NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, OnDatapackSyncEvent.class, e -> JsonUtils.syncPackets(e, new UpdateFluidEffectsPacket(this.fluids)));
-  }
-
-  /** Adds the managers as datapack listeners */
-  private void addDataPackListeners(final AddReloadListenerEvent event) {
-    event.addListener(this);
-    conditionContext = event.getConditionContext();
-    registryAccess = event.getRegistryAccess();
+    ReloadListeners.data(TConstruct.getResource("fluid_effects"), registries -> {
+      this.registries = registries;
+      return this;
+    });
+    ReloadListeners.sync(TinkerNetwork.getInstance(), () -> new UpdateFluidEffectsPacket(this.fluids));
   }
 
   /** Creates context for modifier parsing */
   public static TypedMapBuilder contextBuilder(ResourceLocation key) {
     return TypedMapBuilder.builder().put(ContextKey.ID, key).put(ContextKey.DEBUG, "Fluid Effect " + key);
-  }
-
-  /**
-   * Replacement for the removed {@code CraftingHelper.processConditions(JsonObject, String, IContext)}. Parses the optional
-   * {@code "conditions"} array via {@link ICondition#LIST_CODEC} and tests each condition against the given context.
-   * @return  true if all conditions pass (or no conditions are present)
-   */
-  private static boolean processConditions(JsonObject json, IContext context) {
-    if (!json.has("conditions")) {
-      return true;
-    }
-    List<ICondition> conditions = ICondition.LIST_CODEC.parse(JsonOps.INSTANCE, json.get("conditions")).getOrThrow(JsonSyntaxException::new);
-    for (ICondition condition : conditions) {
-      if (!condition.test(context)) {
-        return false;
-      }
-    }
-    return true;
   }
 
   @Override
@@ -104,12 +76,7 @@ public class FluidEffectManager extends SimpleJsonResourceReloadListener {
       ResourceLocation key = entry.getKey();
       try {
         JsonObject json = GsonHelper.convertToJsonObject(entry.getValue(), "fluid_effect");
-
-        // want to parse condition without parsing effects, as the effect serializer may be missing
-        if (!processConditions(json, conditionContext)) {
-          continue;
-        }
-        fluids.add(new FluidEffects.Entry(key, FluidEffects.LOADABLE.deserialize(json, contextBuilder(key).put(ContextKey.CONDITION_CONTEXT, conditionContext).put(ContextKey.REGISTRIES, registryAccess).build())));
+        fluids.add(new FluidEffects.Entry(key, FluidEffects.LOADABLE.deserialize(json, contextBuilder(key).put(ContextKey.REGISTRIES, registries).build())));
       } catch (JsonSyntaxException e) {
         TConstruct.LOG.error("Failed to load fluid effect {}", key, e);
       }
@@ -119,16 +86,16 @@ public class FluidEffectManager extends SimpleJsonResourceReloadListener {
     TConstruct.LOG.info("Loaded {} spilling fluids in {} ms", fluids.size(), (System.nanoTime() - time) / 1000000f);
   }
 
-  /** Updates the modifiers from the server */
+  /** Updates the fluid effects from the server */
   @Internal
   void updateFromServer(List<FluidEffects.Entry> fluids) {
     this.fluids = fluids;
     this.cache.clear();
   }
 
-  /** Finds a fluid without checking the cache, returns null if missing */
+  /** Finds a fluid without checking the cache, returns {@link #EMPTY} if missing */
   private final Function<Fluid,FluidEffects> FIND_UNCACHED = fluid -> {
-    // find all severing recipes for the entity
+    // find all fluid effects for the fluid
     for (FluidEffects.Entry entry : fluids) {
       FluidEffects effects = entry.effects();
       if (effects.matches(fluid)) {

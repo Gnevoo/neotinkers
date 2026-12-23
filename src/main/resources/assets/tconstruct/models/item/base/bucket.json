@@ -1,0 +1,9 @@
+{
+  "parent": "tconstruct:item/base/generated",
+  "loader": "tconstruct:fluid_container",
+  "textures": {
+    "particle": "minecraft:item/bucket",
+    "base": "minecraft:item/bucket",
+    "fluid": "tconstruct:item/mask/bucket_fluid"
+  }
+}

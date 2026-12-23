@@ -1,24 +1,24 @@
 {
   "condition": {
-    "type": "neoforge:or",
+    "condition": "fabric:or",
     "values": [
       {
-        "type": "tconstruct:config",
+        "condition": "tconstruct:config",
         "prop": "force_integration_materials"
       },
       {
-        "type": "mantle:tag_filled",
+        "condition": "mantle:tag_filled",
         "tag": "c:ingots/bronze"
       },
       {
-        "type": "neoforge:and",
+        "condition": "fabric:and",
         "values": [
           {
-            "type": "tconstruct:config",
+            "condition": "tconstruct:config",
             "prop": "allow_ingotless_alloys"
           },
           {
-            "type": "mantle:tag_filled",
+            "condition": "mantle:tag_filled",
             "tag": "c:ingots/tin"
           }
         ]

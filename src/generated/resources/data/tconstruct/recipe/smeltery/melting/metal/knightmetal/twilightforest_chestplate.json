@@ -1,13 +1,15 @@
 {
-  "neoforge:conditions": [
+  "fabric:load_conditions": [
     {
-      "type": "neoforge:item_exists",
-      "item": "twilightforest:knightmetal_chestplate"
+      "condition": "fabric:registry_contains",
+      "values": [
+        "twilightforest:knightmetal_chestplate"
+      ]
     }
   ],
   "type": "tconstruct:damagable_melting",
   "ingredient": {
-    "type": "mantle:item_name",
+    "fabric:type": "mantle:item_name",
     "items": [
       "twilightforest:knightmetal_chestplate"
     ]

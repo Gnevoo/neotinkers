@@ -8,8 +8,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.players.PlayerList;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.LevelAccessor;
-import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
-import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 import slimeknights.mantle.network.NetworkWrapper;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.materials.definition.UpdateMaterialsPacket;
@@ -48,88 +46,58 @@ import javax.annotation.Nullable;
  * In general, if you need to send packets you should use your own network class
  */
 public class TinkerNetwork extends NetworkWrapper {
-  private static TinkerNetwork instance = null;
+  private static final TinkerNetwork INSTANCE = new TinkerNetwork();
 
-  /*
-   * Network versions:
-   * 1: 3.10.1 and before
-   * 2: 3.10.2 - new material stat type; item removal
-   * 3: 3.11.2+ - lost track of how much changed but its a lot
-   * 4: 3.12.0 - many internal changes with slimesuit and alike
-   * 5: 3.12.1 - new recipe formats
-   * 6: Neo Tinkers' v38 - shaped material recipes send parts as indices into the grid ingredients
-   */
-  private TinkerNetwork() {
-    super(TConstruct.getResource("network"), "6");
-  }
+  private TinkerNetwork() {}
 
   /** Gets the instance of the network */
   public static TinkerNetwork getInstance() {
-    if (instance == null) {
-      throw new IllegalStateException("Attempt to call network getInstance before network is setup");
-    }
-    return instance;
+    return INSTANCE;
   }
 
-  /**
-   * Called during mod construction to setup the network. Registers the payload handler listener on the mod event bus.
-   */
-  public static void setup() {
-    if (instance == null) {
-      instance = new TinkerNetwork();
-    }
-  }
-
-  /**
-   * Registers all TConstruct packets on the payload registrar. Invoked from {@link RegisterPayloadHandlersEvent} on the
-   * mod bus; the orchestrator ({@code TConstruct}) wires this method as the event listener.
-   * @param event  Payload registration event
-   */
-  public static void registerPackets(RegisterPayloadHandlersEvent event) {
-    setup();
-    PayloadRegistrar registrar = instance.getRegistrar(event);
-
+  /** Registers our packets, call it from the mod initializer */
+  public static void registerPackets() {
     // shared
-    instance.registerToClient(registrar, InventorySlotSyncPacket.TYPE, InventorySlotSyncPacket::new);
-    instance.registerToClient(registrar, UpdateNeighborsPacket.TYPE, UpdateNeighborsPacket::new);
-    instance.registerToClient(registrar, GeneratePartTexturesPacket.TYPE, GeneratePartTexturesPacket::new);
-    instance.registerToClient(registrar, SyncPersistentDataPacket.TYPE, SyncPersistentDataPacket::new);
+    INSTANCE.registerToClient(InventorySlotSyncPacket.TYPE, InventorySlotSyncPacket::new);
+    INSTANCE.registerToClient(UpdateNeighborsPacket.TYPE, UpdateNeighborsPacket::new);
+    INSTANCE.registerToClient(GeneratePartTexturesPacket.TYPE, GeneratePartTexturesPacket::new);
+    INSTANCE.registerToClient(SyncPersistentDataPacket.TYPE, SyncPersistentDataPacket::new);
 
     // gadgets
-    instance.registerToClient(registrar, EntityMovementChangePacket.TYPE, EntityMovementChangePacket::new);
+    INSTANCE.registerToClient(EntityMovementChangePacket.TYPE, EntityMovementChangePacket::new);
 
     // tables
-    instance.registerToServer(registrar, StationTabPacket.TYPE, StationTabPacket::new);
-    instance.registerToServer(registrar, TinkerStationRenamePacket.TYPE, TinkerStationRenamePacket::new);
-    instance.registerToClient(registrar, UpdateCraftingRecipePacket.TYPE, UpdateCraftingRecipePacket::new);
-    instance.registerToServer(registrar, TinkerStationSelectionPacket.TYPE, TinkerStationSelectionPacket::new);
-    instance.registerToClient(registrar, UpdateTinkerSlotLayoutsPacket.TYPE, UpdateTinkerSlotLayoutsPacket::new);
-    instance.registerToClient(registrar, UpdateStationScreenPacket.TYPE, buf -> UpdateStationScreenPacket.INSTANCE);
-    instance.registerToClient(registrar, UpdateTinkerStationRecipePacket.TYPE, UpdateTinkerStationRecipePacket::new);
+    INSTANCE.registerToServer(StationTabPacket.TYPE, StationTabPacket::new);
+    INSTANCE.registerToServer(TinkerStationRenamePacket.TYPE, TinkerStationRenamePacket::new);
+    INSTANCE.registerToClient(UpdateCraftingRecipePacket.TYPE, UpdateCraftingRecipePacket::new);
+    INSTANCE.registerToServer(TinkerStationSelectionPacket.TYPE, TinkerStationSelectionPacket::new);
+    INSTANCE.registerToClient(UpdateTinkerSlotLayoutsPacket.TYPE, UpdateTinkerSlotLayoutsPacket::new);
+    INSTANCE.registerToClient(UpdateStationScreenPacket.TYPE, buf -> UpdateStationScreenPacket.INSTANCE);
+    INSTANCE.registerToClient(UpdateTinkerStationRecipePacket.TYPE, UpdateTinkerStationRecipePacket::new);
 
     // tools
-    instance.registerToClient(registrar, UpdateMaterialsPacket.TYPE, UpdateMaterialsPacket::new);
-    instance.registerToClient(registrar, UpdateMaterialStatsPacket.TYPE, UpdateMaterialStatsPacket::new);
-    instance.registerToClient(registrar, UpdateMaterialTraitsPacket.TYPE, UpdateMaterialTraitsPacket::new);
-    instance.registerToClient(registrar, UpdateToolDefinitionDataPacket.TYPE, UpdateToolDefinitionDataPacket::new);
-    instance.registerToClient(registrar, ToolContainerFluidUpdatePacket.TYPE, ToolContainerFluidUpdatePacket::new);
-    instance.registerToClient(registrar, SyncProjectileModifiersPacket.TYPE, SyncProjectileModifiersPacket::new);
+    INSTANCE.registerToClient(UpdateMaterialsPacket.TYPE, UpdateMaterialsPacket::new);
+    INSTANCE.registerToClient(UpdateMaterialStatsPacket.TYPE, UpdateMaterialStatsPacket::new);
+    INSTANCE.registerToClient(UpdateMaterialTraitsPacket.TYPE, UpdateMaterialTraitsPacket::new);
+    INSTANCE.registerToClient(UpdateToolDefinitionDataPacket.TYPE, UpdateToolDefinitionDataPacket::new);
+    INSTANCE.registerToClient(ToolContainerFluidUpdatePacket.TYPE, ToolContainerFluidUpdatePacket::new);
+    INSTANCE.registerToClient(SyncProjectileModifiersPacket.TYPE, SyncProjectileModifiersPacket::new);
 
     // modifiers
-    instance.registerToServer(registrar, TinkerControlPacket.TYPE, TinkerControlPacket::read);
-    instance.registerToServer(registrar, InteractWithAirPacket.TYPE, InteractWithAirPacket::read);
-    instance.registerToClient(registrar, UpdateModifiersPacket.TYPE, UpdateModifiersPacket::new);
-    instance.registerToClient(registrar, UpdateFluidEffectsPacket.TYPE, UpdateFluidEffectsPacket::decode);
-    instance.registerToClient(registrar, PushBlockRowPacket.TYPE, PushBlockRowPacket::new);
+    INSTANCE.registerToServer(TinkerControlPacket.TYPE, TinkerControlPacket::read);
+    INSTANCE.registerToServer(InteractWithAirPacket.TYPE, InteractWithAirPacket::read);
+    INSTANCE.registerToClient(UpdateModifiersPacket.TYPE, UpdateModifiersPacket::new);
+    INSTANCE.registerToClient(UpdateFluidEffectsPacket.TYPE, UpdateFluidEffectsPacket::decode);
+    INSTANCE.registerToClient(PushBlockRowPacket.TYPE, PushBlockRowPacket::new);
 
     // smeltery
-    instance.registerToClient(registrar, FluidUpdatePacket.TYPE, FluidUpdatePacket::new);
-    instance.registerToClient(registrar, FaucetActivationPacket.TYPE, FaucetActivationPacket::new);
-    instance.registerToClient(registrar, ChannelFlowPacket.TYPE, ChannelFlowPacket::new);
-    instance.registerToClient(registrar, SmelteryTankUpdatePacket.TYPE, SmelteryTankUpdatePacket::new);
-    instance.registerToClient(registrar, StructureUpdatePacket.TYPE, StructureUpdatePacket::new);
-    instance.registerToServer(registrar, SmelteryFluidClickedPacket.TYPE, SmelteryFluidClickedPacket::new);
-    instance.registerToClient(registrar, StructureErrorPositionPacket.TYPE, StructureErrorPositionPacket::new);
+    INSTANCE.registerToClient(FluidUpdatePacket.TYPE, FluidUpdatePacket::new);
+    INSTANCE.registerToClient(FaucetActivationPacket.TYPE, FaucetActivationPacket::new);
+    INSTANCE.registerToClient(ChannelFlowPacket.TYPE, ChannelFlowPacket::new);
+    INSTANCE.registerToClient(SmelteryTankUpdatePacket.TYPE, SmelteryTankUpdatePacket::new);
+    INSTANCE.registerToClient(StructureUpdatePacket.TYPE, StructureUpdatePacket::new);
+    INSTANCE.registerToServer(SmelteryFluidClickedPacket.TYPE, SmelteryFluidClickedPacket::new);
+    INSTANCE.registerToClient(StructureErrorPositionPacket.TYPE, StructureErrorPositionPacket::new);
   }
 
   /**

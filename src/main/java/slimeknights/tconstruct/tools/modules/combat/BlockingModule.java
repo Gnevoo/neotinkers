@@ -4,10 +4,10 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.UseAnim;
-import net.neoforged.neoforge.common.ItemAbility;
-import net.neoforged.neoforge.common.ItemAbilities;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
 import slimeknights.mantle.data.loadable.record.SingletonLoader;
+import slimeknights.mantle.item.action.ToolAction;
+import slimeknights.mantle.item.action.ToolActions;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
 import slimeknights.tconstruct.library.modifiers.ModifierHooks;
 import slimeknights.tconstruct.library.modifiers.hook.behavior.ToolActionModifierHook;
@@ -44,8 +44,8 @@ public enum BlockingModule implements ModifierModule, GeneralInteractionModifier
   }
 
   @Override
-  public boolean canPerformAction(IToolStackView tool, ModifierEntry entry, ItemAbility toolAction) {
-    return toolAction == ItemAbilities.SHIELD_BLOCK;
+  public boolean canPerformAction(IToolStackView tool, ModifierEntry entry, ToolAction toolAction) {
+    return toolAction == ToolActions.SHIELD_BLOCK;
   }
 
   @Override

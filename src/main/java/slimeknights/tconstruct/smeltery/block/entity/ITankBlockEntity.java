@@ -1,6 +1,7 @@
 package slimeknights.tconstruct.smeltery.block.entity;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -8,8 +9,7 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.items.IItemHandler;
+import slimeknights.mantle.fluid.FluidStack;
 import slimeknights.tconstruct.common.config.Config;
 import slimeknights.tconstruct.library.client.SafeClient;
 import slimeknights.tconstruct.library.fluid.FluidTankAnimated;
@@ -136,9 +136,9 @@ public interface ITankBlockEntity extends IFluidTankUpdater, FluidUpdatePacket.I
     return stack;
   }
 
-  /** Represents a  tank block entity with an inventory */
+  /** Represents a tank block entity with an inventory */
   interface ITankInventoryBlockEntity extends ITankBlockEntity {
-    /** Gets the associated item handler for this tank with an inventory */
-    IItemHandler getItemHandler();
+    /** Gets the associated inventory for this tank */
+    Container getItemHandler();
   }
 }

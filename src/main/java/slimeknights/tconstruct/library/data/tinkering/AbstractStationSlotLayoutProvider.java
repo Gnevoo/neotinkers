@@ -2,13 +2,14 @@ package slimeknights.tconstruct.library.data.tinkering;
 
 import com.google.gson.JsonObject;
 import com.mojang.serialization.JsonOps;
+import net.fabricmc.fabric.api.resource.conditions.v1.ResourceCondition;
+import net.fabricmc.fabric.api.resource.conditions.v1.ResourceConditions;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.PackOutput.Target;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.ItemLike;
-import net.neoforged.neoforge.common.conditions.ICondition;
 import slimeknights.mantle.data.GenericDataProvider;
 import slimeknights.tconstruct.library.recipe.partbuilder.Pattern;
 import slimeknights.tconstruct.library.tools.item.IModifiableDisplay;
@@ -58,7 +59,7 @@ public abstract class AbstractStationSlotLayoutProvider extends GenericDataProvi
   }
 
   /** Defines the given ID as a general layout with conditions. */
-  protected StationSlotLayout.Builder define(ResourceLocation id, ICondition... conditions) {
+  protected StationSlotLayout.Builder define(ResourceLocation id, ResourceCondition... conditions) {
     SerializeLayout layout = allLayouts.computeIfAbsent(id, i -> new SerializeLayout());
     Collections.addAll(layout.conditions, conditions);
     return layout.builder;
@@ -93,7 +94,7 @@ public abstract class AbstractStationSlotLayoutProvider extends GenericDataProvi
   }
 
   /** Stores the pair of conditions and builder. */
-  private record SerializeLayout(StationSlotLayout.Builder builder, List<ICondition> conditions) {
+  private record SerializeLayout(StationSlotLayout.Builder builder, List<ResourceCondition> conditions) {
     public SerializeLayout() {
       this(StationSlotLayout.builder(), new ArrayList<>());
     }
@@ -102,7 +103,7 @@ public abstract class AbstractStationSlotLayoutProvider extends GenericDataProvi
     public JsonObject serialize() {
       JsonObject json = StationSlotLayoutLoader.GSON.toJsonTree(builder.build()).getAsJsonObject();
       if (!conditions.isEmpty()) {
-        json.add("conditions", ICondition.LIST_CODEC.encodeStart(JsonOps.INSTANCE, conditions).getOrThrow());
+        json.add(ResourceConditions.CONDITIONS_KEY, ResourceCondition.LIST_CODEC.encodeStart(JsonOps.INSTANCE, conditions).getOrThrow());
       }
       return json;
     }

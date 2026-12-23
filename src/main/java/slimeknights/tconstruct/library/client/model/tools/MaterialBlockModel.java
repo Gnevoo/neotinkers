@@ -4,12 +4,9 @@ import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
 import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
-import com.mojang.math.Transformation;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.block.model.BlockElement;
 import net.minecraft.client.renderer.block.model.BlockElementFace;
 import net.minecraft.client.renderer.block.model.ItemOverrides;
@@ -18,29 +15,23 @@ import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ModelState;
-import net.minecraft.client.resources.model.SimpleBakedModel;
 import net.minecraft.client.resources.model.UnbakedModel;
-import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.client.model.IQuadTransformer;
-import net.neoforged.neoforge.client.model.data.ModelData;
-import net.neoforged.neoforge.client.model.data.ModelProperty;
-import net.neoforged.neoforge.client.model.geometry.IGeometryBakingContext;
-import net.neoforged.neoforge.client.model.geometry.IGeometryLoader;
-import net.neoforged.neoforge.client.model.geometry.IUnbakedGeometry;
-import org.jetbrains.annotations.NotNull;
 import slimeknights.mantle.Mantle;
 import slimeknights.mantle.client.model.RetexturedModel;
 import slimeknights.mantle.client.model.RetexturedModel.RetexturedContext;
+import slimeknights.mantle.client.model.baked.DynamicModel;
+import slimeknights.mantle.client.model.geometry.GeometryContext;
+import slimeknights.mantle.client.model.geometry.GeometryLoader;
+import slimeknights.mantle.client.model.geometry.UnbakedGeometry;
 import slimeknights.mantle.client.model.util.ColoredBlockModel;
-import slimeknights.mantle.client.model.util.DynamicBakedWrapper;
+import slimeknights.mantle.client.model.util.ColoredBlockModel.ColorData;
 import slimeknights.mantle.client.model.util.ExtraTextureContext;
 import slimeknights.mantle.client.model.util.ModelHelper;
 import slimeknights.mantle.client.model.util.SimpleBlockModel;
@@ -48,6 +39,7 @@ import slimeknights.mantle.data.loadable.Loadable;
 import slimeknights.mantle.data.loadable.array.ArrayLoadable;
 import slimeknights.mantle.data.loadable.primitive.StringLoadable;
 import slimeknights.mantle.util.RetexturedHelper;
+import slimeknights.mantle.util.typed.TypedMap;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.client.materials.MaterialRenderInfo;
 import slimeknights.tconstruct.library.client.materials.MaterialRenderInfo.TintedSprite;
@@ -58,8 +50,8 @@ import slimeknights.tconstruct.library.materials.definition.MaterialVariantId;
 import slimeknights.tconstruct.library.tools.nbt.MaterialIdNBT;
 import slimeknights.tconstruct.library.tools.part.IMaterialItem;
 
-import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -76,7 +68,7 @@ import java.util.function.Function;
  * @see ToolModel
  */
 @RequiredArgsConstructor
-public class MaterialBlockModel implements IUnbakedGeometry<MaterialBlockModel> {
+public class MaterialBlockModel implements UnbakedGeometry {
   /** Location for dynamic baking */
   private static final ResourceLocation BAKE_LOCATION = Mantle.getResource("material_block_dynamic");
   /** Loadable for the list of material textures */
@@ -84,7 +76,7 @@ public class MaterialBlockModel implements IUnbakedGeometry<MaterialBlockModel> 
   /** Loadable for the list of parts, each a list of material textures */
   private static final Loadable<List<Set<String>>> PARTS = StringLoadable.DEFAULT.set(ArrayLoadable.COMPACT_OR_EMPTY).list(1);
   /** Shared loader instance */
-  public static final IGeometryLoader<MaterialBlockModel> LOADER = MaterialBlockModel::deserialize;
+  public static final GeometryLoader<MaterialBlockModel> LOADER = MaterialBlockModel::deserialize;
 
   public enum ModelType { TOOL, PART, ANVIL }
 
@@ -112,12 +104,12 @@ public class MaterialBlockModel implements IUnbakedGeometry<MaterialBlockModel> 
   }
 
   @Override
-  public void resolveParents(Function<ResourceLocation, UnbakedModel> modelGetter, IGeometryBakingContext context) {
+  public void resolveParents(Function<ResourceLocation, UnbakedModel> modelGetter, GeometryContext context) {
     model.resolveParents(modelGetter, context);
   }
 
   @Override
-  public BakedModel bake(IGeometryBakingContext owner, ModelBaker baker, Function<Material, TextureAtlasSprite> spriteGetter, ModelState transform, ItemOverrides overrides) {
+  public BakedModel bake(GeometryContext owner, ModelBaker baker, Function<Material, TextureAtlasSprite> spriteGetter, ModelState transform, ItemOverrides overrides) {
     BakedModel baked = model.bake(owner, baker, spriteGetter, transform, overrides);
     List<Set<String>> parts = this.parts.stream().map(part -> RetexturedModel.getAllRetextured(owner, model, part)).toList();
 
@@ -134,24 +126,21 @@ public class MaterialBlockModel implements IUnbakedGeometry<MaterialBlockModel> 
       return new SimpleBakedTool(baked, owner, model, transform, parts.get(0));
     }
     // standard tool with multiple materials
-    boolean particleRetextured = parts.stream().anyMatch(set -> set.contains("particle"));
-    return new BakedTool(baked, owner, model, transform, parts, particleRetextured);
+    return new BakedTool(baked, owner, model, transform, parts);
   }
 
   /** Common logic between all variants of baking */
-  private static abstract class AbstractBaked<T,P> extends DynamicBakedWrapper<BakedModel> {
-    protected final IGeometryBakingContext owner;
+  private static abstract class AbstractBaked<T,P> extends DynamicModel {
+    protected final GeometryContext owner;
     protected final SimpleBlockModel model;
     protected final ModelState transform;
-    protected final boolean particleRetextured;
-    protected final ModelProperty<P> property;
+    protected final TypedMap.Key<P> property;
 
-    private AbstractBaked(BakedModel original, IGeometryBakingContext owner, SimpleBlockModel model, ModelState transform, boolean particleRetextured, ModelProperty<P> property) {
+    private AbstractBaked(BakedModel original, GeometryContext owner, SimpleBlockModel model, ModelState transform, TypedMap.Key<P> property) {
       super(original);
       this.owner = owner;
       this.model = model;
       this.transform = transform;
-      this.particleRetextured = particleRetextured;
       this.property = property;
     }
 
@@ -189,7 +178,7 @@ public class MaterialBlockModel implements IUnbakedGeometry<MaterialBlockModel> 
     protected BakedModel bakeWith(T materials) {
       // map of name to replacement texture
       Map<String,Material> replacements = new HashMap<>();
-      // map of name to transformation to apply, will likely be smaller than replacement textures
+      // map of name to tint to apply, will likely be smaller than replacement textures
       Map<String,TintedSprite> tints = new HashMap<>();
 
       // delegate material fetching
@@ -198,29 +187,22 @@ public class MaterialBlockModel implements IUnbakedGeometry<MaterialBlockModel> 
 
       // quick exit in case we found nothing, should never happen
       if (replacements.isEmpty()) {
-        return originalModel;
+        return getWrappedModel();
       }
 
       // create context to swap the textures
-      IGeometryBakingContext retextureContext = new ExtraTextureContext(owner, replacements);
+      GeometryContext retextureContext = new ExtraTextureContext(owner, replacements);
 
       // if no parts need colors, we can just use standard baking
       if (tints.isEmpty()) {
         return model.bakeDynamic(retextureContext, transform);
       }
 
-      // need to tint or apply light to some textures
-      TextureAtlasSprite particle = spriteGetter.apply(owner.getMaterial("particle"));
-      SimpleBakedModel.Builder builder = SimpleBlockModel.bakedBuilder(owner, originalModel.getOverrides()).particle(particle);
+      // need to tint or apply light to some textures: build the color data to apply per part
+      // for simplicity, assume the whole part is tinted if any face has a tint. Build your model to separate distinct material faces if needed
       List<BlockElement> elements = model.getElements();
-      int size = elements.size();
-      IQuadTransformer quadTransformer = SimpleBlockModel.applyTransform(transform, owner.getRootTransform());
-      Transformation transformation = transform.getRotation();
-      boolean uvlock = transform.isUvLocked();
-      for (int i = 0; i < size; i++) {
-        BlockElement part = elements.get(i);
-        // determine if any of the faces needs a tint
-        // for simplicity, assume the whole part is tinted if so. Build your model to separate distinct material faces if needed
+      List<ColorData> colorData = new ArrayList<>(elements.size());
+      for (BlockElement part : elements) {
         TintedSprite tint = null;
         for (BlockElementFace face : part.faces.values()) {
           TintedSprite faceTint = tints.get(face.texture());
@@ -229,39 +211,21 @@ public class MaterialBlockModel implements IUnbakedGeometry<MaterialBlockModel> 
             break;
           }
         }
-        // apply color if we have it
-        if (tint != null) {
-          IQuadTransformer partTransformer = tint.color() == -1 ? quadTransformer : quadTransformer.andThen(ColoredBlockModel.applyColorQuadTransformer(tint.color()));
-          ColoredBlockModel.bakePart(builder, retextureContext, part, tint.emissivity(), spriteGetter, transformation, partTransformer, uvlock, BAKE_LOCATION);
-        } else {
-          SimpleBlockModel.bakePart(builder, retextureContext, part, spriteGetter, transform, quadTransformer, BAKE_LOCATION);
-        }
+        colorData.add(tint == null ? ColorData.DEFAULT : new ColorData(tint.color(), tint.emissivity(), null));
       }
-      return builder.build(SimpleBlockModel.getRenderTypeGroup(owner));
+      return ColoredBlockModel.bakeModel(retextureContext, elements, colorData, spriteGetter, transform, getWrappedModel().getOverrides());
     }
 
     /** Gets the cached model for the given materials. */
     protected abstract BakedModel getCachedModel(P materials);
 
     @Override
-    public TextureAtlasSprite getParticleIcon(@NotNull ModelData data) {
-      if (particleRetextured) {
-        P materials = data.get(property);
-        if (materials != null) {
-          return getCachedModel(materials).getParticleIcon(data);
-        }
-      }
-      return originalModel.getParticleIcon(data);
-    }
-
-    @Nonnull
-    @Override
-    public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side, RandomSource rand, ModelData extraData, @Nullable RenderType renderType) {
-      P materials = extraData.get(property);
+    protected BakedModel getModel(@Nullable BlockState state, TypedMap data) {
+      P materials = data.get(property);
       if (materials != null) {
-        return getCachedModel(materials).getQuads(state, side, rand, extraData, renderType);
+        return getCachedModel(materials);
       }
-      return originalModel.getQuads(state, side, rand, extraData, renderType);
+      return getWrappedModel();
     }
   }
 
@@ -299,8 +263,8 @@ public class MaterialBlockModel implements IUnbakedGeometry<MaterialBlockModel> 
     private final List<Set<String>> parts;
     @Getter
     private final ItemOverrides overrides;
-    private BakedTool(BakedModel original, IGeometryBakingContext owner, SimpleBlockModel model, ModelState transform, List<Set<String>> parts, boolean particleRetextured) {
-      super(original, owner, model, transform, particleRetextured, ModelProperties.MATERIALS);
+    private BakedTool(BakedModel original, GeometryContext owner, SimpleBlockModel model, ModelState transform, List<Set<String>> parts) {
+      super(original, owner, model, transform, ModelProperties.MATERIALS);
       this.parts = parts;
       this.overrides = new MaterialsOverrides(this, original.getOverrides());
     }
@@ -321,7 +285,7 @@ public class MaterialBlockModel implements IUnbakedGeometry<MaterialBlockModel> 
           TConstruct.LOG.error("Failed to get tool model from cache", e);
         }
       }
-      return originalModel;
+      return getWrappedModel();
     }
   }
 
@@ -333,15 +297,15 @@ public class MaterialBlockModel implements IUnbakedGeometry<MaterialBlockModel> 
     protected final Set<String> retexture;
     private final Function<MaterialVariantId, BakedModel> baker = this::bakeWith;
 
-    private BakedSingleMaterial(BakedModel original, IGeometryBakingContext owner, SimpleBlockModel model, ModelState transform, Set<String> retexture, ModelProperty<P> property) {
-      super(original, owner, model, transform, retexture.contains("particle"), property);
+    private BakedSingleMaterial(BakedModel original, GeometryContext owner, SimpleBlockModel model, ModelState transform, Set<String> retexture, TypedMap.Key<P> property) {
+      super(original, owner, model, transform, property);
       this.retexture = retexture;
     }
 
     /** Gets the model for the given material */
     public BakedModel getCachedModel(MaterialVariantId material) {
       if (MaterialId.UNKNOWN.equals(material)) {
-        return originalModel;
+        return getWrappedModel();
       }
       return cache.computeIfAbsent(material, baker);
     }
@@ -356,7 +320,7 @@ public class MaterialBlockModel implements IUnbakedGeometry<MaterialBlockModel> 
   private static class SimpleBakedTool extends BakedSingleMaterial<MaterialIdNBT> {
     @Getter
     private final ItemOverrides overrides;
-    private SimpleBakedTool(BakedModel original, IGeometryBakingContext owner, SimpleBlockModel model, ModelState transform, Set<String> retexture) {
+    private SimpleBakedTool(BakedModel original, GeometryContext owner, SimpleBlockModel model, ModelState transform, Set<String> retexture) {
       super(original, owner, model, transform, retexture, ModelProperties.MATERIALS);
       this.overrides = new MaterialsOverrides(this, original.getOverrides());
     }
@@ -371,7 +335,7 @@ public class MaterialBlockModel implements IUnbakedGeometry<MaterialBlockModel> 
   private static class BakedPart extends BakedSingleMaterial<MaterialVariantId> {
     @Getter
     private final ItemOverrides overrides;
-    private BakedPart(BakedModel original, IGeometryBakingContext owner, SimpleBlockModel model, ModelState transform, Set<String> retexture) {
+    private BakedPart(BakedModel original, GeometryContext owner, SimpleBlockModel model, ModelState transform, Set<String> retexture) {
       super(original, owner, model, transform, retexture, ModelProperties.MATERIAL);
       this.overrides = new MaterialOverrides(original.getOverrides());
     }
@@ -403,7 +367,7 @@ public class MaterialBlockModel implements IUnbakedGeometry<MaterialBlockModel> 
     private final Function<ResourceLocation, BakedModel> blockBaker = this::bakeWithBlock;
     @Getter
     private final MaterialBlockOverrides overrides;
-    private BakedAnvil(BakedModel original, IGeometryBakingContext owner, SimpleBlockModel model, ModelState transform, Set<String> retexture) {
+    private BakedAnvil(BakedModel original, GeometryContext owner, SimpleBlockModel model, ModelState transform, Set<String> retexture) {
       super(original, owner, model, transform, retexture, ModelProperties.MATERIAL);
       this.overrides = new MaterialBlockOverrides();
     }
@@ -419,25 +383,13 @@ public class MaterialBlockModel implements IUnbakedGeometry<MaterialBlockModel> 
     }
 
     @Override
-    public TextureAtlasSprite getParticleIcon(ModelData data) {
+    protected BakedModel getModel(@Nullable BlockState state, TypedMap data) {
       // block takes priority if present
-      if (particleRetextured) {
-        Block block = data.get(RetexturedHelper.BLOCK_PROPERTY);
-        if (block != null) {
-          return getCachedModel(block).getParticleIcon(data);
-        }
-      }
-      return super.getParticleIcon(data);
-    }
-
-    @Nonnull
-    @Override
-    public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side, RandomSource rand, ModelData extraData, @Nullable RenderType renderType) {
-      Block block = extraData.get(RetexturedHelper.BLOCK_PROPERTY);
+      Block block = data.get(RetexturedHelper.BLOCK_PROPERTY);
       if (block != null) {
-        return getCachedModel(block).getQuads(state, side, rand, extraData, renderType);
+        return getCachedModel(block);
       }
-      return super.getQuads(state, side, rand, extraData, renderType);
+      return super.getModel(state, data);
     }
 
     /** Custom overrides logic to sub in materials from NBT. */

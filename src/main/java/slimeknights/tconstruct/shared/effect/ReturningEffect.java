@@ -1,14 +1,11 @@
 package slimeknights.tconstruct.shared.effect;
 
-import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.LivingEntity;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.common.TinkerEffect;
 import slimeknights.tconstruct.library.events.teleport.ReturningTeleportEvent;
@@ -20,19 +17,16 @@ public class ReturningEffect extends TinkerEffect {
   private static final ResourceLocation KEY = TConstruct.getResource("returning");
   public ReturningEffect() {
     super(MobEffectCategory.NEUTRAL, 0xa92dff, true);
-    NeoForge.EVENT_BUS.addListener(MobEffectEvent.Added.class, this::onEffectAdded);
   }
 
-  /** Called to set the return position when the effect is added */
-  private void onEffectAdded(MobEffectEvent.Added event) {
-    // store entity's current position when the effect is added
-    LivingEntity entity = event.getEntity();
-    if (!entity.level().isClientSide() && event.getOldEffectInstance() == null && event.getEffectInstance().getEffect().value() == this) {
-      ModDataNBT data = PersistentDataCapability.getOrWarn(entity);
+  @Override
+  public void onEffectAdded(LivingEntity entity, int amplifier) {
+    // called only if the entity did not have the effect, so renewing it keeps the position
+    if (!entity.level().isClientSide()) {
       CompoundTag pos = new CompoundTag();
       pos.put("pos", NbtUtils.writeBlockPos(entity.blockPosition()));
       pos.putString("dimension", entity.level().dimension().location().toString());
-      data.put(KEY, pos);
+      PersistentDataCapability.getData(entity).put(KEY, pos);
     }
   }
 
@@ -43,7 +37,7 @@ public class ReturningEffect extends TinkerEffect {
 
   @Override
   public boolean applyEffectTick(LivingEntity living, int amplifier) {
-    ModDataNBT data = PersistentDataCapability.getOrWarn(living);
+    ModDataNBT data = PersistentDataCapability.getData(living);
     if (data.contains(KEY, Tag.TAG_COMPOUND)) {
       CompoundTag tag = data.getCompound(KEY);
       ResourceLocation dimension = ResourceLocation.tryParse(tag.getString("dimension"));

@@ -1,40 +1,43 @@
 {
   "type": "tconstruct:modifier",
   "allow_crystal": true,
-  "inputs": [
-    {
-      "ingredient": [
-        {
-          "item": "tconstruct:seared_channel"
-        },
-        {
-          "item": "tconstruct:scorched_channel"
+  "inputs": {
+    "fabric:type": "fabric:any",
+    "ingredients": [
+      {
+        "ingredient": [
+          {
+            "item": "tconstruct:seared_channel"
+          },
+          {
+            "item": "tconstruct:scorched_channel"
+          }
+        ]
+      },
+      {
+        "fabric:type": "tconstruct:no_container",
+        "match": {
+          "tag": "tconstruct:tanks"
         }
-      ]
-    },
-    {
-      "type": "tconstruct:no_container",
-      "match": {
-        "tag": "tconstruct:tanks"
+      },
+      {
+        "ingredient": [
+          {
+            "item": "tconstruct:seared_channel"
+          },
+          {
+            "item": "tconstruct:scorched_channel"
+          }
+        ]
+      },
+      {
+        "tag": "c:ingots/copper"
+      },
+      {
+        "tag": "c:ingots/copper"
       }
-    },
-    {
-      "ingredient": [
-        {
-          "item": "tconstruct:seared_channel"
-        },
-        {
-          "item": "tconstruct:scorched_channel"
-        }
-      ]
-    },
-    {
-      "tag": "c:ingots/copper"
-    },
-    {
-      "tag": "c:ingots/copper"
-    }
-  ],
+    ]
+  },
   "result": "tconstruct:spilling",
   "slots": {
     "abilities": 1

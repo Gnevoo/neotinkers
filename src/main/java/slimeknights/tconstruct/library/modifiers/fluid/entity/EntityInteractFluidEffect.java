@@ -1,6 +1,7 @@
 package slimeknights.tconstruct.library.modifiers.fluid.entity;
 
 import lombok.Getter;
+import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
@@ -9,11 +10,11 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.CommonHooks;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
 import slimeknights.mantle.data.loadable.record.SingletonLoader;
+import slimeknights.mantle.fluid.FluidStack;
+import slimeknights.tconstruct.library.fluid.FluidAction;
 import slimeknights.tconstruct.library.modifiers.fluid.EffectLevel;
 import slimeknights.tconstruct.library.modifiers.fluid.FluidEffect;
 import slimeknights.tconstruct.library.modifiers.fluid.FluidEffectContext;
@@ -50,11 +51,11 @@ public enum EntityInteractFluidEffect implements FluidEffect<FluidEffectContext.
         // unfortunately, our projectiles always are considered hitting the entity's position making this 0
         Vec3 hit = context.getLocation().subtract(target.position());
 
-        // check if forge wants to override
-        InteractionResult result = CommonHooks.onInteractEntityAt(player, target, hit, hand);
+        // check if a listener wants to override
+        InteractionResult result = UseEntityCallback.EVENT.invoker().interact(player, world, hand, target, new EntityHitResult(target, context.getLocation()));
         // skipped: never spectator mode if we made it this far
-        if (result == null) {
-          // no forge override, so find first success from vanilla hooks
+        if (result == InteractionResult.PASS) {
+          // no override, so find first success from vanilla hooks
           result = target.interactAt(player, hit, hand);
           if (!result.consumesAction()) {
             result = player.interactOn(context.getTarget(), hand);

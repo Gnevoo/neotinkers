@@ -4,15 +4,14 @@ import lombok.RequiredArgsConstructor;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
+import net.minecraft.world.entity.player.Player;
 import slimeknights.mantle.network.packet.ISimplePacket;
-import slimeknights.mantle.network.packet.IThreadsafePacket;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.shared.client.ClientGeneratePartTexturesCommand;
 
 /** Packet to tell the client to generate tool textures */
 @RequiredArgsConstructor
-public class GeneratePartTexturesPacket implements IThreadsafePacket {
+public class GeneratePartTexturesPacket implements ISimplePacket {
   public static final Type<GeneratePartTexturesPacket> TYPE = new Type<>(TConstruct.getResource("generate_part_textures"));
   public static final StreamCodec<RegistryFriendlyByteBuf,GeneratePartTexturesPacket> STREAM_CODEC = ISimplePacket.codec(GeneratePartTexturesPacket::new);
 
@@ -39,7 +38,7 @@ public class GeneratePartTexturesPacket implements IThreadsafePacket {
   }
 
   @Override
-  public void handleThreadsafe(IPayloadContext context) {
+  public void handle(Player player) {
     ClientGeneratePartTexturesCommand.generateTextures(operation, modId, materialPath);
   }
 

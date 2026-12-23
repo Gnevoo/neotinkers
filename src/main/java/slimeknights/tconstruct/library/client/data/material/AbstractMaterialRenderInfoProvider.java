@@ -9,7 +9,6 @@ import net.minecraft.data.CachedOutput;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.PackOutput.Target;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import slimeknights.mantle.data.GenericDataProvider;
 import slimeknights.tconstruct.library.client.data.material.AbstractMaterialSpriteProvider.MaterialSpriteInfo;
 import slimeknights.tconstruct.library.client.materials.MaterialGeneratorInfo;
@@ -29,17 +28,14 @@ public abstract class AbstractMaterialRenderInfoProvider extends GenericDataProv
   private final Map<MaterialVariantId,RenderInfoBuilder> allRenderInfo = new HashMap<>();
   @Nullable
   private final AbstractMaterialSpriteProvider materialSprites;
-  @Nullable
-  private final ExistingFileHelper existingFileHelper;
 
-  public AbstractMaterialRenderInfoProvider(PackOutput packOutput, @Nullable AbstractMaterialSpriteProvider materialSprites, @Nullable ExistingFileHelper existingFileHelper) {
+  public AbstractMaterialRenderInfoProvider(PackOutput packOutput, @Nullable AbstractMaterialSpriteProvider materialSprites) {
     super(packOutput, Target.RESOURCE_PACK, MaterialRenderInfoLoader.FOLDER);
     this.materialSprites = materialSprites;
-    this.existingFileHelper = existingFileHelper;
   }
 
   public AbstractMaterialRenderInfoProvider(PackOutput packOutput) {
-    this(packOutput, null, null);
+    this(packOutput, null);
   }
 
   /** Adds all relevant material stats */
@@ -47,16 +43,12 @@ public abstract class AbstractMaterialRenderInfoProvider extends GenericDataProv
 
   @Override
   public CompletableFuture<?> run(CachedOutput cache) {
-    if (existingFileHelper != null) {
-      MaterialPartTextureGenerator.runCallbacks(existingFileHelper, null);
-    }
+    MaterialPartTextureGenerator.runCallbacks(null);
     addMaterialRenderInfo();
     // generate
     return allOf(allRenderInfo.entrySet().stream().map((entry) -> saveJson(cache, entry.getKey().getLocation('/'), entry.getValue().build(entry.getKey()))))
       .thenRunAsync(() -> {
-        if (existingFileHelper != null) {
-          MaterialPartTextureGenerator.runCallbacks(null, null);
-        }
+        MaterialPartTextureGenerator.runCallbacks();
     });
   }
 

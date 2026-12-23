@@ -1,7 +1,7 @@
 package slimeknights.tconstruct.plugin.jei.entity;
 
 import mezz.jei.api.constants.VanillaTypes;
-import mezz.jei.api.neoforge.NeoForgeTypes;
+import slimeknights.tconstruct.plugin.jei.util.JeiFluids;
 import mezz.jei.api.gui.builder.IIngredientAcceptor;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
@@ -19,7 +19,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.fluids.FluidStack;
+import slimeknights.mantle.fluid.FluidStack;
 import slimeknights.mantle.fluid.tooltip.FluidTooltipHandler;
 import slimeknights.mantle.plugin.jei.MantleJEIConstants;
 import slimeknights.mantle.recipe.ingredient.EntityIngredient;
@@ -85,16 +85,16 @@ public class EntityMeltingRecipeCategory extends AbstractRecipeCategory<EntityMe
 
     // output
     builder.addOutputSlot(115, 11)
-           .setFluidRenderer(FluidValues.INGOT * 2, false, 16, 32)
+           .setFluidRenderer(FluidStack.toDroplets(FluidValues.INGOT * 2), false, 16, 32)
            .addRichTooltipCallback(new FluidTooltip(recipe.getDamage()))
-           .addIngredient(NeoForgeTypes.FLUID_STACK, recipe.getOutput());
+           .addIngredient(JeiFluids.TYPE, JeiFluids.of(recipe.getOutput()));
 
     // show fuels that are valid for this recipe
     builder.addSlot(RecipeIngredientRole.CATALYST, 75, 43)
-           .setFluidRenderer(1, false, 16, 16)
+           .setFluidRenderer(FluidStack.toDroplets(1), false, 16, 16)
            .setOverlay(tank, 0, 0)
            .addRichTooltipCallback(FluidTooltipCallback.NO_AMOUNT)
-           .addIngredients(NeoForgeTypes.FLUID_STACK, MeltingFuelHandler.getUsableFuels(1));
+           .addIngredients(JeiFluids.TYPE, JeiFluids.of(MeltingFuelHandler.getUsableFuels(1)));
   }
 
   @Override

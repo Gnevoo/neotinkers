@@ -1,6 +1,9 @@
 package slimeknights.tconstruct.tools.logic;
 
 import com.google.common.collect.Multiset;
+import javax.annotation.Nullable;
+import net.fabricmc.fabric.api.networking.v1.EntityTrackingEvents;
+import net.fabricmc.fabric.api.util.TriState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
@@ -33,28 +36,15 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
-import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
-import net.neoforged.neoforge.event.entity.living.LivingEvent.LivingVisibilityEvent;
-import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent;
-import net.neoforged.bus.api.EventPriority;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.neoforge.event.level.BlockEvent;
 import slimeknights.mantle.data.predicate.damage.DamageSourcePredicate;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.common.TinkerEffect;
 import slimeknights.tconstruct.common.TinkerTags;
 import slimeknights.tconstruct.common.config.Config;
 import slimeknights.tconstruct.common.network.TinkerNetwork;
-import slimeknights.tconstruct.library.events.TinkerToolEvent;
-import slimeknights.tconstruct.library.events.TinkerToolEvent.ToolHarvestEvent;
+import slimeknights.tconstruct.library.events.ToolHarvestCallback;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
 import slimeknights.tconstruct.library.modifiers.ModifierHooks;
 import slimeknights.tconstruct.library.modifiers.ModifierId;
@@ -77,7 +67,6 @@ import slimeknights.tconstruct.library.tools.definition.ModifiableArmorMaterial;
 import slimeknights.tconstruct.library.tools.definition.module.mining.IsEffectiveToolHook;
 import slimeknights.tconstruct.library.tools.helper.ArmorUtil;
 import slimeknights.tconstruct.library.tools.helper.ModifierUtil;
-import slimeknights.tconstruct.library.tools.helper.ToolHarvestLogic;
 import slimeknights.tconstruct.library.tools.helper.ToolAttackUtil;
 import slimeknights.tconstruct.library.tools.helper.ToolDamageUtil;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
@@ -95,63 +84,29 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Event subscriber for tool events
+ * Logic of tools for things that happen to entities and blocks
  */
-@EventBusSubscriber(modid = TConstruct.MOD_ID)
 public class ToolEvents {
-  /**
-   * Re-entrancy guard for {@link #onBlockBreak(BlockEvent.BreakEvent)}. Tinkers' own AOE breaking fires
-   * {@link BlockEvent.BreakEvent} again for every extra block (via {@link ToolHarvestLogic#breakExtraBlock}),
-   * which would otherwise re-enter this handler and recurse. Block breaking runs on the server thread, so a
-   * ThreadLocal flag both prevents recursion and avoids interference between players/dimensions.
-   */
-  private static final ThreadLocal<Boolean> BREAKING = ThreadLocal.withInitial(() -> Boolean.FALSE);
-
-  /**
-   * Registers {@link #onBlockBreak} once every mod has loaded, at the lowest priority and skipping canceled breaks.
-   * Tinkers breaks the block itself there and cancels the event, so every other mod listening for block breaks
-   * (protection mods, vein miners such as OreExcavation) has to see the break first (#34).
-   */
-  public static void registerBlockBreakHandler() {
-    NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, BlockEvent.BreakEvent.class, ToolEvents::onBlockBreak);
-  }
-
-  /**
-   * NeoForge 1.21 removed {@code IForgeItem#onBlockStartBreak}, the hook Tinkers used to trigger AOE/expanded
-   * block breaking (hammer, broad axe, vein miner, etc.). {@link BlockEvent.BreakEvent} is the game-bus
-   * replacement: it fires server-side just before the block is removed and can be canceled to take over breaking.
-   * This re-wires the orphaned {@link ToolHarvestLogic#handleBlockBreak}, restoring all AOE mining tools.
-   */
-  static void onBlockBreak(BlockEvent.BreakEvent event) {
-    // server only (handleBlockBreak also guards this, but skip the work entirely on the client)
-    if (!(event.getPlayer() instanceof ServerPlayer player) || player.level().isClientSide()) {
-      return;
-    }
-    // breakExtraBlock fires BreakEvent for each AOE block; bail out so we don't recurse into nested AOE breaking
-    if (BREAKING.get()) {
-      return;
-    }
-    ItemStack stack = player.getMainHandItem();
-    if (!stack.is(TinkerTags.Items.HARVEST)) {
-      return;
-    }
-    BREAKING.set(Boolean.TRUE);
-    try {
-      // handleBlockBreak breaks the center block itself plus any AOE blocks, so cancel the vanilla break to avoid
-      // breaking (and dropping) the center block a second time. Mirrors the old onBlockStartBreak returning true.
-      if (ToolHarvestLogic.handleBlockBreak(stack, event.getPos(), player)) {
-        event.setCanceled(true);
+  /** Registers the listeners of events, the other methods are called by our mixins */
+  public static void init() {
+    ToolHarvestCallback.EVENT.register(ToolEvents::onHarvest);
+    // syncs the modifiers of projectiles to the client
+    EntityTrackingEvents.START_TRACKING.register((entity, player) -> {
+      if (entity instanceof Projectile) {
+        TinkerNetwork.getInstance().sendTo(new SyncProjectileModifiersPacket(entity), player);
       }
-    } finally {
-      BREAKING.set(Boolean.FALSE);
-    }
+    });
   }
 
-  @SuppressWarnings("removal")
-  @SubscribeEvent
-  static void onBreakSpeed(PlayerEvent.BreakSpeed event) {
-    Player player = event.getEntity();
-
+  /**
+   * Applies the break speed modifier hooks of the tool held by the player, then the armor mining speed multipliers.
+   * @param player  Player breaking the block
+   * @param state   State of the block being broken
+   * @param pos     Position of the block being broken
+   * @param speed   Break speed before the tool modifiers
+   * @return  Break speed after the tool modifiers and armor multipliers, or 0 if a modifier stops the mining
+   */
+  public static float modifyBreakSpeed(Player player, BlockState state, BlockPos pos, float speed) {
     // tool break speed hook
     ItemStack stack = player.getMainHandItem();
     if (stack.is(TinkerTags.Items.HARVEST)) {
@@ -160,51 +115,47 @@ public class ToolEvents {
         List<ModifierEntry> modifiers = tool.getModifierList();
         if (!modifiers.isEmpty()) {
           // build context
-          BreakSpeedContext context = new BreakSpeedContext.Event(
-            event,
-            BlockSideHitListener.getSideHit(event.getEntity()),
-            IsEffectiveToolHook.isEffective(tool, event.getState()),
-            BreakSpeedContext.getMiningModifier(event.getEntity())
+          BreakSpeedContext context = new BreakSpeedContext(
+            player,
+            state,
+            pos,
+            BlockSideHitListener.getSideHit(player),
+            IsEffectiveToolHook.isEffective(tool, state),
+            speed,
+            BreakSpeedContext.getMiningModifier(player)
           );
 
           // run each modifier hook
-          float speed = event.getNewSpeed();
-          for (ModifierEntry entry : tool.getModifierList()) {
+          for (ModifierEntry entry : modifiers) {
             speed = entry.getHook(ModifierHooks.BREAK_SPEED).modifyBreakSpeed(tool, entry, context, speed);
-            // if any modifier cancels mining, stop right here
-            if (speed < 0 || event.isCanceled()) {
-              break;
+            // if any modifier stops the mining, stop right here
+            if (speed <= 0) {
+              return 0;
             }
           }
-          // update the speed
-          event.setNewSpeed(speed);
         }
       }
     }
 
     // next, add in armor haste
-    double armorMultiplier = player.getAttributeValue(TinkerAttributes.MINING_SPEED_MULTIPLIER) + ArmorStatModule.getStat(player, TinkerDataKeys.MINING_SPEED);
+    double armorMultiplier = player.getAttributeValue(TinkerAttributes.MINING_SPEED_MULTIPLIER.holder()) + ArmorStatModule.getStat(player, TinkerDataKeys.MINING_SPEED);
     if (armorMultiplier >= 0) {
-      event.setNewSpeed((float) (event.getNewSpeed() * armorMultiplier));
+      speed *= (float) armorMultiplier;
     }
+    return speed;
   }
 
-  @SubscribeEvent
-  static void onHarvest(ToolHarvestEvent event) {
-    // prevent processing if already processed
-    if (event.getResult() != TinkerToolEvent.Result.DEFAULT) {
-      return;
-    }
-    BlockState state = event.getState();
+  static TriState onHarvest(ToolHarvestCallback.Context context) {
+    BlockState state = context.state();
     Block block = state.getBlock();
-    Level world = event.getWorld();
-    BlockPos pos = event.getPos();
+    Level world = context.level();
+    BlockPos pos = context.pos();
 
     // carve pumpkins
     if (block == Blocks.PUMPKIN) {
-      Direction facing = event.getContext().getClickedFace();
+      Direction facing = context.context().getClickedFace();
       if (facing.getAxis() == Direction.Axis.Y) {
-        facing = event.getContext().getHorizontalDirection().getOpposite();
+        facing = context.context().getHorizontalDirection().getOpposite();
       }
       // carve block
       world.playSound(null, pos, SoundEvents.PUMPKIN_CARVE, SoundSource.BLOCKS, 1.0F, 1.0F);
@@ -221,7 +172,7 @@ public class ToolEvents {
         0.05D,
         0.05D * facing.getStepZ() + world.random.nextDouble() * 0.02D);
       world.addFreshEntity(itemEntity);
-      event.setResult(TinkerToolEvent.Result.ALLOW);
+      return TriState.TRUE;
     }
 
     // hives: get the honey
@@ -237,45 +188,35 @@ public class ToolEvents {
           if (beehive.hiveContainsBees(world, pos)) {
             beehive.angerNearbyBees(world, pos);
           }
-          beehive.releaseBeesAndResetHoneyLevel(world, state, pos, event.getPlayer(), BeehiveBlockEntity.BeeReleaseStatus.EMERGENCY);
+          beehive.releaseBeesAndResetHoneyLevel(world, state, pos, context.player(), BeehiveBlockEntity.BeeReleaseStatus.EMERGENCY);
         } else {
           beehive.resetHoneyLevel(world, state, pos);
         }
-        event.setResult(TinkerToolEvent.Result.ALLOW);
-      } else {
-        event.setResult(TinkerToolEvent.Result.DENY);
+        return TriState.TRUE;
       }
+      return TriState.FALSE;
     }
+    return TriState.DEFAULT;
   }
 
-  @SubscribeEvent(priority = EventPriority.LOW)
-  static void livingAttack(LivingIncomingDamageEvent event) {
-    LivingEntity entity = event.getEntity();
-    // client side always returns false, so this should be fine?
-    if (entity.level().isClientSide() || entity.isDeadOrDying()) {
-      return;
-    }
-    // I cannot think of a reason to run when invulnerable
-    DamageSource source = event.getSource();
-    if (entity.isInvulnerableTo(source)) {
-      return;
-    }
-
+  /**
+   * Called on the server when an entity is attacked and is not invulnerable to it
+   * @return  True if the attack is prevented
+   */
+  public static boolean livingAttack(LivingEntity entity, DamageSource source, float amount) {
     // a lot of counterattack hooks want to detect direct attacks, so save time by calculating once
     boolean isDirectDamage = OnAttackedModifierHook.isDirectDamage(source);
 
     // determine if there is any modifiable armor, handles the target wearing modifiable armor
     EquipmentContext context = new EquipmentContext(entity);
-    float amount = event.getAmount();
     if (context.hasModifiableArmor()) {
-      // first we need to determine if any of the four slots want to cancel the event
+      // first we need to determine if any of the four slots want to prevent the attack
       for (EquipmentSlot slotType : EquipmentSlot.values()) {
         IToolStackView toolStack = context.getValidTool(slotType);
         if (toolStack != null && !toolStack.isBroken()) {
           for (ModifierEntry entry : toolStack.getModifierList()) {
             if (entry.getHook(ModifierHooks.DAMAGE_BLOCK).isDamageBlocked(toolStack, entry, context, slotType, source, amount)) {
-              event.setCanceled(true);
-              return;
+              return true;
             }
           }
         }
@@ -300,6 +241,7 @@ public class ToolEvents {
         }
       }
     }
+    return false;
   }
 
   /**
@@ -318,20 +260,16 @@ public class ToolEvents {
   /** Modifier ID used for the extra correction damage on armor. Needs to be a "real modifier" for the tag so we use protection as a reasonable enough source. */
   private static final ModifierId ARMOR_DAMAGE = new ModifierId(TConstruct.MOD_ID, "protection");
 
-  // low priority to minimize conflict as we apply reduction as if we are the final change to damage before vanilla
-  @SuppressWarnings("removal")
-  @SubscribeEvent(priority = EventPriority.LOW)
-  static void livingHurt(LivingIncomingDamageEvent event) {
-    LivingEntity entity = event.getEntity();
-
-    // determine if there is any modifiable armor, if not nothing to do
-    DamageSource source = event.getSource();
+  /**
+   * Called on the server to change the damage an entity takes before vanilla reduces it. We apply reduction as if we are the final change.
+   * @return  New damage, 0 or less to prevent it
+   */
+  public static float modifyDamage(LivingEntity entity, DamageSource source, float originalDamage) {
     EquipmentContext context = new EquipmentContext(entity);
-    // LivingIncomingDamageEvent only fires server side, so the level is always a ServerLevel (needed for vanilla protection enchantments)
+    // needed for vanilla protection enchantments
     ServerLevel serverLevel = (ServerLevel) entity.level();
     int vanillaModifier = 0;
     float modifierValue = 0;
-    float originalDamage = event.getAmount();
 
     Entity attacker = source.getEntity();
     if (attacker instanceof LivingEntity living) {
@@ -370,7 +308,7 @@ public class ToolEvents {
 
       // run shulking global damage "boost", its a bit hardcoded Java wise to make it softcoded in JSON
       if (attacker.isCrouching()) {
-        double crouchMultiplier = living.getAttributeValue(TinkerAttributes.CROUCH_DAMAGE_MULTIPLIER);
+        double crouchMultiplier = living.getAttributeValue(TinkerAttributes.CROUCH_DAMAGE_MULTIPLIER.holder());
         crouchMultiplier += ArmorStatModule.getStat(attacker, TinkerDataKeys.CROUCH_DAMAGE);
         if (crouchMultiplier != 0) {
           originalDamage *= crouchMultiplier;
@@ -392,18 +330,13 @@ public class ToolEvents {
         originalDamage *= Math.pow(2, level);
       }
     }
-    
-    // ensure any changes made so far apply, though we may change it again
-    event.setAmount(originalDamage);
 
     // for our own armor, we have boosts from modifiers to consider
     if (context.hasModifiableArmor()) {
       // first, allow modifiers to change the damage being dealt and respond to it happening
       originalDamage = ModifyDamageModifierHook.modifyDamageTaken(ModifierHooks.MODIFY_HURT, context, source, originalDamage, OnAttackedModifierHook.isDirectDamage(source));
-      event.setAmount(originalDamage);
       if (originalDamage <= 0) {
-        event.setCanceled(true);
-        return;
+        return originalDamage;
       }
 
       // remaining logic is reducing damage like vanilla protection
@@ -446,7 +379,6 @@ public class ToolEvents {
 
       // set the final dealt damage
       float finalDamage = ArmorUtil.getDamageForEvent(originalDamage, armor, toughness, vanillaModifier, modifierValue, cap);
-      event.setAmount(finalDamage);
 
       // armor is damaged less as a result of our math, so damage the armor based on the difference if there is one
       if (!source.is(DamageTypeTags.BYPASSES_ARMOR)) {
@@ -463,43 +395,41 @@ public class ToolEvents {
               // if not our armor, damage using vanilla like logic
               ItemStack armorStack = entity.getItemBySlot(slotType);
               if (!armorStack.isEmpty() && (!source.is(DamageTypeTags.IS_FIRE) || !armorStack.has(DataComponents.FIRE_RESISTANT)) && armorStack.getItem() instanceof ArmorItem) {
-                // 1.21: hurtAndBreak(int, LivingEntity, EquipmentSlot) handles the break animation internally (broadcastBreakEvent removed)
                 armorStack.hurtAndBreak(damageMissed, entity, slotType);
               }
             }
           }
         }
       }
+      return finalDamage;
     }
+    return originalDamage;
   }
 
-  @SubscribeEvent
-  static void livingDamage(LivingDamageEvent.Pre event) {
-    LivingEntity entity = event.getEntity();
-    DamageSource source = event.getSource();
-
+  /**
+   * Called on the server once vanilla reduced the damage, before absorption
+   * @return  Damage to take
+   */
+  public static float livingDamage(LivingEntity entity, DamageSource source, float damage) {
     // give modifiers a chance to respond to damage happening
-    float amount = event.getNewDamage();
     EquipmentContext context = new EquipmentContext(entity);
     if (context.hasModifiableArmor()) {
-      amount = ModifyDamageModifierHook.modifyDamageTaken(ModifierHooks.MODIFY_DAMAGE, context, source, amount, OnAttackedModifierHook.isDirectDamage(source));
-      // Pre is not cancellable; zeroing the damage is the equivalent of canceling
-      event.setNewDamage(Math.max(amount, 0));
+      damage = Math.max(ModifyDamageModifierHook.modifyDamageTaken(ModifierHooks.MODIFY_DAMAGE, context, source, damage, OnAttackedModifierHook.isDirectDamage(source)), 0);
     }
 
     // for remaining code, ensure amount is not more than they will take
-    amount = Math.min(amount, entity.getHealth());
+    float amount = Math.min(damage, entity.getHealth());
 
     // apply post hit modifier effects. Done regardless of damage dealt - don't care if absorption took it all
     if (Config.COMMON.allowMonsterMeleeModifiers.get() && source.is(TinkerTags.DamageTypes.MODIFIER_WHITELIST)) {
-      Entity attacker = event.getSource().getEntity();
+      Entity attacker = source.getEntity();
       if (attacker != null && !attacker.getType().is(TinkerTags.EntityTypes.DAMAGE_MODIFIER_BLACKLIST) && attacker instanceof LivingEntity living) {
         ItemStack weapon = living.getMainHandItem();
         if (!weapon.isEmpty()) {
           if (weapon.is(TinkerTags.Items.MELEE_WEAPON)) {
             // already know we are not a player
             IToolStackView tool = ToolStack.from(weapon);
-            ToolAttackContext meleeContext = ToolAttackContext.attacker(living, null).target(event.getEntity()).applyAttributes().build();
+            ToolAttackContext meleeContext = ToolAttackContext.attacker(living, null).target(entity).applyAttributes().build();
             for (ModifierEntry entry : tool.getModifiers()) {
               entry.getHook(ModifierHooks.MONSTER_MELEE_HIT).onMonsterMeleeHit(tool, entry, meleeContext, amount);
             }
@@ -510,7 +440,7 @@ public class ToolEvents {
           if (!unarmed.isEmpty() && unarmed.is(TinkerTags.Items.UNARMED)) {
             // already know we are not a player
             IToolStackView tool = ToolStack.from(unarmed);
-            ToolAttackContext meleeContext = ToolAttackContext.attacker(living, null).target(event.getEntity()).applyAttributes().addBaseDamage(tool.getStats().get(ToolStats.ATTACK_DAMAGE)).slot(EquipmentSlot.CHEST, InteractionHand.MAIN_HAND).build();
+            ToolAttackContext meleeContext = ToolAttackContext.attacker(living, null).target(entity).applyAttributes().addBaseDamage(tool.getStats().get(ToolStats.ATTACK_DAMAGE)).slot(EquipmentSlot.CHEST, InteractionHand.MAIN_HAND).build();
             for (ModifierEntry entry : tool.getModifiers()) {
               entry.getHook(ModifierHooks.MONSTER_MELEE_HIT).onMonsterMeleeHit(tool, entry, meleeContext, amount);
             }
@@ -525,16 +455,12 @@ public class ToolEvents {
       // drops up to 1 scale per heart lost, capping at 5 scales
       ModifierUtil.dropItem(entity, new ItemStack(TinkerModifiers.dragonScale, 1 + entity.level().random.nextInt(Math.min(5, (int)(amount / 2)))));
     }
+    return damage;
   }
 
   /** Called the modifier hook when an entity's position changes */
-  @SubscribeEvent
-  static void livingWalk(EntityTickEvent.Pre event) {
-    // LivingTickEvent was replaced by the generic EntityTickEvent, so filter to living entities to preserve the old behavior
-    if (!(event.getEntity() instanceof LivingEntity living)) {
-      return;
-    }
-    // this event runs before vanilla updates prevBlockPos
+  public static void livingWalk(LivingEntity living) {
+    // runs before vanilla updates the last position
     BlockPos pos = living.blockPosition();
     if (!living.isSpectator() && !living.level().isClientSide() && living.isAlive() && !Objects.equals(living.lastPos, pos)) {
       ItemStack boots = living.getItemBySlot(EquipmentSlot.FEET);
@@ -548,46 +474,31 @@ public class ToolEvents {
   }
 
   /** Handles visibility effects of mob disguise and projectile protection */
-  @SubscribeEvent
-  static void livingVisibility(LivingVisibilityEvent event) {
-    // always nonnull in vanilla, not sure when it would be nullable but I dont see a need for either modifier
-    Entity lookingEntity = event.getLookingEntity();
-    if (lookingEntity == null) {
-      return;
-    }
-    LivingEntity living = event.getEntity();
-    TinkerDataCapability.Holder data = TinkerDataCapability.getData(living);
-    if (data != null) {
-      // mob disguise
-      Multiset<EntityType<?>> disguises = data.get(MobDisguiseModule.DISGUISES);
+  public static double getVisibilityMultiplier(LivingEntity living, @Nullable Entity lookingEntity) {
+    if (lookingEntity != null) {
+      TinkerDataCapability.Holder data = TinkerDataCapability.getData(living);
+      Multiset<EntityType<?>> disguises = data != null ? data.get(MobDisguiseModule.DISGUISES) : null;
       if (disguises != null) {
-        int count = disguises.count(lookingEntity.getType());
-        if (count > 0) {
-          // halves the range per level
-          event.modifyVisibility(1 / Math.pow(2, count));
-        }
+        // halves the range per level
+        return 1 / Math.pow(2, disguises.count(lookingEntity.getType()));
       }
     }
+    return 1;
   }
 
-  /** Syncs arrow modifier list to the client */
-  @SubscribeEvent
-  static void projectileSync(PlayerEvent.StartTracking event) {
-    Entity entity = event.getTarget();
-    if (entity instanceof Projectile) {
-      TinkerNetwork.getInstance().sendTo(new SyncProjectileModifiersPacket(entity), event.getEntity());
-    }
+  /**
+   * Called when a projectile is about to hit something
+   * @return  True to skip the hit
+   */
+  public static boolean onProjectileImpact(Projectile projectile, HitResult hit) {
+    return projectileHit(projectile, hit) || ModifierEvents.projectileImpact(projectile, hit);
   }
 
-  /** Implements projectile hit hook */
-  @SuppressWarnings("removal")  // can't update without losing Neo compat
-  @SubscribeEvent
-  static void projectileHit(ProjectileImpactEvent event) {
-    Projectile projectile = event.getProjectile();
+  /** Implements projectile hit hook, returns true if any modifier skips the hit */
+  private static boolean projectileHit(Projectile projectile, HitResult hit) {
     ModifierNBT modifiers = EntityModifierCapability.getOrEmpty(projectile);
     if (!modifiers.isEmpty()) {
-      ModDataNBT nbt = PersistentDataCapability.getOrWarn(projectile);
-      HitResult hit = event.getRayTraceResult();
+      ModDataNBT nbt = PersistentDataCapability.getData(projectile);
       HitResult.Type type = hit.getType();
       // extract a firing entity as that is a common need
       LivingEntity attacker = projectile.getOwner() instanceof LivingEntity l ? l : null;
@@ -608,7 +519,7 @@ public class ToolEvents {
               int pierce = arrow.getPierceLevel();
               if (pierce > 0) {
                 if (arrow.piercingIgnoreEntityIds != null && arrow.piercingIgnoreEntityIds.size() >= pierce + 1) {
-                  return;
+                  return false;
                 }
                 canBlock = false;
               }
@@ -626,10 +537,7 @@ public class ToolEvents {
             for (ModifierEntry entry : modifiers.getModifiers()) {
               // TODO 1.21: pass in arrow with projectile to save some instance of checks
               if (entry.getHook(hook).onProjectileHitEntity(modifiers, nbt, entry, projectile, entityHit, attacker, target, notBlocked)) {
-                // on forge, this means the cancelled entity won't be hit again if its a piercing arrow
-                // on neo, they will get processed again next frame. Is this something we need to work around?
-                event.setCanceled(true);
-                break;
+                return true;
               }
             }
           }
@@ -638,12 +546,12 @@ public class ToolEvents {
           BlockHitResult blockHit = (BlockHitResult)hit;
           for (ModifierEntry entry : modifiers.getModifiers()) {
             if (entry.getHook(hook).onProjectileHitsBlock(modifiers, nbt, entry, projectile, blockHit, attacker)) {
-              event.setCanceled(true);
-              break;
+              return true;
             }
           }
         }
       }
     }
+    return false;
   }
 }

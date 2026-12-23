@@ -1,23 +1,25 @@
 package slimeknights.tconstruct.tools.modules.interaction;
 
+import net.minecraft.core.registries.Registries;
+import net.fabricmc.fabric.api.util.TriState;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Shearable;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.common.IShearable;
-import net.neoforged.neoforge.common.ItemAbility;
-import net.neoforged.neoforge.common.ItemAbilities;
-import slimeknights.tconstruct.library.events.TinkerToolEvent.Result;
+import slimeknights.mantle.item.action.ToolAction;
+import slimeknights.mantle.item.action.ToolActions;
+import slimeknights.tconstruct.library.events.ToolShearCallback;
 import slimeknights.mantle.data.loadable.primitive.FloatLoadable;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
-import slimeknights.tconstruct.library.events.TinkerToolEvent.ToolShearEvent;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
 import slimeknights.tconstruct.library.modifiers.ModifierHooks;
 import slimeknights.tconstruct.library.modifiers.hook.behavior.ToolActionModifierHook;
@@ -32,7 +34,6 @@ import slimeknights.tconstruct.library.module.HookProvider;
 import slimeknights.tconstruct.library.module.ModuleHook;
 import slimeknights.tconstruct.library.tools.context.LootingContext;
 import slimeknights.tconstruct.library.tools.definition.module.ToolHooks;
-import slimeknights.tconstruct.library.tools.helper.ModifierUtil;
 import slimeknights.tconstruct.library.tools.helper.ToolDamageUtil;
 import slimeknights.tconstruct.library.tools.item.IModifiable;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
@@ -65,12 +66,12 @@ public record ShearsModule(float flatBonus, float perLevelBonus, float expandedB
   }
 
   @Override
-  public boolean canPerformAction(IToolStackView tool, ModifierEntry modifier, ItemAbility toolAction) {
+  public boolean canPerformAction(IToolStackView tool, ModifierEntry modifier, ToolAction toolAction) {
     return condition.matches(tool, modifier) && (
-      toolAction == ItemAbilities.SHEARS_DIG ||
-      toolAction == ItemAbilities.SHEARS_HARVEST ||
-      toolAction == ItemAbilities.SHEARS_CARVE ||
-      toolAction == ItemAbilities.SHEARS_DISARM);
+      toolAction == ToolActions.SHEARS_DIG ||
+      toolAction == ToolActions.SHEARS_HARVEST ||
+      toolAction == ToolActions.SHEARS_CARVE ||
+      toolAction == ToolActions.SHEARS_DISARM);
   }
 
   /** Runs the hook after shearing an entity */
@@ -92,15 +93,14 @@ public record ShearsModule(float flatBonus, float perLevelBonus, float expandedB
    */
   private static boolean shearEntity(ItemStack itemStack, IToolStackView tool, Level world, Player player, Entity entity, int fortune) {
     // event to override entity shearing
-    Result result = new ToolShearEvent(itemStack, tool, world, player, entity, fortune).fire();
-    if (result != Result.DEFAULT) {
-      return result == Result.ALLOW;
+    TriState result = ToolShearCallback.EVENT.invoker().onShear(itemStack, tool, world, player, entity, fortune);
+    if (result != TriState.DEFAULT) {
+      return result == TriState.TRUE;
     }
-    // fallback to forge shearable
-    if (entity instanceof IShearable target && target.isShearable(player, itemStack, world, entity.blockPosition())) {
+    // fallback to vanilla shearing
+    if (entity instanceof Shearable target && target.readyForShearing()) {
       if (!world.isClientSide) {
-        target.onSheared(player, itemStack, world, entity.blockPosition())
-          .forEach(stack -> ModifierUtil.dropItem(entity, stack));
+        target.shear(SoundSource.PLAYERS);
       }
       return true;
     }
@@ -119,7 +119,7 @@ public record ShearsModule(float flatBonus, float perLevelBonus, float expandedB
     // modifier can always use tags or the nullable parameter to distinguish if needed
     LootingContext context = new LootingContext(player, target, null, Util.getSlotType(hand));
     int looting = LootingModifierHook.getLooting(tool, context, EnchantmentHelper.getItemEnchantmentLevel(
-      player.level().registryAccess().holderOrThrow(Enchantments.LOOTING), player.getItemInHand(hand)));
+      player.level().registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(Enchantments.LOOTING), player.getItemInHand(hand)));
     looting = ArmorLootingModifierHook.getLooting(tool, context, looting);
     Level world = player.getCommandSenderWorld();
     if (shearEntity(stack, tool, world, player, target, looting)) {

@@ -9,9 +9,10 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation;
-import net.neoforged.neoforge.client.extensions.common.IClientMobEffectExtensions;
 
-import java.util.function.Consumer;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
 import java.util.function.Supplier;
 
 /** Effect extension with a few helpers */
@@ -36,19 +37,50 @@ public class TinkerEffect extends MobEffect {
 
   /* Visibility */
 
-  @Override
-  public void initializeClient(Consumer<IClientMobEffectExtensions> consumer) {
-    consumer.accept(new IClientMobEffectExtensions() {
-      @Override
-      public boolean isVisibleInInventory(MobEffectInstance effect) {
-        return show;
-      }
+  /**
+   * Checks if this effect is hidden from the HUD and inventory effect displays
+   * @return  True if the effect should not be displayed
+   */
+  public boolean isHidden() {
+    return !show;
+  }
 
-      @Override
-      public boolean isVisibleInGui(MobEffectInstance effect) {
-        return show;
+  /**
+   * Checks if this effect is hidden from the inventory effect display. Defaults to {@link #isHidden()}.
+   * @return  True if the effect should not be displayed in the inventory
+   */
+  public boolean isHiddenInInventory() {
+    return isHidden();
+  }
+
+  /**
+   * Removes the effects that are hidden from the given collection
+   * @param effects  Active effects
+   * @return  List of effects that should be displayed
+   */
+  public static List<MobEffectInstance> removeHidden(Collection<MobEffectInstance> effects) {
+    List<MobEffectInstance> visible = new ArrayList<>(effects.size());
+    for (MobEffectInstance instance : effects) {
+      if (!(instance.getEffect().value() instanceof TinkerEffect effect) || !effect.isHidden()) {
+        visible.add(instance);
       }
-    });
+    }
+    return visible;
+  }
+
+  /**
+   * Removes the effects hidden from the inventory from the given collection
+   * @param effects  Active effects
+   * @return  List of effects that should be displayed in the inventory
+   */
+  public static List<MobEffectInstance> removeHiddenInInventory(Collection<MobEffectInstance> effects) {
+    List<MobEffectInstance> visible = new ArrayList<>(effects.size());
+    for (MobEffectInstance instance : effects) {
+      if (!(instance.getEffect().value() instanceof TinkerEffect effect) || !effect.isHiddenInInventory()) {
+        visible.add(instance);
+      }
+    }
+    return visible;
   }
 
   /* Helpers */

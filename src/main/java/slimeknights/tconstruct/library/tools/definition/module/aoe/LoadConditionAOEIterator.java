@@ -1,9 +1,9 @@
 package slimeknights.tconstruct.library.tools.definition.module.aoe;
 
+import net.fabricmc.fabric.api.resource.conditions.v1.ResourceCondition;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.common.conditions.ICondition;
 import slimeknights.mantle.data.loadable.mapping.ConditionalLoadable.ConditionalObject;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
 import slimeknights.tconstruct.library.client.armor.texture.ArmorTextureSupplier;
@@ -18,7 +18,7 @@ import slimeknights.tconstruct.library.utils.Util;
  * @param conditions  Conditions to evaluate.
  */
 @SuppressWarnings("unused") // API
-public record LoadConditionAOEIterator(Loadable ifTrue, Loadable ifFalse, ICondition... conditions) implements AreaOfEffectIterator.Loadable, ConditionalObject<AreaOfEffectIterator.Loadable> {
+public record LoadConditionAOEIterator(Loadable ifTrue, Loadable ifFalse, ResourceCondition... conditions) implements AreaOfEffectIterator.Loadable, ConditionalObject<AreaOfEffectIterator.Loadable> {
   @Override
   public RecordLoadable<? extends AreaOfEffectIterator.Loadable> getLoader() {
     return AreaOfEffectIterator.LOADER.getConditionalLoader();

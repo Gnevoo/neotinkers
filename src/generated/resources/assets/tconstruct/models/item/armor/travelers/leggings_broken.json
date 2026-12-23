@@ -1,6 +1,6 @@
 {
   "loader": "tconstruct:tool",
-  "parent": "neoforge:item/default",
+  "parent": "tconstruct:item/base/generated",
   "textures": {
     "cuirass": "tconstruct:item/tool/armor/travelers/pants/cuirass_broken",
     "metal": "tconstruct:item/tool/armor/travelers/pants/metal_broken"

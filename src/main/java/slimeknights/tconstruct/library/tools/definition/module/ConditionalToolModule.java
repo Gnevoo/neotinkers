@@ -1,6 +1,6 @@
 package slimeknights.tconstruct.library.tools.definition.module;
 
-import net.neoforged.neoforge.common.conditions.ICondition;
+import net.fabricmc.fabric.api.resource.conditions.v1.ResourceCondition;
 import slimeknights.mantle.data.loadable.mapping.ConditionalLoadable.ConditionalObject;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
 import slimeknights.tconstruct.library.modifiers.modules.ModifierModule;
@@ -15,7 +15,7 @@ import java.util.List;
  * @param conditions  Conditions to evaluate.
  */
 @SuppressWarnings("unused") // API
-public record ConditionalToolModule(ToolModule ifTrue, ToolModule ifFalse, ICondition... conditions) implements ToolModule, ConditionalObject<ToolModule> {
+public record ConditionalToolModule(ToolModule ifTrue, ToolModule ifFalse, ResourceCondition... conditions) implements ToolModule, ConditionalObject<ToolModule> {
   @Override
   public List<ModuleHook<?>> getDefaultHooks() {
     return List.of();

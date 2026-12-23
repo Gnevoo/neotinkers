@@ -18,7 +18,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ProjectileWeaponItem;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.event.EventHooks;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.common.Sounds;
 import slimeknights.tconstruct.common.TinkerTags;
@@ -111,11 +110,6 @@ public class ModifiableBowItem extends ModifiableLauncherItem {
     // if we have ballista capabilities, use the broader predicate
     boolean isBallista = isBallista(tool);
     ItemStack ammo = BowAmmoModifierHook.getAmmo(tool, bow, player, isBallista ? getSupportedBallistaAmmo() : getSupportedHeldProjectiles());
-    // ask forge if it has any different opinions
-    InteractionResultHolder<ItemStack> override = EventHooks.onArrowNock(bow, level, player, hand, !ammo.isEmpty());
-    if (override != null) {
-      return override;
-    }
     // if no ammo, cannot fire
     // however, we can use a modifier if enabled
     if (!player.getAbilities().instabuild && ammo.isEmpty() && !tool.getModifiers().has(TinkerTags.Modifiers.CHARGE_EMPTY_BOW_WITH_DRAWTIME)) {
@@ -181,11 +175,7 @@ public class ModifiableBowItem extends ModifiableLauncherItem {
     ItemStack foundAmmo = BowAmmoModifierHook.getAmmo(tool, bow, living, ammoPredicate);
     boolean hasAmmo = !foundAmmo.isEmpty() || creative && !tool.getVolatileData().getBoolean(BowAmmoModifierHook.SKIP_INVENTORY_AMMO);
 
-    // ask forge its thoughts on shooting
     int chargeTime = duration - timeLeft;
-    if (player != null) {
-      chargeTime = EventHooks.onArrowLoose(bow, level, player, chargeTime, hasAmmo);
-    }
 
     // no ammo? no charge? nothing to do
     if (!hasAmmo || chargeTime < 0) {
@@ -276,7 +266,7 @@ public class ModifiableBowItem extends ModifiableLauncherItem {
         EntityModifierCapability.getCapability(arrow).addModifiers(modifiers);
 
         // fetch the persistent data for the arrow as modifiers may want to store data
-        ModDataNBT arrowData = PersistentDataCapability.getOrWarn(arrow);
+        ModDataNBT arrowData = PersistentDataCapability.getData(arrow);
 
         // if infinite, skip pickup
         if (creative) {

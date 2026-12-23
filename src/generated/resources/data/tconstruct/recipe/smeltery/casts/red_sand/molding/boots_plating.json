@@ -3,16 +3,19 @@
   "material": {
     "tag": "tconstruct:casts/red_sand"
   },
-  "pattern": [
-    {
-      "item": "tconstruct:boots_plating_dummy"
-    },
-    {
-      "type": "tconstruct:material",
-      "match": {
-        "item": "tconstruct:boots_plating"
+  "pattern": {
+    "fabric:type": "fabric:any",
+    "ingredients": [
+      {
+        "item": "tconstruct:boots_plating_dummy"
+      },
+      {
+        "fabric:type": "tconstruct:material",
+        "match": {
+          "item": "tconstruct:boots_plating"
+        }
       }
-    }
-  ],
+    ]
+  },
   "result": "tconstruct:boots_plating_red_sand_cast"
 }

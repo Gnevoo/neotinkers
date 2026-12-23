@@ -17,6 +17,8 @@ import slimeknights.tconstruct.library.tools.context.EquipmentChangeContext;
 import slimeknights.tconstruct.library.tools.context.EquipmentContext;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 
+import java.util.List;
+
 /** @deprecated use {@link slimeknights.tconstruct.library.modifiers.modules.combat.MobEffectModule.ArmorCounter} and {@link slimeknights.tconstruct.tools.modules.ClearEffectOnUnequipModule} */
 @Deprecated(forRemoval = true)
 public class RevengeModifier extends NoLevelsModifier implements EquipmentChangeModifierHook, OnAttackedModifierHook {
@@ -32,9 +34,8 @@ public class RevengeModifier extends NoLevelsModifier implements EquipmentChange
     LivingEntity living = context.getEntity();
     if (trueSource != null && trueSource != living) { // no making yourself mad with slurping or self-destruct or alike
       MobEffectInstance effect = new MobEffectInstance(MobEffects.DAMAGE_BOOST, 300);
-      // 1.21: per-stack curative items became EffectCure tokens. Clear default cures (so milk won't help) and only allow the worn helmet to cure it.
-      effect.getCures().clear();
-      effect.getCures().add(TinkerEffectCures.itemCure(living.getItemBySlot(slotType).getItem()));
+      // only the worn helmet cures it, so milk does not
+      TinkerEffectCures.setCures(effect, List.of(living.getItemBySlot(slotType).getItem()));
       living.addEffect(effect);
     }
   }
@@ -45,7 +46,7 @@ public class RevengeModifier extends NoLevelsModifier implements EquipmentChange
       IToolStackView replacement = context.getReplacementTool();
       if (replacement == null || replacement.getModifierLevel(this) == 0) {
         // cure effects using the helmet
-        context.getEntity().removeEffectsCuredBy(TinkerEffectCures.itemCure(tool.getItem()));
+        TinkerEffectCures.cure(context.getEntity(), tool.getItem());
       }
     }
   }

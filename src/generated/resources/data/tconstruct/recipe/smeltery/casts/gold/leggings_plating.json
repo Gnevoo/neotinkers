@@ -1,16 +1,19 @@
 {
   "type": "tconstruct:casting_table",
-  "cast": [
-    {
-      "item": "tconstruct:leggings_plating_dummy"
-    },
-    {
-      "type": "tconstruct:material",
-      "match": {
-        "item": "tconstruct:leggings_plating"
+  "cast": {
+    "fabric:type": "fabric:any",
+    "ingredients": [
+      {
+        "item": "tconstruct:leggings_plating_dummy"
+      },
+      {
+        "fabric:type": "tconstruct:material",
+        "match": {
+          "item": "tconstruct:leggings_plating"
+        }
       }
-    }
-  ],
+    ]
+  },
   "cast_consumed": true,
   "cooling_time": 57,
   "fluid": {

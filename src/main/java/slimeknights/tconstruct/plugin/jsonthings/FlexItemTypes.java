@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.plugin.jsonthings;
 
+import com.google.common.base.Suppliers;
 import dev.gigaherz.jsonthings.things.serializers.FlexItemType;
 import dev.gigaherz.jsonthings.things.serializers.IItemSerializer;
 import net.minecraft.resources.ResourceLocation;
@@ -9,7 +10,6 @@ import net.minecraft.util.GsonHelper;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ProjectileWeaponItem;
-import net.neoforged.neoforge.common.util.Lazy;
 import slimeknights.mantle.data.loadable.Loadable;
 import slimeknights.mantle.data.loadable.Loadables;
 import slimeknights.mantle.util.JsonHelper;
@@ -99,7 +99,7 @@ public class FlexItemTypes {
     /* Registries a cast item that shows a part cost in the tooltip */
     register("part_cast", data -> {
       ResourceLocation partId = JsonHelper.getResourceLocation(data, "part");
-      return (props, builder) -> new FlexPartCastItem(props, builder, Lazy.of(() -> Loadables.ITEM.fromKey(partId, "part")));
+      return (props, builder) -> new FlexPartCastItem(props, builder, Suppliers.memoize(() -> Loadables.ITEM.fromKey(partId, "part")));
     });
 
 

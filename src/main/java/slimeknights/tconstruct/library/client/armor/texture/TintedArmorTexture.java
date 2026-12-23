@@ -13,7 +13,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.resources.ResourceLocation;
-import slimeknights.tconstruct.library.client.armor.AbstractArmorModel;
+import slimeknights.tconstruct.library.client.armor.MultilayerArmorRenderer;
 import slimeknights.tconstruct.library.client.armor.texture.ArmorTextureSupplier.ArmorTexture;
 
 /** Armor texture which tints the texture */
@@ -51,6 +51,6 @@ public class TintedArmorTexture implements ArmorTexture {
     if (luminosity > 0) {
       packedLight = applyLuminosity(packedLight, luminosity);
     }
-    AbstractArmorModel.renderColored(model, matrices, buffer, packedLight, packedOverlay, color, red, green, blue, alpha);
+    MultilayerArmorRenderer.renderColored(model, matrices, buffer, packedLight, packedOverlay, color, red, green, blue, alpha);
   }
 }

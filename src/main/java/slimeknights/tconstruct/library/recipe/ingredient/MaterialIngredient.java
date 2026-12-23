@@ -1,11 +1,14 @@
 package slimeknights.tconstruct.library.recipe.ingredient;
 
+import slimeknights.tconstruct.TConstruct;
+import net.minecraft.resources.ResourceLocation;
+import java.util.List;
+import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredientSerializer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
-import net.neoforged.neoforge.common.crafting.IngredientType;
 import slimeknights.mantle.data.loadable.common.IngredientLoadable;
 import slimeknights.mantle.data.loadable.field.LoadableField;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
@@ -22,12 +25,12 @@ import slimeknights.tconstruct.library.tools.part.IMaterialItem;
 
 import javax.annotation.Nullable;
 import java.util.Arrays;
-import java.util.stream.Stream;
 
 /**
  * Extension of the vanilla ingredient to display materials on items and support matching by materials
  */
 public class MaterialIngredient extends NestedIngredient {
+  public static final ResourceLocation ID = TConstruct.getResource("material");
   /** Field for the material predicate */
   private static final LoadableField<IJsonPredicate<MaterialVariantId>,MaterialIngredient> MATERIAL_FIELD = new MaterialPredicateField<>("material", i -> i.material);
   /** Loadable for parsing and serializing this ingredient */
@@ -36,8 +39,7 @@ public class MaterialIngredient extends NestedIngredient {
     MATERIAL_FIELD,
     MaterialIngredient::new);
   /** Ingredient type instance */
-  // TODO(neoport): register this IngredientType on NeoForgeRegistries.Keys.INGREDIENT_TYPES under id tconstruct:material
-  public static final IngredientType<MaterialIngredient> TYPE = new LoadableIngredientSerializer<>(LOADABLE).type();
+  public static final CustomIngredientSerializer<MaterialIngredient> TYPE = new LoadableIngredientSerializer<>(ID, LOADABLE);
 
   private final IJsonPredicate<MaterialVariantId> material;
   @Nullable
@@ -155,10 +157,10 @@ public class MaterialIngredient extends NestedIngredient {
   }
 
   @Override
-  public Stream<ItemStack> getItems() {
+  public List<ItemStack> getMatchingStacks() {
     // until materials load, just defer to the nested stacks; do not cache as the cache would be incomplete
     if (!MaterialRegistry.isFullyLoaded()) {
-      return Arrays.stream(nested.getItems());
+      return List.of(nested.getItems());
     }
     if (materialStacks == null) {
       // no material? apply all materials for variants
@@ -171,16 +173,16 @@ public class MaterialIngredient extends NestedIngredient {
         .distinct()
         .toArray(ItemStack[]::new);
     }
-    return Arrays.stream(materialStacks);
+    return List.of(materialStacks);
   }
 
   @Override
-  public boolean isSimple() {
-    return material == MaterialPredicate.ANY;
+  public boolean requiresTesting() {
+    return material != MaterialPredicate.ANY || nested.requiresTesting();
   }
 
   @Override
-  public IngredientType<?> getType() {
+  public CustomIngredientSerializer<?> getSerializer() {
     return TYPE;
   }
 }

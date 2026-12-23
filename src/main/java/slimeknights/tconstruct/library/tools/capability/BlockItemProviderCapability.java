@@ -1,14 +1,11 @@
 package slimeknights.tconstruct.library.tools.capability;
 
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.fabricmc.fabric.api.lookup.v1.item.ItemApiLookup;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.capabilities.ItemCapability;
-import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import org.jetbrains.annotations.ApiStatus;
 import slimeknights.mantle.data.loadable.Loadables;
 import slimeknights.tconstruct.TConstruct;
@@ -16,33 +13,20 @@ import slimeknights.tconstruct.TConstruct;
 import javax.annotation.Nullable;
 
 /**
- * A capability that provides block items to things that place blocks, such as the Exchanging modifier or some place block fluid effects like Ichor.
- * Providers of this capability are encouraged to use a single instance for all objects that use the same logic, as the stack and more context are provided in the relevant methods.
- * <p>
- * In NeoForge 1.21 this is a custom {@link ItemCapability}; the default {@link SimpleBlockItem} implementation is registered for all
- * block items in {@link #register(RegisterCapabilitiesEvent)}.
+ * Provides block items to things that place blocks, such as the Exchanging modifier or place block fluid effects like Ichor.
+ * Providers are encouraged to use a single instance for all objects that use the same logic, as the stack and context are provided in the relevant methods.
  */
 public interface BlockItemProviderCapability {
 
-  /** Capability ID */
+  /** Lookup ID */
   ResourceLocation ID = TConstruct.getResource("block_provider");
-  /** Capability type */
-  ItemCapability<BlockItemProviderCapability, Void> CAPABILITY = ItemCapability.createVoid(ID, BlockItemProviderCapability.class);
+  /** Item API lookup */
+  ItemApiLookup<BlockItemProviderCapability, Void> LOOKUP = ItemApiLookup.get(ID, BlockItemProviderCapability.class, Void.class);
 
-  /**
-   * Registers the default block item provider for all block items. Call from {@link RegisterCapabilitiesEvent} on the mod bus.
-   * Registered on every {@link BlockItem} so any block item can provide itself; tools provide via the modifier hook separately.
-   */
+  /** Registers the fallback block item provider for {@link BlockItem}s. */
   @ApiStatus.Internal
-  static void register(RegisterCapabilitiesEvent event) {
-    for (Item item : BuiltInRegistries.ITEM) {
-      if (item instanceof BlockItem) {
-        // only register if no other provider already registered (e.g. a tool that happens to be a block item)
-        if (!event.isItemRegistered(CAPABILITY, item)) {
-          event.registerItem(CAPABILITY, (stack, ctx) -> SimpleBlockItem.INSTANCE, item);
-        }
-      }
-    }
+  static void init() {
+    LOOKUP.registerFallback((stack, context) -> stack.getItem() instanceof BlockItem ? SimpleBlockItem.INSTANCE : null);
   }
 
   /**
@@ -51,7 +35,7 @@ public interface BlockItemProviderCapability {
    */
   @Nullable
   static BlockItemProviderCapability getBlockProvider(ItemStack stack) {
-    return stack.getCapability(CAPABILITY);
+    return LOOKUP.find(stack, null);
   }
 
   /**

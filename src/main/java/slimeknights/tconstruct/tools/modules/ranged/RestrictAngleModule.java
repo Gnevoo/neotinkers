@@ -8,7 +8,6 @@ import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.event.entity.living.LivingKnockBackEvent;
 import slimeknights.mantle.data.loadable.record.SingletonLoader;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
@@ -76,13 +75,5 @@ public enum RestrictAngleModule implements ModifierModule, ProjectileLaunchModif
       projectile.setYRot((float)(newAngle * 180f / Math.PI));
     }
     return direction;
-  }
-
-  /** Called during the living knockback event to apply our effect */
-  public static void onKnockback(LivingKnockBackEvent event, int level) {
-    // start at 4 directions at level 1, then 32, 16, 8, and 4 by level 4, don't go below 4 directions
-    Vec3 direction = clampDirection(new Vec3(event.getRatioX(), 0, event.getRatioZ()), level, null);
-    event.setRatioX(direction.x);
-    event.setRatioZ(direction.z);
   }
 }

@@ -1,21 +1,26 @@
 {
-  "neoforge:conditions": [
+  "fabric:load_conditions": [
     {
-      "type": "neoforge:mod_loaded",
-      "modid": "theoneprobe"
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "theoneprobe"
+      ]
     }
   ],
   "type": "tconstruct:modifier",
   "allow_crystal": true,
   "check_trait_level": true,
-  "inputs": [
-    {
-      "type": "mantle:item_name",
-      "items": [
-        "theoneprobe:probe"
-      ]
-    }
-  ],
+  "inputs": {
+    "fabric:type": "fabric:any",
+    "ingredients": [
+      {
+        "fabric:type": "mantle:item_name",
+        "items": [
+          "theoneprobe:probe"
+        ]
+      }
+    ]
+  },
   "level": 1,
   "result": "tconstruct:the_one_probe",
   "slots": {

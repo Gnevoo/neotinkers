@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.library.json.variable;
 
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariantAttributes;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonPrimitive;
@@ -19,7 +21,6 @@ import net.minecraft.util.GsonHelper;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.material.Fluid;
 import slimeknights.mantle.data.loadable.Loadable;
@@ -166,7 +167,7 @@ public enum StatLoadable implements Loadable<Stat<?>> {
       name = ((EntityType<?>) value).getDescription();
     // other useful registries - some mod might be using them
     } else if (registry == BuiltInRegistries.FLUID) {
-      name = ((Fluid) value).getFluidType().getDescription();
+      name = FluidVariantAttributes.getName(FluidVariant.of((Fluid) value));
     } else if (registry == BuiltInRegistries.MOB_EFFECT) {
       name = ((MobEffect) value).getDisplayName();
     // TODO(neoport): 1.21 moved enchantments to a datapack registry (no BuiltInRegistries.ENCHANTMENT); no static StatType

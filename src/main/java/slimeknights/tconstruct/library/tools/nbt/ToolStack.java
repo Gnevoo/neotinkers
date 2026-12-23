@@ -368,7 +368,7 @@ public class ToolStack implements IToolStackView {
     // store the tool data onto the component to avoid going through verifyTagAfterLoad and rebuilding stats again
     CompoundTag tag = copyNBT ? nbt.copy() : nbt;
     // ensure the damage value is set on the stack for the sake of stacking, since bypassing the vanilla setter skips that
-    if (!tag.contains(TAG_DAMAGE, Tag.TAG_ANY_NUMERIC) && stack.getItem().isDamageable(stack)) {
+    if (!tag.contains(TAG_DAMAGE, Tag.TAG_ANY_NUMERIC) && stack.has(DataComponents.MAX_DAMAGE)) {
       tag.putInt(TAG_DAMAGE, 0);
     }
     ToolDataComponents.setTag(stack, tag);

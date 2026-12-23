@@ -11,8 +11,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
-import net.neoforged.neoforge.common.loot.IGlobalLootModifier;
-import net.neoforged.neoforge.common.loot.LootModifier;
+import slimeknights.mantle.loot.LootModifier;
 import slimeknights.mantle.loot.AbstractLootModifierBuilder.GenericLootModifierBuilder;
 import slimeknights.tconstruct.common.TinkerTags;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
@@ -26,14 +25,15 @@ import slimeknights.tconstruct.library.tools.nbt.ModDataNBT;
 import slimeknights.tconstruct.library.tools.nbt.ModifierNBT;
 import slimeknights.tconstruct.library.tools.nbt.ToolStack;
 
-import javax.annotation.Nonnull;
+import java.util.List;
+
 
 /** Global loot modifier for modifiers */
 public class ModifierLootModifier extends LootModifier {
   public static final MapCodec<ModifierLootModifier> CODEC = RecordCodecBuilder.mapCodec(inst -> codecStart(inst).apply(inst, ModifierLootModifier::new));
 
-  protected ModifierLootModifier(LootItemCondition[] conditionsIn) {
-    super(conditionsIn);
+  protected ModifierLootModifier(List<LootItemCondition> conditions) {
+    super(conditions);
   }
 
   /** Creates a builder for datagen */
@@ -41,7 +41,6 @@ public class ModifierLootModifier extends LootModifier {
     return new GenericLootModifierBuilder<>(ModifierLootModifier::new);
   }
 
-  @Nonnull
   @Override
   protected ObjectArrayList<ItemStack> doApply(ObjectArrayList<ItemStack> generatedLoot, LootContext context) {
     // tool is for harvest
@@ -56,7 +55,7 @@ public class ModifierLootModifier extends LootModifier {
 
         // no need to build the dummy tool if we lack modifiers
         if (!modifiers.isEmpty()) {
-          ModDataNBT persistentData = PersistentDataCapability.getOrWarn(projectile);
+          ModDataNBT persistentData = PersistentDataCapability.getData(projectile);
           IToolStackView dummyTool = new DummyToolStack(Items.AIR, modifiers, persistentData);
           for (ModifierEntry entry : modifiers) {
             entry.getHook(ModifierHooks.PROCESS_LOOT).processLoot(dummyTool, entry, generatedLoot, context);
@@ -86,7 +85,7 @@ public class ModifierLootModifier extends LootModifier {
   }
 
   @Override
-  public MapCodec<? extends IGlobalLootModifier> codec() {
+  public MapCodec<? extends LootModifier> codec() {
     return CODEC;
   }
 }

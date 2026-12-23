@@ -112,7 +112,7 @@ public abstract class LayoutIcon {
 
     /** A tool without tool data draws as a bare outline, so it draws as its display tool instead, the same as 1.20.1 layouts with materials */
     private static ItemStack displayStack(ItemStack stack) {
-      if (stack.getItem() instanceof IModifiableDisplay display && !stack.has(ToolDataComponents.TOOL_DATA)) {
+      if (stack.getItem() instanceof IModifiableDisplay display && !stack.has(ToolDataComponents.TOOL_DATA.get())) {
         ItemStack tool = display.getRenderTool();
         return stack.getCount() > 1 ? tool.copyWithCount(stack.getCount()) : tool;
       }
@@ -130,7 +130,7 @@ public abstract class LayoutIcon {
       // Mantle's item stack loadable writes custom data as the NBT and nothing else, so tool data goes in the NBT
       // the same as 1.20.1 layouts, the serializer moves it back to the tool data component
       ItemStack legacy = stack;
-      CompoundTag tool = stack.get(ToolDataComponents.TOOL_DATA);
+      CompoundTag tool = stack.get(ToolDataComponents.TOOL_DATA.get());
       if (tool != null && !tool.isEmpty()) {
         legacy = stack.copy();
         CompoundTag nbt = legacy.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();

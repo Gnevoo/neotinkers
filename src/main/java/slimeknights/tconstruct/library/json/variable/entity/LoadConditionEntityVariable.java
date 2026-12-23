@@ -1,7 +1,7 @@
 package slimeknights.tconstruct.library.json.variable.entity;
 
+import net.fabricmc.fabric.api.resource.conditions.v1.ResourceCondition;
 import net.minecraft.world.entity.LivingEntity;
-import net.neoforged.neoforge.common.conditions.ICondition;
 import slimeknights.mantle.data.loadable.mapping.ConditionalLoadable.ConditionalObject;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
 import slimeknights.tconstruct.library.json.variable.tool.ToolVariable;
@@ -15,7 +15,7 @@ import slimeknights.tconstruct.library.utils.Util;
  * @param conditions  Conditions to evaluate.
  */
 @SuppressWarnings("unused") // API
-public record LoadConditionEntityVariable(EntityVariable ifTrue, EntityVariable ifFalse, ICondition... conditions) implements EntityVariable, ConditionalObject<EntityVariable> {
+public record LoadConditionEntityVariable(EntityVariable ifTrue, EntityVariable ifFalse, ResourceCondition... conditions) implements EntityVariable, ConditionalObject<EntityVariable> {
   @Override
   public float getValue(LivingEntity entity) {
     return (Util.testConditions(conditions) ? ifTrue : ifFalse).getValue(entity);

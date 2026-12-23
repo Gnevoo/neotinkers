@@ -4,7 +4,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent.BreakSpeed;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
 import slimeknights.mantle.data.registry.GenericLoaderRegistry;
 import slimeknights.mantle.data.registry.GenericLoaderRegistry.IHaveLoader;
@@ -32,7 +31,7 @@ public interface ConditionalStatVariable extends IHaveLoader, MiningSpeedVariabl
 
   @Deprecated
   @Override
-  default float getValue(IToolStackView tool, @Nullable BreakSpeed event, @Nullable Player player, @Nullable Direction sideHit) {
+  default float getValue(IToolStackView tool, @Nullable BreakSpeedContext context, @Nullable Player player, @Nullable Direction sideHit) {
     return getValue(tool, player);
   }
 

@@ -2,7 +2,7 @@ package slimeknights.tconstruct.library.recipe.material;
 
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.fluids.FluidStack;
+import slimeknights.mantle.fluid.FluidStack;
 import slimeknights.tconstruct.library.materials.definition.MaterialVariant;
 
 import javax.annotation.Nullable;

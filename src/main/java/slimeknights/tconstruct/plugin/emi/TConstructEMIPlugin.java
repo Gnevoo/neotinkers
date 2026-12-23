@@ -10,8 +10,10 @@ import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
 import dev.emi.emi.api.widget.Bounds;
 import dev.emi.emi.api.stack.EmiStackInteraction;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.renderer.Rect2i;
 import slimeknights.mantle.client.screen.MultiModuleScreen;
+import slimeknights.mantle.fluid.FluidStack;
 import slimeknights.tconstruct.smeltery.client.screen.IScreenWithFluidTank;
 import slimeknights.tconstruct.smeltery.client.screen.IScreenWithFluidTank.FluidLocation;
 import net.minecraft.client.Minecraft;
@@ -31,8 +33,6 @@ import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
-import net.neoforged.fml.ModList;
-import net.neoforged.neoforge.fluids.FluidType;
 import slimeknights.mantle.recipe.helper.RecipeHelper;
 import slimeknights.mantle.registration.object.FluidObject;
 import slimeknights.mantle.recipe.crafting.ShapedRetexturedRecipe;
@@ -577,7 +577,7 @@ public class TConstructEMIPlugin implements EmiPlugin {
         removeFluids.add(compat.getFluid());
       }
     }
-    if (!ModList.get().isLoaded("ceramics")) {
+    if (!FabricLoader.getInstance().isModLoaded("ceramics")) {
       removeFluids.add(TinkerFluids.moltenPorcelain);
     }
     for (FluidObject<?> fluid : removeFluids) {
@@ -590,7 +590,7 @@ public class TConstructEMIPlugin implements EmiPlugin {
     if (Config.CLIENT.showPotionFluidInJEI.get()) {
       BuiltInRegistries.POTION.holders()
         .filter(holder -> !holder.is(Potions.WATER) && !holder.is(TinkerTags.Potions.HIDDEN_FLUID))
-        .map(holder -> PotionFluidType.potionFluid(holder.key(), FluidType.BUCKET_VOLUME))
+        .map(holder -> PotionFluidType.potionFluid(holder.key(), FluidStack.BUCKET))
         .forEach(fluid -> registry.addEmiStack(TConstructEmiHelper.fluid(fluid)));
     }
   }

@@ -1,9 +1,9 @@
 package slimeknights.tconstruct.shared.block;
 
+import slimeknights.tconstruct.library.utils.PathTypeBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -24,7 +24,7 @@ import slimeknights.mantle.util.CombatHelper;
 import slimeknights.tconstruct.common.TinkerDamageTypes;
 
 /** Block implementing knightmetal's spiky behavior. Based on <a href="https://github.com/TeamTwilight/twilightforest/blob/1.21.x/src/main/java/twilightforest/block/KnightmetalBlock.java">Twilight Forest</a> */
-public class KnightMetalBlock extends Block implements SimpleWaterloggedBlock {
+public class KnightMetalBlock extends Block implements SimpleWaterloggedBlock, PathTypeBlock {
   private static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
   // TODO: more accurate shape? would need to ensure hitbox is still this
   public static final VoxelShape SHAPE = Block.box(1.0D, 1.0D, 1.0D, 15.0D, 15.0D, 15.0D);
@@ -67,7 +67,7 @@ public class KnightMetalBlock extends Block implements SimpleWaterloggedBlock {
 
   @Nullable
   @Override
-  public PathType getBlockPathType(BlockState state, BlockGetter level, BlockPos pos, @Nullable Mob mob) {
+  public PathType getPathType(BlockState state) {
     return PathType.DAMAGE_OTHER;
   }
 

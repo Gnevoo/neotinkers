@@ -1,6 +1,10 @@
 package slimeknights.tconstruct.smeltery.block.entity;
 
 import lombok.Getter;
+import net.fabricmc.fabric.api.lookup.v1.block.BlockApiCache;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
+import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -10,19 +14,16 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
 import slimeknights.mantle.block.entity.MantleBlockEntity;
+import slimeknights.mantle.fluid.FluidStack;
+import slimeknights.mantle.fluid.FluidTransferHelper;
 import slimeknights.tconstruct.common.network.TinkerNetwork;
-
-import javax.annotation.Nullable;
 import slimeknights.tconstruct.library.recipe.FluidValues;
 import slimeknights.tconstruct.library.utils.LegacyData;
 import slimeknights.tconstruct.smeltery.TinkerSmeltery;
 import slimeknights.tconstruct.smeltery.network.FaucetActivationPacket;
+
+import javax.annotation.Nullable;
 
 import static slimeknights.tconstruct.smeltery.block.FaucetBlock.FACING;
 
@@ -52,12 +53,12 @@ public class FaucetBlockEntity extends MantleBlockEntity {
   /** Used for pulse detection */
   private boolean lastRedstoneState = false;
 
-  /** Cached fluid handler of the input to the faucet */
+  /** Cached fluid storage of the input to the faucet */
   @Nullable
-  private BlockCapabilityCache<IFluidHandler,Direction> inputHandler;
-  /** Cached fluid handler of the output from the faucet */
+  private BlockApiCache<Storage<FluidVariant>,Direction> inputHandler;
+  /** Cached fluid storage of the output from the faucet */
   @Nullable
-  private BlockCapabilityCache<IFluidHandler,Direction> outputHandler;
+  private BlockApiCache<Storage<FluidVariant>,Direction> outputHandler;
 
   public FaucetBlockEntity(BlockPos pos, BlockState state) {
     this(TinkerSmeltery.faucet.get(), pos, state);
@@ -69,40 +70,37 @@ public class FaucetBlockEntity extends MantleBlockEntity {
   }
 
 
-  /* Fluid handler */
+  /* Fluid storage */
 
   /**
-   * Creates a fluid handler cache for the given side
-   * @param side  Side to check
-   * @return  Capability cache
-   */
-  private BlockCapabilityCache<IFluidHandler,Direction> createCache(Direction side) {
-    assert level instanceof ServerLevel;
-    return BlockCapabilityCache.create(Capabilities.FluidHandler.BLOCK, (ServerLevel) level, worldPosition.relative(side), side.getOpposite());
-  }
-
-  /**
-   * Gets the input fluid handler
-   * @return  Input fluid handler, or null if absent
+   * Gets the input fluid storage
+   * @return  Input fluid storage, or null if absent
    */
   @Nullable
-  private IFluidHandler getInputHandler() {
+  private Storage<FluidVariant> getInputHandler() {
+    if (!(level instanceof ServerLevel serverLevel)) {
+      return null;
+    }
+    Direction facing = getBlockState().getValue(FACING);
     if (inputHandler == null) {
-      inputHandler = createCache(getBlockState().getValue(FACING).getOpposite());
+      inputHandler = BlockApiCache.create(FluidStorage.SIDED, serverLevel, worldPosition.relative(facing.getOpposite()));
     }
-    return inputHandler.getCapability();
+    return inputHandler.find(facing);
   }
 
   /**
-   * Gets the output fluid handler
-   * @return  Output fluid handler, or null if absent
+   * Gets the output fluid storage
+   * @return  Output fluid storage, or null if absent
    */
   @Nullable
-  private IFluidHandler getOutputHandler() {
-    if (outputHandler == null) {
-      outputHandler = createCache(Direction.DOWN);
+  private Storage<FluidVariant> getOutputHandler() {
+    if (!(level instanceof ServerLevel serverLevel)) {
+      return null;
     }
-    return outputHandler.getCapability();
+    if (outputHandler == null) {
+      outputHandler = BlockApiCache.create(FluidStorage.SIDED, serverLevel, worldPosition.below());
+    }
+    return outputHandler.find(Direction.UP);
   }
 
   /**
@@ -206,33 +204,34 @@ public class FaucetBlockEntity extends MantleBlockEntity {
    */
   private boolean doTransfer(boolean execute) {
     // still got content left
-    IFluidHandler input = getInputHandler();
-    IFluidHandler output = getOutputHandler();
+    Storage<FluidVariant> input = getInputHandler();
+    Storage<FluidVariant> output = getOutputHandler();
     if (input != null && output != null) {
       // can we drain?
-      FluidStack drained = input.drain(PACKET_SIZE, FluidAction.SIMULATE);
-      if (!drained.isEmpty()) {
+      FluidStack available = FluidTransferHelper.getDrainable(input, null);
+      if (!available.isEmpty()) {
+        available.limitSize(PACKET_SIZE);
         // can we fill
-        int filled = output.fill(drained, FluidAction.SIMULATE);
+        int filled = FluidTransferHelper.simulateFill(output, available, null);
         if (filled > 0) {
           // ensure we can actually fill in our min increment, deals with handlers like copper cans
           // can skip this step if we already received a small enough number
-          drained.setAmount(MB_PER_TICK); // done using this fluid stack's original size, so save some memory and reuse
-          if (filled <= MB_PER_TICK || output.fill(drained, FluidAction.SIMULATE) > 0) {
-            // execute if requested
-            if (execute) {
-              // drain the liquid and transfer it, buffer the amount for delay
-              this.drained = input.drain(filled, FluidAction.EXECUTE);
-
+          if (filled <= MB_PER_TICK || FluidTransferHelper.simulateFill(output, available.copyWithAmount(MB_PER_TICK), null) > 0) {
+            if (!execute) {
+              return true;
+            }
+            // drain the liquid and transfer it, buffer the amount for delay
+            this.drained = FluidTransferHelper.drain(input, available.copyWithAmount(filled), null);
+            if (!this.drained.isEmpty()) {
               // sync to clients if we have changes
-              if (faucetState == FaucetState.OFF || !renderFluid.isFluidEqual(drained)) {
+              if (faucetState == FaucetState.OFF || !FluidStack.isSameFluidSameComponents(renderFluid, this.drained)) {
                 syncToClient(this.drained, true);
               }
               faucetState = FaucetState.POURING;
               // pour after initial packet, in case we end up resetting later
               pour();
+              return true;
             }
-            return true;
           }
         }
       }
@@ -240,7 +239,7 @@ public class FaucetBlockEntity extends MantleBlockEntity {
       // if powered, keep faucet running
       if (lastRedstoneState) {
         // sync if either we were not pouring before (particle effects), or if the client thinks we have fluid
-        if (execute && (faucetState == FaucetState.OFF || !renderFluid.isFluidEqual(FluidStack.EMPTY))) {
+        if (execute && (faucetState == FaucetState.OFF || !renderFluid.isEmpty())) {
           syncToClient(FluidStack.EMPTY, true);
         }
         faucetState = FaucetState.POWERED;
@@ -263,23 +262,18 @@ public class FaucetBlockEntity extends MantleBlockEntity {
     }
 
     // ensure we have an output
-    IFluidHandler output = getOutputHandler();
+    Storage<FluidVariant> output = getOutputHandler();
     if (output != null) {
-      FluidStack fillStack = drained.copy();
-      fillStack.setAmount(Math.min(drained.getAmount(), MB_PER_TICK));
+      FluidStack fillStack = drained.copyWithAmount(Math.min(drained.getAmount(), MB_PER_TICK));
 
-      // can we fill?
-      int filled = output.fill(fillStack, IFluidHandler.FluidAction.SIMULATE);
+      // transfer it
+      int filled = FluidTransferHelper.fill(output, fillStack, null);
       if (filled > 0) {
         // update client if they do not think we have fluid
-        if (!renderFluid.isFluidEqual(drained)) {
+        if (!FluidStack.isSameFluidSameComponents(renderFluid, drained)) {
           syncToClient(drained, true);
         }
-
-        // transfer it
         this.drained.shrink(filled);
-        fillStack.setAmount(filled);
-        output.fill(fillStack, IFluidHandler.FluidAction.EXECUTE);
       } else if (returnDrained()) {
         // the target stopped accepting while we still held fluid, for instance another faucet filled it (#32).
         // the fluid went back to the source, so stop cleanly like doTransfer does when nothing can move
@@ -307,9 +301,9 @@ public class FaucetBlockEntity extends MantleBlockEntity {
    */
   private boolean returnDrained() {
     if (!drained.isEmpty()) {
-      IFluidHandler input = getInputHandler();
+      Storage<FluidVariant> input = getInputHandler();
       if (input != null) {
-        drained.shrink(input.fill(drained.copy(), IFluidHandler.FluidAction.EXECUTE));
+        drained.shrink(FluidTransferHelper.fill(input, drained, null));
       }
     }
     return drained.isEmpty();
@@ -321,7 +315,7 @@ public class FaucetBlockEntity extends MantleBlockEntity {
   private void reset() {
     stopPouring = false;
     drained = FluidStack.EMPTY;
-    if (faucetState != FaucetState.OFF || !renderFluid.isFluidEqual(drained)) {
+    if (faucetState != FaucetState.OFF || !renderFluid.isEmpty()) {
       faucetState = FaucetState.OFF;
       syncToClient(FluidStack.EMPTY, false);
     }
@@ -362,7 +356,7 @@ public class FaucetBlockEntity extends MantleBlockEntity {
     super.saveSynced(compound, registries);
     compound.putByte(TAG_STATE, (byte)faucetState.ordinal());
     if (!renderFluid.isEmpty()) {
-      compound.put(TAG_RENDER_FLUID, renderFluid.save(registries, new CompoundTag()));
+      compound.put(TAG_RENDER_FLUID, renderFluid.save(registries));
     }
   }
 
@@ -372,7 +366,7 @@ public class FaucetBlockEntity extends MantleBlockEntity {
     compound.putBoolean(TAG_STOP, stopPouring);
     compound.putBoolean(TAG_LAST_REDSTONE, lastRedstoneState);
     if (!drained.isEmpty()) {
-      compound.put(TAG_DRAINED, drained.save(registries, new CompoundTag()));
+      compound.put(TAG_DRAINED, drained.save(registries));
     }
   }
 

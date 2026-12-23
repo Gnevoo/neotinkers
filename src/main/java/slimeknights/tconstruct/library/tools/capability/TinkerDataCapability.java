@@ -1,13 +1,11 @@
 package slimeknights.tconstruct.library.tools.capability;
 
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import lombok.Getter;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.attachment.AttachmentType;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
-import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import slimeknights.mantle.registration.object.IdAwareObject;
 import slimeknights.tconstruct.TConstruct;
 
@@ -20,33 +18,22 @@ import java.util.function.Supplier;
 /**
  * Capability to make it easy for Tinkers to store common data on the player, primarily used for armor
  * Data stored in this capability is not saved to NBT, most often its filled by the relevant equipment events
- * <p>
- * In NeoForge 1.21 this is backed by a transient {@link AttachmentType data attachment} (no serialization), replacing the
- * old Forge capability. The {@link Holder}, {@link TinkerDataKey} and {@link ComputableDataKey} public types and their
- * API are unchanged.
  */
 public class TinkerDataCapability {
   private TinkerDataCapability() {}
 
-  /** Deferred register for the attachment type. Must be registered on the mod bus during construction via {@link #register(IEventBus)}. */
-  private static final DeferredRegister<AttachmentType<?>> ATTACHMENTS = DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, TConstruct.MOD_ID);
+  /** Not saved, as the equipment change events fill it again */
+  private static final AttachmentType<Holder> ATTACHMENT = AttachmentRegistry.createDefaulted(TConstruct.getResource("modifier_data"), Holder::new);
 
-  /** Attachment holding the tinker data. Transient (not serialized), as it is rebuilt from equipment change events. */
-  public static final DeferredHolder<AttachmentType<?>, AttachmentType<Holder>> ATTACHMENT =
-    ATTACHMENTS.register("modifier_data", () -> AttachmentType.builder(holder -> new Holder()).build());
-
-  /** Registers the attachment type with the mod event bus. Call during mod construction. */
-  public static void register(IEventBus bus) {
-    ATTACHMENTS.register(bus);
+  /** Registers the event that clears the data of new players */
+  public static void init() {
+    // players that return from the end keep their attachments, but their equipment is added again
+    ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> newPlayer.removeAttached(ATTACHMENT));
   }
 
-  /**
-   * Gets the data capability from an entity. Will never be null for a living entity, matching the previous behavior where
-   * the capability was attached to all living entities (the default {@link Holder} is created and stored on first access).
-   */
-  @Nullable
+  /** Gets the data of an entity, creating it if missing */
   public static TinkerDataCapability.Holder getData(LivingEntity entity) {
-    return entity.getData(ATTACHMENT);
+    return entity.getAttachedOrCreate(ATTACHMENT);
   }
 
 

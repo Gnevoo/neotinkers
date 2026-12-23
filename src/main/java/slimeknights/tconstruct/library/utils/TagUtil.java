@@ -2,6 +2,7 @@ package slimeknights.tconstruct.library.utils;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.RegistryAccess;
@@ -11,7 +12,6 @@ import net.minecraft.nbt.IntArrayTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.MinecraftServer;
-import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import slimeknights.mantle.client.SafeClientAccess;
 
 import javax.annotation.Nullable;
@@ -21,6 +21,15 @@ import javax.annotation.Nullable;
 public final class TagUtil {
   /** Lookup of just the built in registries, used when no level is loaded. Initialized lazily to ensure the registries are populated */
   private static HolderLookup.Provider builtinRegistries;
+  /** Currently running server, null if none. Kept here as there is no global server lookup */
+  @Nullable
+  private static volatile MinecraftServer currentServer;
+
+  /** Registers the listeners that track the running server. Call during mod setup. */
+  public static void init() {
+    ServerLifecycleEvents.SERVER_STARTING.register(server -> currentServer = server);
+    ServerLifecycleEvents.SERVER_STOPPED.register(server -> currentServer = null);
+  }
 
   /* Helper functions */
 
@@ -31,7 +40,7 @@ public final class TagUtil {
    * @return  Registry lookup
    */
   public static HolderLookup.Provider registryAccess() {
-    MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+    MinecraftServer server = currentServer;
     if (server != null && server.isSameThread()) {
       return server.registryAccess();
     }

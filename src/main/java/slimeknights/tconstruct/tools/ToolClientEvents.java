@@ -1,48 +1,39 @@
 package slimeknights.tconstruct.tools;
 
+import slimeknights.tconstruct.tools.client.ToolRenderEvents;
+import slimeknights.tconstruct.tools.item.SlimeskullItem;
+import slimeknights.tconstruct.library.tools.item.armor.MultilayerArmorItem;
+import slimeknights.tconstruct.library.client.armor.MultilayerArmorRenderer;
+import slimeknights.mantle.data.listener.ReloadListeners;
+import slimeknights.mantle.client.model.geometry.GeometryLoaders;
+import net.minecraft.world.level.ItemLike;
+import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.fabricmc.fabric.api.event.registry.RegistryEntryAddedCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
+import net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import com.mojang.blaze3d.platform.InputConstants;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.color.item.ItemColors;
-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
-import net.minecraft.client.particle.ParticleEngine;
 import net.minecraft.client.player.Input;
-import net.minecraft.client.renderer.entity.ItemEntityRenderer;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
-import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
-import net.neoforged.neoforge.client.event.ModelEvent.RegisterGeometryLoaders;
-import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
-import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
-import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
-import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
-import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
-import net.neoforged.neoforge.client.event.RegisterSpriteSourceTypesEvent;
-import net.neoforged.neoforge.client.settings.KeyConflictContext;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.tick.PlayerTickEvent;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.LogicalSide;
-import net.neoforged.fml.ModList;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.common.EventBusSubscriber.Bus;
-import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import slimeknights.mantle.client.ResourceColorManager;
 import slimeknights.mantle.client.SafeClientAccess;
 import slimeknights.mantle.client.TooltipKey;
-import slimeknights.mantle.data.listener.ISafeManagerReloadListener;
 import slimeknights.tconstruct.TConstruct;
-import slimeknights.tconstruct.common.ClientEventBase;
 import slimeknights.tconstruct.common.TinkerTags;
 import slimeknights.tconstruct.common.network.TinkerNetwork;
-import slimeknights.tconstruct.library.client.armor.AbstractArmorModel;
 import slimeknights.tconstruct.library.client.armor.ArmorModelManager;
 import slimeknights.tconstruct.library.client.armor.texture.TrimArmorTextureSupplier;
 import slimeknights.tconstruct.library.client.book.content.AbstractMaterialContent;
@@ -77,7 +68,7 @@ import slimeknights.tconstruct.tools.client.CrystalshotRenderer;
 import slimeknights.tconstruct.tools.client.FluidEffectProjectileRenderer;
 import slimeknights.tconstruct.tools.client.OverslimeModifierModel;
 import slimeknights.tconstruct.tools.client.ShieldBannerModifierSpriteSource;
-import slimeknights.tconstruct.tools.client.SlimeskullArmorModel;
+import slimeknights.tconstruct.tools.client.SlimeskullArmorRenderer;
 import slimeknights.tconstruct.tools.client.ToolContainerScreen;
 import slimeknights.tconstruct.tools.client.material.CombatFishingHookRenderer;
 import slimeknights.tconstruct.tools.client.material.ThrownShurikenRenderer;
@@ -91,55 +82,53 @@ import slimeknights.tconstruct.tools.network.TinkerControlPacket;
 import java.util.function.Consumer;
 
 import static slimeknights.tconstruct.TConstruct.getResource;
-import static slimeknights.tconstruct.library.client.model.tools.ToolModel.registerItemColors;
 
 @SuppressWarnings("unused")
-@EventBusSubscriber(modid = TConstruct.MOD_ID, value = Dist.CLIENT, bus = Bus.MOD)
-public class ToolClientEvents extends ClientEventBase {
-  /**
-   * Keybinding for interacting using a helmet. Constructed lazily inside {@link #registerKeyBinding} rather than in a
-   * static initializer: building a KeyMapping touches {@code KeyMapping}/{@code InputConstants}, so doing it at field
-   * init forced those classes to initialize the moment this client-only subscriber was class-loaded during mod setup.
-   * If another mod (e.g. via Sinytra Connector) has already broken {@code KeyMapping}'s static init, that early touch
-   * makes Tinkers the apparent trigger of an unrelated crash. Deferring to {@link RegisterKeyMappingsEvent} avoids it.
-   */
-  private static KeyMapping HELMET_INTERACT;
-  /** Keybinding for interacting using leggings. Initialized lazily; see {@link #HELMET_INTERACT}. */
-  private static KeyMapping LEGGINGS_INTERACT;
-
+public class ToolClientEvents {
+  /** Keybinding for interacting using a helmet */
+  private static final KeyMapping HELMET_INTERACT = new KeyMapping(TConstruct.makeTranslationKey("key", "helmet_interact"), InputConstants.KEY_Z, "key.categories.tconstruct");
+  /** Keybinding for interacting using leggings */
+  private static final KeyMapping LEGGINGS_INTERACT = new KeyMapping(TConstruct.makeTranslationKey("key", "leggings_interact"), InputConstants.KEY_I, "key.categories.tconstruct");
   /** Listener to clear modifier cache */
-  private static final ISafeManagerReloadListener MODIFIER_RELOAD_LISTENER = manager -> {
-    ModifierManager.INSTANCE.getAllValues().forEach(modifier -> modifier.clearCache(PackType.CLIENT_RESOURCES));
-  };
+  private static final ResourceManagerReloadListener MODIFIER_RELOAD_LISTENER = manager -> ModifierManager.INSTANCE.getAllValues().forEach(modifier -> modifier.clearCache(PackType.CLIENT_RESOURCES));
 
-  @SuppressWarnings("deprecation")
-  @SubscribeEvent
-  static void addResourceListener(RegisterClientReloadListenersEvent manager) {
-    ModifierModelManager.init(manager);
-    manager.registerReloadListener(ModifierModelMapManager.INSTANCE);
-    MaterialTooltipCache.init(manager);
-    DynamicTextureLoader.init(manager);
-    manager.registerReloadListener(MODIFIER_RELOAD_LISTENER);
-    manager.registerReloadListener(SlimeskullArmorModel.RELOAD_LISTENER);
-    manager.registerReloadListener(HarvestTiers.RELOAD_LISTENER);
-    ArmorModelManager.init(manager);
-    manager.registerReloadListener(TrimArmorTextureSupplier.CACHE_INVALIDATOR);
+  /** Registers everything tools need on the client */
+  public static void init() {
+    registerResourceListeners();
+    registerModels();
+    registerRenderers();
+    registerItems();
+
+    KeyBindingHelper.registerKeyBinding(HELMET_INTERACT);
+    KeyBindingHelper.registerKeyBinding(LEGGINGS_INTERACT);
+    ClientTickEvents.START_CLIENT_TICK.register(ToolClientEvents::handleKeyBindings);
+    ToolRenderEvents.init();
   }
 
-  @SubscribeEvent
-  static void registerSpriteSources(RegisterSpriteSourceTypesEvent event) {
-    ShieldBannerModifierSpriteSource.register(event);
+  /** Registers listeners of client resources */
+  private static void registerResourceListeners() {
+    ModifierModelManager.init();
+    ModifierModelMapManager.init();
+    MaterialTooltipCache.init();
+    DynamicTextureLoader.init();
+    ArmorModelManager.init();
+    ReloadListeners.resources(TConstruct.getResource("modifier_cache"), MODIFIER_RELOAD_LISTENER);
+    ReloadListeners.resources(TConstruct.getResource("slimeskull_cache"), SlimeskullArmorRenderer.RELOAD_LISTENER);
+    ReloadListeners.resources(TConstruct.getResource("harvest_tier_cache"), HarvestTiers.RELOAD_LISTENER);
+    ReloadListeners.resources(TConstruct.getResource("armor_trim_cache"), TrimArmorTextureSupplier.CACHE_INVALIDATOR);
+    ShieldBannerModifierSpriteSource.register();
   }
 
-  @SubscribeEvent
-  static void registerModelLoaders(RegisterGeometryLoaders event) {
-    event.register(getResource("material"), MaterialModel.LOADER);
-    event.register(getResource("tool"), ToolModel.LOADER);
-    event.register(getResource("material_block"), MaterialBlockModel.LOADER);
+  /** Registers the model loaders */
+  private static void registerModels() {
+    GeometryLoaders.register(getResource("material"), MaterialModel.LOADER);
+    GeometryLoaders.register(getResource("tool"), ToolModel.LOADER);
+    GeometryLoaders.register(getResource("material_block"), MaterialBlockModel.LOADER);
+    ModifierModelManager.REGISTRATION.register(ToolClientEvents::registerModifierModels);
   }
 
-  @SubscribeEvent
-  static void registerModifierModels(ModifierModelRegistrationEvent event) {
+  /** Registers the models of the legacy modifier model system */
+  private static void registerModifierModels(ModifierModelRegistrationEvent event) {
     event.registerModel(getResource("normal"), NormalModifierModel.UNBAKED_INSTANCE);
     event.registerModel(getResource("overslime"), OverslimeModifierModel.UNBAKED_INSTANCE);
     event.registerModel(getResource("fluid"), FluidModifierModel.UNBAKED_INSTANCE);
@@ -153,161 +142,104 @@ public class ToolClientEvents extends ClientEventBase {
     event.registerModel(getResource("smashing_fluid"), new FluidModifierModel.Unbaked(SmashingModule.TANK_HELPER));
   }
 
-  @SubscribeEvent
-  static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
-    event.registerEntityRenderer(TinkerTools.indestructibleItem.get(), ItemEntityRenderer::new);
-    event.registerEntityRenderer(TinkerTools.crystalshotEntity.get(), CrystalshotRenderer::new);
-    event.registerEntityRenderer(TinkerTools.fishingHook.get(), CombatFishingHookRenderer::new);
+  /** Registers the renderers of entities, armor, particles and menus */
+  private static void registerRenderers() {
+    EntityRendererRegistry.register(TinkerTools.crystalshotEntity.get(), CrystalshotRenderer::new);
+    EntityRendererRegistry.register(TinkerTools.fishingHook.get(), CombatFishingHookRenderer::new);
     // TODO: config option for vanilla style renderer?
-    event.registerEntityRenderer(TinkerTools.materialArrow.get(), ThrownToolRenderer::new);
-    event.registerEntityRenderer(TinkerTools.thrownShuriken.get(), ThrownShurikenRenderer::new);
-    event.registerEntityRenderer(TinkerTools.thrownTool.get(), ThrownToolRenderer::new);
-    event.registerEntityRenderer(TinkerModifiers.fluidSpitEntity.get(), FluidEffectProjectileRenderer::new);
-    event.registerEntityRenderer(TinkerModifiers.fireball.get(), context -> new ThrownItemRenderer<>(context, 0.75f, true));
-  }
+    EntityRendererRegistry.register(TinkerTools.materialArrow.get(), ThrownToolRenderer::new);
+    EntityRendererRegistry.register(TinkerTools.thrownShuriken.get(), ThrownShurikenRenderer::new);
+    EntityRendererRegistry.register(TinkerTools.thrownTool.get(), ThrownToolRenderer::new);
+    EntityRendererRegistry.register(TinkerModifiers.fluidSpitEntity.get(), FluidEffectProjectileRenderer::new);
+    EntityRendererRegistry.register(TinkerModifiers.fireball.get(), context -> new ThrownItemRenderer<>(context, 0.75f, true));
 
-  @SubscribeEvent
-  static void registerKeyBinding(RegisterKeyMappingsEvent event) {
-    // construct the keybinds here (not in static fields) so class-loading this subscriber never forces KeyMapping init
-    HELMET_INTERACT = new KeyMapping(TConstruct.makeTranslationKey("key", "helmet_interact"), KeyConflictContext.IN_GAME, InputConstants.getKey("key.keyboard.z"), "key.categories.tconstruct");
-    LEGGINGS_INTERACT = new KeyMapping(TConstruct.makeTranslationKey("key", "leggings_interact"), KeyConflictContext.IN_GAME, InputConstants.getKey("key.keyboard.i"), "key.categories.tconstruct");
-    event.register(HELMET_INTERACT);
-    event.register(LEGGINGS_INTERACT);
-  }
-
-  @SubscribeEvent
-  static void registerScreens(RegisterMenuScreensEvent event) {
-    event.register(TinkerTools.toolContainer.get(), ToolContainerScreen::new);
-  }
-
-  @SubscribeEvent
-  static void clientSetupEvent(FMLClientSetupEvent event) {
-    NeoForge.EVENT_BUS.addListener(ToolClientEvents::handleKeyBindings);
-    NeoForge.EVENT_BUS.addListener(ToolClientEvents::handleInput);
-    AbstractArmorModel.init();
-
-    // keybinds
-    event.enqueueWork(() -> {
-      // fake ingot showing in the book is a little nicer than the repair kits
-      AbstractMaterialContent.registerFallbackPart(TinkerToolParts.fakeIngot);
-      AbstractMaterialContent.registerFallbackPart(TinkerToolParts.fakeStorageBlockItem);
-
-      // properties
-      // stone
-      TinkerItemProperties.registerToolProperties(TinkerTools.pickaxe);
-      TinkerItemProperties.registerToolProperties(TinkerTools.sledgeHammer);
-      TinkerItemProperties.registerToolProperties(TinkerTools.veinHammer);
-      // dirt
-      TinkerItemProperties.registerToolProperties(TinkerTools.mattock);
-      TinkerItemProperties.registerToolProperties(TinkerTools.pickadze);
-      TinkerItemProperties.registerToolProperties(TinkerTools.excavator);
-      // axe
-      TinkerItemProperties.registerToolProperties(TinkerTools.handAxe);
-      TinkerItemProperties.registerToolProperties(TinkerTools.broadAxe);
-      // leaves
-      TinkerItemProperties.registerToolProperties(TinkerTools.kama);
-      TinkerItemProperties.registerToolProperties(TinkerTools.scythe);
-      // sword
-      TinkerItemProperties.registerToolProperties(TinkerTools.dagger);
-      TinkerItemProperties.registerToolProperties(TinkerTools.sword);
-      TinkerItemProperties.registerToolProperties(TinkerTools.cleaver);
-      // bow
-      TinkerItemProperties.registerCrossbowProperties(TinkerTools.crossbow);
-      TinkerItemProperties.registerToolProperties(TinkerTools.longbow);
-      TinkerItemProperties.registerToolProperties(TinkerTools.fishingRod);
-      TinkerItemProperties.registerToolProperties(TinkerTools.javelin);
-      // misc
-      TinkerItemProperties.registerToolProperties(TinkerTools.flintAndBrick);
-      TinkerItemProperties.registerToolProperties(TinkerTools.skyStaff);
-      TinkerItemProperties.registerToolProperties(TinkerTools.earthStaff);
-      TinkerItemProperties.registerToolProperties(TinkerTools.ichorStaff);
-      TinkerItemProperties.registerToolProperties(TinkerTools.enderStaff);
-      // ancient
-      TinkerItemProperties.registerToolProperties(TinkerTools.meltingPan);
-      TinkerItemProperties.registerCrossbowProperties(TinkerTools.warPick);
-      TinkerItemProperties.registerToolProperties(TinkerTools.battlesign);
-      TinkerItemProperties.registerToolProperties(TinkerTools.swasher);
-      if (ModList.get().isLoaded("twilightforest")) {
-        TinkerItemProperties.registerToolProperties(TinkerTools.minotaurAxe);
+    // armor, including the one from addons using our item classes
+    RegistryEntryAddedCallback.allEntries(BuiltInRegistries.ITEM, holder -> {
+      if (holder.value() instanceof MultilayerArmorItem armor) {
+        MultilayerArmorRenderer.register(new MultilayerArmorRenderer(armor.getModelName()), armor);
+      } else if (holder.value() instanceof SlimeskullItem armor) {
+        MultilayerArmorRenderer.register(new SlimeskullArmorRenderer(armor.getModelName()), armor);
       }
-      // armor
-      TinkerItemProperties.registerToolProperties(TinkerTools.travelersShield);
-      TinkerItemProperties.registerToolProperties(TinkerTools.plateShield);
-      Consumer<Item> brokenConsumer = TinkerItemProperties::registerBrokenProperty;
-      TinkerTools.travelersGear.forEach(brokenConsumer);
-      TinkerTools.plateArmor.forEach(brokenConsumer);
-      TinkerTools.slimesuit.forEach(brokenConsumer);
-      TinkerItemProperties.registerToolProperties(TinkerTools.slimeWings);
     });
+
+    ParticleFactoryRegistry particles = ParticleFactoryRegistry.getInstance();
+    particles.register(TinkerTools.hammerAttackParticle.get(), AttackParticle.Factory::new);
+    particles.register(TinkerTools.axeAttackParticle.get(), AttackParticle.Factory::new);
+    particles.register(TinkerTools.bonkAttackParticle.get(), AttackParticle.Factory::new);
+
+    MenuScreens.register(TinkerTools.toolContainer.get(), ToolContainerScreen::new);
   }
 
-  @SubscribeEvent
-  static void registerParticleFactories(RegisterParticleProvidersEvent event) {
-    ParticleEngine.SpriteParticleRegistration<SimpleParticleType> factory = AttackParticle.Factory::new;
-    event.registerSpriteSet(TinkerTools.hammerAttackParticle.get(), factory);
-    event.registerSpriteSet(TinkerTools.axeAttackParticle.get(), factory);
-    event.registerSpriteSet(TinkerTools.bonkAttackParticle.get(), factory);
-  }
+  /** Registers the colors and properties of item models */
+  private static void registerItems() {
+    // fake ingot showing in the book is a little nicer than the repair kits
+    AbstractMaterialContent.registerFallbackPart(TinkerToolParts.fakeIngot);
+    AbstractMaterialContent.registerFallbackPart(TinkerToolParts.fakeStorageBlockItem);
 
-  @SubscribeEvent
-  static void itemColors(RegisterColorHandlersEvent.Item event) {
-    final ItemColors colors = event.getItemColors();
-
-    // tint modifiers
-    // rock
-    registerItemColors(colors, TinkerTools.pickaxe);
-    registerItemColors(colors, TinkerTools.sledgeHammer);
-    registerItemColors(colors, TinkerTools.veinHammer);
-    // dirt
-    registerItemColors(colors, TinkerTools.mattock);
-    registerItemColors(colors, TinkerTools.pickadze);
-    registerItemColors(colors, TinkerTools.excavator);
-    // wood
-    registerItemColors(colors, TinkerTools.handAxe);
-    registerItemColors(colors, TinkerTools.broadAxe);
-    // scythe
-    registerItemColors(colors, TinkerTools.kama);
-    registerItemColors(colors, TinkerTools.scythe);
-    // weapon
-    registerItemColors(colors, TinkerTools.dagger);
-    registerItemColors(colors, TinkerTools.sword);
-    registerItemColors(colors, TinkerTools.cleaver);
-    // bow
-    registerItemColors(colors, TinkerTools.crossbow);
-    registerItemColors(colors, TinkerTools.longbow);
-    registerItemColors(colors, TinkerTools.fishingRod);
-    registerItemColors(colors, TinkerTools.javelin);
-    registerItemColors(colors, TinkerTools.arrow);
-    registerItemColors(colors, TinkerTools.shuriken);
-    registerItemColors(colors, TinkerTools.throwingAxe);
-    // ancient
-    registerItemColors(colors, TinkerTools.meltingPan);
-    registerItemColors(colors, TinkerTools.warPick);
-    registerItemColors(colors, TinkerTools.battlesign);
-    registerItemColors(colors, TinkerTools.swasher);
-    if (ModList.get().isLoaded("twilightforest")) {
-      registerItemColors(colors, TinkerTools.minotaurAxe);
+    // tools
+    registerTools(
+      // stone
+      TinkerTools.pickaxe, TinkerTools.sledgeHammer, TinkerTools.veinHammer,
+      // dirt
+      TinkerTools.mattock, TinkerTools.pickadze, TinkerTools.excavator,
+      // wood
+      TinkerTools.handAxe, TinkerTools.broadAxe,
+      // leaves
+      TinkerTools.kama, TinkerTools.scythe,
+      // sword
+      TinkerTools.dagger, TinkerTools.sword, TinkerTools.cleaver,
+      // bow
+      TinkerTools.longbow, TinkerTools.fishingRod, TinkerTools.javelin,
+      // ancient
+      TinkerTools.meltingPan, TinkerTools.battlesign, TinkerTools.swasher,
+      // armor
+      TinkerTools.travelersShield, TinkerTools.plateShield, TinkerTools.slimeWings);
+    if (FabricLoader.getInstance().isModLoaded("twilightforest")) {
+      registerTools(TinkerTools.minotaurAxe);
     }
+    // crossbows
+    for (ItemLike crossbow : new ItemLike[] { TinkerTools.crossbow, TinkerTools.warPick }) {
+      TinkerItemProperties.registerCrossbowProperties(crossbow);
+      ColorProviderRegistry.ITEM.register(ToolModel.COLOR_HANDLER, crossbow);
+    }
+    // ammo has no properties
+    ColorProviderRegistry.ITEM.register(ToolModel.COLOR_HANDLER, TinkerTools.arrow, TinkerTools.shuriken, TinkerTools.throwingAxe);
+    // staffs have no materials
+    TinkerItemProperties.registerToolProperties(TinkerTools.flintAndBrick);
+    TinkerItemProperties.registerToolProperties(TinkerTools.skyStaff);
+    TinkerItemProperties.registerToolProperties(TinkerTools.earthStaff);
+    TinkerItemProperties.registerToolProperties(TinkerTools.ichorStaff);
+    TinkerItemProperties.registerToolProperties(TinkerTools.enderStaff);
     // armor
-    registerItemColors(colors, TinkerTools.travelersShield);
-    registerItemColors(colors, TinkerTools.plateShield);
-    Consumer<Item> brokenConsumer = item -> event.register(ToolModel.COLOR_HANDLER, item);
-    TinkerTools.travelersGear.forEach(brokenConsumer);
-    TinkerTools.plateArmor.forEach(brokenConsumer);
-    TinkerTools.slimesuit.forEach(brokenConsumer);
-    registerItemColors(colors, TinkerTools.slimeWings);
+    Consumer<Item> armor = item -> {
+      TinkerItemProperties.registerBrokenProperty(item);
+      ColorProviderRegistry.ITEM.register(ToolModel.COLOR_HANDLER, item);
+    };
+    TinkerTools.travelersGear.forEach(armor);
+    TinkerTools.plateArmor.forEach(armor);
+    TinkerTools.slimesuit.forEach(armor);
 
     // modifier crystal
-    event.register((stack, index) -> {
+    ColorProviderRegistry.ITEM.register((stack, index) -> {
       ModifierId modifier = ModifierCrystalItem.getModifier(stack);
       if (modifier != null) {
-        // 1.21 item colors honor the alpha byte; ResourceColorManager returns 0xRRGGBB (alpha 0),
-        // which renders the tinted layer0 fully transparent (the crystal looked invisible). Force opaque.
+        // item colors honor the alpha byte while the color manager returns 0xRRGGBB
         return 0xFF000000 | ResourceColorManager.getColor(Util.makeTranslationKey("modifier", modifier));
       }
       return -1;
     }, TinkerModifiers.modifierCrystal);
   }
+
+  /** Registers the colors and model properties of standard tools */
+  private static void registerTools(ItemLike... tools) {
+    for (ItemLike tool : tools) {
+      TinkerItemProperties.registerToolProperties(tool);
+    }
+    ColorProviderRegistry.ITEM.register(ToolModel.COLOR_HANDLER, tools);
+  }
+
+
+  /* Keys */
 
   // values to check if a key was being pressed last tick, safe as a static value as we only care about a single player client side
   /** If true, we were jumping last tick */
@@ -317,48 +249,48 @@ public class ToolClientEvents extends ClientEventBase {
   /** If true, we were interacting with leggings last tick */
   private static boolean wasLeggingsInteracting = false;
 
-  /** Called on player tick to handle keybinding presses */
-  private static void handleKeyBindings(PlayerTickEvent.Pre event) {
-    Minecraft minecraft = Minecraft.getInstance();
-    if (minecraft.player != null && minecraft.player == event.getEntity() && !minecraft.player.isSpectator()) {
+  /** Called on client tick to handle keybinding presses */
+  private static void handleKeyBindings(Minecraft minecraft) {
+    Player player = minecraft.player;
+    if (player != null && !minecraft.isPaused() && !player.isSpectator()) {
 
       // jumping in mid air for double jump
       // ensure we pressed the key since the last tick, holding should not use all your jumps at once
       boolean isJumping = minecraft.options.keyJump.isDown();
       if (!wasJumping && isJumping) {
-        if (TinkerEffects.antigravity.get().antigravityJump(event.getEntity())) {
+        if (TinkerEffects.antigravity.get().antigravityJump(player)) {
           TinkerNetwork.getInstance().sendToServer(TinkerControlPacket.ANTIGRAVITY_JUMP);
         }
-        else if (DoubleJumpHandler.extraJump(event.getEntity())) {
+        else if (DoubleJumpHandler.extraJump(player)) {
           TinkerNetwork.getInstance().sendToServer(TinkerControlPacket.DOUBLE_JUMP);
         }
       }
       wasJumping = isJumping;
 
-      // helmet interaction (keybinds are lazily constructed in registerKeyBinding; guard in case input fires first)
-      boolean isHelmetInteracting = HELMET_INTERACT != null && HELMET_INTERACT.isDown();
+      // helmet interaction
+      boolean isHelmetInteracting = HELMET_INTERACT.isDown();
       if (!wasHelmetInteracting && isHelmetInteracting) {
         TooltipKey key = SafeClientAccess.getTooltipKey();
-        if (InteractionHandler.startArmorInteract(event.getEntity(), EquipmentSlot.HEAD, key)) {
+        if (InteractionHandler.startArmorInteract(player, EquipmentSlot.HEAD, key)) {
           TinkerNetwork.getInstance().sendToServer(TinkerControlPacket.getStartHelmetInteract(key));
         }
       }
       if (wasHelmetInteracting && !isHelmetInteracting) {
-        if (InteractionHandler.stopArmorInteract(event.getEntity(), EquipmentSlot.HEAD)) {
+        if (InteractionHandler.stopArmorInteract(player, EquipmentSlot.HEAD)) {
           TinkerNetwork.getInstance().sendToServer(TinkerControlPacket.STOP_HELMET_INTERACT);
         }
       }
 
       // leggings interaction
-      boolean isLeggingsInteract = LEGGINGS_INTERACT != null && LEGGINGS_INTERACT.isDown();
+      boolean isLeggingsInteract = LEGGINGS_INTERACT.isDown();
       if (!wasLeggingsInteracting && isLeggingsInteract) {
         TooltipKey key = SafeClientAccess.getTooltipKey();
-        if (InteractionHandler.startArmorInteract(event.getEntity(), EquipmentSlot.LEGS, key)) {
+        if (InteractionHandler.startArmorInteract(player, EquipmentSlot.LEGS, key)) {
           TinkerNetwork.getInstance().sendToServer(TinkerControlPacket.getStartLeggingsInteract(key));
         }
       }
       if (wasLeggingsInteracting && !isLeggingsInteract) {
-        if (InteractionHandler.stopArmorInteract(event.getEntity(), EquipmentSlot.LEGS)) {
+        if (InteractionHandler.stopArmorInteract(player, EquipmentSlot.LEGS)) {
           TinkerNetwork.getInstance().sendToServer(TinkerControlPacket.STOP_LEGGINGS_INTERACT);
         }
       }
@@ -368,13 +300,17 @@ public class ToolClientEvents extends ClientEventBase {
     }
   }
 
+  /**
+   * Cancels part of the slowdown from using an item, called before it is applied
+   * @param player  Local player
+   * @param input   Movement of the player
+   */
   @SuppressWarnings("removal")
-  private static void handleInput(MovementInputUpdateEvent event) {
-    Player player = event.getEntity();
+  public static void handleInput(Player player, Input input) {
     if (player.isUsingItem() && !player.isPassenger()) {
       ItemStack using = player.getUseItem();
       // start with the attribute
-      double speed = player.getAttributeValue(TinkerAttributes.USE_ITEM_SPEED);
+      double speed = player.getAttributeValue(TinkerAttributes.USE_ITEM_SPEED.holder());
       // start by calculating tool stat, not an attribute to ensure both hands get their say
       if (using.is(TinkerTags.Items.HELD)) {
         ToolStack tool = ToolStack.from(using);
@@ -383,7 +319,6 @@ public class ToolClientEvents extends ClientEventBase {
       // next, add in deprecated key bonus
       speed = Mth.clamp(speed + ArmorStatModule.getStat(player, TinkerDataKeys.USE_ITEM_SPEED), 0, 1);
       // update speed, note if the armor stat is 0 and the held tool is not tinkers this is a no-op effectively
-      Input input = event.getInput();
       // multiply by 5 to cancel out the vanilla 20%
       input.leftImpulse *= (float) (speed * 5);
       input.forwardImpulse *= (float) (speed * 5);

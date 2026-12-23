@@ -1,5 +1,5 @@
 {
-  "parent": "neoforge:item/default",
+  "parent": "tconstruct:item/base/generated",
   "gui_light": "front",
   "display": {
     "thirdperson_righthand": {

@@ -4,7 +4,7 @@
     "tag": "tconstruct:casts/sand"
   },
   "pattern": {
-    "type": "tconstruct:material",
+    "fabric:type": "tconstruct:material",
     "match": {
       "item": "tconstruct:tough_handle"
     }

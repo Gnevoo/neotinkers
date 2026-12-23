@@ -1,35 +1,35 @@
 {
   "condition": {
-    "type": "neoforge:or",
+    "condition": "fabric:or",
     "values": [
       {
-        "type": "tconstruct:config",
+        "condition": "tconstruct:config",
         "prop": "force_integration_materials"
       },
       {
-        "type": "mantle:tag_filled",
+        "condition": "mantle:tag_filled",
         "tag": "c:ingots/nicrosil"
       },
       {
-        "type": "neoforge:and",
+        "condition": "fabric:and",
         "values": [
           {
-            "type": "tconstruct:config",
+            "condition": "tconstruct:config",
             "prop": "allow_ingotless_alloys"
           },
           {
-            "type": "neoforge:or",
+            "condition": "fabric:or",
             "values": [
               {
-                "type": "mantle:tag_filled",
+                "condition": "mantle:tag_filled",
                 "tag": "c:ingots/tin"
               },
               {
-                "type": "mantle:tag_filled",
+                "condition": "mantle:tag_filled",
                 "tag": "c:ingots/nickel"
               },
               {
-                "type": "mantle:tag_filled",
+                "condition": "mantle:tag_filled",
                 "tag": "c:ingots/chromium"
               }
             ]

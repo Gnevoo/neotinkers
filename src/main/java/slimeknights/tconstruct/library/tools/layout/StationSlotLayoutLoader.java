@@ -19,11 +19,8 @@ import net.minecraft.util.GsonHelper;
 import net.minecraft.util.profiling.ProfilerFiller;
 import com.mojang.serialization.JsonOps;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.common.conditions.ICondition;
-import net.neoforged.neoforge.common.conditions.ICondition.IContext;
-import net.neoforged.neoforge.event.AddReloadListenerEvent;
-import net.neoforged.neoforge.event.OnDatapackSyncEvent;
+import slimeknights.mantle.data.listener.ReloadListeners;
+import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.common.network.TinkerNetwork;
 import slimeknights.tconstruct.library.recipe.partbuilder.Pattern;
 
@@ -62,9 +59,6 @@ public class StationSlotLayoutLoader extends SimpleJsonResourceReloadListener {
   @Getter
   private List<StationSlotLayout> sortedSlots = Collections.emptyList();
 
-  /** Context for parsing conditions */
-  private IContext conditionContext = IContext.EMPTY;
-
   private StationSlotLayoutLoader() {
     super(GSON, FOLDER);
   }
@@ -83,26 +77,6 @@ public class StationSlotLayoutLoader extends SimpleJsonResourceReloadListener {
                           .collect(Collectors.toList());
   }
 
-  /**
-   * Reads the {@code conditions} array from the object and tests every condition against the loaded condition context.
-   * Replaces {@code CraftingHelper.processConditions}, which was removed in NeoForge 1.21 in favor of codec-based conditions.
-   * @param object  JSON object, may contain a {@code conditions} array
-   * @return  true if all conditions passed (or there were none)
-   */
-  private boolean processConditions(JsonObject object) {
-    if (!object.has("conditions")) {
-      return true;
-    }
-    List<ICondition> conditions = ICondition.LIST_CODEC.parse(JsonOps.INSTANCE, object.get("conditions"))
-                                                       .getOrThrow(JsonParseException::new);
-    for (ICondition condition : conditions) {
-      if (!condition.test(conditionContext)) {
-        return false;
-      }
-    }
-    return true;
-  }
-
   @Override
   protected void apply(Map<ResourceLocation,JsonElement> splashList, ResourceManager resourceManager, ProfilerFiller profiler) {
     long time = System.nanoTime();
@@ -113,7 +87,7 @@ public class StationSlotLayoutLoader extends SimpleJsonResourceReloadListener {
       try {
         // skip empty objects, allows disabling a slot at a lower datapack
         JsonObject object = GsonHelper.convertToJsonObject(value, "station_layout");
-        if (!object.entrySet().isEmpty() && processConditions(object)) {
+        if (!object.entrySet().isEmpty()) {
           // just need a valid slot information
           StationSlotLayout layout = GSON.fromJson(object, StationSlotLayout.class);
           int size = layout.getInputSlots().size() + (layout.getToolSlot().isHidden() ? 0 : 1);
@@ -146,21 +120,6 @@ public class StationSlotLayoutLoader extends SimpleJsonResourceReloadListener {
     requiredLayouts.add(name);
   }
 
-  /* Events */
-
-  /** Called on datapack sync to send the tool data to all players */
-  private void onDatapackSync(OnDatapackSyncEvent event) {
-    UpdateTinkerSlotLayoutsPacket packet = new UpdateTinkerSlotLayoutsPacket(layoutMap.values());
-    TinkerNetwork.getInstance().sendToPlayerList(event.getPlayer(), event.getPlayerList(), packet);
-  }
-
-  /** Adds the managers as datapack listeners */
-  private void addDataPackListeners(final AddReloadListenerEvent event) {
-    event.addListener(this);
-    conditionContext = event.getConditionContext();
-  }
-
-
   /* Static */
 
   /** Gets the singleton instance of the loader */
@@ -168,10 +127,10 @@ public class StationSlotLayoutLoader extends SimpleJsonResourceReloadListener {
     return INSTANCE;
   }
 
-  /** Initializes the tool definition loader */
+  /** Initializes the station slot layout loader */
   public static void init() {
-    NeoForge.EVENT_BUS.addListener(INSTANCE::addDataPackListeners);
-    NeoForge.EVENT_BUS.addListener(INSTANCE::onDatapackSync);
+    ReloadListeners.data(TConstruct.getResource("station_layouts"), INSTANCE);
+    ReloadListeners.sync(TinkerNetwork.getInstance(), () -> new UpdateTinkerSlotLayoutsPacket(INSTANCE.layoutMap.values()));
   }
 
   /** GSON serializer for ingredients */

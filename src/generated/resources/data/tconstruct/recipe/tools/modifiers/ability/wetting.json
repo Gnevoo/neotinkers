@@ -1,26 +1,29 @@
 {
   "type": "tconstruct:modifier",
   "allow_crystal": true,
-  "inputs": [
-    {
-      "tag": "c:dusts/redstone"
-    },
-    {
-      "type": "tconstruct:no_container",
-      "match": {
-        "tag": "tconstruct:tanks"
+  "inputs": {
+    "fabric:type": "fabric:any",
+    "ingredients": [
+      {
+        "tag": "c:dusts/redstone"
+      },
+      {
+        "fabric:type": "tconstruct:no_container",
+        "match": {
+          "tag": "tconstruct:tanks"
+        }
+      },
+      {
+        "tag": "c:dusts/redstone"
+      },
+      {
+        "tag": "c:ingots/copper"
+      },
+      {
+        "tag": "c:ingots/copper"
       }
-    },
-    {
-      "tag": "c:dusts/redstone"
-    },
-    {
-      "tag": "c:ingots/copper"
-    },
-    {
-      "tag": "c:ingots/copper"
-    }
-  ],
+    ]
+  },
   "result": "tconstruct:wetting",
   "slots": {
     "abilities": 1

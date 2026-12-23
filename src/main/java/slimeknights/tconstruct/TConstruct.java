@@ -1,61 +1,22 @@
 package slimeknights.tconstruct;
 
-import net.minecraft.core.HolderLookup.Provider;
-import net.minecraft.core.RegistrySetBuilder;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.data.DataGenerator;
-import net.minecraft.data.PackOutput;
+import slimeknights.tconstruct.library.recipe.TinkerRecipeTypes;
+import java.util.List;
+import lombok.Getter;
+import slimeknights.mantle.registration.ModRegistrar;
+import net.fabricmc.api.ModInitializer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.Items;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.world.level.block.Blocks;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.fml.ModList;
-import net.neoforged.neoforge.registries.RegisterEvent;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.common.data.DatapackBuiltinEntriesProvider;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
-import net.neoforged.neoforge.data.event.GatherDataEvent;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.ModContainer;
-import net.neoforged.fml.event.lifecycle.FMLLoadCompleteEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.common.Mod;
-import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
-import net.neoforged.fml.loading.FMLEnvironment;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import slimeknights.tconstruct.common.TinkerModule;
 import slimeknights.tconstruct.common.TinkerTags;
 import slimeknights.tconstruct.common.config.Config;
-import slimeknights.tconstruct.common.data.AdvancementsProvider;
-import slimeknights.tconstruct.common.data.ConfigurationDataProvider;
-import slimeknights.tconstruct.common.data.DamageTypeProvider;
-import slimeknights.tconstruct.common.data.advancement.FunctionProvider;
-import slimeknights.tconstruct.common.data.loot.GlobalLootModifiersProvider;
-import slimeknights.tconstruct.common.data.loot.LootTableInjectionProvider;
-import slimeknights.tconstruct.common.data.loot.TConstructLootTableProvider;
-import slimeknights.tconstruct.common.data.tags.BiomeTagProvider;
-import slimeknights.tconstruct.common.data.tags.BlockEntityTypeTagProvider;
-import slimeknights.tconstruct.common.data.tags.BlockTagProvider;
-import slimeknights.tconstruct.common.data.tags.CreativeTabTagProvider;
-import slimeknights.tconstruct.common.data.tags.DamageTypeTagProvider;
-import slimeknights.tconstruct.common.data.tags.EnchantmentTagProvider;
-import slimeknights.tconstruct.common.data.tags.EntityTypeTagProvider;
-import slimeknights.tconstruct.common.data.tags.FluidTagProvider;
-import slimeknights.tconstruct.common.data.tags.InstrumentTagProvider;
-import slimeknights.tconstruct.common.data.tags.ItemTagProvider;
-import slimeknights.tconstruct.common.data.tags.MenuTypeTagProvider;
-import slimeknights.tconstruct.common.data.tags.PotionTagProvider;
 import slimeknights.tconstruct.common.network.TinkerNetwork;
 import slimeknights.tconstruct.fluids.TinkerFluids;
 import slimeknights.tconstruct.gadgets.TinkerGadgets;
-import slimeknights.tconstruct.library.TinkerItemDisplays;
 import slimeknights.tconstruct.library.materials.MaterialRegistry;
-import slimeknights.tconstruct.library.tools.capability.EntityModifierCapability;
 import slimeknights.tconstruct.library.tools.capability.PersistentDataCapability;
 import slimeknights.tconstruct.library.tools.capability.TinkerDataCapability;
 import slimeknights.tconstruct.library.tools.capability.TinkerDataCapability.ComputableDataKey;
@@ -64,9 +25,7 @@ import slimeknights.tconstruct.library.tools.nbt.ToolDataComponents;
 import slimeknights.tconstruct.library.tools.definition.ToolDefinitionLoader;
 import slimeknights.tconstruct.library.tools.layout.StationSlotLayoutLoader;
 import slimeknights.tconstruct.library.utils.Util;
-import slimeknights.tconstruct.plugin.jsonthings.JsonThingsPlugin;
 import slimeknights.tconstruct.shared.TinkerAttributes;
-import slimeknights.tconstruct.shared.TinkerClient;
 import slimeknights.tconstruct.shared.TinkerCommons;
 import slimeknights.tconstruct.shared.TinkerEffects;
 import slimeknights.tconstruct.shared.TinkerMaterials;
@@ -75,16 +34,11 @@ import slimeknights.tconstruct.tables.TinkerTables;
 import slimeknights.tconstruct.tools.TinkerModifiers;
 import slimeknights.tconstruct.tools.TinkerToolParts;
 import slimeknights.tconstruct.tools.TinkerTools;
-import slimeknights.tconstruct.tools.logic.ToolEvents;
-import slimeknights.tconstruct.tools.data.material.TrimMaterialProvider;
 import slimeknights.tconstruct.world.TinkerStructures;
 import slimeknights.tconstruct.world.TinkerWorld;
-import slimeknights.tconstruct.world.data.WorldgenProvider;
 
 import java.util.Locale;
 import java.util.Random;
-import java.util.Set;
-import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
 
 /**
@@ -93,163 +47,58 @@ import java.util.function.Supplier;
  * @author mDiyo
  */
 
-@Mod(TConstruct.MOD_ID)
-@EventBusSubscriber(modid = TConstruct.MOD_ID, bus = EventBusSubscriber.Bus.MOD)
-public class TConstruct {
-
+public class TConstruct implements ModInitializer {
   public static final String MOD_ID = "tconstruct";
   public static final Logger LOG = LogManager.getLogger(MOD_ID);
   public static final Random RANDOM = new Random();
 
-  /* Instance of this mod, used for grabbing prototype fields */
-  public static TConstruct instance;
+  /** All modules, in the order they are loaded */
+  @Getter
+  private static List<TinkerModule> modules = List.of();
 
-  public TConstruct(IEventBus bus, ModContainer container) {
-    instance = this;
-
-    Config.init(container);
-    TinkerItemDisplays.init(bus);
+  @Override
+  public void onInitialize() {
+    Config.init();
     MaterialRegistry.init();
 
-    // NeoForge 1.21: register the tool data component + entity data attachments on the mod bus
-    ToolDataComponents.init(bus);
-    TinkerDataCapability.register(bus);
-    PersistentDataCapability.register(bus);
-    EntityModifierCapability.register(bus);
+    // data attached to tools and entities
+    ToolDataComponents.init();
+    TinkerDataCapability.init();
+    PersistentDataCapability.init();
 
-    // the Tinkers tool block break handler runs after every other mod's, so register it once loading completes (#34)
-    bus.addListener(FMLLoadCompleteEvent.class, event -> event.enqueueWork(ToolEvents::registerBlockBreakHandler));
-
-    // initialize modules, done this way rather than with annotations to give us control over the order
-    // base
-    bus.register(new TinkerCommons());
-    bus.register(new TinkerMaterials());
-    new TinkerEffects(); // self-registers POTIONS on the mod bus + brewing on the game bus; no @SubscribeEvent methods to register
-    bus.register(new TinkerGadgets(bus));
-    bus.register(new TinkerAttributes());
-    // world
-    bus.register(new TinkerWorld());
-    bus.register(new TinkerStructures());
-    // tools
-    bus.register(new TinkerTables());
-    bus.register(new TinkerModifiers());
-    new TinkerToolParts(); // pure registration (shared DeferredRegisters via initRegisters); no @SubscribeEvent methods
-    bus.register(new TinkerTools());
-    // smeltery
-    bus.register(new TinkerSmeltery());
-    bus.register(new TinkerFluids());
-
-    // optional integrations
-    if (ModList.get().isLoaded("jsonthings")) {
-      // Tinkers item types for addons that define their tools, parts and casts in JSON Things
-      JsonThingsPlugin.onConstruct(bus);
-    }
-
-    // init deferred registers
-    TinkerModule.initRegisters(bus);
-    TinkerNetwork.setup();
-    bus.addListener(TinkerNetwork::registerPackets);
+    // creating the modules collects their objects, the registrar puts them in the registries in the right order
+    modules = createModules();
+    TinkerRecipeTypes.init();
+    ModRegistrar.of(MOD_ID).registerAll();
+    LegacyIds.registerAliases();
     TinkerTags.init();
-    // init client logic (lazy class-load: TinkerClient only loaded on the client branch)
-    if (FMLEnvironment.dist == Dist.CLIENT) {
-      TinkerClient.onConstruct();
-    }
-  }
+    TinkerNetwork.registerPackets();
 
-  @SubscribeEvent
-  static void commonSetup(final FMLCommonSetupEvent event) {
+    TinkerModule.setupAll(modules);
     ToolDefinitionLoader.init();
     StationSlotLayoutLoader.init();
   }
 
-  @SubscribeEvent
-  static void gatherData(final GatherDataEvent event) {
-    DataGenerator generator = event.getGenerator();
-    PackOutput packOutput = generator.getPackOutput();
-    ExistingFileHelper existingFileHelper = event.getExistingFileHelper();
-    CompletableFuture<Provider> lookupProvider = event.getLookupProvider();
-    boolean server = event.includeServer();
-
-    // its sometimes cleaner to splitup different registry sets to their own classes, combine them here into a single provider
-    RegistrySetBuilder registrySetBuilder = new RegistrySetBuilder();
-    DamageTypeProvider.register(registrySetBuilder);
-    WorldgenProvider.register(registrySetBuilder);
-    TrimMaterialProvider.register(registrySetBuilder);
-    DatapackBuiltinEntriesProvider datapackRegistryProvider = new DatapackBuiltinEntriesProvider(packOutput, lookupProvider, registrySetBuilder, Set.of(MOD_ID));
-    generator.addProvider(server, datapackRegistryProvider);
-
-    // tags
-    BlockTagProvider blockTags = new BlockTagProvider(packOutput, lookupProvider, existingFileHelper);
-    generator.addProvider(server, blockTags);
-    generator.addProvider(server, new ItemTagProvider(packOutput, lookupProvider, blockTags.contentsGetter(), existingFileHelper));
-    generator.addProvider(server, new FluidTagProvider(packOutput, lookupProvider, existingFileHelper));
-    generator.addProvider(server, new EntityTypeTagProvider(packOutput, lookupProvider, existingFileHelper));
-    generator.addProvider(server, new BlockEntityTypeTagProvider(packOutput, lookupProvider, existingFileHelper));
-    generator.addProvider(server, new BiomeTagProvider(packOutput, lookupProvider, existingFileHelper));
-    generator.addProvider(server, new EnchantmentTagProvider(packOutput, lookupProvider, existingFileHelper));
-    generator.addProvider(server, new MenuTypeTagProvider(packOutput, lookupProvider, existingFileHelper));
-    generator.addProvider(server, new PotionTagProvider(packOutput, lookupProvider, existingFileHelper));
-    generator.addProvider(server, new CreativeTabTagProvider(packOutput, lookupProvider, existingFileHelper));
-    generator.addProvider(server, new InstrumentTagProvider(packOutput, lookupProvider, existingFileHelper));
-    generator.addProvider(server, new DamageTypeTagProvider(packOutput, datapackRegistryProvider.getRegistryProvider(), existingFileHelper));
-
-    // other datagen
-    generator.addProvider(server, new TConstructLootTableProvider(packOutput));
-    // tool advancements (ItemSubPredicate.Type registered by TinkerTools, see SmelteryCapabilities/ToolStackItemPredicate)
-    generator.addProvider(server, new AdvancementsProvider(packOutput, datapackRegistryProvider.getRegistryProvider()));
-    generator.addProvider(server, new GlobalLootModifiersProvider(packOutput));
-    generator.addProvider(server, new LootTableInjectionProvider(packOutput));
-    generator.addProvider(server, new ConfigurationDataProvider(packOutput));
-    generator.addProvider(server, new FunctionProvider(packOutput));
-  }
-
-  /**
-   * Handles legacy id remapping for worlds saved on 1.20.1 (Forge).
-   * <p>
-   * NeoForge removed Forge's {@code MissingMappingsEvent}; the 1.21 equivalent is registry aliasing via
-   * {@link net.neoforged.neoforge.registries.IRegistryExtension#addAlias(ResourceLocation, ResourceLocation)}
-   * (implemented by every {@link net.minecraft.core.Registry}). When an old, now-removed id is looked up and is
-   * absent, the registry resolves it through the alias chain to the target id. We register the aliases during
-   * {@link RegisterEvent}, after the target entries have been added but before the registry freezes.
-   * <p>
-   * This ports the old {@code TConstruct.missingMappings} handler, plus aliases for the composite slimeskull heads that upstream removed without a remap.
-   */
-  @SubscribeEvent
-  static void registerAliases(final RegisterEvent event) {
-    if (event.getRegistryKey().equals(Registries.BLOCK)) {
-      net.minecraft.core.Registry<net.minecraft.world.level.block.Block> registry = event.getRegistry(Registries.BLOCK);
-      // silky jewel removal
-      registry.addAlias(getResource("silky_jewel_block"), BuiltInRegistries.BLOCK.getKey(Blocks.EMERALD_BLOCK));
-      // piglin heads are vanilla
-      registry.addAlias(getResource("piglin_head"), BuiltInRegistries.BLOCK.getKey(Blocks.PIGLIN_HEAD));
-      registry.addAlias(getResource("piglin_wall_head"), BuiltInRegistries.BLOCK.getKey(Blocks.PIGLIN_WALL_HEAD));
-      // composite slimeskull heads were removed upstream without a remap, fall back to the vanilla skull of the same mob
-      // the placed heads used the vanilla skull block entity, so it carries over to the vanilla block
-      registry.addAlias(getResource("venombone_head"), BuiltInRegistries.BLOCK.getKey(Blocks.SKELETON_SKULL));
-      registry.addAlias(getResource("venombone_wall_head"), BuiltInRegistries.BLOCK.getKey(Blocks.SKELETON_WALL_SKULL));
-      registry.addAlias(getResource("blazing_bone_head"), BuiltInRegistries.BLOCK.getKey(Blocks.WITHER_SKELETON_SKULL));
-      registry.addAlias(getResource("blazing_bone_wall_head"), BuiltInRegistries.BLOCK.getKey(Blocks.WITHER_SKELETON_WALL_SKULL));
-      registry.addAlias(getResource("necronium_head"), BuiltInRegistries.BLOCK.getKey(Blocks.WITHER_SKELETON_SKULL));
-      registry.addAlias(getResource("necronium_wall_head"), BuiltInRegistries.BLOCK.getKey(Blocks.WITHER_SKELETON_WALL_SKULL));
-    } else if (event.getRegistryKey().equals(Registries.ITEM)) {
-      net.minecraft.core.Registry<net.minecraft.world.item.Item> registry = event.getRegistry(Registries.ITEM);
-      // silky jewel removal
-      registry.addAlias(getResource("silky_jewel"), BuiltInRegistries.ITEM.getKey(Items.EMERALD));
-      registry.addAlias(getResource("silky_jewel_block"), BuiltInRegistries.ITEM.getKey(Items.EMERALD_BLOCK));
-      // piglin heads are vanilla
-      registry.addAlias(getResource("piglin_head"), BuiltInRegistries.ITEM.getKey(Items.PIGLIN_HEAD));
-      // composite slimeskull heads are vanilla skulls
-      registry.addAlias(getResource("venombone_head"), BuiltInRegistries.ITEM.getKey(Items.SKELETON_SKULL));
-      registry.addAlias(getResource("blazing_bone_head"), BuiltInRegistries.ITEM.getKey(Items.WITHER_SKELETON_SKULL));
-      registry.addAlias(getResource("necronium_head"), BuiltInRegistries.ITEM.getKey(Items.WITHER_SKELETON_SKULL));
-      // round plate rename -> adze head
-      registry.addAlias(getResource("round_plate"), BuiltInRegistries.ITEM.getKey(TinkerToolParts.adzeHead.get()));
-      registry.addAlias(getResource("round_plate_cast"), BuiltInRegistries.ITEM.getKey(TinkerSmeltery.adzeHeadCast.get()));
-      registry.addAlias(getResource("round_plate_sand_cast"), BuiltInRegistries.ITEM.getKey(TinkerSmeltery.adzeHeadCast.getSand()));
-      registry.addAlias(getResource("round_plate_red_sand_cast"), BuiltInRegistries.ITEM.getKey(TinkerSmeltery.adzeHeadCast.getRedSand()));
-      // slimesuit rework
-      registry.addAlias(getResource("slime_chestplate"), BuiltInRegistries.ITEM.getKey(TinkerTools.slimeWings.get()));
-    }
+  /** Creates all modules, done this way rather than with entrypoints to give us control over the order */
+  private static List<TinkerModule> createModules() {
+    return List.of(
+      // base
+      new TinkerCommons(),
+      new TinkerMaterials(),
+      new TinkerEffects(),
+      new TinkerGadgets(),
+      new TinkerAttributes(),
+      // world
+      new TinkerWorld(),
+      new TinkerStructures(),
+      // tools
+      new TinkerTables(),
+      new TinkerModifiers(),
+      new TinkerToolParts(),
+      new TinkerTools(),
+      // smeltery
+      new TinkerSmeltery(),
+      new TinkerFluids());
   }
 
   /* Utils */
@@ -259,7 +108,6 @@ public class TConstruct {
    * @param name  Resource path
    * @return  Location for tinkers
    */
-  @SuppressWarnings("removal")
   public static ResourceLocation getResource(String name) {
     return ResourceLocation.fromNamespaceAndPath(MOD_ID, name);
   }

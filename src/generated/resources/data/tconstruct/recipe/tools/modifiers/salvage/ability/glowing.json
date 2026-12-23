@@ -5,14 +5,14 @@
     "abilities": 1
   },
   "tools": {
-    "type": "neoforge:intersection",
-    "children": [
+    "fabric:type": "fabric:all",
+    "ingredients": [
       {
         "tag": "tconstruct:modifiable/durability"
       },
       {
-        "type": "neoforge:compound",
-        "children": [
+        "fabric:type": "fabric:any",
+        "ingredients": [
           {
             "tag": "tconstruct:modifiable/interactable"
           },

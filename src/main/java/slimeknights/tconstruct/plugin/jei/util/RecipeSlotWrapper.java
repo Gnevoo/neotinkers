@@ -3,9 +3,9 @@ package slimeknights.tconstruct.plugin.jei.util;
 import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.gui.ingredient.IRecipeSlotDrawable;
 import mezz.jei.api.ingredients.IIngredientType;
-import mezz.jei.api.neoforge.NeoForgeTypes;
+import mezz.jei.api.fabric.ingredients.fluids.IJeiFluidIngredient;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.fluids.FluidStack;
+import slimeknights.mantle.fluid.FluidStack;
 import slimeknights.tconstruct.library.recipe.display.RecipeSlot;
 
 import java.util.List;
@@ -65,9 +65,44 @@ public record RecipeSlotWrapper<T>(IRecipeSlotDrawable slot, IIngredientType<T> 
     return create(slots, name, VanillaTypes.ITEM_STACK, RecipeSlot.EMPTY_ITEM);
   }
 
+  /** Makes a wrapper for a fluid slot, converting between {@link FluidStack} and JEI's {@link IJeiFluidIngredient}. */
+  public static RecipeSlot<FluidStack> createFluid(IRecipeSlotDrawable slot, IRecipeSlotDrawable... mirrors) {
+    return new FluidSlot(slot, List.of(mirrors));
+  }
+
   /** Makes a wrapper for a fluid slot. */
   public static RecipeSlot<FluidStack> createFluid(List<IRecipeSlotDrawable> slots, String name) {
-    return create(slots, name, NeoForgeTypes.FLUID_STACK, RecipeSlot.EMPTY_FLUID);
+    IRecipeSlotDrawable slot = CategoryUtil.findSlot(slots, name);
+    if (slot != null) {
+      return new FluidSlot(slot, List.of());
+    }
+    return RecipeSlot.EMPTY_FLUID;
+  }
+
+  /** Wrapper for a fluid slot converting between Mantle's {@link FluidStack} and JEI's {@link IJeiFluidIngredient}. */
+  private record FluidSlot(IRecipeSlotDrawable slot, List<IRecipeSlotDrawable> mirrors) implements RecipeSlot<FluidStack> {
+    @Override
+    public FluidStack get() {
+      return JeiFluids.getDisplayed(slot);
+    }
+
+    @Override
+    public void set(FluidStack ingredient) {
+      IJeiFluidIngredient jeiFluid = JeiFluids.of(ingredient);
+      slot.createDisplayOverrides().addIngredient(JeiFluids.TYPE, jeiFluid);
+      for (IRecipeSlotDrawable mirror : mirrors) {
+        mirror.createDisplayOverrides().addIngredient(JeiFluids.TYPE, jeiFluid);
+      }
+    }
+
+    @Override
+    public void set(List<FluidStack> ingredients) {
+      List<IJeiFluidIngredient> jeiFluids = JeiFluids.of(ingredients);
+      slot.createDisplayOverrides().addIngredients(JeiFluids.TYPE, jeiFluids);
+      for (IRecipeSlotDrawable mirror : mirrors) {
+        mirror.createDisplayOverrides().addIngredients(JeiFluids.TYPE, jeiFluids);
+      }
+    }
   }
 
   /** Makes a wrapper for an item slot. */

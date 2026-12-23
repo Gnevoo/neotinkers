@@ -17,10 +17,12 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
-import net.neoforged.neoforge.fluids.FluidStack;
 import slimeknights.mantle.data.loadable.Loadables;
+import slimeknights.mantle.fluid.FluidStack;
+import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.common.TinkerTags;
 import slimeknights.tconstruct.library.recipe.FluidValues;
+import slimeknights.tconstruct.library.utils.TagUtil;
 import slimeknights.tconstruct.smeltery.TinkerSmeltery;
 
 import javax.annotation.Nullable;
@@ -39,23 +41,15 @@ public class CopperCanItem extends Item {
   }
 
   @Override
-  public boolean hasCraftingRemainingItem(ItemStack stack) {
-    return getFluid(stack) != Fluids.EMPTY;
-  }
-
-  @Override
-  public ItemStack getCraftingRemainingItem(ItemStack stack) {
-    if (hasCraftingRemainingItem(stack)) {
-      return new ItemStack(this);
-    }
-    return ItemStack.EMPTY;
+  public ItemStack getRecipeRemainder(ItemStack stack) {
+    return getFluid(stack) != Fluids.EMPTY ? new ItemStack(this) : ItemStack.EMPTY;
   }
 
   @Override
   public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
     Fluid fluid = getFluid(stack);
     if (fluid != Fluids.EMPTY) {
-      MutableComponent text = getFluidStack(stack, FluidValues.INGOT).getDisplayName().plainCopy();
+      MutableComponent text = getFluidStack(stack, FluidValues.INGOT).getHoverName().plainCopy();
       tooltip.add(Component.translatable(this.getDescriptionId() + ".contents", text).withStyle(ChatFormatting.GRAY));
       if (flag.isAdvanced()) {
         tooltip.add(Component.translatable(TankItem.FLUID_ID, Loadables.FLUID.getKey(fluid)).withStyle(ChatFormatting.DARK_GRAY));
@@ -127,7 +121,9 @@ public class CopperCanItem extends Item {
     if (patch.isEmpty()) {
       return null;
     }
-    Tag encoded = DataComponentPatch.CODEC.encodeStart(NbtOps.INSTANCE, patch).result().orElse(null);
+    Tag encoded = DataComponentPatch.CODEC.encodeStart(TagUtil.registryAccess().createSerializationContext(NbtOps.INSTANCE), patch)
+      .resultOrPartial(error -> TConstruct.LOG.error("Failed to save copper can fluid components: {}", error))
+      .orElse(null);
     if (encoded instanceof CompoundTag compound && !compound.isEmpty()) {
       return compound;
     }
@@ -138,7 +134,9 @@ public class CopperCanItem extends Item {
   private static DataComponentPatch deserializeComponents(ItemStack stack) {
     CompoundTag fluidTag = getFluidTag(stack);
     if (fluidTag != null) {
-      return DataComponentPatch.CODEC.parse(NbtOps.INSTANCE, fluidTag).result().orElse(DataComponentPatch.EMPTY);
+      return DataComponentPatch.CODEC.parse(TagUtil.registryAccess().createSerializationContext(NbtOps.INSTANCE), fluidTag)
+        .resultOrPartial(error -> TConstruct.LOG.error("Failed to read copper can fluid components: {}", error))
+        .orElse(DataComponentPatch.EMPTY);
     }
     return DataComponentPatch.EMPTY;
   }

@@ -19,10 +19,10 @@
     "abilities": 1
   },
   "tools": {
-    "type": "neoforge:difference",
+    "fabric:type": "fabric:difference",
     "base": {
-      "type": "neoforge:intersection",
-      "children": [
+      "fabric:type": "fabric:all",
+      "ingredients": [
         {
           "tag": "tconstruct:modifiable/melee/weapon"
         },

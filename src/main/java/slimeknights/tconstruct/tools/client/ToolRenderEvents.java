@@ -1,5 +1,8 @@
 package slimeknights.tconstruct.tools.client;
 
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
+import java.util.Objects;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.SheetedDecalTextureGenerator;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -25,13 +28,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.HitResult.Type;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.neoforge.client.event.RenderHighlightEvent;
-import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
-import net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.common.TinkerTags;
 import slimeknights.tconstruct.library.tools.definition.module.ToolHooks;
 import slimeknights.tconstruct.library.tools.definition.module.aoe.AreaOfEffectIterator;
@@ -42,18 +38,27 @@ import slimeknights.tconstruct.library.utils.BlockSideHitListener;
 
 import java.util.Iterator;
 
-@EventBusSubscriber(modid = TConstruct.MOD_ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.GAME)
+/** Shows which other blocks a tool will break along with the targeted one */
 public class ToolRenderEvents {
   /** Maximum number of blocks from the iterator to render */
   private static final int MAX_BLOCKS = 60;
 
+  /** Registers the event listeners */
+  public static void init() {
+    WorldRenderEvents.BLOCK_OUTLINE.register((context, outline) -> {
+      renderBlockHighlights(context);
+      return true;
+    });
+    // right after vanilla draws the damage of the main block
+    WorldRenderEvents.BEFORE_DEBUG_RENDER.register(ToolRenderEvents::renderBlockDamageProgress);
+  }
+
   /**
    * Renders the outline on the extra blocks
    *
-   * @param event the highlight event
+   * @param renderContext  Context of the world being rendered
    */
-  @SubscribeEvent
-  static void renderBlockHighlights(RenderHighlightEvent.Block event) {
+  private static void renderBlockHighlights(WorldRenderContext renderContext) {
     Level world = Minecraft.getInstance().level;
     Player player = Minecraft.getInstance().player;
     if (world == null || player == null) {
@@ -74,7 +79,7 @@ public class ToolRenderEvents {
     if (tool.isBroken()) {
       return;
     }
-    BlockHitResult blockTrace = event.getTarget();
+    BlockHitResult blockTrace = (BlockHitResult)result;
     BlockPos origin = blockTrace.getBlockPos();
     BlockState state = world.getBlockState(origin);
     AOEMatchType matchType = AOEMatchType.BREAKING;
@@ -91,8 +96,8 @@ public class ToolRenderEvents {
     }
 
     // set up renderer
-    LevelRenderer worldRender = event.getLevelRenderer();
-    PoseStack matrices = event.getPoseStack();
+    LevelRenderer worldRender = renderContext.worldRenderer();
+    PoseStack matrices = Objects.requireNonNull(renderContext.matrixStack());
     MultiBufferSource.BufferSource buffers = worldRender.renderBuffers.bufferSource();
     VertexConsumer vertexBuilder = buffers.getBuffer(RenderType.lines());
     matrices.pushPose();
@@ -117,12 +122,7 @@ public class ToolRenderEvents {
   }
 
   /** Renders the block damage process on the extra blocks */
-  @SubscribeEvent
-  static void renderBlockDamageProgress(RenderLevelStageEvent event) {
-    // TODO: validate this is the right stage for block breaking particles, maybe I want a bit earlier
-    if (event.getStage() != Stage.AFTER_TRIPWIRE_BLOCKS) {
-      return;
-    }
+  private static void renderBlockDamageProgress(WorldRenderContext renderContext) {
 
     // validate required variables are set
     MultiPlayerGameMode controller = Minecraft.getInstance().gameMode;
@@ -175,9 +175,9 @@ public class ToolRenderEvents {
     }
 
     // set up buffers
-    PoseStack matrices = event.getPoseStack();
+    PoseStack matrices = Objects.requireNonNull(renderContext.matrixStack());
     matrices.pushPose();
-    MultiBufferSource.BufferSource vertices = event.getLevelRenderer().renderBuffers.crumblingBufferSource();
+    MultiBufferSource.BufferSource vertices = renderContext.worldRenderer().renderBuffers.crumblingBufferSource();
     VertexConsumer vertexBuilder = vertices.getBuffer(ModelBakery.DESTROY_TYPES.get(progress.getProgress()));
 
     // finally, render the blocks
@@ -193,7 +193,6 @@ public class ToolRenderEvents {
       matrices.translate(pos.getX() - x, pos.getY() - y, pos.getZ() - z);
       PoseStack.Pose entry = matrices.last();
       VertexConsumer blockBuilder = new SheetedDecalTextureGenerator(vertexBuilder, entry, 1);
-      // TODO: is it practical to fetch model data here?
       dispatcher.renderBreakingTexture(world.getBlockState(pos), pos, world, matrices, blockBuilder);
       matrices.popPose();
       rendered++;

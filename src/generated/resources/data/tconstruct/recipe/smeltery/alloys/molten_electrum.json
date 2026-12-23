@@ -1,18 +1,18 @@
 {
-  "neoforge:conditions": [
+  "fabric:load_conditions": [
     {
-      "type": "mantle:tag_filled",
+      "condition": "mantle:tag_filled",
       "tag": "c:ingots/silver"
     },
     {
-      "type": "neoforge:or",
+      "condition": "fabric:or",
       "values": [
         {
-          "type": "tconstruct:config",
+          "condition": "tconstruct:config",
           "prop": "allow_ingotless_alloys"
         },
         {
-          "type": "mantle:tag_filled",
+          "condition": "mantle:tag_filled",
           "tag": "c:ingots/electrum"
         }
       ]

@@ -1,7 +1,7 @@
 {
   "type": "tconstruct:tool_material_swapping",
   "tools": {
-    "type": "neoforge:difference",
+    "fabric:type": "fabric:difference",
     "base": {
       "tag": "tconstruct:modifiable/multipart"
     },

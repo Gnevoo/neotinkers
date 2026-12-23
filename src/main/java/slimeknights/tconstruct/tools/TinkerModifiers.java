@@ -1,9 +1,9 @@
 package slimeknights.tconstruct.tools;
 
-import com.mojang.serialization.MapCodec;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.data.DataGenerator;
-import net.minecraft.data.PackOutput;
+import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
+import net.minecraft.world.effect.MobEffect;
+import slimeknights.mantle.loot.LootModifier;
+import net.fabricmc.fabric.api.datagen.v1.FabricDataGenerator;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -17,17 +17,10 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunctionType;
-import net.neoforged.neoforge.common.loot.IGlobalLootModifier;
 import net.minecraft.world.level.storage.loot.predicates.LootItemConditionType;
-import net.neoforged.neoforge.data.event.GatherDataEvent;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
-import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
-import net.neoforged.fml.ModLoadingContext;
-import net.neoforged.neoforge.registries.RegisterEvent;
-import net.neoforged.neoforge.registries.DeferredHolder;
 import slimeknights.mantle.recipe.helper.LoadableRecipeSerializer;
 import slimeknights.mantle.recipe.helper.SimpleRecipeSerializer;
+import slimeknights.mantle.registration.RegistryEntry;
 import slimeknights.mantle.registration.object.EnumObject;
 import slimeknights.mantle.registration.object.ItemObject;
 import slimeknights.tconstruct.TConstruct;
@@ -196,7 +189,7 @@ import slimeknights.tconstruct.library.recipe.tinkerstation.repairing.ModifierRe
 import slimeknights.tconstruct.library.recipe.worktable.ModifierSetWorktableRecipe;
 import net.minecraft.core.registries.BuiltInRegistries;
 import slimeknights.tconstruct.library.tools.capability.BlockItemProviderCapability;
-import slimeknights.tconstruct.library.tools.capability.ToolCapabilityProvider;
+import slimeknights.tconstruct.library.tools.capability.ToolLookups;
 import slimeknights.tconstruct.library.tools.item.IModifiable;
 import slimeknights.tconstruct.library.tools.capability.EntityModifierCapability;
 import slimeknights.tconstruct.library.tools.capability.TinkerDataKeys;
@@ -364,7 +357,7 @@ public final class TinkerModifiers extends TinkerModule {
     ModifierManager.INSTANCE.init();
     DynamicModifier.init();
     FluidEffectManager.INSTANCE.init();
-    MODIFIERS.register(ModLoadingContext.get().getActiveContainer().getEventBus());
+    MODIFIERS.register();
     TinkerDataKeys.init();
   }
 
@@ -387,9 +380,9 @@ public final class TinkerModifiers extends TinkerModule {
   public static final ItemObject<CreativeSlotItem> creativeSlotItem = ITEMS.register("creative_slot", () -> new CreativeSlotItem(ITEM_PROPS));
 
   // entity
-  public static final DeferredHolder<? super EntityType<FluidEffectProjectile>, EntityType<FluidEffectProjectile>> fluidSpitEntity = ENTITIES.register("fluid_spit", () ->
-    EntityType.Builder.<FluidEffectProjectile>of(FluidEffectProjectile::new, MobCategory.MISC).sized(0.25F, 0.25F).clientTrackingRange(4).updateInterval(10).setShouldReceiveVelocityUpdates(false));
-  public static final DeferredHolder<? super EntityType<CustomFireball>, EntityType<CustomFireball>> fireball = ENTITIES.register("fireball", () -> EntityType.Builder.<CustomFireball>of(CustomFireball::new, MobCategory.MISC).sized(0.3125F, 0.3125F).clientTrackingRange(4).updateInterval(10));
+  public static final RegistryEntry<? super EntityType<FluidEffectProjectile>, EntityType<FluidEffectProjectile>> fluidSpitEntity = ENTITIES.register("fluid_spit", () ->
+    EntityType.Builder.<FluidEffectProjectile>of(FluidEffectProjectile::new, MobCategory.MISC).sized(0.25F, 0.25F).clientTrackingRange(4).updateInterval(10));
+  public static final RegistryEntry<? super EntityType<CustomFireball>, EntityType<CustomFireball>> fireball = ENTITIES.register("fireball", () -> EntityType.Builder.<CustomFireball>of(CustomFireball::new, MobCategory.MISC).sized(0.3125F, 0.3125F).clientTrackingRange(4).updateInterval(10));
 
   /*
    * Modifiers
@@ -702,32 +695,32 @@ public final class TinkerModifiers extends TinkerModule {
    */
   /** @deprecated use {@link TinkerEffects#bleeding} */
   @Deprecated(forRemoval = true)
-  public static final DeferredHolder<? super BleedingEffect, BleedingEffect> bleeding = TinkerEffects.bleeding;
+  public static final RegistryEntry<? super BleedingEffect, BleedingEffect> bleeding = TinkerEffects.bleeding;
   /** @deprecated use {@link TinkerEffects#magnetic} */
   @Deprecated(forRemoval = true)
-  public static final DeferredHolder<? super MagneticEffect, MagneticEffect> magneticEffect = TinkerEffects.magnetic;
+  public static final RegistryEntry<? super MagneticEffect, MagneticEffect> magneticEffect = TinkerEffects.magnetic;
   /** @deprecated use {@link TinkerEffects#repulsive} */
   @Deprecated(forRemoval = true)
-  public static final DeferredHolder<? super RepulsiveEffect, RepulsiveEffect> repulsiveEffect = TinkerEffects.repulsive;
+  public static final RegistryEntry<? super RepulsiveEffect, RepulsiveEffect> repulsiveEffect = TinkerEffects.repulsive;
   /** @deprecated use {@link TinkerEffects#enderference} */
   @Deprecated(forRemoval = true)
-  public static final DeferredHolder<? super TinkerEffect, TinkerEffect> enderferenceEffect = TinkerEffects.enderference;
+  public static final RegistryEntry<? super TinkerEffect, TinkerEffect> enderferenceEffect = TinkerEffects.enderference;
   /** @deprecated use {@link TinkerEffects#selfDestructing} */
   @Deprecated(forRemoval = true)
-  public static final DeferredHolder<? super TinkerEffect, TinkerEffect> selfDestructiveEffect = TinkerEffects.selfDestructing;
+  public static final RegistryEntry<? super TinkerEffect, TinkerEffect> selfDestructiveEffect = TinkerEffects.selfDestructing;
   /** @deprecated use {@link TinkerEffects#pierce} */
   @Deprecated(forRemoval = true)
-  public static final DeferredHolder<? super TinkerEffect, TinkerEffect> pierceEffect = TinkerEffects.pierce;
+  public static final RegistryEntry<? super TinkerEffect, TinkerEffect> pierceEffect = TinkerEffects.pierce;
 
   /** Effect for rendering the helmet charging icon in the GUI */
-  public static final DeferredHolder<? super HelmetChargingEffect, HelmetChargingEffect> helmetCharging = MOB_EFFECTS.register("helmet_charging", HelmetChargingEffect::new);
+  public static final RegistryEntry<MobEffect, HelmetChargingEffect> helmetCharging = MOB_EFFECTS.register("helmet_charging", HelmetChargingEffect::new);
   // cooldown
   /** @deprecated use {@link TinkerEffects#enderference} */
   @Deprecated(forRemoval = true)
-  public static final DeferredHolder<? super TinkerEffect, TinkerEffect> teleportCooldownEffect = MOB_EFFECTS.register("teleport_cooldown", () -> new NoMilkEffect(MobEffectCategory.HARMFUL, 0xCC00FA, true));
-  public static final DeferredHolder<? super TinkerEffect, TinkerEffect> fireballCooldownEffect = MOB_EFFECTS.register("fireball_cooldown", () -> new NoMilkEffect(MobEffectCategory.HARMFUL, 0xFC9600, true));
+  public static final RegistryEntry<MobEffect, TinkerEffect> teleportCooldownEffect = MOB_EFFECTS.register("teleport_cooldown", () -> new NoMilkEffect(MobEffectCategory.HARMFUL, 0xCC00FA, true));
+  public static final RegistryEntry<MobEffect, TinkerEffect> fireballCooldownEffect = MOB_EFFECTS.register("fireball_cooldown", () -> new NoMilkEffect(MobEffectCategory.HARMFUL, 0xFC9600, true));
   // internal
-  public static final DeferredHolder<? super TinkerEffect, TinkerEffect> calcifiedEffect = MOB_EFFECTS.register("calcified", () -> new NoMilkEffect(MobEffectCategory.BENEFICIAL, -1, true));
+  public static final RegistryEntry<MobEffect, TinkerEffect> calcifiedEffect = MOB_EFFECTS.register("calcified", () -> new NoMilkEffect(MobEffectCategory.BENEFICIAL, -1, true));
   // markers
   public static final EnumObject<ToolType,TinkerEffect> momentumEffect = MOB_EFFECTS.registerEnum("momentum", ToolType.NO_MELEE, type -> new NoMilkEffect(MobEffectCategory.BENEFICIAL, 0x60496b, true));
   public static final EnumObject<ToolType,TinkerEffect> insatiableEffect = MOB_EFFECTS.registerEnum("insatiable", new ToolType[] {ToolType.MELEE, ToolType.RANGED, ToolType.ARMOR}, type -> {
@@ -741,396 +734,384 @@ public final class TinkerModifiers extends TinkerModule {
   /*
    * Recipes
    */
-  public static final DeferredHolder<? super RecipeSerializer<ModifierRecipe>, RecipeSerializer<ModifierRecipe>> modifierSerializer = RECIPE_SERIALIZERS.register("modifier", () -> LoadableRecipeSerializer.of(ModifierRecipe.LOADER));
-  public static final DeferredHolder<? super RecipeSerializer<IncrementalModifierRecipe>, RecipeSerializer<IncrementalModifierRecipe>> incrementalModifierSerializer = RECIPE_SERIALIZERS.register("incremental_modifier", () -> LoadableRecipeSerializer.of(IncrementalModifierRecipe.LOADER));
-  public static final DeferredHolder<? super RecipeSerializer<SwappableModifierRecipe>, RecipeSerializer<SwappableModifierRecipe>> swappableModifierSerializer = RECIPE_SERIALIZERS.register("swappable_modifier", () -> LoadableRecipeSerializer.of(SwappableModifierRecipe.LOADER));
-  public static final DeferredHolder<? super RecipeSerializer<MultilevelModifierRecipe>, RecipeSerializer<MultilevelModifierRecipe>> multilevelModifierSerializer = RECIPE_SERIALIZERS.register("multilevel_modifier", () -> LoadableRecipeSerializer.of(MultilevelModifierRecipe.LOADER));
-  public static final DeferredHolder<? super RecipeSerializer<MultilevelIncrementalModifierRecipe>, RecipeSerializer<MultilevelIncrementalModifierRecipe>> multilevelIncrementalModifierSerializer = RECIPE_SERIALIZERS.register("multilevel_incremental_modifier", () -> LoadableRecipeSerializer.of(MultilevelIncrementalModifierRecipe.LOADER));
-  public static final DeferredHolder<? super RecipeSerializer<OverslimeModifierRecipe>, RecipeSerializer<OverslimeModifierRecipe>> overslimeSerializer = RECIPE_SERIALIZERS.register("overslime_modifier", () -> LoadableRecipeSerializer.of(OverslimeModifierRecipe.LOADER));
-  public static final DeferredHolder<? super RecipeSerializer<OverslimeCraftingTableRecipe>, RecipeSerializer<OverslimeCraftingTableRecipe>> craftingOverslimeSerializer = RECIPE_SERIALIZERS.register("crafting_overslime_modifier", () -> LoadableRecipeSerializer.of(OverslimeCraftingTableRecipe.LOADER));
-  public static final DeferredHolder<? super RecipeSerializer<ModifierSalvage>, RecipeSerializer<ModifierSalvage>> modifierSalvageSerializer = RECIPE_SERIALIZERS.register("modifier_salvage", () -> LoadableRecipeSerializer.of(ModifierSalvage.LOADER));
-  public static final DeferredHolder<? super RecipeSerializer<ArmorDyeingRecipe>, RecipeSerializer<ArmorDyeingRecipe>> armorDyeingSerializer = RECIPE_SERIALIZERS.register("armor_dyeing_modifier", () -> new SimpleRecipeSerializer<>(() -> new ArmorDyeingRecipe(getResource("armor_dyeing_modifier"))));
-  public static final DeferredHolder<? super RecipeSerializer<BannerModifierRecipe>, RecipeSerializer<BannerModifierRecipe>> bannerModifierSerializer = RECIPE_SERIALIZERS.register("banner_modifier", () -> LoadableRecipeSerializer.of(BannerModifierRecipe.LOADER));
-  public static final DeferredHolder<? super RecipeSerializer<ArmorTrimRecipe>, RecipeSerializer<ArmorTrimRecipe>> armorTrimSerializer = RECIPE_SERIALIZERS.register("armor_trim_modifier", () -> new SimpleRecipeSerializer<>(() -> new ArmorTrimRecipe(getResource("armor_trim_modifier"))));
-  public static final DeferredHolder<? super RecipeSerializer<TippedToolTransformRecipe>, RecipeSerializer<TippedToolTransformRecipe>> tippedToolTransformRecipeSerializer = RECIPE_SERIALIZERS.register("tipped_tool_transform", () -> LoadableRecipeSerializer.of(TippedToolTransformRecipe.LOADER));
+  public static final RegistryEntry<? super RecipeSerializer<ModifierRecipe>, RecipeSerializer<ModifierRecipe>> modifierSerializer = RECIPE_SERIALIZERS.register("modifier", () -> LoadableRecipeSerializer.of(ModifierRecipe.LOADER));
+  public static final RegistryEntry<? super RecipeSerializer<IncrementalModifierRecipe>, RecipeSerializer<IncrementalModifierRecipe>> incrementalModifierSerializer = RECIPE_SERIALIZERS.register("incremental_modifier", () -> LoadableRecipeSerializer.of(IncrementalModifierRecipe.LOADER));
+  public static final RegistryEntry<? super RecipeSerializer<SwappableModifierRecipe>, RecipeSerializer<SwappableModifierRecipe>> swappableModifierSerializer = RECIPE_SERIALIZERS.register("swappable_modifier", () -> LoadableRecipeSerializer.of(SwappableModifierRecipe.LOADER));
+  public static final RegistryEntry<? super RecipeSerializer<MultilevelModifierRecipe>, RecipeSerializer<MultilevelModifierRecipe>> multilevelModifierSerializer = RECIPE_SERIALIZERS.register("multilevel_modifier", () -> LoadableRecipeSerializer.of(MultilevelModifierRecipe.LOADER));
+  public static final RegistryEntry<? super RecipeSerializer<MultilevelIncrementalModifierRecipe>, RecipeSerializer<MultilevelIncrementalModifierRecipe>> multilevelIncrementalModifierSerializer = RECIPE_SERIALIZERS.register("multilevel_incremental_modifier", () -> LoadableRecipeSerializer.of(MultilevelIncrementalModifierRecipe.LOADER));
+  public static final RegistryEntry<? super RecipeSerializer<OverslimeModifierRecipe>, RecipeSerializer<OverslimeModifierRecipe>> overslimeSerializer = RECIPE_SERIALIZERS.register("overslime_modifier", () -> LoadableRecipeSerializer.of(OverslimeModifierRecipe.LOADER));
+  public static final RegistryEntry<? super RecipeSerializer<OverslimeCraftingTableRecipe>, RecipeSerializer<OverslimeCraftingTableRecipe>> craftingOverslimeSerializer = RECIPE_SERIALIZERS.register("crafting_overslime_modifier", () -> LoadableRecipeSerializer.of(OverslimeCraftingTableRecipe.LOADER));
+  public static final RegistryEntry<? super RecipeSerializer<ModifierSalvage>, RecipeSerializer<ModifierSalvage>> modifierSalvageSerializer = RECIPE_SERIALIZERS.register("modifier_salvage", () -> LoadableRecipeSerializer.of(ModifierSalvage.LOADER));
+  public static final RegistryEntry<? super RecipeSerializer<ArmorDyeingRecipe>, RecipeSerializer<ArmorDyeingRecipe>> armorDyeingSerializer = RECIPE_SERIALIZERS.register("armor_dyeing_modifier", () -> new SimpleRecipeSerializer<>(() -> new ArmorDyeingRecipe(getResource("armor_dyeing_modifier"))));
+  public static final RegistryEntry<? super RecipeSerializer<BannerModifierRecipe>, RecipeSerializer<BannerModifierRecipe>> bannerModifierSerializer = RECIPE_SERIALIZERS.register("banner_modifier", () -> LoadableRecipeSerializer.of(BannerModifierRecipe.LOADER));
+  public static final RegistryEntry<? super RecipeSerializer<ArmorTrimRecipe>, RecipeSerializer<ArmorTrimRecipe>> armorTrimSerializer = RECIPE_SERIALIZERS.register("armor_trim_modifier", () -> new SimpleRecipeSerializer<>(() -> new ArmorTrimRecipe(getResource("armor_trim_modifier"))));
+  public static final RegistryEntry<? super RecipeSerializer<TippedToolTransformRecipe>, RecipeSerializer<TippedToolTransformRecipe>> tippedToolTransformRecipeSerializer = RECIPE_SERIALIZERS.register("tipped_tool_transform", () -> LoadableRecipeSerializer.of(TippedToolTransformRecipe.LOADER));
   // modifiers
-  public static final DeferredHolder<? super RecipeSerializer<ModifierRepairTinkerStationRecipe>, RecipeSerializer<ModifierRepairTinkerStationRecipe>> modifierRepair = RECIPE_SERIALIZERS.register("modifier_repair", () -> LoadableRecipeSerializer.of(ModifierRepairTinkerStationRecipe.LOADER));
-  public static final DeferredHolder<? super RecipeSerializer<ModifierRepairCraftingRecipe>, RecipeSerializer<ModifierRepairCraftingRecipe>> craftingModifierRepair = RECIPE_SERIALIZERS.register("crafting_modifier_repair", () -> LoadableRecipeSerializer.of(ModifierRepairCraftingRecipe.LOADER));
+  public static final RegistryEntry<? super RecipeSerializer<ModifierRepairTinkerStationRecipe>, RecipeSerializer<ModifierRepairTinkerStationRecipe>> modifierRepair = RECIPE_SERIALIZERS.register("modifier_repair", () -> LoadableRecipeSerializer.of(ModifierRepairTinkerStationRecipe.LOADER));
+  public static final RegistryEntry<? super RecipeSerializer<ModifierRepairCraftingRecipe>, RecipeSerializer<ModifierRepairCraftingRecipe>> craftingModifierRepair = RECIPE_SERIALIZERS.register("crafting_modifier_repair", () -> LoadableRecipeSerializer.of(ModifierRepairCraftingRecipe.LOADER));
   /** @deprecated use {@link MaterialRepairModule} */
   @SuppressWarnings("removal")
   @Deprecated(forRemoval = true)
-  public static final DeferredHolder<? super RecipeSerializer<ModifierMaterialRepairRecipe>, RecipeSerializer<ModifierMaterialRepairRecipe>> modifierMaterialRepair = RECIPE_SERIALIZERS.register("modifier_material_repair", () -> LoadableRecipeSerializer.of(ModifierMaterialRepairRecipe.LOADER));
+  public static final RegistryEntry<? super RecipeSerializer<ModifierMaterialRepairRecipe>, RecipeSerializer<ModifierMaterialRepairRecipe>> modifierMaterialRepair = RECIPE_SERIALIZERS.register("modifier_material_repair", () -> LoadableRecipeSerializer.of(ModifierMaterialRepairRecipe.LOADER));
   /** @deprecated use {@link MaterialRepairModule} */
   @SuppressWarnings("removal")
   @Deprecated(forRemoval = true)
-  public static final DeferredHolder<? super RecipeSerializer<ModifierMaterialRepairKitRecipe>, RecipeSerializer<ModifierMaterialRepairKitRecipe>> craftingModifierMaterialRepair = RECIPE_SERIALIZERS.register("crafting_modifier_material_repair", () -> LoadableRecipeSerializer.of(ModifierMaterialRepairKitRecipe.LOADER));
+  public static final RegistryEntry<? super RecipeSerializer<ModifierMaterialRepairKitRecipe>, RecipeSerializer<ModifierMaterialRepairKitRecipe>> craftingModifierMaterialRepair = RECIPE_SERIALIZERS.register("crafting_modifier_material_repair", () -> LoadableRecipeSerializer.of(ModifierMaterialRepairKitRecipe.LOADER));
   // worktable
-  public static final DeferredHolder<? super RecipeSerializer<ModifierRemovalRecipe>, RecipeSerializer<ModifierRemovalRecipe>> removeModifierSerializer = RECIPE_SERIALIZERS.register("remove_modifier", () -> LoadableRecipeSerializer.of(ModifierRemovalRecipe.LOADER));
-  public static final DeferredHolder<? super RecipeSerializer<ExtractModifierRecipe>, RecipeSerializer<ExtractModifierRecipe>> extractModifierSerializer = RECIPE_SERIALIZERS.register("extract_modifier", () -> LoadableRecipeSerializer.of(ExtractModifierRecipe.LOADER));
-  public static final DeferredHolder<? super RecipeSerializer<ModifierSortingRecipe>, RecipeSerializer<ModifierSortingRecipe>> modifierSortingSerializer = RECIPE_SERIALIZERS.register("modifier_sorting", () -> LoadableRecipeSerializer.of(ModifierSortingRecipe.LOADER));
-  public static final DeferredHolder<? super RecipeSerializer<ModifierSetWorktableRecipe>, RecipeSerializer<ModifierSetWorktableRecipe>> modifierSetWorktableSerializer = RECIPE_SERIALIZERS.register("modifier_set_worktable", () -> LoadableRecipeSerializer.of(ModifierSetWorktableRecipe.LOADER));
-  public static final DeferredHolder<? super RecipeSerializer<EnchantmentConvertingRecipe>, RecipeSerializer<EnchantmentConvertingRecipe>> enchantmentConvertingSerializer = RECIPE_SERIALIZERS.register("enchantment_converting", () -> LoadableRecipeSerializer.of(EnchantmentConvertingRecipe.LOADER));
-  public static final DeferredHolder<? super RecipeSerializer<ToggleInteractionWorktableRecipe>, RecipeSerializer<ToggleInteractionWorktableRecipe>> toggleInteractionSerializer = RECIPE_SERIALIZERS.register("toggle_interaction", () -> LoadableRecipeSerializer.of(ToggleInteractionWorktableRecipe.LOADER));
+  public static final RegistryEntry<? super RecipeSerializer<ModifierRemovalRecipe>, RecipeSerializer<ModifierRemovalRecipe>> removeModifierSerializer = RECIPE_SERIALIZERS.register("remove_modifier", () -> LoadableRecipeSerializer.of(ModifierRemovalRecipe.LOADER));
+  public static final RegistryEntry<? super RecipeSerializer<ExtractModifierRecipe>, RecipeSerializer<ExtractModifierRecipe>> extractModifierSerializer = RECIPE_SERIALIZERS.register("extract_modifier", () -> LoadableRecipeSerializer.of(ExtractModifierRecipe.LOADER));
+  public static final RegistryEntry<? super RecipeSerializer<ModifierSortingRecipe>, RecipeSerializer<ModifierSortingRecipe>> modifierSortingSerializer = RECIPE_SERIALIZERS.register("modifier_sorting", () -> LoadableRecipeSerializer.of(ModifierSortingRecipe.LOADER));
+  public static final RegistryEntry<? super RecipeSerializer<ModifierSetWorktableRecipe>, RecipeSerializer<ModifierSetWorktableRecipe>> modifierSetWorktableSerializer = RECIPE_SERIALIZERS.register("modifier_set_worktable", () -> LoadableRecipeSerializer.of(ModifierSetWorktableRecipe.LOADER));
+  public static final RegistryEntry<? super RecipeSerializer<EnchantmentConvertingRecipe>, RecipeSerializer<EnchantmentConvertingRecipe>> enchantmentConvertingSerializer = RECIPE_SERIALIZERS.register("enchantment_converting", () -> LoadableRecipeSerializer.of(EnchantmentConvertingRecipe.LOADER));
+  public static final RegistryEntry<? super RecipeSerializer<ToggleInteractionWorktableRecipe>, RecipeSerializer<ToggleInteractionWorktableRecipe>> toggleInteractionSerializer = RECIPE_SERIALIZERS.register("toggle_interaction", () -> LoadableRecipeSerializer.of(ToggleInteractionWorktableRecipe.LOADER));
 
   // severing
-  public static final DeferredHolder<? super RecipeSerializer<SeveringRecipe>, RecipeSerializer<SeveringRecipe>> severingSerializer = RECIPE_SERIALIZERS.register("severing", () -> LoadableRecipeSerializer.of(SeveringRecipe.LOADER));
-  public static final DeferredHolder<? super RecipeSerializer<AgeableSeveringRecipe>, RecipeSerializer<AgeableSeveringRecipe>> ageableSeveringSerializer = RECIPE_SERIALIZERS.register("ageable_severing", () -> LoadableRecipeSerializer.of(AgeableSeveringRecipe.LOADER));
+  public static final RegistryEntry<? super RecipeSerializer<SeveringRecipe>, RecipeSerializer<SeveringRecipe>> severingSerializer = RECIPE_SERIALIZERS.register("severing", () -> LoadableRecipeSerializer.of(SeveringRecipe.LOADER));
+  public static final RegistryEntry<? super RecipeSerializer<AgeableSeveringRecipe>, RecipeSerializer<AgeableSeveringRecipe>> ageableSeveringSerializer = RECIPE_SERIALIZERS.register("ageable_severing", () -> LoadableRecipeSerializer.of(AgeableSeveringRecipe.LOADER));
   // special severing
-  public static final DeferredHolder<? super RecipeSerializer<PlayerBeheadingRecipe>, RecipeSerializer<PlayerBeheadingRecipe>> playerBeheadingSerializer = RECIPE_SERIALIZERS.register("player_beheading", () -> LoadableRecipeSerializer.of(PlayerBeheadingRecipe.LOADER));
-  public static final DeferredHolder<? super RecipeSerializer<SnowGolemBeheadingRecipe>, RecipeSerializer<SnowGolemBeheadingRecipe>> snowGolemBeheadingSerializer = RECIPE_SERIALIZERS.register("snow_golem_beheading", () -> LoadableRecipeSerializer.of(SnowGolemBeheadingRecipe.LOADER));
-  public static final DeferredHolder<? super RecipeSerializer<MooshroomDemushroomingRecipe>, RecipeSerializer<MooshroomDemushroomingRecipe>> mooshroomDemushroomingSerializer = RECIPE_SERIALIZERS.register("mooshroom_demushrooming", () -> LoadableRecipeSerializer.of(MooshroomDemushroomingRecipe.LOADER));
-  public static final DeferredHolder<? super RecipeSerializer<SheepShearingRecipe>, RecipeSerializer<SheepShearingRecipe>> sheepShearing = RECIPE_SERIALIZERS.register("sheep_shearing", () -> LoadableRecipeSerializer.of(SheepShearingRecipe.LOADER));
+  public static final RegistryEntry<? super RecipeSerializer<PlayerBeheadingRecipe>, RecipeSerializer<PlayerBeheadingRecipe>> playerBeheadingSerializer = RECIPE_SERIALIZERS.register("player_beheading", () -> LoadableRecipeSerializer.of(PlayerBeheadingRecipe.LOADER));
+  public static final RegistryEntry<? super RecipeSerializer<SnowGolemBeheadingRecipe>, RecipeSerializer<SnowGolemBeheadingRecipe>> snowGolemBeheadingSerializer = RECIPE_SERIALIZERS.register("snow_golem_beheading", () -> LoadableRecipeSerializer.of(SnowGolemBeheadingRecipe.LOADER));
+  public static final RegistryEntry<? super RecipeSerializer<MooshroomDemushroomingRecipe>, RecipeSerializer<MooshroomDemushroomingRecipe>> mooshroomDemushroomingSerializer = RECIPE_SERIALIZERS.register("mooshroom_demushrooming", () -> LoadableRecipeSerializer.of(MooshroomDemushroomingRecipe.LOADER));
+  public static final RegistryEntry<? super RecipeSerializer<SheepShearingRecipe>, RecipeSerializer<SheepShearingRecipe>> sheepShearing = RECIPE_SERIALIZERS.register("sheep_shearing", () -> LoadableRecipeSerializer.of(SheepShearingRecipe.LOADER));
 
   /**
    * Loot
    */
-  public static final DeferredHolder<? super MapCodec<? extends IGlobalLootModifier>, MapCodec<ModifierLootModifier>> modifierLootModifier = GLOBAL_LOOT_MODIFIERS.register("modifier_hook", () -> ModifierLootModifier.CODEC);
-  public static final DeferredHolder<? super LootItemConditionType, LootItemConditionType> hasModifierLootCondition = LOOT_CONDITIONS.register("has_modifier", () -> new LootItemConditionType(HasModifierLootCondition.CODEC));
-  public static final DeferredHolder<? super LootItemFunctionType<?>, LootItemFunctionType<ModifierBonusLootFunction>> modifierBonusFunction = LOOT_FUNCTIONS.register("modifier_bonus", () -> new LootItemFunctionType<>(ModifierBonusLootFunction.CODEC));
-  public static final DeferredHolder<? super LootItemConditionType, LootItemConditionType> chrysophiliteLootCondition = LOOT_CONDITIONS.register("has_chrysophilite", () -> new LootItemConditionType(ChrysophiliteLootCondition.CODEC));
-  public static final DeferredHolder<? super LootItemFunctionType<?>, LootItemFunctionType<ChrysophiliteBonusFunction>> chrysophiliteBonusFunction = LOOT_FUNCTIONS.register("chrysophilite_bonus", () -> new LootItemFunctionType<>(ChrysophiliteBonusFunction.CODEC));
+  public static final RegistryEntry<? super LootItemConditionType, LootItemConditionType> hasModifierLootCondition = LOOT_CONDITIONS.register("has_modifier", () -> new LootItemConditionType(HasModifierLootCondition.CODEC));
+  public static final RegistryEntry<? super LootItemFunctionType<?>, LootItemFunctionType<ModifierBonusLootFunction>> modifierBonusFunction = LOOT_FUNCTIONS.register("modifier_bonus", () -> new LootItemFunctionType<>(ModifierBonusLootFunction.CODEC));
+  public static final RegistryEntry<? super LootItemConditionType, LootItemConditionType> chrysophiliteLootCondition = LOOT_CONDITIONS.register("has_chrysophilite", () -> new LootItemConditionType(ChrysophiliteLootCondition.CODEC));
+  public static final RegistryEntry<? super LootItemFunctionType<?>, LootItemFunctionType<ChrysophiliteBonusFunction>> chrysophiliteBonusFunction = LOOT_FUNCTIONS.register("chrysophilite_bonus", () -> new LootItemFunctionType<>(ChrysophiliteBonusFunction.CODEC));
 
   /*
    * Events
    */
 
-  @SubscribeEvent
-  void registerSerializers(RegisterEvent event) {
-    if (event.getRegistryKey() == Registries.RECIPE_SERIALIZER) {
-      // combinations
-      FluidEffect.BLOCK_EFFECTS.register(getResource("conditional"), ConditionalFluidEffect.Block.LOADER);
-      FluidEffect.ENTITY_EFFECTS.register(getResource("conditional"), ConditionalFluidEffect.Entity.LOADER);
-      FluidEffect.BLOCK_EFFECTS.register(getResource("scaling"), ScalingFluidEffect.BLOCK_LOADER);
-      FluidEffect.ENTITY_EFFECTS.register(getResource("scaling"), ScalingFluidEffect.ENTITY_LOADER);
-      FluidEffect.BLOCK_EFFECTS.register(getResource("alternatives"), AlternativesFluidEffect.BLOCK_LOADER);
-      FluidEffect.ENTITY_EFFECTS.register(getResource("alternatives"), AlternativesFluidEffect.ENTITY_LOADER);
-      FluidEffect.BLOCK_EFFECTS.register(getResource("sequence"), SequenceFluidEffect.BLOCK_LOADER);
-      FluidEffect.ENTITY_EFFECTS.register(getResource("sequence"), SequenceFluidEffect.ENTITY_LOADER);
-      FluidEffect.BLOCK_EFFECTS.register(getResource("offset"), OffsetBlockFluidEffect.LOADER);
-      // simple
-      FluidEffect.ENTITY_EFFECTS.register(getResource("calcified"), StrongBonesModifier.FLUID_EFFECT.getLoader());
-      FluidEffect.ENTITY_EFFECTS.register(getResource("extinguish"), FluidEffect.EXTINGUISH_FIRE.getLoader());
-      FluidEffect.ENTITY_EFFECTS.register(getResource("teleport"), RandomTeleportFluidEffect.LOADER);
-      FluidEffect.BLOCK_EFFECTS.register(getResource("weather"), FluidEffect.WEATHER.getLoader());
-      // potions
-      FluidEffect.ENTITY_EFFECTS.register(getResource("cure_effects"), CureEffectsFluidEffect.LOADER);
-      FluidEffect.ENTITY_EFFECTS.register(getResource("remove_effect"), RemoveEffectFluidEffect.LOADER);
-      FluidEffect.ENTITY_EFFECTS.register(getResource("mob_effect"), MobEffectFluidEffect.LOADER);
-      FluidEffect.ENTITY_EFFECTS.register(getResource("potion"), PotionFluidEffect.LOADER);
-      // misc
-      FluidEffect.ENTITY_EFFECTS.register(getResource("damage"), DamageFluidEffect.LOADER);
-      FluidEffect.ENTITY_EFFECTS.register(getResource("restore_hunger"), RestoreHungerFluidEffect.LOADER);
-      FluidEffect.ENTITY_EFFECTS.register(getResource("fire"), FireFluidEffect.LOADER);
-      FluidEffect.ENTITY_EFFECTS.register(getResource("freeze"), FreezeFluidEffect.LOADER);
-      FluidEffect.ENTITY_EFFECTS.register(getResource("award_stat"), AwardStatFluidEffect.LOADER);
-      FluidEffect.ENTITY_EFFECTS.register(getResource("add_breath"), AddBreathFluidEffect.LOADER);
-      FluidEffect.ENTITY_EFFECTS.register(getResource("push_entity"), PushEntityFluidEffect.LOADER);
-      FluidEffect.ENTITY_EFFECTS.register(getResource("interact"), EntityInteractFluidEffect.INSTANCE.getLoader());
-      // block
-      FluidEffect.BLOCK_EFFECTS.register(getResource("place_block"), PlaceBlockFluidEffect.LOADER);
-      FluidEffect.BLOCK_EFFECTS.register(getResource("break_block"), BreakBlockFluidEffect.LOADER);
-      FluidEffect.BLOCK_EFFECTS.register(getResource("remove_block"), FluidEffect.REMOVE_BLOCK.getLoader());
-      FluidEffect.BLOCK_EFFECTS.register(getResource("mob_effect_cloud"), MobEffectCloudFluidEffect.LOADER);
-      FluidEffect.BLOCK_EFFECTS.register(getResource("potion_cloud"), PotionCloudFluidEffect.LOADER);
-      FluidEffect.BLOCK_EFFECTS.register(getResource("move_block"), MoveBlocksFluidEffect.LOADER);
-      FluidEffect.BLOCK_EFFECTS.register(getResource("interact"), BlockInteractFluidEffect.INSTANCE.getLoader());
-      FluidEffect.BLOCK_EFFECTS.register(getResource("melt_block"), MeltBlockFluidEffect.LOADER);
-      // shared
-      FluidEffect.registerGeneral(getResource("drop_item"), DropItemFluidEffect.LOADER);
-      FluidEffect.registerGeneral(getResource("explosion"), ExplosionFluidEffect.LOADER);
-      FluidEffect.registerGeneral(getResource("set_block"), SetBlockFluidEffect.LOADER);
-      FluidEffect.registerGeneral(getResource("area_mob_effect"), AreaMobEffectFluidEffect.LOADER);
+  @Override
+  protected void registerLoaders() {
+    LootModifier.register(getResource("modifier_hook"), ModifierLootModifier.CODEC);
+
+    // combinations
+    FluidEffect.BLOCK_EFFECTS.register(getResource("conditional"), ConditionalFluidEffect.Block.LOADER);
+    FluidEffect.ENTITY_EFFECTS.register(getResource("conditional"), ConditionalFluidEffect.Entity.LOADER);
+    FluidEffect.BLOCK_EFFECTS.register(getResource("scaling"), ScalingFluidEffect.BLOCK_LOADER);
+    FluidEffect.ENTITY_EFFECTS.register(getResource("scaling"), ScalingFluidEffect.ENTITY_LOADER);
+    FluidEffect.BLOCK_EFFECTS.register(getResource("alternatives"), AlternativesFluidEffect.BLOCK_LOADER);
+    FluidEffect.ENTITY_EFFECTS.register(getResource("alternatives"), AlternativesFluidEffect.ENTITY_LOADER);
+    FluidEffect.BLOCK_EFFECTS.register(getResource("sequence"), SequenceFluidEffect.BLOCK_LOADER);
+    FluidEffect.ENTITY_EFFECTS.register(getResource("sequence"), SequenceFluidEffect.ENTITY_LOADER);
+    FluidEffect.BLOCK_EFFECTS.register(getResource("offset"), OffsetBlockFluidEffect.LOADER);
+    // simple
+    FluidEffect.ENTITY_EFFECTS.register(getResource("calcified"), StrongBonesModifier.FLUID_EFFECT.getLoader());
+    FluidEffect.ENTITY_EFFECTS.register(getResource("extinguish"), FluidEffect.EXTINGUISH_FIRE.getLoader());
+    FluidEffect.ENTITY_EFFECTS.register(getResource("teleport"), RandomTeleportFluidEffect.LOADER);
+    FluidEffect.BLOCK_EFFECTS.register(getResource("weather"), FluidEffect.WEATHER.getLoader());
+    // potions
+    FluidEffect.ENTITY_EFFECTS.register(getResource("cure_effects"), CureEffectsFluidEffect.LOADER);
+    FluidEffect.ENTITY_EFFECTS.register(getResource("remove_effect"), RemoveEffectFluidEffect.LOADER);
+    FluidEffect.ENTITY_EFFECTS.register(getResource("mob_effect"), MobEffectFluidEffect.LOADER);
+    FluidEffect.ENTITY_EFFECTS.register(getResource("potion"), PotionFluidEffect.LOADER);
+    // misc
+    FluidEffect.ENTITY_EFFECTS.register(getResource("damage"), DamageFluidEffect.LOADER);
+    FluidEffect.ENTITY_EFFECTS.register(getResource("restore_hunger"), RestoreHungerFluidEffect.LOADER);
+    FluidEffect.ENTITY_EFFECTS.register(getResource("fire"), FireFluidEffect.LOADER);
+    FluidEffect.ENTITY_EFFECTS.register(getResource("freeze"), FreezeFluidEffect.LOADER);
+    FluidEffect.ENTITY_EFFECTS.register(getResource("award_stat"), AwardStatFluidEffect.LOADER);
+    FluidEffect.ENTITY_EFFECTS.register(getResource("add_breath"), AddBreathFluidEffect.LOADER);
+    FluidEffect.ENTITY_EFFECTS.register(getResource("push_entity"), PushEntityFluidEffect.LOADER);
+    FluidEffect.ENTITY_EFFECTS.register(getResource("interact"), EntityInteractFluidEffect.INSTANCE.getLoader());
+    // block
+    FluidEffect.BLOCK_EFFECTS.register(getResource("place_block"), PlaceBlockFluidEffect.LOADER);
+    FluidEffect.BLOCK_EFFECTS.register(getResource("break_block"), BreakBlockFluidEffect.LOADER);
+    FluidEffect.BLOCK_EFFECTS.register(getResource("remove_block"), FluidEffect.REMOVE_BLOCK.getLoader());
+    FluidEffect.BLOCK_EFFECTS.register(getResource("mob_effect_cloud"), MobEffectCloudFluidEffect.LOADER);
+    FluidEffect.BLOCK_EFFECTS.register(getResource("potion_cloud"), PotionCloudFluidEffect.LOADER);
+    FluidEffect.BLOCK_EFFECTS.register(getResource("move_block"), MoveBlocksFluidEffect.LOADER);
+    FluidEffect.BLOCK_EFFECTS.register(getResource("interact"), BlockInteractFluidEffect.INSTANCE.getLoader());
+    FluidEffect.BLOCK_EFFECTS.register(getResource("melt_block"), MeltBlockFluidEffect.LOADER);
+    // shared
+    FluidEffect.registerGeneral(getResource("drop_item"), DropItemFluidEffect.LOADER);
+    FluidEffect.registerGeneral(getResource("explosion"), ExplosionFluidEffect.LOADER);
+    FluidEffect.registerGeneral(getResource("set_block"), SetBlockFluidEffect.LOADER);
+    FluidEffect.registerGeneral(getResource("area_mob_effect"), AreaMobEffectFluidEffect.LOADER);
 
 
-      // modifier names, sometimes I wonder if I have too many registries for tiny JSON pieces
-      ModifierLevelDisplay.LOADER.register(getResource("default"), ModifierLevelDisplay.DEFAULT.getLoader());
-      ModifierLevelDisplay.LOADER.register(getResource("single_level"), ModifierLevelDisplay.SINGLE_LEVEL.getLoader());
-      ModifierLevelDisplay.LOADER.register(getResource("no_levels"), ModifierLevelDisplay.NO_LEVELS.getLoader());
-      ModifierLevelDisplay.LOADER.register(getResource("pluses"), ModifierLevelDisplay.PLUSES.getLoader());
-      ModifierLevelDisplay.LOADER.register(getResource("unique"), ModifierLevelDisplay.UniqueForLevels.LOADER);
-      ModifierLevelDisplay.LOADER.register(getResource("cap_level"), ModifierLevelDisplay.LevelCap.LOADER);
-      ModifierLevelDisplay.LOADER.register(getResource("map_level"), ModifierLevelDisplay.MapLevel.LOADER);
+    // modifier names, sometimes I wonder if I have too many registries for tiny JSON pieces
+    ModifierLevelDisplay.LOADER.register(getResource("default"), ModifierLevelDisplay.DEFAULT.getLoader());
+    ModifierLevelDisplay.LOADER.register(getResource("single_level"), ModifierLevelDisplay.SINGLE_LEVEL.getLoader());
+    ModifierLevelDisplay.LOADER.register(getResource("no_levels"), ModifierLevelDisplay.NO_LEVELS.getLoader());
+    ModifierLevelDisplay.LOADER.register(getResource("pluses"), ModifierLevelDisplay.PLUSES.getLoader());
+    ModifierLevelDisplay.LOADER.register(getResource("unique"), ModifierLevelDisplay.UniqueForLevels.LOADER);
+    ModifierLevelDisplay.LOADER.register(getResource("cap_level"), ModifierLevelDisplay.LevelCap.LOADER);
+    ModifierLevelDisplay.LOADER.register(getResource("map_level"), ModifierLevelDisplay.MapLevel.LOADER);
 
-      // modifier modules //
-      ModifierModule.LOADER.register(getResource("empty"), ModifierModule.EMPTY.getLoader());
-      // armor
-      ModifierModule.LOADER.register(getResource("max_armor_attribute"), MaxArmorAttributeModule.LOADER);
-      ModifierModule.LOADER.register(getResource("effect_immunity"), EffectImmunityModule.LOADER);
-      ModifierModule.LOADER.register(getResource("mob_disguise"), MobDisguiseModule.LOADER);
-      ModifierModule.LOADER.register(getResource("block_damage"), BlockDamageSourceModule.LOADER);
-      ModifierModule.LOADER.register(getResource("cover_ground"), CoverGroundWalkerModule.LOADER);
-      ModifierModule.LOADER.register(getResource("protection"), ProtectionModule.LOADER);
-      ModifierModule.LOADER.register(getResource("adjust_damage"), AdjustDamageModule.LOADER);
-      ModifierModule.LOADER.register(getResource("replace_fluid"), ReplaceBlockWalkerModule.LOADER);
-      ModifierModule.LOADER.register(getResource("tool_action_walk_transform"), ToolActionWalkerTransformModule.LOADER);
-      // behavior
-      ModifierModule.LOADER.register(getResource("attribute"), AttributeModule.LOADER);
-      ModifierModule.LOADER.register(getResource("reduce_tool_damage"), ReduceToolDamageModule.LOADER);
-      // TODO 1.21: rename to repair_factor?
-      ModifierModule.LOADER.register(getResource("repair"), RepairModule.LOADER);
-      ModifierModule.LOADER.register(getResource("material_repair"), MaterialRepairModule.LOADER);
-      ModifierModule.LOADER.register(getResource("show_offhand"), ShowOffhandModule.LOADER);
-      ModifierModule.LOADER.register(getResource("tool_actions"), ToolActionsModule.LOADER);
-      ModifierModule.LOADER.register(getResource("tool_action_transform"), ToolActionTransformModule.LOADER);
-      // edible
-      ModifierModule.LOADER.register(getResource("edible"), EdibleModule.LOADER);
-      ModifierModule.LOADER.register(getResource("edible_consume_durability"), EdibleConsumeDurabilityModule.LOADER);
-      ModifierModule.LOADER.register(getResource("edible_representative_item"), EdibleRepresentativeItemModule.LOADER);
-      ModifierModule.LOADER.register(getResource("edible_cure_effects"), EdibleCureEffectsModule.LOADER);
-      ModifierModule.LOADER.register(getResource("edible_cure_random_effect"), EdibleCureRandomEffectModule.LOADER);
-      ModifierModule.LOADER.register(getResource("edible_remove_effect"), EdibleRemoveEffectModule.LOADER);
-      // build
-      ModifierModule.LOADER.register(getResource("conditional_stat"), ConditionalStatModule.LOADER);
-      ModifierModule.LOADER.register(getResource("modifier_slot"), ModifierSlotModule.LOADER);
-      ModifierModule.LOADER.register(getResource("rarity"), RarityModule.LOADER);
-      ModifierModule.LOADER.register(getResource("requirements"), ModifierRequirementsModule.LOADER);
-      ModifierModule.LOADER.register(getResource("swappable_slot"), SwappableSlotModule.LOADER);
-      ModifierModule.LOADER.register(getResource("swappable_bonus_slot"), SwappableSlotModule.BonusSlot.LOADER);
-      ModifierModule.LOADER.register(getResource("swappable_tool_traits"), SwappableToolTraitsModule.LOADER);
-      ModifierModule.LOADER.register(getResource("stat_boost"), StatBoostModule.LOADER);
-      ModifierModule.LOADER.register(getResource("stat_copy"), StatCopyModule.LOADER);
-      ModifierModule.LOADER.register(getResource("set_stat"), SetStatModule.LOADER);
-      ModifierModule.LOADER.register(getResource("trait"), ModifierTraitModule.LOADER);
-      ModifierModule.LOADER.register(getResource("volatile_flag"), VolatileFlagModule.LOADER);
-      ModifierModule.LOADER.register(getResource("volatile_int"), VolatileIntModule.LOADER);
-      ModifierModule.LOADER.register(getResource("volatile_float"), VolatileFloatModule.LOADER);
-      // combat
-      ModifierModule.LOADER.register(getResource("conditional_melee_damage"), ConditionalMeleeDamageModule.LOADER);
-      ModifierModule.LOADER.register(getResource("conditional_power"), ConditionalPowerModule.LOADER);
-      ModifierModule.LOADER.register(getResource("knockback"), KnockbackModule.LOADER);
-      ModifierModule.LOADER.register(getResource("melee_attribute"), MeleeAttributeModule.LOADER);
-      ModifierModule.LOADER.register(getResource("projectile_explosion"), ProjectileExplosionModule.LOADER);
-      ModifierModule.LOADER.register(getResource("sling_force"), SlingForceModule.LOADER);
-      // mob effect
-      ModifierModule.LOADER.register(getResource("mob_effect"), MobEffectModule.LOADER);
-      ModifierModule.LOADER.register(getResource("weapon_mob_effect"), MobEffectModule.Weapon.LOADER);
-      ModifierModule.LOADER.register(getResource("counter_mob_effect"), MobEffectModule.ArmorCounter.LOADER);
-      ModifierModule.LOADER.register(getResource("tool_usage_mob_effect"), MobEffectModule.ToolUsage.LOADER);
-      ModifierModule.LOADER.register(getResource("armor_attack_mob_effect"), MobEffectModule.ArmorAttack.LOADER);
-      ModifierModule.LOADER.register(getResource("edible_mob_effect"), MobEffectModule.Edible.LOADER);
-      // display
-      ModifierModule.LOADER.register(getResource("durability_color"), DurabilityBarColorModule.LOADER);
-      ModifierModule.LOADER.register(getResource("variant_name"), ModifierVariantNameModule.LOADER);
-      ModifierModule.LOADER.register(getResource("variant_color"), ModifierVariantColorModule.LOADER);
-      ModifierModule.LOADER.register(getResource("material_variant_color"), MaterialVariantColorModule.LOADER);
-      ModifierModule.LOADER.register(getResource("show_interaction_source"), ShowInteractionSourceModule.LOADER);
-      ModifierModule.LOADER.register(getResource("melee_instrument"), MeleeInstrumentModule.LOADER);
-      ModifierModule.LOADER.register(getResource("stat_tooltip"), StatTooltipModule.LOADER);
-      // enchantment
-      ModifierModule.LOADER.register(getResource("constant_enchantment"), EnchantmentModule.Constant.LOADER);
-      ModifierModule.LOADER.register(getResource("main_hand_harvest_enchantment"), EnchantmentModule.MainHandHarvest.LOADER);
-      ModifierModule.LOADER.register(getResource("armor_harvest_enchantment"), EnchantmentModule.ArmorHarvest.LOADER);
-      ModifierModule.LOADER.register(getResource("enchantment_ignoring_protection"), EnchantmentModule.Protection.LOADER);
-      ModifierModule.LOADER.register(getResource("weapon_looting"), LootingModule.Weapon.LOADER);
-      ModifierModule.LOADER.register(getResource("armor_looting"), LootingModule.Armor.LOADER);
-      // mining
-      ModifierModule.LOADER.register(getResource("conditional_mining_speed"), ConditionalMiningSpeedModule.LOADER);
-      // capacity
-      ModifierModule.LOADER.register(getResource("capacity_bar"), CapacityBarModule.LOADER);
-      ModifierModule.LOADER.register(getResource("durability_as_capacity"), DurabilityAsCapacityModule.LOADER);
-      ModifierModule.LOADER.register(getResource("energy_as_capacity"), EnergyAsCapacityModule.LOADER);
-      ModifierModule.LOADER.register(getResource("fluid_as_capacity"), FluidAsCapacityModule.LOADER);
-      ModifierModule.LOADER.register(getResource("fluid_predicate_as_capacity"), FluidPredicateAsCapacityModule.LOADER);
-      ModifierModule.LOADER.register(getResource("durability_shield"), DurabilityShieldModule.LOADER);
-      ModifierModule.LOADER.register(getResource("loot_to_capacity"), LootToCapacityModule.LOADER);
-      ModifierModule.LOADER.register(getResource("damage_to_capacity"), DamageToCapacityModule.LOADER);
-      ModifierModule.LOADER.register(getResource("time_to_capacity"), TimeToCapacityModule.LOADER);
-      ModifierModule.LOADER.register(getResource("launch_capacity"), LaunchCapacityModule.LOADER);
-      ModifierModule.LOADER.register(getResource("mining_capacity"), MiningCapacityModule.LOADER);
-      ModifierModule.LOADER.register(getResource("melee_capacity"), MeleeCapacityModule.LOADER);
-      // technical
-      ModifierModule.LOADER.register(getResource("armor_level"), ArmorLevelModule.LOADER);
-      ModifierModule.LOADER.register(getResource("max_armor_stat"), MaxArmorStatModule.LOADER);
-      ModifierModule.LOADER.register(getResource("armor_stat"), ArmorStatModule.LOADER);
-      ModifierModule.LOADER.register(getResource("inventory"), InventoryModule.LOADER);
-      ModifierModule.LOADER.register(getResource("inventory_menu"), InventoryMenuModule.LOADER);
-      ModifierModule.LOADER.register(getResource("inventory_slot_menu"), InventorySlotMenuModule.INSTANCE.getLoader());
+    // modifier modules //
+    ModifierModule.LOADER.register(getResource("empty"), ModifierModule.EMPTY.getLoader());
+    // armor
+    ModifierModule.LOADER.register(getResource("max_armor_attribute"), MaxArmorAttributeModule.LOADER);
+    ModifierModule.LOADER.register(getResource("effect_immunity"), EffectImmunityModule.LOADER);
+    ModifierModule.LOADER.register(getResource("mob_disguise"), MobDisguiseModule.LOADER);
+    ModifierModule.LOADER.register(getResource("block_damage"), BlockDamageSourceModule.LOADER);
+    ModifierModule.LOADER.register(getResource("cover_ground"), CoverGroundWalkerModule.LOADER);
+    ModifierModule.LOADER.register(getResource("protection"), ProtectionModule.LOADER);
+    ModifierModule.LOADER.register(getResource("adjust_damage"), AdjustDamageModule.LOADER);
+    ModifierModule.LOADER.register(getResource("replace_fluid"), ReplaceBlockWalkerModule.LOADER);
+    ModifierModule.LOADER.register(getResource("tool_action_walk_transform"), ToolActionWalkerTransformModule.LOADER);
+    // behavior
+    ModifierModule.LOADER.register(getResource("attribute"), AttributeModule.LOADER);
+    ModifierModule.LOADER.register(getResource("reduce_tool_damage"), ReduceToolDamageModule.LOADER);
+    // TODO 1.21: rename to repair_factor?
+    ModifierModule.LOADER.register(getResource("repair"), RepairModule.LOADER);
+    ModifierModule.LOADER.register(getResource("material_repair"), MaterialRepairModule.LOADER);
+    ModifierModule.LOADER.register(getResource("show_offhand"), ShowOffhandModule.LOADER);
+    ModifierModule.LOADER.register(getResource("tool_actions"), ToolActionsModule.LOADER);
+    ModifierModule.LOADER.register(getResource("tool_action_transform"), ToolActionTransformModule.LOADER);
+    // edible
+    ModifierModule.LOADER.register(getResource("edible"), EdibleModule.LOADER);
+    ModifierModule.LOADER.register(getResource("edible_consume_durability"), EdibleConsumeDurabilityModule.LOADER);
+    ModifierModule.LOADER.register(getResource("edible_representative_item"), EdibleRepresentativeItemModule.LOADER);
+    ModifierModule.LOADER.register(getResource("edible_cure_effects"), EdibleCureEffectsModule.LOADER);
+    ModifierModule.LOADER.register(getResource("edible_cure_random_effect"), EdibleCureRandomEffectModule.LOADER);
+    ModifierModule.LOADER.register(getResource("edible_remove_effect"), EdibleRemoveEffectModule.LOADER);
+    // build
+    ModifierModule.LOADER.register(getResource("conditional_stat"), ConditionalStatModule.LOADER);
+    ModifierModule.LOADER.register(getResource("modifier_slot"), ModifierSlotModule.LOADER);
+    ModifierModule.LOADER.register(getResource("rarity"), RarityModule.LOADER);
+    ModifierModule.LOADER.register(getResource("requirements"), ModifierRequirementsModule.LOADER);
+    ModifierModule.LOADER.register(getResource("swappable_slot"), SwappableSlotModule.LOADER);
+    ModifierModule.LOADER.register(getResource("swappable_bonus_slot"), SwappableSlotModule.BonusSlot.LOADER);
+    ModifierModule.LOADER.register(getResource("swappable_tool_traits"), SwappableToolTraitsModule.LOADER);
+    ModifierModule.LOADER.register(getResource("stat_boost"), StatBoostModule.LOADER);
+    ModifierModule.LOADER.register(getResource("stat_copy"), StatCopyModule.LOADER);
+    ModifierModule.LOADER.register(getResource("set_stat"), SetStatModule.LOADER);
+    ModifierModule.LOADER.register(getResource("trait"), ModifierTraitModule.LOADER);
+    ModifierModule.LOADER.register(getResource("volatile_flag"), VolatileFlagModule.LOADER);
+    ModifierModule.LOADER.register(getResource("volatile_int"), VolatileIntModule.LOADER);
+    ModifierModule.LOADER.register(getResource("volatile_float"), VolatileFloatModule.LOADER);
+    // combat
+    ModifierModule.LOADER.register(getResource("conditional_melee_damage"), ConditionalMeleeDamageModule.LOADER);
+    ModifierModule.LOADER.register(getResource("conditional_power"), ConditionalPowerModule.LOADER);
+    ModifierModule.LOADER.register(getResource("knockback"), KnockbackModule.LOADER);
+    ModifierModule.LOADER.register(getResource("melee_attribute"), MeleeAttributeModule.LOADER);
+    ModifierModule.LOADER.register(getResource("projectile_explosion"), ProjectileExplosionModule.LOADER);
+    ModifierModule.LOADER.register(getResource("sling_force"), SlingForceModule.LOADER);
+    // mob effect
+    ModifierModule.LOADER.register(getResource("mob_effect"), MobEffectModule.LOADER);
+    ModifierModule.LOADER.register(getResource("weapon_mob_effect"), MobEffectModule.Weapon.LOADER);
+    ModifierModule.LOADER.register(getResource("counter_mob_effect"), MobEffectModule.ArmorCounter.LOADER);
+    ModifierModule.LOADER.register(getResource("tool_usage_mob_effect"), MobEffectModule.ToolUsage.LOADER);
+    ModifierModule.LOADER.register(getResource("armor_attack_mob_effect"), MobEffectModule.ArmorAttack.LOADER);
+    ModifierModule.LOADER.register(getResource("edible_mob_effect"), MobEffectModule.Edible.LOADER);
+    // display
+    ModifierModule.LOADER.register(getResource("durability_color"), DurabilityBarColorModule.LOADER);
+    ModifierModule.LOADER.register(getResource("variant_name"), ModifierVariantNameModule.LOADER);
+    ModifierModule.LOADER.register(getResource("variant_color"), ModifierVariantColorModule.LOADER);
+    ModifierModule.LOADER.register(getResource("material_variant_color"), MaterialVariantColorModule.LOADER);
+    ModifierModule.LOADER.register(getResource("show_interaction_source"), ShowInteractionSourceModule.LOADER);
+    ModifierModule.LOADER.register(getResource("melee_instrument"), MeleeInstrumentModule.LOADER);
+    ModifierModule.LOADER.register(getResource("stat_tooltip"), StatTooltipModule.LOADER);
+    // enchantment
+    ModifierModule.LOADER.register(getResource("constant_enchantment"), EnchantmentModule.Constant.LOADER);
+    ModifierModule.LOADER.register(getResource("main_hand_harvest_enchantment"), EnchantmentModule.MainHandHarvest.LOADER);
+    ModifierModule.LOADER.register(getResource("armor_harvest_enchantment"), EnchantmentModule.ArmorHarvest.LOADER);
+    ModifierModule.LOADER.register(getResource("enchantment_ignoring_protection"), EnchantmentModule.Protection.LOADER);
+    ModifierModule.LOADER.register(getResource("weapon_looting"), LootingModule.Weapon.LOADER);
+    ModifierModule.LOADER.register(getResource("armor_looting"), LootingModule.Armor.LOADER);
+    // mining
+    ModifierModule.LOADER.register(getResource("conditional_mining_speed"), ConditionalMiningSpeedModule.LOADER);
+    // capacity
+    ModifierModule.LOADER.register(getResource("capacity_bar"), CapacityBarModule.LOADER);
+    ModifierModule.LOADER.register(getResource("durability_as_capacity"), DurabilityAsCapacityModule.LOADER);
+    ModifierModule.LOADER.register(getResource("energy_as_capacity"), EnergyAsCapacityModule.LOADER);
+    ModifierModule.LOADER.register(getResource("fluid_as_capacity"), FluidAsCapacityModule.LOADER);
+    ModifierModule.LOADER.register(getResource("fluid_predicate_as_capacity"), FluidPredicateAsCapacityModule.LOADER);
+    ModifierModule.LOADER.register(getResource("durability_shield"), DurabilityShieldModule.LOADER);
+    ModifierModule.LOADER.register(getResource("loot_to_capacity"), LootToCapacityModule.LOADER);
+    ModifierModule.LOADER.register(getResource("damage_to_capacity"), DamageToCapacityModule.LOADER);
+    ModifierModule.LOADER.register(getResource("time_to_capacity"), TimeToCapacityModule.LOADER);
+    ModifierModule.LOADER.register(getResource("launch_capacity"), LaunchCapacityModule.LOADER);
+    ModifierModule.LOADER.register(getResource("mining_capacity"), MiningCapacityModule.LOADER);
+    ModifierModule.LOADER.register(getResource("melee_capacity"), MeleeCapacityModule.LOADER);
+    // technical
+    ModifierModule.LOADER.register(getResource("armor_level"), ArmorLevelModule.LOADER);
+    ModifierModule.LOADER.register(getResource("max_armor_stat"), MaxArmorStatModule.LOADER);
+    ModifierModule.LOADER.register(getResource("armor_stat"), ArmorStatModule.LOADER);
+    ModifierModule.LOADER.register(getResource("inventory"), InventoryModule.LOADER);
+    ModifierModule.LOADER.register(getResource("inventory_menu"), InventoryMenuModule.LOADER);
+    ModifierModule.LOADER.register(getResource("inventory_slot_menu"), InventorySlotMenuModule.INSTANCE.getLoader());
 
-      // special
-      ModifierModule.LOADER.register(getResource("smelting"), SmeltingModule.LOADER);
-      ModifierModule.LOADER.register(getResource("autosmelt"), AutosmeltModule.LOADER);
-      ModifierModule.LOADER.register(getResource("melting"), MeltingModule.LOADER);
-      ModifierModule.LOADER.register(getResource("glow_walker"), GlowWalkerModule.LOADER);
-      ModifierModule.LOADER.register(getResource("fire_walker"), FireWalkerModule.LOADER);
-      ModifierModule.LOADER.register(getResource("lightspeed_attribute"), LightspeedAttributeModule.LOADER);
-      ModifierModule.LOADER.register(getResource("zoom"), ZoomModule.LOADER);
-      ModifierModule.LOADER.register(getResource("fov"), FovModule.LOADER);
-      ModifierModule.LOADER.register(getResource("damage_on_unequip"), DamageOnUnequipModule.LOADER);
-      ModifierModule.LOADER.register(getResource("damage_on_shoot"), DamageOnShootModule.LOADER);
-      ModifierModule.LOADER.register(getResource("reduce_effect_on_unequip"), ReduceEffectOnUnequipModule.LOADER);
-      ModifierModule.LOADER.register(getResource("clear_effect_on_unequip"), ClearEffectOnUnequipModule.LOADER);
-      ModifierModule.LOADER.register(getResource("share_durability"), ShareDurabilityModule.LOADER);
-      ModifierModule.LOADER.register(getResource("craft_count"), CraftCountModule.LOADER);
-      ModifierModule.LOADER.register(getResource("tipped"), TippedModule.LOADER);
-      ModifierModule.LOADER.register(getResource("projectile_bounce"), ProjectileBounceModule.LOADER);
-      ModifierModule.LOADER.register(getResource("block_item_provider"), BlockItemProviderModule.LOADER);
-      ModifierModule.LOADER.register(getResource("tool_damage_range"), ToolDamageRangeModule.LOADER);
-      ModifierModule.LOADER.register(getResource("golden_attribute"), GoldenAttributeModule.LOADER);
-      // interaction
-      ModifierModule.LOADER.register(getResource("brush"), BrushModule.LOADER);
-      ModifierModule.LOADER.register(getResource("campfire_extinguish"), ExtinguishCampfireModule.LOADER);
-      ModifierModule.LOADER.register(getResource("fishing"), FishingModule.LOADER);
-      ModifierModule.LOADER.register(getResource("harvest"), HarvestModule.LOADER);
-      ModifierModule.LOADER.register(getResource("place_glow"), PlaceGlowModule.LOADER);
-      ModifierModule.LOADER.register(getResource("place_fire"), PlaceFireModule.LOADER);
-      ModifierModule.LOADER.register(getResource("bucket"), BucketModule.LOADER);
-      ModifierModule.LOADER.register(getResource("tank_interaction"), TankInteractionModule.LOADER);
-      ModifierModule.LOADER.register(getResource("projectile_place_glow"), ProjectilePlaceGlowModule.LOADER);
-      ModifierModule.LOADER.register(getResource("shears"), ShearsModule.LOADER);
-      ModifierModule.LOADER.register(getResource("throwing"), ThrowingModule.LOADER);
-      ModifierModule.LOADER.register(getResource("spitting"), SpittingModule.LOADER);
-      ModifierModule.LOADER.register(getResource("splashing"), SplashingModule.LOADER);
-      ModifierModule.LOADER.register(getResource("slurping"), SlurpingModule.LOADER);
-      ModifierModule.LOADER.register(getResource("fireball"), FireballModule.LOADER);
-      // sling
-      ModifierModule.LOADER.register(getResource("sling_leap"), SlingLeapModule.LOADER);
-      ModifierModule.LOADER.register(getResource("sling_knockback"), SlingKnockbackModule.LOADER);
-      ModifierModule.LOADER.register(getResource("sling_teleport"), SlingTeleportModule.LOADER);
-      // overslime
-      ModifierModule.LOADER.register(getResource("overgrowth"), OvergrowthModule.LOADER);
-      ModifierModule.LOADER.register(getResource("overburn"), OverburnModule.INSTANCE.getLoader());
-      ModifierModule.LOADER.register(getResource("overshield"), OvershieldModule.LOADER);
-      // combat
-      ModifierModule.LOADER.register(getResource("fiery_attack"), FieryAttackModule.LOADER);
-      ModifierModule.LOADER.register(getResource("fiery_armor_attack"), FieryArmorAttackModule.LOADER);
-      ModifierModule.LOADER.register(getResource("freezing_attack"), FreezingAttackModule.LOADER);
-      ModifierModule.LOADER.register(getResource("spilling"), SpillingModule.LOADER);
-      ModifierModule.LOADER.register(getResource("channeling"), ChannelingModule.LOADER);
-      ModifierModule.LOADER.register(getResource("smashing"), SmashingModule.LOADER);
-      ModifierModule.LOADER.register(getResource("sweeping_edge"), SweepingEdgeModule.LOADER);
-      ModifierModule.LOADER.register(getResource("severing"), SeveringModule.LOADER);
-      ModifierModule.LOADER.register(getResource("blocking"), BlockingModule.LOADER);
-      ModifierModule.LOADER.register(getResource("lifesteal"), LifestealModule.LOADER);
-      // armor
-      ModifierModule.LOADER.register(getResource("enderclearance"), EnderclearanceModule.LOADER);
-      ModifierModule.LOADER.register(getResource("depth_protection"), DepthProtectionModule.LOADER);
-      ModifierModule.LOADER.register(getResource("flame_barrier"), FlameBarrierModule.LOADER);
-      ModifierModule.LOADER.register(getResource("kinetic"), KineticModule.LOADER);
-      ModifierModule.LOADER.register(getResource("recurrent_protection"), RecurrentProtectionModule.LOADER);
-      ModifierModule.LOADER.register(getResource("shield_strap"), ShieldStrapModule.LOADER);
-      ModifierModule.LOADER.register(getResource("tool_belt"), ToolBeltModule.LOADER);
-      ModifierModule.LOADER.register(getResource("minimap"), MinimapModule.LOADER);
-      ModifierModule.LOADER.register(getResource("sleeves"), SleevesModule.LOADER);
-      ModifierModule.LOADER.register(getResource("soulspeed"), SoulSpeedModule.LOADER);
-      ModifierModule.LOADER.register(getResource("restore_lost_health"), RestoreLostHealthModule.LOADER);
-      ModifierModule.LOADER.register(getResource("update_health"), UpdateHealthModule.LOADER);
-      ModifierModule.LOADER.register(getResource("teleport_dodge"), TeleportDodgeModule.LOADER);
-      // counterattack
-      ModifierModule.LOADER.register(getResource("thorns"), ThornsModule.LOADER);
-      ModifierModule.LOADER.register(getResource("fiery_counter"), FieryCounterModule.LOADER);
-      ModifierModule.LOADER.register(getResource("freezing_counter"), FreezingCounterModule.LOADER);
-      ModifierModule.LOADER.register(getResource("knockback_counter"), KnockbackCounterModule.LOADER);
-      // ranged
-      ModifierModule.LOADER.register(getResource("restrict_projectile_angle"), RestrictAngleModule.LOADER);
-      ModifierModule.LOADER.register(getResource("bulk_quiver"), BulkQuiverModule.LOADER);
-      ModifierModule.LOADER.register(getResource("trick_quiver"), TrickQuiverModule.LOADER);
-      ModifierModule.LOADER.register(getResource("quiver_inventory"), QuiverInventoryModule.LOADER);
-      ModifierModule.LOADER.register(getResource("infinity"), InfinityModule.LOADER);
-      ModifierModule.LOADER.register(getResource("punch"), PunchModule.LOADER);
-      ModifierModule.LOADER.register(getResource("reverse_punch"), ReversePunchModule.LOADER);
-      ModifierModule.LOADER.register(getResource("arrow_pierce"), ArrowPierceModule.LOADER);
-      ModifierModule.LOADER.register(getResource("projectile_gravity"), ProjectileGravityModule.LOADER);
-      ModifierModule.LOADER.register(getResource("projectile_fuse"), ProjectileFuseModule.LOADER);
-      ModifierModule.LOADER.register(getResource("projectile_attract_mobs"), ProjectileAttractMobsModule.LOADER);
-      // cosmetic
-      ModifierModule.LOADER.register(getResource("dye"), DyeModule.LOADER);
-      ModifierModule.LOADER.register(getResource("embellishment"), EmbellishmentModule.LOADER);
-      ModifierModule.LOADER.register(getResource("trim"), TrimModule.LOADER);
-      ModifierModule.LOADER.register(getResource("banner"), BannerModule.LOADER);
-      // compat
-      ModifierModule.LOADER.register(getResource("the_one_probe"), TheOneProbeModule.INSTANCE.getLoader());
-      ModifierModule.LOADER.register(getResource("headlight"), HeadlightModule.LOADER);
+    // special
+    ModifierModule.LOADER.register(getResource("smelting"), SmeltingModule.LOADER);
+    ModifierModule.LOADER.register(getResource("autosmelt"), AutosmeltModule.LOADER);
+    ModifierModule.LOADER.register(getResource("melting"), MeltingModule.LOADER);
+    ModifierModule.LOADER.register(getResource("glow_walker"), GlowWalkerModule.LOADER);
+    ModifierModule.LOADER.register(getResource("fire_walker"), FireWalkerModule.LOADER);
+    ModifierModule.LOADER.register(getResource("lightspeed_attribute"), LightspeedAttributeModule.LOADER);
+    ModifierModule.LOADER.register(getResource("zoom"), ZoomModule.LOADER);
+    ModifierModule.LOADER.register(getResource("fov"), FovModule.LOADER);
+    ModifierModule.LOADER.register(getResource("damage_on_unequip"), DamageOnUnequipModule.LOADER);
+    ModifierModule.LOADER.register(getResource("damage_on_shoot"), DamageOnShootModule.LOADER);
+    ModifierModule.LOADER.register(getResource("reduce_effect_on_unequip"), ReduceEffectOnUnequipModule.LOADER);
+    ModifierModule.LOADER.register(getResource("clear_effect_on_unequip"), ClearEffectOnUnequipModule.LOADER);
+    ModifierModule.LOADER.register(getResource("share_durability"), ShareDurabilityModule.LOADER);
+    ModifierModule.LOADER.register(getResource("craft_count"), CraftCountModule.LOADER);
+    ModifierModule.LOADER.register(getResource("tipped"), TippedModule.LOADER);
+    ModifierModule.LOADER.register(getResource("projectile_bounce"), ProjectileBounceModule.LOADER);
+    ModifierModule.LOADER.register(getResource("block_item_provider"), BlockItemProviderModule.LOADER);
+    ModifierModule.LOADER.register(getResource("tool_damage_range"), ToolDamageRangeModule.LOADER);
+    ModifierModule.LOADER.register(getResource("golden_attribute"), GoldenAttributeModule.LOADER);
+    // interaction
+    ModifierModule.LOADER.register(getResource("brush"), BrushModule.LOADER);
+    ModifierModule.LOADER.register(getResource("campfire_extinguish"), ExtinguishCampfireModule.LOADER);
+    ModifierModule.LOADER.register(getResource("fishing"), FishingModule.LOADER);
+    ModifierModule.LOADER.register(getResource("harvest"), HarvestModule.LOADER);
+    ModifierModule.LOADER.register(getResource("place_glow"), PlaceGlowModule.LOADER);
+    ModifierModule.LOADER.register(getResource("place_fire"), PlaceFireModule.LOADER);
+    ModifierModule.LOADER.register(getResource("bucket"), BucketModule.LOADER);
+    ModifierModule.LOADER.register(getResource("tank_interaction"), TankInteractionModule.LOADER);
+    ModifierModule.LOADER.register(getResource("projectile_place_glow"), ProjectilePlaceGlowModule.LOADER);
+    ModifierModule.LOADER.register(getResource("shears"), ShearsModule.LOADER);
+    ModifierModule.LOADER.register(getResource("throwing"), ThrowingModule.LOADER);
+    ModifierModule.LOADER.register(getResource("spitting"), SpittingModule.LOADER);
+    ModifierModule.LOADER.register(getResource("splashing"), SplashingModule.LOADER);
+    ModifierModule.LOADER.register(getResource("slurping"), SlurpingModule.LOADER);
+    ModifierModule.LOADER.register(getResource("fireball"), FireballModule.LOADER);
+    // sling
+    ModifierModule.LOADER.register(getResource("sling_leap"), SlingLeapModule.LOADER);
+    ModifierModule.LOADER.register(getResource("sling_knockback"), SlingKnockbackModule.LOADER);
+    ModifierModule.LOADER.register(getResource("sling_teleport"), SlingTeleportModule.LOADER);
+    // overslime
+    ModifierModule.LOADER.register(getResource("overgrowth"), OvergrowthModule.LOADER);
+    ModifierModule.LOADER.register(getResource("overburn"), OverburnModule.INSTANCE.getLoader());
+    ModifierModule.LOADER.register(getResource("overshield"), OvershieldModule.LOADER);
+    // combat
+    ModifierModule.LOADER.register(getResource("fiery_attack"), FieryAttackModule.LOADER);
+    ModifierModule.LOADER.register(getResource("fiery_armor_attack"), FieryArmorAttackModule.LOADER);
+    ModifierModule.LOADER.register(getResource("freezing_attack"), FreezingAttackModule.LOADER);
+    ModifierModule.LOADER.register(getResource("spilling"), SpillingModule.LOADER);
+    ModifierModule.LOADER.register(getResource("channeling"), ChannelingModule.LOADER);
+    ModifierModule.LOADER.register(getResource("smashing"), SmashingModule.LOADER);
+    ModifierModule.LOADER.register(getResource("sweeping_edge"), SweepingEdgeModule.LOADER);
+    ModifierModule.LOADER.register(getResource("severing"), SeveringModule.LOADER);
+    ModifierModule.LOADER.register(getResource("blocking"), BlockingModule.LOADER);
+    ModifierModule.LOADER.register(getResource("lifesteal"), LifestealModule.LOADER);
+    // armor
+    ModifierModule.LOADER.register(getResource("enderclearance"), EnderclearanceModule.LOADER);
+    ModifierModule.LOADER.register(getResource("depth_protection"), DepthProtectionModule.LOADER);
+    ModifierModule.LOADER.register(getResource("flame_barrier"), FlameBarrierModule.LOADER);
+    ModifierModule.LOADER.register(getResource("kinetic"), KineticModule.LOADER);
+    ModifierModule.LOADER.register(getResource("recurrent_protection"), RecurrentProtectionModule.LOADER);
+    ModifierModule.LOADER.register(getResource("shield_strap"), ShieldStrapModule.LOADER);
+    ModifierModule.LOADER.register(getResource("tool_belt"), ToolBeltModule.LOADER);
+    ModifierModule.LOADER.register(getResource("minimap"), MinimapModule.LOADER);
+    ModifierModule.LOADER.register(getResource("sleeves"), SleevesModule.LOADER);
+    ModifierModule.LOADER.register(getResource("soulspeed"), SoulSpeedModule.LOADER);
+    ModifierModule.LOADER.register(getResource("restore_lost_health"), RestoreLostHealthModule.LOADER);
+    ModifierModule.LOADER.register(getResource("update_health"), UpdateHealthModule.LOADER);
+    ModifierModule.LOADER.register(getResource("teleport_dodge"), TeleportDodgeModule.LOADER);
+    // counterattack
+    ModifierModule.LOADER.register(getResource("thorns"), ThornsModule.LOADER);
+    ModifierModule.LOADER.register(getResource("fiery_counter"), FieryCounterModule.LOADER);
+    ModifierModule.LOADER.register(getResource("freezing_counter"), FreezingCounterModule.LOADER);
+    ModifierModule.LOADER.register(getResource("knockback_counter"), KnockbackCounterModule.LOADER);
+    // ranged
+    ModifierModule.LOADER.register(getResource("restrict_projectile_angle"), RestrictAngleModule.LOADER);
+    ModifierModule.LOADER.register(getResource("bulk_quiver"), BulkQuiverModule.LOADER);
+    ModifierModule.LOADER.register(getResource("trick_quiver"), TrickQuiverModule.LOADER);
+    ModifierModule.LOADER.register(getResource("quiver_inventory"), QuiverInventoryModule.LOADER);
+    ModifierModule.LOADER.register(getResource("infinity"), InfinityModule.LOADER);
+    ModifierModule.LOADER.register(getResource("punch"), PunchModule.LOADER);
+    ModifierModule.LOADER.register(getResource("reverse_punch"), ReversePunchModule.LOADER);
+    ModifierModule.LOADER.register(getResource("arrow_pierce"), ArrowPierceModule.LOADER);
+    ModifierModule.LOADER.register(getResource("projectile_gravity"), ProjectileGravityModule.LOADER);
+    ModifierModule.LOADER.register(getResource("projectile_fuse"), ProjectileFuseModule.LOADER);
+    ModifierModule.LOADER.register(getResource("projectile_attract_mobs"), ProjectileAttractMobsModule.LOADER);
+    // cosmetic
+    ModifierModule.LOADER.register(getResource("dye"), DyeModule.LOADER);
+    ModifierModule.LOADER.register(getResource("embellishment"), EmbellishmentModule.LOADER);
+    ModifierModule.LOADER.register(getResource("trim"), TrimModule.LOADER);
+    ModifierModule.LOADER.register(getResource("banner"), BannerModule.LOADER);
+    // compat
+    ModifierModule.LOADER.register(getResource("the_one_probe"), TheOneProbeModule.INSTANCE.getLoader());
+    ModifierModule.LOADER.register(getResource("headlight"), HeadlightModule.LOADER);
 
-      // modifier predicates
-      ModifierPredicate.LOADER.register(getResource("single"), SingleModifierPredicate.LOADER);
-      ModifierPredicate.LOADER.register(getResource("tag"), TagModifierPredicate.LOADER);
-      ModifierPredicate.LOADER.register(getResource("slot_type"), SlotTypeModifierPredicate.LOADER);
+    // modifier predicates
+    ModifierPredicate.LOADER.register(getResource("single"), SingleModifierPredicate.LOADER);
+    ModifierPredicate.LOADER.register(getResource("tag"), TagModifierPredicate.LOADER);
+    ModifierPredicate.LOADER.register(getResource("slot_type"), SlotTypeModifierPredicate.LOADER);
 
 
-      // variables
-      // block
-      BlockVariable.LOADER.register(getResource("constant"), BlockVariable.Constant.LOADER);
-      BlockVariable.LOADER.register(getResource("conditional"), ConditionalBlockVariable.LOADER);
-      BlockVariable.LOADER.register(getResource("blast_resistance"), BlockVariable.BLAST_RESISTANCE.getLoader());
-      BlockVariable.LOADER.register(getResource("hardness"), BlockVariable.HARDNESS.getLoader());
-      BlockVariable.LOADER.register(getResource("state_property"), StatePropertyVariable.LOADER);
-      // entity
-      EntityVariable.LOADER.register(getResource("constant"), EntityVariable.Constant.LOADER);
-      EntityVariable.LOADER.register(getResource("conditional"), ConditionalEntityVariable.LOADER);
-      EntityVariable.LOADER.register(getResource("health"), EntityVariable.HEALTH.getLoader());
-      EntityVariable.LOADER.register(getResource("height"), EntityVariable.HEIGHT.getLoader());
-      EntityVariable.LOADER.register(getResource("attribute"), AttributeEntityVariable.LOADER);
-      EntityVariable.LOADER.register(getResource("effect_level"), EntityEffectLevelVariable.LOADER);
-      EntityVariable.LOADER.register(getResource("light"), EntityLightVariable.LOADER);
-      EntityVariable.LOADER.register(getResource("equipment_count"), EquipmentCountEntityVariable.LOADER);
-      EntityVariable.LOADER.register(getResource("biome_temperature"), EntityVariable.BIOME_TEMPERATURE.getLoader());
-      EntityVariable.LOADER.register(getResource("water"), EntityVariable.WATER.getLoader());
-      EntityVariable.LOADER.register(getResource("armor_coverage"), EntityVariable.ARMOR_COVERAGE.getLoader());
-      EntityVariable.LOADER.register(getResource("player_stat"), PlayerStatVariable.LOADER);
-      // tool
-      ToolVariable.LOADER.register(getResource("constant"), ToolVariable.Constant.LOADER);
-      ToolVariable.register(getResource("tool_conditional"), ConditionalToolVariable.LOADER);
-      ToolVariable.register(getResource("tool_durability"), ToolVariable.CURRENT_DURABILITY.getLoader());
-      ToolVariable.register(getResource("tool_lost_durability"), ToolVariable.CURRENT_DAMAGE.getLoader());
-      ToolVariable.register(getResource("tool_stat"), ToolStatVariable.LOADER);
-      ToolVariable.register(getResource("stat_multiplier"), StatMultiplierVariable.LOADER);
-      ToolVariable.register(getResource("mod_data"), ModDataVariable.LOADER);
-      ToolVariable.register(getResource("modifier_level"), ModifierLevelVariable.LOADER);
-      ToolVariable.register(getResource("fluid_amount"), FluidAmountVariable.LOADER);
-      ToolVariable.register(getResource("tank_capacity"), TankCapacityVariable.LOADER);
-      // stat
-      ConditionalStatVariable.LOADER.register(getResource("constant"), ConditionalStatVariable.Constant.LOADER);
-      ConditionalStatVariable.register(getResource("entity"), EntityConditionalStatVariable.LOADER);
-      // melee
-      MeleeVariable.LOADER.register(getResource("constant"), MeleeVariable.Constant.LOADER);
-      MeleeVariable.LOADER.register(getResource("entity"), EntityMeleeVariable.LOADER);
-      // power
-      PowerVariable.LOADER.register(getResource("constant"), PowerVariable.Constant.LOADER);
-      PowerVariable.LOADER.register(getResource("entity"), EntityPowerVariable.LOADER);
-      PowerVariable.LOADER.register(getResource("persistent_data"), PersistentDataPowerVariable.LOADER);
-      // mining speed
-      MiningSpeedVariable.LOADER.register(getResource("constant"), MiningSpeedVariable.Constant.LOADER);
-      MiningSpeedVariable.LOADER.register(getResource("block"), BlockMiningSpeedVariable.LOADER);
-      MiningSpeedVariable.LOADER.register(getResource("block_light"), BlockLightVariable.LOADER);
-      MiningSpeedVariable.LOADER.register(getResource("biome_temperature"), BlockTemperatureVariable.LOADER);
-      MiningSpeedVariable.LOADER.register(getResource("effective"), EffectiveMiningSpeedVariable.LOADER);
-      // protection
-      ProtectionVariable.LOADER.register(getResource("constant"), ProtectionVariable.Constant.LOADER);
-      ProtectionVariable.LOADER.register(getResource("entity"), EntityProtectionVariable.LOADER);
+    // variables
+    // block
+    BlockVariable.LOADER.register(getResource("constant"), BlockVariable.Constant.LOADER);
+    BlockVariable.LOADER.register(getResource("conditional"), ConditionalBlockVariable.LOADER);
+    BlockVariable.LOADER.register(getResource("blast_resistance"), BlockVariable.BLAST_RESISTANCE.getLoader());
+    BlockVariable.LOADER.register(getResource("hardness"), BlockVariable.HARDNESS.getLoader());
+    BlockVariable.LOADER.register(getResource("state_property"), StatePropertyVariable.LOADER);
+    // entity
+    EntityVariable.LOADER.register(getResource("constant"), EntityVariable.Constant.LOADER);
+    EntityVariable.LOADER.register(getResource("conditional"), ConditionalEntityVariable.LOADER);
+    EntityVariable.LOADER.register(getResource("health"), EntityVariable.HEALTH.getLoader());
+    EntityVariable.LOADER.register(getResource("height"), EntityVariable.HEIGHT.getLoader());
+    EntityVariable.LOADER.register(getResource("attribute"), AttributeEntityVariable.LOADER);
+    EntityVariable.LOADER.register(getResource("effect_level"), EntityEffectLevelVariable.LOADER);
+    EntityVariable.LOADER.register(getResource("light"), EntityLightVariable.LOADER);
+    EntityVariable.LOADER.register(getResource("equipment_count"), EquipmentCountEntityVariable.LOADER);
+    EntityVariable.LOADER.register(getResource("biome_temperature"), EntityVariable.BIOME_TEMPERATURE.getLoader());
+    EntityVariable.LOADER.register(getResource("water"), EntityVariable.WATER.getLoader());
+    EntityVariable.LOADER.register(getResource("armor_coverage"), EntityVariable.ARMOR_COVERAGE.getLoader());
+    EntityVariable.LOADER.register(getResource("player_stat"), PlayerStatVariable.LOADER);
+    // tool
+    ToolVariable.LOADER.register(getResource("constant"), ToolVariable.Constant.LOADER);
+    ToolVariable.register(getResource("tool_conditional"), ConditionalToolVariable.LOADER);
+    ToolVariable.register(getResource("tool_durability"), ToolVariable.CURRENT_DURABILITY.getLoader());
+    ToolVariable.register(getResource("tool_lost_durability"), ToolVariable.CURRENT_DAMAGE.getLoader());
+    ToolVariable.register(getResource("tool_stat"), ToolStatVariable.LOADER);
+    ToolVariable.register(getResource("stat_multiplier"), StatMultiplierVariable.LOADER);
+    ToolVariable.register(getResource("mod_data"), ModDataVariable.LOADER);
+    ToolVariable.register(getResource("modifier_level"), ModifierLevelVariable.LOADER);
+    ToolVariable.register(getResource("fluid_amount"), FluidAmountVariable.LOADER);
+    ToolVariable.register(getResource("tank_capacity"), TankCapacityVariable.LOADER);
+    // stat
+    ConditionalStatVariable.LOADER.register(getResource("constant"), ConditionalStatVariable.Constant.LOADER);
+    ConditionalStatVariable.register(getResource("entity"), EntityConditionalStatVariable.LOADER);
+    // melee
+    MeleeVariable.LOADER.register(getResource("constant"), MeleeVariable.Constant.LOADER);
+    MeleeVariable.LOADER.register(getResource("entity"), EntityMeleeVariable.LOADER);
+    // power
+    PowerVariable.LOADER.register(getResource("constant"), PowerVariable.Constant.LOADER);
+    PowerVariable.LOADER.register(getResource("entity"), EntityPowerVariable.LOADER);
+    PowerVariable.LOADER.register(getResource("persistent_data"), PersistentDataPowerVariable.LOADER);
+    // mining speed
+    MiningSpeedVariable.LOADER.register(getResource("constant"), MiningSpeedVariable.Constant.LOADER);
+    MiningSpeedVariable.LOADER.register(getResource("block"), BlockMiningSpeedVariable.LOADER);
+    MiningSpeedVariable.LOADER.register(getResource("block_light"), BlockLightVariable.LOADER);
+    MiningSpeedVariable.LOADER.register(getResource("biome_temperature"), BlockTemperatureVariable.LOADER);
+    MiningSpeedVariable.LOADER.register(getResource("effective"), EffectiveMiningSpeedVariable.LOADER);
+    // protection
+    ProtectionVariable.LOADER.register(getResource("constant"), ProtectionVariable.Constant.LOADER);
+    ProtectionVariable.LOADER.register(getResource("entity"), EntityProtectionVariable.LOADER);
 
-      // tank helper
-      ToolTankHelper.LOADABLE.register(getResource("tank"), ToolTankHelper.TANK_HELPER);
-      ToolTankHelper.LOADABLE.register(getResource("smashing"), SmashingModule.TANK_HELPER);
-    }
+    // tank helper
+    ToolTankHelper.LOADABLE.register(getResource("tank"), ToolTankHelper.TANK_HELPER);
+    ToolTankHelper.LOADABLE.register(getResource("smashing"), SmashingModule.TANK_HELPER);
   }
 
-  @SubscribeEvent
-  void registerCapabilities(final RegisterCapabilitiesEvent event) {
-    // the data-attachment registers (TinkerDataCapability/PersistentDataCapability/EntityModifierCapability) are registered on the mod bus in TConstruct
-    BlockItemProviderCapability.register(event);
-    // 1.21: register the tool item capabilities (FluidHandler.ITEM, ItemHandler.ITEM, EnergyStorage.ITEM and the
-    // block-item provider) for every modifiable tool and armor item. This was never wired up, so modifier-added
-    // tool tanks, tool inventories and energy storage silently did nothing.
+  @Override
+  protected void setup() {
+    BlockItemProviderCapability.init();
     Item[] modifiable = BuiltInRegistries.ITEM.stream().filter(item -> item instanceof IModifiable).toArray(Item[]::new);
-    ToolCapabilityProvider.registerToolCaps(event, modifiable);
-  }
-
-  @SubscribeEvent
-  void commonSetup(final FMLCommonSetupEvent event) {
+    ToolLookups.register(modifiable);
     // by default, we support modifying projectiles (arrows or fireworks mainly, but maybe other stuff). other entities may come in the future
     EntityModifierCapability.registerEntityPredicate(entity -> entity instanceof Projectile);
   }
 
-  @SubscribeEvent
-  void gatherData(final GatherDataEvent event) {
-    DataGenerator generator = event.getGenerator();
-    PackOutput packOutput = generator.getPackOutput();
-    boolean server = event.includeServer();
-    generator.addProvider(server, new ModifierProvider(packOutput));
-    generator.addProvider(server, new ModifierRecipeProvider(packOutput));
-    generator.addProvider(server, new FluidEffectProvider(packOutput));
-    generator.addProvider(server, new ModifierTagProvider(packOutput, event.getExistingFileHelper()));
-    generator.addProvider(server, new EnchantmentToModifierProvider(packOutput));
+  @Override
+  protected void generateData(FabricDataGenerator.Pack pack) {
+    pack.addProvider((FabricDataOutput output) -> new ModifierProvider(output));
+    pack.addProvider((FabricDataOutput output) -> new ModifierRecipeProvider(output));
+    pack.addProvider((FabricDataOutput output) -> new FluidEffectProvider(output));
+    pack.addProvider((FabricDataOutput output) -> new ModifierTagProvider(output));
+    pack.addProvider((FabricDataOutput output) -> new EnchantmentToModifierProvider(output));
   }
 
   /** Adds all relevant items to the creative tab, called by general */

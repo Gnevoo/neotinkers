@@ -1,0 +1,11 @@
+{
+  "type": "mantle:fill_item",
+  "fluid": {
+    "amount": 1000,
+    "tag": "c:milk"
+  },
+  "input": {
+    "item": "minecraft:bucket"
+  },
+  "result": "minecraft:milk_bucket"
+}

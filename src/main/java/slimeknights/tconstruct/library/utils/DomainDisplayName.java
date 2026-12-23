@@ -1,10 +1,11 @@
 package slimeknights.tconstruct.library.utils;
 
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.locale.Language;
-import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
-import net.neoforged.fml.ModList;
+import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import org.apache.commons.lang3.text.WordUtils;
-import slimeknights.mantle.data.listener.ISafeManagerReloadListener;
+import slimeknights.mantle.data.listener.ReloadListeners;
+import slimeknights.tconstruct.TConstruct;
 
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -21,7 +22,7 @@ public class DomainDisplayName {
   /** Cached pattern for matching a dash or underscore */
   private static final Pattern DASH_UNDERSCORE = Pattern.compile("[_-]");
   /** Reload listener to clear names on resource pack reload */
-  private static final ISafeManagerReloadListener RELOAD_LISTENER = manager -> DISPLAY_NAME_LOOKUP.clear();
+  private static final ResourceManagerReloadListener RELOAD_LISTENER = manager -> DISPLAY_NAME_LOOKUP.clear();
 
   /**
    * Formats a domain name into title case. For example, "my_pack" becomes "My Pack"
@@ -42,9 +43,9 @@ public class DomainDisplayName {
     }
 
     // that failed? try a mod container lookup
-    return ModList.get().getModContainerById(domain)
-                  .map(container -> container.getModInfo().getDisplayName())
-                  .orElseGet(() -> formatDomainName(domain));
+    return FabricLoader.getInstance().getModContainer(domain)
+                         .map(container -> container.getMetadata().getName())
+                         .orElseGet(() -> formatDomainName(domain));
   }
 
   /**
@@ -56,8 +57,8 @@ public class DomainDisplayName {
     return DISPLAY_NAME_LOOKUP.computeIfAbsent(domain, DomainDisplayName::nameForUncached);
   }
 
-  /** Registers the reload listener with the resource manager */
-  public static void addResourceListener(RegisterClientReloadListenersEvent manager) {
-    manager.registerReloadListener(RELOAD_LISTENER);
+  /** Registers the resource pack reload listener, call on the client */
+  public static void init() {
+    ReloadListeners.resources(TConstruct.getResource("domain_display_name"), RELOAD_LISTENER);
   }
 }

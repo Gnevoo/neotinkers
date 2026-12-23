@@ -1,13 +1,15 @@
 package slimeknights.tconstruct.library.recipe.ingredient;
 
+import net.minecraft.resources.ResourceLocation;
+import java.util.List;
+import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredient;
+import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredientSerializer;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
-import net.neoforged.neoforge.common.crafting.ICustomIngredient;
-import net.neoforged.neoforge.common.crafting.IngredientType;
 import slimeknights.mantle.data.loadable.Loadables;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
 import slimeknights.mantle.recipe.helper.LoadableIngredientSerializer;
@@ -18,18 +20,16 @@ import javax.annotation.Nullable;
 import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 /** Item ingredient matching items with a block form in the given tag */
-public class BlockTagIngredient implements ICustomIngredient {
-  public static final net.minecraft.resources.ResourceLocation ID = TConstruct.getResource("block_tag");
+public class BlockTagIngredient implements CustomIngredient {
+  public static final ResourceLocation ID = TConstruct.getResource("block_tag");
   /** Loadable for parsing and serializing this ingredient */
   public static final RecordLoadable<BlockTagIngredient> LOADABLE = RecordLoadable.create(
     Loadables.BLOCK_TAG.requiredField("tag", i -> i.tag),
     BlockTagIngredient::new);
   /** Ingredient type instance */
-  // TODO(neoport): register this IngredientType on NeoForgeRegistries.Keys.INGREDIENT_TYPES under id tconstruct:block_tag
-  public static final IngredientType<BlockTagIngredient> TYPE = new LoadableIngredientSerializer<>(LOADABLE).type();
+  public static final CustomIngredientSerializer<BlockTagIngredient> TYPE = new LoadableIngredientSerializer<>(ID, LOADABLE);
 
   private final TagKey<Block> tag;
   @Nullable
@@ -45,8 +45,8 @@ public class BlockTagIngredient implements ICustomIngredient {
   }
 
   @Override
-  public boolean isSimple() {
-    return true;
+  public boolean requiresTesting() {
+    return false;
   }
 
   /** Gets the ordered matching items set */
@@ -62,13 +62,13 @@ public class BlockTagIngredient implements ICustomIngredient {
   }
 
   @Override
-  public Stream<ItemStack> getItems() {
-    return getMatchingItems().stream().map(ItemStack::new);
+  public List<ItemStack> getMatchingStacks() {
+    return getMatchingItems().stream().map(ItemStack::new).toList();
   }
 
   @SuppressWarnings("deprecation")
   @Override
-  public IngredientType<?> getType() {
+  public CustomIngredientSerializer<?> getSerializer() {
     return TYPE;
   }
 }

@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.tools.modules.interaction;
 
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariantAttributes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -24,12 +26,10 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult.Type;
-import net.neoforged.neoforge.common.SoundActions;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidType;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
 import slimeknights.mantle.data.predicate.IJsonPredicate;
 import slimeknights.mantle.data.predicate.fluid.FluidPredicate;
+import slimeknights.mantle.fluid.FluidStack;
 import slimeknights.mantle.fluid.FluidTransferHelper;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
@@ -46,7 +46,6 @@ import slimeknights.tconstruct.library.tools.item.ModifiableItem;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 
 import java.util.List;
-import java.util.Objects;
 
 import static slimeknights.tconstruct.library.tools.capability.fluid.ToolTankHelper.TANK_HELPER;
 
@@ -89,7 +88,7 @@ public record BucketModule(IJsonPredicate<Fluid> fluids) implements ModifierModu
       return InteractionResult.PASS;
     }
     FluidStack fluidStack = TANK_HELPER.getFluid(tool);
-    if (fluidStack.getAmount() < FluidType.BUCKET_VOLUME) {
+    if (fluidStack.getAmount() < FluidStack.BUCKET) {
       return InteractionResult.PASS;
     }
     Fluid fluid = fluidStack.getFluid();
@@ -118,13 +117,7 @@ public record BucketModule(IJsonPredicate<Fluid> fluids) implements ModifierModu
 
     // if water, evaporate
     boolean placed = false;
-    // start with forge vaporizing
-    FluidType fluidType = fluid.getFluidType();
-    if (fluidType.isVaporizedOnPlacement(world, target, fluidStack)) {
-      fluidType.onVaporize(player, world, target, fluidStack);
-      placed = true;
-      // next, try vanilla vaporizing
-    } else if (world.dimensionType().ultraWarm() && fluid.is(FluidTags.WATER)) {
+    if (world.dimensionType().ultraWarm() && fluid.is(FluidTags.WATER)) {
       world.playSound(player, target, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.5F, 2.6F + (world.random.nextFloat() - world.random.nextFloat()) * 0.8F);
       for(int l = 0; l < 8; ++l) {
         world.addParticle(ParticleTypes.LARGE_SMOKE, target.getX() + Math.random(), target.getY() + Math.random(), target.getZ() + Math.random(), 0.0D, 0.0D, 0.0D);
@@ -148,7 +141,7 @@ public record BucketModule(IJsonPredicate<Fluid> fluids) implements ModifierModu
 
     // if we placed something, consume fluid
     if (placed) {
-      fluidStack.shrink(FluidType.BUCKET_VOLUME);
+      fluidStack.shrink(FluidStack.BUCKET);
       TANK_HELPER.setFluid(tool, fluidStack);
       return InteractionResult.SUCCESS;
     }
@@ -164,7 +157,7 @@ public record BucketModule(IJsonPredicate<Fluid> fluids) implements ModifierModu
     // need at least a bucket worth of empty space in a fluid we can pickup, and cannot have NBT on the stored fluid
     FluidStack fluidStack = TANK_HELPER.getFluid(tool);
     Fluid currentFluid = fluidStack.getFluid();
-    if (!fluidStack.isComponentsPatchEmpty() || TANK_HELPER.getCapacity(tool) - fluidStack.getAmount() < FluidType.BUCKET_VOLUME || !fluidStack.isEmpty() && !fluids.matches(currentFluid)) {
+    if (!fluidStack.getComponentsPatch().isEmpty() || TANK_HELPER.getCapacity(tool) - fluidStack.getAmount() < FluidStack.BUCKET || !fluidStack.isEmpty() && !fluids.matches(currentFluid)) {
       return InteractionResult.PASS;
     }
     // have to trace to find the fluid, ensure we can edit the position
@@ -195,13 +188,13 @@ public record BucketModule(IJsonPredicate<Fluid> fluids) implements ModifierModu
       if (!bucket.isEmpty() && bucket.getItem() instanceof BucketItem bucketItem) {
         Fluid pickedUpFluid = bucketItem.content;
         if (pickedUpFluid != Fluids.EMPTY) {
-          player.playSound(Objects.requireNonNullElse(pickedUpFluid.getFluidType().getSound(SoundActions.BUCKET_FILL), SoundEvents.BUCKET_FILL), 1.0F, 1.0F);
+          player.playSound(FluidVariantAttributes.getFillSound(FluidVariant.of(pickedUpFluid)), 1.0F, 1.0F);
           // set the fluid if empty, increase the fluid if filled
           if (!world.isClientSide) {
             if (fluidStack.isEmpty()) {
-              TANK_HELPER.setFluid(tool, new FluidStack(pickedUpFluid, FluidType.BUCKET_VOLUME));
+              TANK_HELPER.setFluid(tool, new FluidStack(pickedUpFluid, FluidStack.BUCKET));
             } else if (pickedUpFluid == currentFluid) {
-              fluidStack.grow(FluidType.BUCKET_VOLUME);
+              fluidStack.grow(FluidStack.BUCKET);
               TANK_HELPER.setFluid(tool, fluidStack);
             } else {
               TConstruct.LOG.error("Picked up a fluid {} that does not match the current fluid state {}, this should not happen", pickedUpFluid, fluidState.getType());

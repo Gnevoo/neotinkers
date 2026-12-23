@@ -1,7 +1,7 @@
 package slimeknights.tconstruct.library.json.variable.block;
 
+import net.fabricmc.fabric.api.resource.conditions.v1.ResourceCondition;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.common.conditions.ICondition;
 import slimeknights.mantle.data.loadable.mapping.ConditionalLoadable.ConditionalObject;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
 import slimeknights.tconstruct.library.utils.Util;
@@ -13,7 +13,7 @@ import slimeknights.tconstruct.library.utils.Util;
  * @param conditions  Conditions to evaluate.
  */
 @SuppressWarnings("unused") // API
-public record LoadConditionBlockVariable(BlockVariable ifTrue, BlockVariable ifFalse, ICondition... conditions) implements BlockVariable, ConditionalObject<BlockVariable> {
+public record LoadConditionBlockVariable(BlockVariable ifTrue, BlockVariable ifFalse, ResourceCondition... conditions) implements BlockVariable, ConditionalObject<BlockVariable> {
   @Override
   public float getValue(BlockState block) {
     return (Util.testConditions(conditions) ? ifTrue : ifFalse).getValue(block);

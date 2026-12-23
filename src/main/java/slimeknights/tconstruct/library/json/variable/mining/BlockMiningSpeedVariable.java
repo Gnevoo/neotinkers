@@ -2,7 +2,6 @@ package slimeknights.tconstruct.library.json.variable.mining;
 
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.player.Player;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent.BreakSpeed;
 import slimeknights.mantle.data.loadable.primitive.FloatLoadable;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
 import slimeknights.tconstruct.library.json.variable.block.BlockVariable;
@@ -24,9 +23,9 @@ public record BlockMiningSpeedVariable(BlockVariable block, float fallback) impl
 
   @Deprecated
   @Override
-  public float getValue(IToolStackView tool, @Nullable BreakSpeed event, @Nullable Player player, @Nullable Direction sideHit) {
-    if (event != null) {
-      return block.getValue(event.getState());
+  public float getValue(IToolStackView tool, @Nullable BreakSpeedContext context, @Nullable Player player, @Nullable Direction sideHit) {
+    if (context != null) {
+      return block.getValue(context.state());
     }
     return fallback;
   }

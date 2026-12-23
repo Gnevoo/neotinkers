@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.shared.particle;
 
+import slimeknights.mantle.fluid.FluidStack;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import lombok.Getter;
@@ -8,7 +9,6 @@ import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
-import net.neoforged.neoforge.fluids.FluidStack;
 
 /** Particle data for a fluid particle */
 @RequiredArgsConstructor

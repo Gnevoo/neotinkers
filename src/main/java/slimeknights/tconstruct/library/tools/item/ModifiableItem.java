@@ -3,13 +3,10 @@ package slimeknights.tconstruct.library.tools.item;
 import com.google.common.collect.Multimap;
 import lombok.Getter;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Holder;
-import net.minecraft.core.HolderLookup.RegistryLookup;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
-import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -27,21 +24,15 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.context.UseOnContext;
-import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
-import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
-import net.neoforged.neoforge.common.ItemAbility;
 import slimeknights.mantle.client.SafeClientAccess;
 import slimeknights.tconstruct.common.TinkerTags;
-import slimeknights.tconstruct.library.client.item.ModifiableItemClientExtension;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
 import slimeknights.tconstruct.library.modifiers.ModifierHooks;
 import slimeknights.tconstruct.library.modifiers.hook.behavior.AttributesModifierHook;
-import slimeknights.tconstruct.library.modifiers.hook.behavior.EnchantmentModifierHook;
 import slimeknights.tconstruct.library.modifiers.hook.display.DurabilityDisplayModifierHook;
 import slimeknights.tconstruct.library.modifiers.hook.interaction.EntityInteractionModifierHook;
 import slimeknights.tconstruct.library.modifiers.hook.interaction.GeneralInteractionModifierHook;
@@ -50,7 +41,6 @@ import slimeknights.tconstruct.library.modifiers.hook.interaction.InventoryTickM
 import slimeknights.tconstruct.library.modifiers.hook.interaction.SlotStackModifierHook;
 import slimeknights.tconstruct.library.modifiers.hook.interaction.UsingToolModifierHook;
 import slimeknights.tconstruct.library.modifiers.modules.build.RarityModule;
-import slimeknights.tconstruct.library.tools.IndestructibleItemEntity;
 import slimeknights.tconstruct.library.tools.capability.inventory.ToolInventoryCapability;
 import slimeknights.tconstruct.library.tools.definition.ToolDefinition;
 import slimeknights.tconstruct.library.tools.definition.module.display.ToolNameHook;
@@ -58,7 +48,6 @@ import slimeknights.tconstruct.library.tools.definition.module.mining.IsEffectiv
 import slimeknights.tconstruct.library.tools.definition.module.mining.MiningSpeedToolHook;
 import slimeknights.tconstruct.library.tools.helper.ModifierUtil;
 import slimeknights.tconstruct.library.tools.helper.ToolBuildHandler;
-import slimeknights.tconstruct.library.tools.helper.ToolDamageUtil;
 import slimeknights.tconstruct.library.tools.helper.ToolHarvestLogic;
 import slimeknights.tconstruct.library.tools.helper.TooltipUtil;
 import slimeknights.tconstruct.library.tools.nbt.IModDataView;
@@ -66,17 +55,15 @@ import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 import slimeknights.tconstruct.library.tools.nbt.ToolStack;
 import slimeknights.tconstruct.library.tools.part.MaterialItem;
 import slimeknights.tconstruct.library.utils.LegacyData;
-import slimeknights.tconstruct.tools.TinkerToolActions;
 
 import javax.annotation.Nullable;
 import java.util.List;
-import java.util.function.Consumer;
 
 /**
  * A standard modifiable item which implements melee hooks
  * This class handles how all the modifier hooks and display data for items made out of different materials
  */
-public class ModifiableItem extends TieredItem implements IModifiableDisplay {
+public class ModifiableItem extends TieredItem implements DurableToolItem, EntityAttackItem {
   /** Tool definition for the given tool */
   @Getter
   private final ToolDefinition toolDefinition;
@@ -92,7 +79,7 @@ public class ModifiableItem extends TieredItem implements IModifiableDisplay {
   }
 
   public ModifiableItem(Properties properties, ToolDefinition toolDefinition, int maxStackSize) {
-    super(TinkerTier.INSTANCE, properties);
+    super(TinkerTier.INSTANCE, properties.equipmentSlot((entity, stack) -> stack.is(TinkerTags.Items.HELD_ARMOR) ? EquipmentSlot.OFFHAND : EquipmentSlot.MAINHAND));
     this.toolDefinition = toolDefinition;
     this.maxStackSize = maxStackSize;
   }
@@ -110,20 +97,6 @@ public class ModifiableItem extends TieredItem implements IModifiableDisplay {
 
   /* Basic properties */
 
-  @Override
-  public boolean isNotReplaceableByPickAction(ItemStack stack, Player player, int inventorySlot) {
-    return true;
-  }
-
-  @Nullable
-  @Override
-  public EquipmentSlot getEquipmentSlot(ItemStack stack) {
-    if (stack.is(TinkerTags.Items.HELD_ARMOR)) {
-      return EquipmentSlot.OFFHAND;
-    }
-    return null;
-  }
-
   /* Enchanting */
 
   @Override
@@ -132,26 +105,9 @@ public class ModifiableItem extends TieredItem implements IModifiableDisplay {
   }
 
   @Override
-  public int getEnchantmentValue(ItemStack stack) {
+  public int getEnchantmentValue() {
     return 0;
   }
-
-  @Override
-  public boolean isBookEnchantable(ItemStack stack, ItemStack book) {
-    return false;
-  }
-  /** Reports the tool's virtual modifier enchantments to gameplay logic, they are never stored in NBT */
-  @Override
-  public int getEnchantmentLevel(ItemStack stack, Holder<Enchantment> enchantment) {
-    return EnchantmentModifierHook.getEnchantmentLevel(stack, enchantment);
-  }
-
-  /** Reports the tool's virtual modifier enchantments to gameplay logic, they are never stored in NBT */
-  @Override
-  public ItemEnchantments getAllEnchantments(ItemStack stack, RegistryLookup<Enchantment> lookup) {
-    return EnchantmentModifierHook.getEnchantmentComponent(stack);
-  }
-
 
   /* Loading */
 
@@ -174,18 +130,7 @@ public class ModifiableItem extends TieredItem implements IModifiableDisplay {
   /* Item entity */
 
   @Override
-  public boolean hasCustomEntity(ItemStack stack) {
-    return IndestructibleItemEntity.hasCustomEntity(stack);
-  }
-
-  @Nullable
-  @Override
-  public Entity createEntity(Level world, Entity original, ItemStack stack) {
-    return IndestructibleItemEntity.createFrom(world, original, stack);
-  }
-
-  @Override
-  public void onDestroyed(ItemEntity entity, DamageSource damageSource) {
+  public void onDestroyed(ItemEntity entity) {
     ToolInventoryCapability.onDestroyed(entity);
   }
 
@@ -193,38 +138,8 @@ public class ModifiableItem extends TieredItem implements IModifiableDisplay {
   /* Damage/Durability */
 
   @Override
-  public boolean isRepairable(ItemStack stack) {
-    // handle in the tinker station
-    return false;
-  }
-
-  @Override
   public boolean isValidRepairItem(ItemStack pToRepair, ItemStack pRepair) {
     return false;
-  }
-
-  @Override
-  public int getMaxDamage(ItemStack stack) {
-    return ToolDamageUtil.getFakeMaxDamage(stack);
-  }
-
-  @Override
-  public int getDamage(ItemStack stack) {
-    return ToolStack.from(stack).getDamage();
-  }
-
-  @Override
-  public void setDamage(ItemStack stack, int damage) {
-    ToolStack.from(stack).setDamage(damage);
-  }
-
-  @Override
-  public <T extends LivingEntity> int damageItem(ItemStack stack, int amount, T damager, Consumer<Item> onBroken) {
-    // emulate ItemStack.hurtAndBreak; we always return 0 to skip vanilla's handling so tools use our damage logic
-    if (stack.isDamageableItem() && ToolDamageUtil.damage(ToolStack.from(stack), amount, damager, stack)) {
-      onBroken.accept(stack.getItem());
-    }
-    return 0;
   }
 
 
@@ -263,11 +178,6 @@ public class ModifiableItem extends TieredItem implements IModifiableDisplay {
     return buildAttributeModifiers(stack, EquipmentSlot.MAINHAND, EquipmentSlot.OFFHAND);
   }
 
-  @Override
-  public boolean canDisableShield(ItemStack stack, ItemStack shield, LivingEntity entity, LivingEntity attacker) {
-    return canPerformAction(stack, TinkerToolActions.SHIELD_DISABLE);
-  }
-
 
   /* Harvest logic */
 
@@ -285,8 +195,6 @@ public class ModifiableItem extends TieredItem implements IModifiableDisplay {
   public float getDestroySpeed(ItemStack stack, BlockState state) {
     return stack.getCount() == 1 ? MiningSpeedToolHook.getDestroySpeed(stack, state) : 0;
   }
-  // NeoForge 1.21 removed Item#onBlockStartBreak; AoE/expanded block breaking (ToolHarvestLogic.handleBlockBreak)
-  // is now triggered via the game-bus BlockEvent.BreakEvent handler in ToolEvents#onBlockBreak.
 
 
   /* Modifier interactions */
@@ -310,7 +218,7 @@ public class ModifiableItem extends TieredItem implements IModifiableDisplay {
   /* Right click hooks */
 
   /** If true, this interaction hook should defer to the offhand */
-  protected static boolean shouldInteract(@Nullable LivingEntity player, ToolStack toolStack, InteractionHand hand) {
+  public static boolean shouldInteract(@Nullable LivingEntity player, ToolStack toolStack, InteractionHand hand) {
     IModDataView volatileData = toolStack.getVolatileData();
     if (volatileData.getBoolean(NO_INTERACTION)) {
       return false;
@@ -323,23 +231,6 @@ public class ModifiableItem extends TieredItem implements IModifiableDisplay {
     return player == null || !volatileData.getBoolean(DEFER_OFFHAND) || player.getOffhandItem().isEmpty();
   }
   
-  @Override
-  public InteractionResult onItemUseFirst(ItemStack stack, UseOnContext context) {
-    if (stack.getCount() == 1) {
-      ToolStack tool = ToolStack.from(stack);
-      InteractionHand hand = context.getHand();
-      if (shouldInteract(context.getPlayer(), tool, hand)) {
-        for (ModifierEntry entry : tool.getModifierList()) {
-          InteractionResult result = entry.getHook(ModifierHooks.BLOCK_INTERACT).beforeBlockUse(tool, entry, context, InteractionSource.RIGHT_CLICK);
-          if (result.consumesAction()) {
-            return result;
-          }
-        }
-      }
-    }
-    return InteractionResult.PASS;
-  }
-
   @Override
   public InteractionResult useOn(UseOnContext context) {
     ItemStack stack = context.getItemInHand();
@@ -405,16 +296,6 @@ public class ModifiableItem extends TieredItem implements IModifiableDisplay {
   }
 
   @Override
-  public boolean canContinueUsing(ItemStack oldStack, ItemStack newStack) {
-    if (super.canContinueUsing(oldStack, newStack)) {
-      if (oldStack != newStack) {
-        GeneralInteractionModifierHook.finishUsing(ToolStack.from(oldStack));
-      }
-    }
-    return super.canContinueUsing(oldStack, newStack);
-  }
-
-  @Override
   public ItemStack finishUsingItem(ItemStack stack, Level worldIn, LivingEntity entityLiving) {
     ToolStack tool = ToolStack.from(stack);
     ModifierEntry activeModifier = GeneralInteractionModifierHook.getActiveModifier(tool);
@@ -437,6 +318,11 @@ public class ModifiableItem extends TieredItem implements IModifiableDisplay {
       entry.getHook(ModifierHooks.TOOL_USING).beforeReleaseUsing(tool, entry, entityLiving, duration, timeLeft, activeModifier);
     }
     hook.onStoppedUsing(tool, activeModifier, entityLiving, timeLeft);
+  }
+
+  @Override
+  public void onReplacedWhileUsing(ItemStack oldStack) {
+    GeneralInteractionModifierHook.finishUsing(ToolStack.from(oldStack));
   }
 
   @Override
@@ -467,11 +353,6 @@ public class ModifiableItem extends TieredItem implements IModifiableDisplay {
     return UseAnim.NONE;
   }
 
-  @Override
-  public boolean canPerformAction(ItemStack stack, ItemAbility itemAbility) {
-    return stack.getCount() == 1 && ModifierUtil.canPerformAction(ToolStack.from(stack), itemAbility);
-  }
-
 
   /* Tooltips */
 
@@ -483,7 +364,7 @@ public class ModifiableItem extends TieredItem implements IModifiableDisplay {
 
   @Override
   public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-    TooltipUtil.addInformation(this, stack, context.level(), tooltip, SafeClientAccess.getTooltipKey(), flag);
+    TooltipUtil.addInformation(this, stack, context, tooltip, SafeClientAccess.getTooltipKey(), flag);
   }
   // TODO(neoport): getDefaultTooltipHideFlags removed in 1.21; tooltip visibility is now per-component (showInTooltip).
   //  Hiding vanilla modifier/attribute tooltip lines must move to the component layer when the tool is built.
@@ -499,56 +380,8 @@ public class ModifiableItem extends TieredItem implements IModifiableDisplay {
     return toolForRendering;
   }
 
-  @Override
-  public void initializeClient(Consumer<IClientItemExtensions> consumer) {
-    consumer.accept(ModifiableItemClientExtension.INSTANCE);
-  }
-
 
   /* Misc */
-
-  /**
-   * Logic to prevent reanimation on tools when properties such as autorepair change.
-   * @param oldStack      Old stack instance
-   * @param newStack      New stack instance
-   * @param slotChanged   If true, a slot changed
-   * @return  True if a reequip animation should be triggered
-   */
-  public static boolean shouldCauseReequip(ItemStack oldStack, ItemStack newStack, boolean slotChanged) {
-    if (oldStack == newStack) {
-      return false;
-    }
-    // basic changes
-    if (slotChanged || oldStack.getItem() != newStack.getItem()) {
-      return true;
-    }
-
-    // if the tool props changed,
-    ToolStack oldTool = ToolStack.from(oldStack);
-    ToolStack newTool = ToolStack.from(newStack);
-
-    // check if modifiers or materials changed
-    if (!oldTool.getMaterials().equals(newTool.getMaterials())) {
-      return true;
-    }
-    if (!oldTool.getModifierList().equals(newTool.getModifierList())) {
-      return true;
-    }
-
-    // if the attributes changed, reequip. In 1.21 the stack exposes its full attribute set as an ItemAttributeModifiers
-    // component value, which is a record and compares structurally, so a direct equality check suffices.
-    return !newStack.getAttributeModifiers().equals(oldStack.getAttributeModifiers());
-  }
-
-  @Override
-  public boolean shouldCauseBlockBreakReset(ItemStack oldStack, ItemStack newStack) {
-    return shouldCauseReequipAnimation(oldStack, newStack, false);
-  }
-
-  @Override
-  public boolean shouldCauseReequipAnimation(ItemStack oldStack, ItemStack newStack, boolean slotChanged) {
-    return shouldCauseReequip(oldStack, newStack, slotChanged);
-  }
 
 
   /* Helpers */

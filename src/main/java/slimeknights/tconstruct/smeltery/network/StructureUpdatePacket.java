@@ -5,7 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
+import net.minecraft.world.entity.player.Player;
 import slimeknights.mantle.network.packet.BlockEntityPacket;
 import slimeknights.mantle.network.packet.ISimplePacket;
 import slimeknights.tconstruct.TConstruct;
@@ -65,7 +65,7 @@ public class StructureUpdatePacket implements BlockEntityPacket<HeatingStructure
   }
 
   @Override
-  public void handleBlockEntity(IPayloadContext context, HeatingStructureBlockEntity be) {
+  public void handleBlockEntity(Player player, HeatingStructureBlockEntity be) {
     be.setStructureSize(minPos, maxPos, tanks);
   }
 }

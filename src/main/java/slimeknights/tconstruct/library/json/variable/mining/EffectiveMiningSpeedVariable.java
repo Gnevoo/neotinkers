@@ -3,7 +3,6 @@ package slimeknights.tconstruct.library.json.variable.mining;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.player.Player;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent.BreakSpeed;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
 import slimeknights.mantle.data.registry.GenericLoaderRegistry.IHaveLoader;
 import slimeknights.tconstruct.library.modifiers.hook.mining.BreakSpeedContext;
@@ -11,7 +10,6 @@ import slimeknights.tconstruct.library.tools.definition.module.mining.IsEffectiv
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 
 import javax.annotation.Nullable;
-import java.util.Optional;
 
 /** Variable providing a different value based on whether the modifier is effective or not */
 public record EffectiveMiningSpeedVariable(MiningSpeedVariable ifTrue, MiningSpeedVariable ifFalse) implements MiningSpeedVariable {
@@ -31,15 +29,15 @@ public record EffectiveMiningSpeedVariable(MiningSpeedVariable ifTrue, MiningSpe
 
   @SuppressWarnings("deprecation")
   @Override
-  public float getValue(IToolStackView tool, @Nullable BreakSpeed event, @Nullable Player player, @Nullable Direction sideHit) {
+  public float getValue(IToolStackView tool, @Nullable BreakSpeedContext context, @Nullable Player player, @Nullable Direction sideHit) {
     MiningSpeedVariable variable = ifTrue;
-    if (event != null && player != null) {
-      Optional<BlockPos> pos = event.getPosition();
-      if (pos.isEmpty() || !IsEffectiveToolHook.isEffective(tool, player.level().getBlockState(pos.get()))) {
+    if (context != null && player != null) {
+      BlockPos pos = context.pos();
+      if (pos == null || !IsEffectiveToolHook.isEffective(tool, player.level().getBlockState(pos))) {
         variable = ifFalse;
       }
     }
-    return variable.getValue(tool, event, player, sideHit);
+    return variable.getValue(tool, context, player, sideHit);
   }
 
   @Override

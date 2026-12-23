@@ -1,26 +1,29 @@
 package slimeknights.tconstruct.smeltery.block.entity.component;
 
+import slimeknights.tconstruct.smeltery.block.entity.ServerLoadListener;
 import lombok.Getter;
 import lombok.Setter;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariantAttributes;
+import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.BlockItem;
-import java.util.Objects;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.client.model.data.ModelData;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidType;
-import net.neoforged.neoforge.fluids.IFluidTank;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import slimeknights.mantle.fluid.FluidStack;
+import slimeknights.mantle.util.BlockEntityHelper;
+import slimeknights.mantle.util.typed.TypedMap;
+import slimeknights.mantle.util.typed.TypedMapBuilder;
 import slimeknights.tconstruct.common.multiblock.IMasterLogic;
 import slimeknights.tconstruct.library.client.model.ModelProperties;
+import slimeknights.tconstruct.library.fluid.FluidTank;
 import slimeknights.tconstruct.library.fluid.FluidTankAnimated;
 import slimeknights.tconstruct.library.utils.NBTTags;
 import slimeknights.tconstruct.smeltery.TinkerSmeltery;
@@ -28,12 +31,12 @@ import slimeknights.tconstruct.smeltery.block.component.SearedTankBlock;
 import slimeknights.tconstruct.smeltery.block.component.SearedTankBlock.TankType;
 import slimeknights.tconstruct.smeltery.block.entity.ITankBlockEntity;
 
-import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import java.util.Objects;
 
-public class TankBlockEntity extends SmelteryComponentBlockEntity implements ITankBlockEntity {
+public class TankBlockEntity extends SmelteryComponentBlockEntity implements ITankBlockEntity, ServerLoadListener {
   /** Max capacity for the tank */
-  public static final int DEFAULT_CAPACITY = FluidType.BUCKET_VOLUME * 4;
+  public static final int DEFAULT_CAPACITY = FluidStack.BUCKET * 4;
 
   /**
    * Gets the capacity for the given block
@@ -89,26 +92,26 @@ public class TankBlockEntity extends SmelteryComponentBlockEntity implements ITa
    * Tank methods
    */
 
-  /** Gets the fluid handler for the given side, used by {@code RegisterCapabilitiesEvent} */
+  /** Gets the fluid storage for the given side */
   @Nullable
-  public IFluidHandler getFluidHandler(@Nullable Direction side) {
+  public Storage<FluidVariant> getFluidHandler(@Nullable Direction side) {
     return tank;
   }
 
-  @Nonnull
   @Override
-  public ModelData getModelData() {
-    return ModelData.builder()
-                    .with(ModelProperties.FLUID_STACK, tank.getFluid())
-                    .with(ModelProperties.TANK_CAPACITY, tank.getCapacity()).build();
+  public TypedMap getRenderData() {
+    return TypedMapBuilder.builder()
+      .put(ModelProperties.FLUID_STACK, tank.getFluid())
+      .put(ModelProperties.TANK_CAPACITY, tank.getCapacity())
+      .build();
   }
 
   /** Updates the light for this tank using {@link SearedTankBlock#LIGHT} */
-  public static void updateLight(BlockEntity be, IFluidTank tank) {
+  public static void updateLight(BlockEntity be, FluidTank tank) {
     Level level = be.getLevel();
     if (level != null && !level.isClientSide) {
       FluidStack fluid = tank.getFluid();
-      int light = fluid.isEmpty() ? 0 : fluid.getFluid().getFluidType().getLightLevel(fluid);
+      int light = fluid.isEmpty() ? 0 : FluidVariantAttributes.getLuminance(fluid.toVariant());
       BlockState state = be.getBlockState();
       if (light != state.getValue(SearedTankBlock.LIGHT)) {
         level.setBlock(be.getBlockPos(), state.setValue(SearedTankBlock.LIGHT, light), Block.UPDATE_CLIENTS);
@@ -120,17 +123,21 @@ public class TankBlockEntity extends SmelteryComponentBlockEntity implements ITa
   public void onTankContentsChanged() {
     ITankBlockEntity.super.onTankContentsChanged();
     if (this.level != null) {
-      updateLight(this, tank);
-      this.requestModelDataUpdate();
+      if (this.level.isClientSide) {
+        BlockState state = getBlockState();
+        this.level.sendBlockUpdated(worldPosition, state, state, 0);
+      } else {
+        updateLight(this, tank);
+      }
     }
   }
 
+  /** Notifies the master when this tank loads into a server level */
   @Override
-  public void onLoad() {
-    super.onLoad();
-    if (level != null && !level.isClientSide) {
+  public void onServerLoad() {
+    if (level != null) {
       BlockPos masterPos = getMasterPos();
-      if (masterPos != null && level.getBlockEntity(masterPos) instanceof IMasterLogic master) {
+      if (masterPos != null && BlockEntityHelper.getLoaded(level, masterPos) instanceof IMasterLogic master) {
         master.onServantLoad(this);
       }
     }

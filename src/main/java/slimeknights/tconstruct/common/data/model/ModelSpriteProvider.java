@@ -7,7 +7,6 @@ import net.minecraft.data.CachedOutput;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FastColor;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.client.data.GenericTextureGenerator;
 import slimeknights.tconstruct.library.client.data.spritetransformer.GreyToColorMapping;
@@ -31,9 +30,9 @@ import static slimeknights.tconstruct.TConstruct.getResource;
 public class ModelSpriteProvider extends GenericTextureGenerator {
   private final List<CompletableFuture<?>> tasks = new ArrayList<>();
   private final DataGenSpriteReader spriteReader;
-  public ModelSpriteProvider(PackOutput packOutput, ExistingFileHelper existingFileHelper) {
-    super(packOutput, existingFileHelper, "textures");
-    spriteReader = new DataGenSpriteReader(existingFileHelper, "textures");
+  public ModelSpriteProvider(PackOutput packOutput) {
+    super(packOutput, "textures");
+    spriteReader = new DataGenSpriteReader("textures");
   }
 
   @Override

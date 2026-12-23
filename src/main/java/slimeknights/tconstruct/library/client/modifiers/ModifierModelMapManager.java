@@ -10,8 +10,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.profiling.ProfilerFiller;
-import net.neoforged.fml.ModLoader;
 import slimeknights.mantle.data.listener.MergingJsonDataLoader;
+import slimeknights.mantle.data.listener.ReloadListeners;
 import slimeknights.mantle.data.loadable.field.ContextKey;
 import slimeknights.mantle.util.JsonHelper;
 import slimeknights.mantle.util.typed.TypedMap;
@@ -52,14 +52,15 @@ public class ModifierModelMapManager extends MergingJsonDataLoader<Builder> {
     super(JsonHelper.DEFAULT_GSON, FOLDER, id -> new Builder());
   }
 
+  /** Registers this manager as a resource listener, call from the client initializer */
+  public static void init() {
+    ReloadListeners.resources(TConstruct.getResource("modifier_model_maps"), INSTANCE);
+  }
+
   @Override
   public CompletableFuture<Void> reload(PreparationBarrier stage, ResourceManager resourceManager, ProfilerFiller preparationsProfiler, ProfilerFiller reloadProfiler, Executor backgroundExecutor, Executor gameExecutor) {
     // run in the first stage instead of the second stage
-    return CompletableFuture.runAsync(() -> {
-      if (!ModLoader.hasErrors()) {
-        this.onResourceManagerReload(resourceManager);
-      }
-    }, backgroundExecutor).thenCompose(stage::wait);
+    return CompletableFuture.runAsync(() -> this.onResourceManagerReload(resourceManager), backgroundExecutor).thenCompose(stage::wait);
   }
 
   /** Builder for a given tool model */

@@ -1,8 +1,8 @@
 package slimeknights.tconstruct.tools.modules.armor;
 
+import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.core.HolderLookup.RegistryLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.BlockTags;
@@ -15,7 +15,6 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.CommonHooks;
 import slimeknights.mantle.client.TooltipKey;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
 import slimeknights.tconstruct.library.json.LevelingInt;
@@ -34,6 +33,7 @@ import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 import javax.annotation.Nullable;
 import java.util.List;
 import java.util.Map;
+import slimeknights.tconstruct.library.utils.TagUtil;
 
 /** Variant of {@link slimeknights.tconstruct.library.modifiers.modules.build.EnchantmentModule} for adding soulspeed with a tooltip. */
 public record SoulSpeedModule(LevelingInt level, ModifierCondition<IToolStackView> condition) implements ModifierModule, TooltipModifierHook, EnchantmentModifierHook, ConditionalModule<IToolStackView> {
@@ -61,12 +61,9 @@ public record SoulSpeedModule(LevelingInt level, ModifierCondition<IToolStackVie
   @Override
   public void updateEnchantments(IToolStackView tool, ModifierEntry modifier, Map<Holder<Enchantment>,Integer> map) {
     if (condition.matches(tool, modifier)) {
-      // 1.21: enchantments are a datapack registry, so the holder must be resolved at runtime rather than statically.
-      // Matches how vanilla's own enchantment iteration resolves a lookup when it lacks registry context.
-      RegistryLookup<Enchantment> lookup = CommonHooks.resolveLookup(Registries.ENCHANTMENT);
-      if (lookup != null) {
-        lookup.get(Enchantments.SOUL_SPEED).ifPresent(soulSpeed -> EnchantmentModifierHook.addEnchantment(map, soulSpeed, this.level.compute(modifier)));
-      }
+      TagUtil.registryAccess().lookup(Registries.ENCHANTMENT)
+        .flatMap(lookup -> lookup.get(Enchantments.SOUL_SPEED))
+        .ifPresent(soulSpeed -> EnchantmentModifierHook.addEnchantment(map, soulSpeed, this.level.compute(modifier)));
     }
   }
 
@@ -81,7 +78,7 @@ public record SoulSpeedModule(LevelingInt level, ModifierCondition<IToolStackVie
     if (level.isEmptyBlock(pos)) {
       BlockPos below = pos.below();
       BlockState blockstate = level.getBlockState(below);
-      if (blockstate.collisionExtendsVertically(level, below, living)) {
+      if (blockstate.is(BlockTags.FENCES) || blockstate.is(BlockTags.WALLS) || blockstate.getBlock() instanceof FenceGateBlock) {
         return below;
       }
     }

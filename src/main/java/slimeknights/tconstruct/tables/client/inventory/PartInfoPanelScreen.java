@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.tables.client.inventory;
 
+import net.minecraft.network.chat.Style;
+import slimeknights.tconstruct.library.client.GuiUtil;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
@@ -125,7 +127,7 @@ public class PartInfoPanelScreen extends InfoPanelScreen<PartBuilderScreen,PartB
 
     // info ? in the top right corner
     if (this.hasTooltips()) {
-      graphics.drawString(this.font, "?", guiRight() - this.border.w - this.font.width("?") / 2f, this.topPos + 5, 0xff5f5f5f, false);
+      GuiUtil.drawString(graphics, this.font, FormattedCharSequence.forward("?", Style.EMPTY), guiRight() - this.border.w - this.font.width("?") / 2f, this.topPos + 5, 0xff5f5f5f, false);
     }
 
     int scaledFontHeight = this.getScaledFontHeight();
@@ -133,7 +135,7 @@ public class PartInfoPanelScreen extends InfoPanelScreen<PartBuilderScreen,PartB
       int x2 = this.imageWidth / 2;
       x2 -= this.font.width(this.caption) / 2;
 
-      graphics.drawString(this.font, this.caption.getVisualOrderText(), (float) this.leftPos + x2, y, color, true);
+      GuiUtil.drawString(graphics, this.font, this.caption.getVisualOrderText(), this.leftPos + x2, y, color, true);
       y += scaledFontHeight + 3;
     }
 
@@ -142,7 +144,7 @@ public class PartInfoPanelScreen extends InfoPanelScreen<PartBuilderScreen,PartB
       int x2 = this.imageWidth / 2;
       x2 -= this.font.width(this.patternCost) / 2;
 
-      graphics.drawString(this.font, this.patternCost.getVisualOrderText(), (float) this.leftPos + x2, y, color, true);
+      GuiUtil.drawString(graphics, this.font, this.patternCost.getVisualOrderText(), this.leftPos + x2, y, color, true);
       y += scaledFontHeight + 3;
     }
 
@@ -151,7 +153,7 @@ public class PartInfoPanelScreen extends InfoPanelScreen<PartBuilderScreen,PartB
       int x2 = this.imageWidth / 2;
       x2 -= this.font.width(this.materialValue) / 2;
 
-      graphics.drawString(this.font, this.materialValue.getVisualOrderText(), (float) this.leftPos + x2, y, color, true);
+      GuiUtil.drawString(graphics, this.font, this.materialValue.getVisualOrderText(), this.leftPos + x2, y, color, true);
       y += scaledFontHeight + 3;
     }
 
@@ -177,7 +179,7 @@ public class PartInfoPanelScreen extends InfoPanelScreen<PartBuilderScreen,PartB
       }
 
       FormattedCharSequence line = iter.next();
-      graphics.drawString(this.font, line, x, y, color, true);
+      GuiUtil.drawString(graphics, this.font, line, x, y, color, true);
       y += textHeight;
     }
 

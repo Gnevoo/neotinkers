@@ -1,34 +1,35 @@
 package slimeknights.tconstruct.smeltery.block.entity.tank;
 
-import com.google.common.collect.Lists;
 import lombok.Getter;
+import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
+import net.fabricmc.fabric.api.transfer.v1.transaction.base.SnapshotParticipant;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import slimeknights.mantle.block.entity.MantleBlockEntity;
+import slimeknights.mantle.fluid.FluidStack;
 import slimeknights.tconstruct.common.network.TinkerNetwork;
 import slimeknights.tconstruct.library.fluid.IMultitankListChange;
+import slimeknights.tconstruct.library.fluid.TankStorage;
 import slimeknights.tconstruct.library.utils.LegacyData;
 import slimeknights.tconstruct.library.utils.WeakListenerList;
 import slimeknights.tconstruct.smeltery.block.entity.tank.ISmelteryTankHandler.FluidChange;
 import slimeknights.tconstruct.smeltery.network.SmelteryTankUpdatePacket;
 
-import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.ListIterator;
 import java.util.function.Consumer;
 
 /**
- * Fluid handler implementation for the smeltery
+ * Fluid storage implementation for the smeltery
  */
-public class SmelteryTank<T extends MantleBlockEntity & ISmelteryTankHandler> implements IFluidHandler, IMultitankListChange {
+public class SmelteryTank<T extends MantleBlockEntity & ISmelteryTankHandler> extends SnapshotParticipant<SmelteryTank.Snapshot> implements TankStorage, IMultitankListChange {
   private final T parent;
-  /** Fluids actually contained in the tank */
+  /** Fluids actually contained in the tank; entries are never modified in place */
   @Getter
   private final List<FluidStack> fluids;
   /** Maximum capacity of the smeltery */
@@ -36,11 +37,14 @@ public class SmelteryTank<T extends MantleBlockEntity & ISmelteryTankHandler> im
   /** Current amount of fluid in the tank */
   @Getter
   private int contained;
-  /** Listener for the tank list changing */ // TODO: does this replace ISmelteryTankHandler?
+  /** Listener for the tank list changing */
   private final WeakListenerList tankListChange = new WeakListenerList();
+  /** State before the outermost open transaction, used to compute notifications on final commit */
+  @Nullable
+  private Snapshot beforeTransaction;
 
   public SmelteryTank(T parent) {
-    fluids = Lists.newArrayList();
+    fluids = new ArrayList<>();
     capacity = 0;
     contained = 0;
     this.parent = parent;
@@ -87,13 +91,28 @@ public class SmelteryTank<T extends MantleBlockEntity & ISmelteryTankHandler> im
     return capacity - contained;
   }
 
+  /** Sums the amounts of all fluids in the list */
+  private static int sumAmounts(List<FluidStack> list) {
+    int total = 0;
+    for (FluidStack fluid : list) {
+      total += fluid.getAmount();
+    }
+    return total;
+  }
+
+  /** Finds the matching fluid in the list, or null if absent */
+  @Nullable
+  private static FluidStack findFluid(List<FluidStack> list, FluidStack target) {
+    for (FluidStack fluid : list) {
+      if (FluidStack.isSameFluidSameComponents(fluid, target)) {
+        return fluid;
+      }
+    }
+    return null;
+  }
+
 
   /* Fluids */
-
-  @Override
-  public boolean isFluidValid(int tank, FluidStack stack) {
-    return true;
-  }
 
   @Override
   public int getTanks() {
@@ -103,7 +122,6 @@ public class SmelteryTank<T extends MantleBlockEntity & ISmelteryTankHandler> im
     return fluids.size();
   }
 
-  @Nonnull
   @Override
   public FluidStack getFluidInTank(int tank) {
     if (tank < 0 || tank >= fluids.size()) {
@@ -114,11 +132,11 @@ public class SmelteryTank<T extends MantleBlockEntity & ISmelteryTankHandler> im
 
   @Override
   public int getTankCapacity(int tank) {
-    if (tank < 0) {
+    if (tank < 0 || tank > fluids.size()) {
       return 0;
     }
+    int remaining = getRemainingSpace();
     // index of the tank size means the "empty" segment
-    int remaining = capacity - contained;
     if (tank == fluids.size()) {
       return remaining;
     }
@@ -131,9 +149,8 @@ public class SmelteryTank<T extends MantleBlockEntity & ISmelteryTankHandler> im
    * @param index  Index to move
    */
   public void moveFluidToBottom(int index) {
-    if (index < fluids.size()) {
-      FluidStack fluid = fluids.get(index);
-      fluids.remove(index);
+    if (index >= 0 && index < fluids.size()) {
+      FluidStack fluid = fluids.remove(index);
       fluids.add(0, fluid);
       parent.notifyFluidsChanged(FluidChange.CHANGED, FluidStack.EMPTY);
       tankListChange.run();
@@ -144,7 +161,7 @@ public class SmelteryTank<T extends MantleBlockEntity & ISmelteryTankHandler> im
   /* Filling and draining */
 
   @Override
-  public int fill(FluidStack resource, FluidAction action) {
+  public int fill(FluidStack resource, TransactionContext transaction) {
     // if full or nothing being filled, do nothing
     if (contained >= capacity || resource.isEmpty()) {
       return 0;
@@ -157,119 +174,119 @@ public class SmelteryTank<T extends MantleBlockEntity & ISmelteryTankHandler> im
       return 0;
     }
 
-    // done here if just simulating
-    if (action.simulate()) {
-      return usable;
-    }
-
-    // add contained fluid amount
+    updateSnapshots(transaction);
     contained += usable;
 
     // check if we already have the given liquid
-    for (FluidStack fluid : fluids) {
-      if (fluid.isFluidEqual(resource)) {
-        // yup. add it
-        fluid.grow(usable);
-        parent.notifyFluidsChanged(FluidChange.CHANGED, fluid);
-        // notify as we lost the "empty tank"
-        if (contained >= capacity) {
-          tankListChange.run();
-        }
+    for (int i = 0; i < fluids.size(); i++) {
+      FluidStack fluid = fluids.get(i);
+      if (FluidStack.isSameFluidSameComponents(fluid, resource)) {
+        // replace with a copy so snapshots are never mutated
+        fluids.set(i, fluid.copyWithAmount(fluid.getAmount() + usable));
         return usable;
       }
     }
 
     // not present yet, add it
-    resource = resource.copy();
-    resource.setAmount(usable);
-    fluids.add(resource);
-    parent.notifyFluidsChanged(FluidChange.ADDED, resource);
-    // notify as we added a new fluid
-    tankListChange.run();
+    fluids.add(resource.copyWithAmount(usable));
     return usable;
   }
 
-  @Nonnull
-  @Override
-  public FluidStack drain(int maxDrain, FluidAction action) {
-    if (fluids.isEmpty()) {
+  /** Drains up to maxDrain millibuckets from the fluid at the given index */
+  private FluidStack drainIndex(int index, int maxDrain, TransactionContext transaction) {
+    FluidStack fluid = fluids.get(index);
+    int drainable = Math.min(maxDrain, fluid.getAmount());
+    if (drainable <= 0) {
       return FluidStack.EMPTY;
     }
-    boolean wasFull = contained >= capacity;
-
-    // simply drain the first one
-    FluidStack fluid = fluids.get(0);
-    int drainable = Math.min(maxDrain, fluid.getAmount());
-
-    // copy contained fluid to return for accuracy
-    FluidStack ret = fluid.copy();
-    ret.setAmount(drainable);
-
-    // remove the fluid from the tank
-    if (action.execute()) {
-      fluid.shrink(drainable);
-      contained -= drainable;
-      // if now empty, remove from the list
-      if (fluid.getAmount() <= 0) {
-        fluids.remove(fluid);
-        parent.notifyFluidsChanged(FluidChange.REMOVED, fluid);
-        tankListChange.run();
-      } else {
-        parent.notifyFluidsChanged(FluidChange.CHANGED, fluid);
-
-        // need to notify if we were full but are no longer as its adds an empty tank
-        if (wasFull && contained < capacity) {
-          tankListChange.run();
-        }
-      }
+    updateSnapshots(transaction);
+    contained -= drainable;
+    int remaining = fluid.getAmount() - drainable;
+    if (remaining <= 0) {
+      fluids.remove(index);
+    } else {
+      fluids.set(index, fluid.copyWithAmount(remaining));
     }
-
-    // return drained fluid
-    return ret;
+    return fluid.copyWithAmount(drainable);
   }
 
-  @Nonnull
   @Override
-  public FluidStack drain(FluidStack toDrain, FluidAction action) {
-    boolean wasFull = contained >= capacity;
-    // search for the resource
-    ListIterator<FluidStack> iter = fluids.listIterator();
-    while (iter.hasNext()) {
-      FluidStack fluid = iter.next();
-      if (fluid.isFluidEqual(toDrain)) {
-        // if found, determine how much we can drain
-        int drainable = Math.min(toDrain.getAmount(), fluid.getAmount());
+  public FluidStack drain(int maxDrain, TransactionContext transaction) {
+    if (maxDrain <= 0 || fluids.isEmpty()) {
+      return FluidStack.EMPTY;
+    }
+    return drainIndex(0, maxDrain, transaction);
+  }
 
-        // copy contained fluid to return for accuracy
-        FluidStack ret = fluid.copy();
-        ret.setAmount(drainable);
-
-        // update tank if executing
-        if (action.execute()) {
-          fluid.shrink(drainable);
-          contained -= drainable;
-          // if now empty, remove from the list
-          if (fluid.getAmount() <= 0) {
-            iter.remove();
-            parent.notifyFluidsChanged(FluidChange.REMOVED, fluid);
-            tankListChange.run();
-          } else {
-            parent.notifyFluidsChanged(FluidChange.CHANGED, fluid);
-
-            // need to notify if we were full but are no longer as its adds an empty tank
-            if (wasFull && contained < capacity) {
-              tankListChange.run();
-            }
-          }
-        }
-
-        return ret;
+  @Override
+  public FluidStack drain(FluidStack resource, TransactionContext transaction) {
+    if (resource.isEmpty()) {
+      return FluidStack.EMPTY;
+    }
+    for (int i = 0; i < fluids.size(); i++) {
+      if (FluidStack.isSameFluidSameComponents(fluids.get(i), resource)) {
+        return drainIndex(i, resource.getAmount(), transaction);
       }
     }
-
-    // nothing drained
     return FluidStack.EMPTY;
   }
+
+
+  /* Snapshots */
+
+  @Override
+  protected Snapshot createSnapshot() {
+    Snapshot snapshot = new Snapshot(List.copyOf(fluids));
+    if (beforeTransaction == null) {
+      beforeTransaction = snapshot;
+    }
+    return snapshot;
+  }
+
+  @Override
+  protected void readSnapshot(Snapshot snapshot) {
+    fluids.clear();
+    fluids.addAll(snapshot.fluids());
+    contained = sumAmounts(snapshot.fluids());
+    if (snapshot == beforeTransaction) {
+      beforeTransaction = null;
+    }
+  }
+
+  @Override
+  protected void onFinalCommit() {
+    Snapshot before = beforeTransaction;
+    beforeTransaction = null;
+    if (before == null) {
+      return;
+    }
+    List<FluidStack> oldFluids = before.fluids();
+    boolean listChanged = false;
+    for (FluidStack oldFluid : oldFluids) {
+      FluidStack current = findFluid(fluids, oldFluid);
+      if (current == null) {
+        parent.notifyFluidsChanged(FluidChange.REMOVED, oldFluid);
+        listChanged = true;
+      } else if (current.getAmount() != oldFluid.getAmount()) {
+        parent.notifyFluidsChanged(FluidChange.CHANGED, current);
+      }
+    }
+    for (FluidStack newFluid : fluids) {
+      if (findFluid(oldFluids, newFluid) == null) {
+        parent.notifyFluidsChanged(FluidChange.ADDED, newFluid);
+        listChanged = true;
+      }
+    }
+    boolean wasFull = sumAmounts(oldFluids) >= capacity;
+    boolean isFull = contained >= capacity;
+    if (listChanged || wasFull != isFull) {
+      tankListChange.run();
+    }
+  }
+
+  /** Immutable snapshot of the fluids list */
+  protected record Snapshot(List<FluidStack> fluids) {}
+
 
   /* Saving and loading */
 
@@ -283,10 +300,14 @@ public class SmelteryTank<T extends MantleBlockEntity & ISmelteryTankHandler> im
   public void setFluids(List<FluidStack> fluids) {
     FluidStack oldFirst = getFluidInTank(0);
     this.fluids.clear();
-    this.fluids.addAll(fluids);
-    contained = fluids.stream().mapToInt(FluidStack::getAmount).reduce(0, Integer::sum);
+    for (FluidStack fluid : fluids) {
+      if (!fluid.isEmpty()) {
+        this.fluids.add(fluid.copy());
+      }
+    }
+    contained = sumAmounts(this.fluids);
     FluidStack newFirst = getFluidInTank(0);
-    if (!oldFirst.isFluidEqual(newFirst)) {
+    if (!FluidStack.isSameFluidSameComponents(oldFirst, newFirst)) {
       parent.notifyFluidsChanged(FluidChange.ORDER_CHANGED, newFirst);
       tankListChange.run();
     }
@@ -296,8 +317,7 @@ public class SmelteryTank<T extends MantleBlockEntity & ISmelteryTankHandler> im
   public CompoundTag write(HolderLookup.Provider lookupProvider, CompoundTag nbt) {
     ListTag list = new ListTag();
     for (FluidStack liquid : fluids) {
-      // FluidStack is component-backed; save returns a Tag holding the fluid + components
-      list.add(liquid.save(lookupProvider, new CompoundTag()));
+      list.add(liquid.save(lookupProvider));
     }
     nbt.put(TAG_FLUIDS, list);
     nbt.putInt(TAG_CAPACITY, capacity);

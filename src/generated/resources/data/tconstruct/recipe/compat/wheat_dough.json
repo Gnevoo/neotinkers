@@ -1,8 +1,10 @@
 {
-  "neoforge:conditions": [
+  "fabric:load_conditions": [
     {
-      "type": "neoforge:item_exists",
-      "item": "farmersdelight:wheat_dough"
+      "condition": "fabric:registry_contains",
+      "values": [
+        "farmersdelight:wheat_dough"
+      ]
     }
   ],
   "type": "tconstruct:casting_table",

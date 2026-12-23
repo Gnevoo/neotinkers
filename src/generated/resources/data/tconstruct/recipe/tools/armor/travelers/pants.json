@@ -2,43 +2,46 @@
   "type": "tconstruct:crafting_shaped_materials",
   "category": "equipment",
   "key": {
-    "c": [
-      {
-        "type": "tconstruct:material_value",
-        "material": {
-          "type": "mantle:and",
-          "predicates": [
-            {
-              "type": "mantle:or",
-              "predicates": [
-                "tconstruct:castable",
-                "tconstruct:composite"
-              ]
-            },
-            {
-              "type": "tconstruct:stat_type",
-              "stat_type": "tconstruct:plating_leggings"
-            }
-          ]
+    "c": {
+      "fabric:type": "fabric:any",
+      "ingredients": [
+        {
+          "fabric:type": "tconstruct:material_value",
+          "material": {
+            "type": "mantle:and",
+            "predicates": [
+              {
+                "type": "mantle:or",
+                "predicates": [
+                  "tconstruct:castable",
+                  "tconstruct:composite"
+                ]
+              },
+              {
+                "type": "tconstruct:stat_type",
+                "stat_type": "tconstruct:plating_leggings"
+              }
+            ]
+          },
+          "value": 1
         },
-        "value": 1
-      },
-      {
-        "type": "tconstruct:material",
-        "match": {
-          "item": "tconstruct:fake_ingot"
-        },
-        "material": {
-          "type": "tconstruct:stat_type",
-          "stat_type": "tconstruct:plating_leggings"
+        {
+          "fabric:type": "tconstruct:material",
+          "match": {
+            "item": "tconstruct:fake_ingot"
+          },
+          "material": {
+            "type": "tconstruct:stat_type",
+            "stat_type": "tconstruct:plating_leggings"
+          }
         }
-      }
-    ],
+      ]
+    },
     "f": {
       "item": "minecraft:flint"
     },
     "l": {
-      "type": "tconstruct:material_value",
+      "fabric:type": "tconstruct:material_value",
       "material": {
         "type": "tconstruct:stat_type",
         "stat_type": "tconstruct:cuirass"
@@ -46,48 +49,54 @@
       "value": 1
     }
   },
-  "parts": [
-    [
+  "parts": {
+    "fabric:type": "fabric:any",
+    "ingredients": [
       {
-        "type": "tconstruct:material_value",
-        "material": {
-          "type": "mantle:and",
-          "predicates": [
-            {
-              "type": "mantle:or",
+        "fabric:type": "fabric:any",
+        "ingredients": [
+          {
+            "fabric:type": "tconstruct:material_value",
+            "material": {
+              "type": "mantle:and",
               "predicates": [
-                "tconstruct:castable",
-                "tconstruct:composite"
+                {
+                  "type": "mantle:or",
+                  "predicates": [
+                    "tconstruct:castable",
+                    "tconstruct:composite"
+                  ]
+                },
+                {
+                  "type": "tconstruct:stat_type",
+                  "stat_type": "tconstruct:plating_leggings"
+                }
               ]
             },
-            {
+            "value": 1
+          },
+          {
+            "fabric:type": "tconstruct:material",
+            "match": {
+              "item": "tconstruct:fake_ingot"
+            },
+            "material": {
               "type": "tconstruct:stat_type",
               "stat_type": "tconstruct:plating_leggings"
             }
-          ]
-        },
-        "value": 1
+          }
+        ]
       },
       {
-        "type": "tconstruct:material",
-        "match": {
-          "item": "tconstruct:fake_ingot"
-        },
+        "fabric:type": "tconstruct:material_value",
         "material": {
           "type": "tconstruct:stat_type",
-          "stat_type": "tconstruct:plating_leggings"
-        }
+          "stat_type": "tconstruct:cuirass"
+        },
+        "value": 1
       }
-    ],
-    {
-      "type": "tconstruct:material_value",
-      "material": {
-        "type": "tconstruct:stat_type",
-        "stat_type": "tconstruct:cuirass"
-      },
-      "value": 1
-    }
-  ],
+    ]
+  },
   "pattern": [
     "lfl",
     "c c",

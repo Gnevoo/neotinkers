@@ -4,15 +4,14 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
+import net.fabricmc.fabric.api.resource.conditions.v1.ResourceCondition;
+import net.fabricmc.fabric.api.resource.conditions.v1.ResourceConditions;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.PackOutput.Target;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Rarity;
-import net.neoforged.neoforge.common.conditions.AndCondition;
-import net.neoforged.neoforge.common.conditions.ICondition;
-import net.neoforged.neoforge.common.conditions.OrCondition;
 import slimeknights.mantle.Mantle;
 import slimeknights.mantle.data.GenericDataProvider;
 import slimeknights.mantle.recipe.condition.TagFilledCondition;
@@ -113,7 +112,7 @@ public abstract class AbstractMaterialDataProvider extends GenericDataProvider {
   }
 
   /** Conditions on a forge tag existing */
-  protected static ICondition tagExistsCondition(String name) {
+  protected static ResourceCondition tagExistsCondition(String name) {
     return new TagFilledCondition<>(Registries.ITEM, Mantle.commonResource(name));
   }
 
@@ -122,7 +121,7 @@ public abstract class AbstractMaterialDataProvider extends GenericDataProvider {
 
   /** @deprecated use {@link #material(MaterialId)} */
   @Deprecated
-  protected void addMaterial(IMaterial material, @Nullable ICondition condition, JsonRedirect... redirect) {
+  protected void addMaterial(IMaterial material, @Nullable ResourceCondition condition, JsonRedirect... redirect) {
     MaterialId id = material.getIdentifier();
     if (allMaterials.containsKey(id)) {
       throw new IllegalArgumentException("Duplicate material with ID: " + material.getIdentifier());
@@ -143,7 +142,7 @@ public abstract class AbstractMaterialDataProvider extends GenericDataProvider {
 
   /** @deprecated use {@link #material(MaterialId)} */
   @Deprecated
-  protected void addMaterial(MaterialId location, int tier, int order, boolean craftable, boolean hidden, @Nullable ICondition condition, JsonRedirect... redirect) {
+  protected void addMaterial(MaterialId location, int tier, int order, boolean craftable, boolean hidden, @Nullable ResourceCondition condition, JsonRedirect... redirect) {
     MaterialBuilder builder = material(location).tier(tier).sort(order).craftable(craftable).hidden(hidden);
     if (condition != null) {
       builder.condition(condition);
@@ -162,10 +161,10 @@ public abstract class AbstractMaterialDataProvider extends GenericDataProvider {
   /** @deprecated {@link MaterialBuilder#compat(String...)} */
   @Deprecated
   protected void addCompatMaterial(MaterialId location, int tier, int order, boolean craftable, String... tagNames) {
-    ICondition condition = new OrCondition(Stream.concat(
+    ResourceCondition condition = ResourceConditions.or(Stream.concat(
       Stream.of(ConfigEnabledCondition.FORCE_INTEGRATION_MATERIALS),
       Arrays.stream(tagNames).map(AbstractMaterialDataProvider::tagExistsCondition)
-    ).collect(Collectors.toList()));
+    ).toArray(ResourceCondition[]::new));
     addMaterial(location, tier, order, craftable, false, condition);
   }
 
@@ -181,17 +180,17 @@ public abstract class AbstractMaterialDataProvider extends GenericDataProvider {
     addCompatMetalMaterial(location, tier, order, location.getPath());
   }
 
-  /** @deprecated use {@link MaterialBuilder#compatAlloy(ICondition...)} */
+  /** @deprecated use {@link MaterialBuilder#compatAlloy(ResourceCondition...)} */
   @Deprecated
-  protected void addCompatAlloy(MaterialId location, int tier, int order, ICondition... alloyConditions) {
-    ICondition condition = new OrCondition(List.of(
+  protected void addCompatAlloy(MaterialId location, int tier, int order, ResourceCondition... alloyConditions) {
+    ResourceCondition condition = ResourceConditions.or(
       // if forced
       ConfigEnabledCondition.FORCE_INTEGRATION_MATERIALS,
       // or we have the matching alloy ingot
       tagExistsCondition("ingots/" + location.getPath()),
       // or we allow ingotless alloys and have all alloy components
-      new AndCondition(List.of(Util.prepend(alloyConditions, ConfigEnabledCondition.ALLOW_INGOTLESS_ALLOYS)))
-    ));
+      ResourceConditions.and(Util.prepend(alloyConditions, ConfigEnabledCondition.ALLOW_INGOTLESS_ALLOYS))
+    );
     addMaterial(location, tier, order, false, false, condition);
   }
 
@@ -204,9 +203,9 @@ public abstract class AbstractMaterialDataProvider extends GenericDataProvider {
 
   /* Redirect helpers */
 
-  /** @deprecated use {@link MaterialBuilder#redirect(ResourceLocation, ICondition...)} */
+  /** @deprecated use {@link MaterialBuilder#redirect(ResourceLocation, ResourceCondition...)} */
   @Deprecated
-  protected void addRedirect(MaterialId id, @Nullable ICondition condition, JsonRedirect... redirect) {
+  protected void addRedirect(MaterialId id, @Nullable ResourceCondition condition, JsonRedirect... redirect) {
     MaterialBuilder builder = material(id);
     if (condition != null) {
       builder.condition(condition);
@@ -216,19 +215,19 @@ public abstract class AbstractMaterialDataProvider extends GenericDataProvider {
     }
   }
 
-  /** @deprecated use {@link MaterialBuilder#redirect(ResourceLocation, ICondition...)} */
+  /** @deprecated use {@link MaterialBuilder#redirect(ResourceLocation, ResourceCondition...)} */
   @Deprecated
   protected void addRedirect(MaterialId id, JsonRedirect... redirect) {
     addRedirect(id, null, redirect);
   }
 
-  /** @deprecated use {@link MaterialBuilder#redirect(ResourceLocation, ICondition...)} */
+  /** @deprecated use {@link MaterialBuilder#redirect(ResourceLocation, ResourceCondition...)} */
   @Deprecated
-  protected JsonRedirect conditionalRedirect(MaterialId id, @Nullable ICondition condition) {
+  protected JsonRedirect conditionalRedirect(MaterialId id, @Nullable ResourceCondition condition) {
     return new JsonRedirect(id, condition);
   }
 
-  /** @deprecated use {@link MaterialBuilder#redirect(ResourceLocation, ICondition...)} */
+  /** @deprecated use {@link MaterialBuilder#redirect(ResourceLocation, ResourceCondition...)} */
   @Deprecated
   protected JsonRedirect redirect(MaterialId id) {
     return conditionalRedirect(id, null);
@@ -241,7 +240,7 @@ public abstract class AbstractMaterialDataProvider extends GenericDataProvider {
   @Setter
   @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
   protected static class MaterialBuilder {
-    private final List<ICondition> conditions = new ArrayList<>();
+    private final List<ResourceCondition> conditions = new ArrayList<>();
     private final List<JsonRedirect> redirects = new ArrayList<>();
     private final MaterialId id;
     private boolean craftable = false;
@@ -266,7 +265,7 @@ public abstract class AbstractMaterialDataProvider extends GenericDataProvider {
     /* Conditions */
 
     /** Adds a condition to the builder */
-    public MaterialBuilder condition(@Nullable ICondition condition, ICondition... conditions) {
+    public MaterialBuilder condition(@Nullable ResourceCondition condition, ResourceCondition... conditions) {
       this.conditions.add(condition);
       Collections.addAll(this.conditions, conditions);
       return this;
@@ -278,12 +277,12 @@ public abstract class AbstractMaterialDataProvider extends GenericDataProvider {
     }
 
     /** Adds the compat material conditions */
-    private MaterialBuilder compat(Stream<ICondition> conditions) {
-      return condition(new OrCondition(Stream.concat(Stream.of(ConfigEnabledCondition.FORCE_INTEGRATION_MATERIALS), conditions).toList()));
+    private MaterialBuilder compat(Stream<ResourceCondition> conditions) {
+      return condition(ResourceConditions.or(Stream.concat(Stream.of(ConfigEnabledCondition.FORCE_INTEGRATION_MATERIALS), conditions).toArray(ResourceCondition[]::new)));
     }
 
     /** Adds the compat material conditions */
-    public MaterialBuilder compat(ICondition... conditions) {
+    public MaterialBuilder compat(ResourceCondition... conditions) {
       return compat(Arrays.stream(conditions));
     }
 
@@ -303,24 +302,24 @@ public abstract class AbstractMaterialDataProvider extends GenericDataProvider {
     }
 
     /** Adds the compat material condition for the given nested conditions */
-    public MaterialBuilder compatAlloy(ICondition... alloyConditions) {
-      return condition(new OrCondition(List.of(
+    public MaterialBuilder compatAlloy(ResourceCondition... alloyConditions) {
+      return condition(ResourceConditions.or(
         // if forced
         ConfigEnabledCondition.FORCE_INTEGRATION_MATERIALS,
         // or we have the matching alloy ingot
         tagExistsCondition("ingots/" + id.getPath()),
         // or we allow ingotless alloys and have all alloy components
-        new AndCondition(List.of(Util.prepend(alloyConditions, ConfigEnabledCondition.ALLOW_INGOTLESS_ALLOYS)))
-      )));
+        ResourceConditions.and(Util.prepend(alloyConditions, ConfigEnabledCondition.ALLOW_INGOTLESS_ALLOYS))
+      ));
     }
 
     /** Adds the compat material condition for a list of ingot options, alloy is enabled if any of them are enabled */
     public MaterialBuilder compatAlloy(String... ingotNames) {
-      ICondition[] conditions = Arrays.stream(ingotNames).map(name -> tagExistsCondition("ingots/" + name)).toArray(ICondition[]::new);
+      ResourceCondition[] conditions = Arrays.stream(ingotNames).map(name -> tagExistsCondition("ingots/" + name)).toArray(ResourceCondition[]::new);
       if (conditions.length == 1) {
         return compatAlloy(conditions[0]);
       }
-      return compatAlloy(new OrCondition(List.of(conditions)));
+      return compatAlloy(ResourceConditions.or(conditions));
     }
 
 
@@ -341,12 +340,12 @@ public abstract class AbstractMaterialDataProvider extends GenericDataProvider {
     }
 
     /** Adds a redirect to the builder */
-    public MaterialBuilder redirect(ResourceLocation id, ICondition... conditions) {
-      ICondition combined = null;
+    public MaterialBuilder redirect(ResourceLocation id, ResourceCondition... conditions) {
+      ResourceCondition combined = null;
       if (conditions.length == 1) {
         combined = conditions[0];
       } else if (conditions.length > 1) {
-        combined = new AndCondition(List.of(conditions));
+        combined = ResourceConditions.and(conditions);
       }
       return redirect(new JsonRedirect(id, combined));
     }
@@ -356,12 +355,12 @@ public abstract class AbstractMaterialDataProvider extends GenericDataProvider {
 
     /** Creates a material JSON */
     private MaterialJson convert() {
-      ICondition condition = null;
+      ResourceCondition condition = null;
       int count = conditions.size();
       if (count == 1) {
         condition = conditions.get(0);
       } else if (count > 1) {
-        condition = new AndCondition(List.copyOf(conditions));
+        condition = ResourceConditions.and(conditions.toArray(ResourceCondition[]::new));
       }
       JsonRedirect[] redirects = null;
       if (!this.redirects.isEmpty()) {

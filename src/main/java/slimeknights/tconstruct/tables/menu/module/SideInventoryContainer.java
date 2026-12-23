@@ -1,17 +1,15 @@
 package slimeknights.tconstruct.tables.menu.module;
 
 import lombok.Getter;
-import net.minecraft.core.Direction;
+import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.items.IItemHandler;
+import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import slimeknights.mantle.inventory.BaseContainerMenu;
-import slimeknights.mantle.inventory.EmptyItemHandler;
-import slimeknights.mantle.inventory.SmartItemHandlerSlot;
+import slimeknights.mantle.inventory.EmptyContainer;
+import slimeknights.mantle.inventory.SmartContainerSlot;
 
 import javax.annotation.Nullable;
 
@@ -21,30 +19,23 @@ public class SideInventoryContainer<TILE extends BlockEntity> extends BaseContai
   private final int columns;
   @Getter
   private final int slotCount;
-  protected final IItemHandler itemHandler;
+  protected final Container container;
 
+  /** Creates a menu for the inventory of the block, which includes both halves of a double chest */
   public SideInventoryContainer(MenuType<?> containerType, int windowId, Inventory inv, @Nullable TILE tile, int x, int y, int columns) {
-    this(containerType, windowId, inv, tile, null, x, y, columns);
+    this(containerType, windowId, inv, tile, tile != null && tile.getLevel() != null ? HopperBlockEntity.getContainerAt(tile.getLevel(), tile.getBlockPos()) : null, x, y, columns);
   }
 
-  public SideInventoryContainer(MenuType<?> containerType, int windowId, Inventory inv, @Nullable TILE tile, @Nullable Direction inventoryDirection, int x, int y, int columns) {
+  /** Creates a menu for an inventory that belongs to the block, null for no slots */
+  public SideInventoryContainer(MenuType<?> containerType, int windowId, Inventory inv, @Nullable TILE tile, @Nullable Container handler, int x, int y, int columns) {
     super(containerType, windowId, inv, tile);
-
-    // must have a TE
-    IItemHandler handler = null;
-    if (tile != null) {
-      Level level = tile.getLevel();
-      if (level != null) {
-        handler = level.getCapability(Capabilities.ItemHandler.BLOCK, tile.getBlockPos(), inventoryDirection);
-      }
-    }
     if (handler == null) {
-      handler = EmptyItemHandler.INSTANCE;
+      handler = EmptyContainer.INSTANCE;
     }
-    this.itemHandler = handler;
+    this.container = handler;
 
     // slot properties
-    this.slotCount = handler.getSlots();
+    this.slotCount = handler.getContainerSize();
     this.columns = columns;
     int rows = this.slotCount / columns;
     if (this.slotCount % columns != 0) {
@@ -67,13 +58,13 @@ public class SideInventoryContainer<TILE extends BlockEntity> extends BaseContai
 
   /**
    * Creates a slot for this inventory
-   * @param itemHandler  Item handler
-   * @param index        Slot index
-   * @param x            Slot X position
-   * @param y            Slot Y position
+   * @param container  Inventory of the slots
+   * @param index      Slot index
+   * @param x          Slot X position
+   * @param y          Slot Y position
    * @return  Inventory slot
    */
-  protected Slot createSlot(IItemHandler itemHandler, int index, int x, int y) {
-    return new SmartItemHandlerSlot(itemHandler, index, x, y);
+  protected Slot createSlot(Container container, int index, int x, int y) {
+    return new SmartContainerSlot(container, index, x, y);
   }
 }

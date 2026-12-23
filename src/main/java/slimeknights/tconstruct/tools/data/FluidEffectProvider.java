@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.tools.data;
 
+import net.fabricmc.fabric.api.resource.conditions.v1.ResourceConditions;
+import net.fabricmc.fabric.api.tag.convention.v2.ConventionalFluidTags;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
@@ -23,14 +25,12 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
-import net.neoforged.neoforge.common.Tags;
-import net.neoforged.neoforge.common.conditions.ModLoadedCondition;
-import net.neoforged.neoforge.fluids.FluidType;
 import slimeknights.mantle.data.predicate.IJsonPredicate;
 import slimeknights.mantle.data.predicate.block.BlockPredicate;
 import slimeknights.mantle.data.predicate.entity.BlockAtEntityPredicate;
 import slimeknights.mantle.data.predicate.entity.HasMobEffectPredicate;
 import slimeknights.mantle.data.predicate.entity.LivingEntityPredicate;
+import slimeknights.mantle.fluid.FluidStack;
 import slimeknights.mantle.recipe.data.FluidNameIngredient;
 import slimeknights.mantle.recipe.helper.ItemOutput;
 import slimeknights.tconstruct.TConstruct;
@@ -108,25 +108,25 @@ public class FluidEffectProvider extends AbstractFluidEffectProvider {
       .addDamage(LivingEntityPredicate.WATER_SENSITIVE, 2f, TinkerDamageTypes.WATER)
       .addEntityEffect(FluidEffect.EXTINGUISH_FIRE)
       .addBlockEffect(BlockPredicate.or(BlockPredicate.BLOCKS_MOTION, BlockPredicate.tag(TinkerTags.Blocks.UNREPLACABLE_BY_LIQUID)).inverted(), new BreakBlockFluidEffect(0));
-    addFluid(TinkerFluids.powderedSnow, FluidType.BUCKET_VOLUME / 10)
+    addFluid(TinkerFluids.powderedSnow, FluidStack.BUCKET / 10)
       .coldDamage(2f)
       .addEntityEffect(new FreezeFluidEffect(TimeAction.ADD, 80))
       .addBlockEffect(new PlaceBlockFluidEffect(Blocks.SNOW));
 
     // fire
-    addFluid(Fluids.LAVA, FluidType.BUCKET_VOLUME / 20)
+    addFluid(Fluids.LAVA, FluidStack.BUCKET / 20)
       .fireDamage(1f)
       .addEntityEffect(new FireFluidEffect(TimeAction.ADD, 4))
       .placeFire();
     // blaze - more damage, less fire, and brighter
-    addFluid(TinkerFluids.blazingBlood.getTag(), FluidType.BUCKET_VOLUME / 20)
+    addFluid(TinkerFluids.blazingBlood.getTag(), FluidStack.BUCKET / 20)
       .fireDamage(2f)
       .addEntityEffect(new FireFluidEffect(TimeAction.ADD, 2))
       .addEntityEffects(FluidMobEffect.builder().effect(MobEffects.GLOWING, 20*5).buildEntity(TimeAction.ADD))
       .addBlockEffect(new PlaceBlockFluidEffect(TinkerCommons.glowBlock.get()));
 
     // milk
-    addFluid(Tags.Fluids.MILK, FluidValues.SIP * 2)
+    addFluid(ConventionalFluidTags.MILK, FluidValues.SIP * 2)
       .addEntityEffect(new CureEffectsFluidEffect(Items.MILK_BUCKET))
       .addEntityEffect(StrongBonesModifier.FLUID_EFFECT);
 
@@ -353,7 +353,7 @@ public class FluidEffectProvider extends AbstractFluidEffectProvider {
     String create = "create";
     addFluid("potion_create", FluidNameIngredient.of(ResourceLocation.fromNamespaceAndPath(create, "potion"), FluidValues.SIP))
       .hidden() // we have the regular potion type showing, the create one in addition is a bit confusing
-      .addCondition(new ModLoadedCondition(create))
+      .addCondition(ResourceConditions.allModsLoaded(create))
       .addEntityEffect(new PotionFluidEffect(0.25f, createBottle.apply("REGULAR")))
       .addEntityEffect(new PotionFluidEffect(0.5f, createBottle.apply("SPLASH")))
       .addEntityEffect(new PotionFluidEffect(0.75f, createBottle.apply("LINGERING")))

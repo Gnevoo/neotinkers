@@ -78,7 +78,7 @@ public interface HarvestEnchantmentsModifierHook {
             if (hook != null) {
               // if we have not yet parsed the enchantments, time to do so
               if (enchantments == null) {
-                originalEnchants = stack.getTagEnchantments();
+                originalEnchants = stack.getEnchantments();
                 enchantments = new HashMap<>();
                 for (Object2IntMap.Entry<Holder<Enchantment>> mapEntry : originalEnchants.entrySet()) {
                   enchantments.put(mapEntry.getKey(), mapEntry.getIntValue());

@@ -1,6 +1,6 @@
 {
   "loader": "mantle:nbt_key",
-  "parent": "neoforge:item/default",
+  "parent": "tconstruct:item/base/generated",
   "textures": {
     "default": "tconstruct:item/arrow/crystalshot_random"
   },

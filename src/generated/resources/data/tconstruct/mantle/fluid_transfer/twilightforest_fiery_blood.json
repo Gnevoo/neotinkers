@@ -1,8 +1,10 @@
 {
-  "neoforge:conditions": [
+  "fabric:load_conditions": [
     {
-      "type": "neoforge:item_exists",
-      "item": "twilightforest:fiery_blood"
+      "condition": "fabric:registry_contains",
+      "values": [
+        "twilightforest:fiery_blood"
+      ]
     }
   ],
   "type": "mantle:empty_item",
@@ -11,7 +13,7 @@
     "fluid": "tconstruct:fiery_liquid"
   },
   "input": {
-    "type": "mantle:item_name",
+    "fabric:type": "mantle:item_name",
     "items": [
       "twilightforest:fiery_blood"
     ]

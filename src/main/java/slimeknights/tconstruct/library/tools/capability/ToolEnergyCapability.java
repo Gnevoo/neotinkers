@@ -2,23 +2,19 @@ package slimeknights.tconstruct.library.tools.capability;
 
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.capabilities.ItemCapability;
-import net.neoforged.neoforge.energy.IEnergyStorage;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.modifiers.modules.ModifierModule;
 import slimeknights.tconstruct.library.modifiers.modules.build.ModifierTraitModule;
-import slimeknights.tconstruct.library.tools.capability.ToolCapabilityProvider.IToolCapabilityProvider;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 import slimeknights.tconstruct.library.tools.stat.CapacityStat;
 import slimeknights.tconstruct.library.tools.stat.ToolStatId;
 import slimeknights.tconstruct.tools.TinkerModifiers;
 
-import javax.annotation.Nullable;
-import java.util.function.Supplier;
+/** Standard energy storage helpers on a tool. Not currently used in the mod directly, but helps addons have unity. */
+// TODO(fabric): offer the energy to other mods through the Team Reborn Energy API, as an optional integration
+public final class ToolEnergyCapability {
+  private ToolEnergyCapability() {}
 
-/** Standard implementation of energy capability on a tool. Not currently used in the mod directly, but should help addons have more unity. */
-public record ToolEnergyCapability(Supplier<? extends IToolStackView> tool) implements IEnergyStorage {
   /** Format string to display energy amounts, used internally by the stat */
   public static final String ENERGY_FORMAT = TConstruct.makeDescriptionId("tool_stat", "energy");
   /** Stat marking the max capacity */
@@ -69,78 +65,6 @@ public record ToolEnergyCapability(Supplier<? extends IToolStackView> tool) impl
       if (energy > capacity) {
         ToolEnergyCapability.setEnergyRaw(tool, capacity);
       }
-    }
-  }
-
-  @Override
-  public int receiveEnergy(int maxReceive, boolean simulate) {
-    if (maxReceive <= 0) {
-      return 0;
-    }
-    IToolStackView tool = this.tool.get();
-    int current = getEnergy(tool);
-    int filled = Math.min(getMaxEnergy(tool) - current, maxReceive);
-    if (!simulate) {
-      setEnergyRaw(tool, current + filled);
-    }
-    return filled;
-  }
-
-  @Override
-  public int extractEnergy(int maxExtract, boolean simulate) {
-    if (maxExtract <= 0) {
-      return 0;
-    }
-    IToolStackView tool = this.tool.get();
-    int current = getEnergy(tool);
-    if (current <= 0) {
-      return 0;
-    }
-    int drained = maxExtract;
-    if (current < drained) {
-      drained = current;
-    }
-    if (!simulate) {
-      setEnergyRaw(tool, current - drained);
-    }
-    return drained;
-  }
-
-  @Override
-  public int getEnergyStored() {
-    return getEnergy(tool.get());
-  }
-
-  @Override
-  public int getMaxEnergyStored() {
-    return getMaxEnergy(tool.get());
-  }
-
-  @Override
-  public boolean canExtract() {
-    return true;
-  }
-
-  @Override
-  public boolean canReceive() {
-    return true;
-  }
-
-  /** Provider instance for an energy cap */
-  public static class Provider implements IToolCapabilityProvider {
-    private final IEnergyStorage energyCap;
-    public Provider(Supplier<? extends IToolStackView> toolStack) {
-      this.energyCap = new ToolEnergyCapability(toolStack);
-    }
-
-    @SuppressWarnings("unchecked")
-    @Nullable
-    @Override
-    public <T> T getCapability(IToolStackView tool, ItemCapability<T, ?> cap) {
-      if (cap == Capabilities.EnergyStorage.ITEM && tool.getStats().getInt(MAX_STAT) > 0) {
-        return (T) energyCap;
-      }
-      return null;
     }
   }
 }

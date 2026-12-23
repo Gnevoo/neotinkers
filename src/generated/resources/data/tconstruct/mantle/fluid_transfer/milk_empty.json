@@ -1,0 +1,11 @@
+{
+  "type": "mantle:empty_item",
+  "fluid": {
+    "amount": 1000,
+    "fluid": "tconstruct:milk"
+  },
+  "input": {
+    "item": "minecraft:milk_bucket"
+  },
+  "result": "minecraft:bucket"
+}

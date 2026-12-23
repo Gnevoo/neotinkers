@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.gadgets.data;
 
+import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags;
 import net.minecraft.advancements.Criterion;
 import net.minecraft.advancements.critereon.InventoryChangeTrigger;
 import net.minecraft.data.PackOutput;
@@ -15,7 +16,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Blocks;
-import net.neoforged.neoforge.common.Tags;
 import slimeknights.tconstruct.common.TinkerTags;
 import slimeknights.tconstruct.common.data.BaseRecipeProvider;
 import slimeknights.tconstruct.fluids.TinkerFluids;
@@ -43,7 +43,7 @@ public class GadgetRecipeProvider extends BaseRecipeProvider {
   }
 
   @Override
-  protected void buildRecipes(RecipeOutput consumer) {
+  public void buildRecipes(RecipeOutput consumer) {
     // piggybackpack
     String folder = "gadgets/";
     ItemCastingRecipeBuilder.tableRecipe(TinkerGadgets.piggyBackpack)
@@ -59,16 +59,16 @@ public class GadgetRecipeProvider extends BaseRecipeProvider {
 
     // frames
     folder = "gadgets/fancy_frame/";
-    frameCrafting(consumer, Tags.Items.NUGGETS_GOLD, FrameType.GOLD);
+    frameCrafting(consumer, ConventionalItemTags.GOLD_NUGGETS, FrameType.GOLD);
     frameCrafting(consumer, TinkerMaterials.manyullyn.getNuggetTag(), FrameType.MANYULLYN);
     frameCrafting(consumer, TinkerTags.Items.NUGGETS_NETHERITE, FrameType.NETHERITE);
     ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, TinkerGadgets.itemFrame.get(FrameType.DIAMOND))
                        .define('e', TinkerCommons.obsidianPane)
-                       .define('M', Tags.Items.GEMS_DIAMOND)
+                       .define('M', ConventionalItemTags.DIAMOND_GEMS)
                        .pattern(" e ")
                        .pattern("eMe")
                        .pattern(" e ")
-                       .unlockedBy("has_item", has(Tags.Items.GEMS_DIAMOND))
+                       .unlockedBy("has_item", has(ConventionalItemTags.DIAMOND_GEMS))
                        .group(prefix("fancy_item_frame"))
                        .save(consumer, location("gadgets/frame/" + FrameType.DIAMOND.getSerializedName()));
     ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, TinkerGadgets.itemFrame.get(FrameType.CLEAR))
@@ -103,8 +103,8 @@ public class GadgetRecipeProvider extends BaseRecipeProvider {
         ShapedRecipeBuilder.shaped(RecipeCategory.FOOD, cake)
                            .define('M', slime != null ? TinkerFluids.slime.get(slime).getBucket() : TinkerFluids.honey.asItem())
                            .define('S', foliage.isNether()
-                             ? Ingredient.of(Tags.Items.DUSTS_GLOWSTONE)
-                             : foliage == FoliageType.ENDER ? Ingredient.of(Tags.Items.DUSTS_REDSTONE) : Ingredient.of(Items.SUGAR))
+                             ? Ingredient.of(ConventionalItemTags.GLOWSTONE_DUSTS)
+                             : foliage == FoliageType.ENDER ? Ingredient.of(ConventionalItemTags.REDSTONE_DUSTS) : Ingredient.of(Items.SUGAR))
                            .define('E', Items.EGG)
                            .define('W', TinkerWorld.slimeTallGrass.get(foliage))
                            .pattern("MMM").pattern("SES").pattern("WWW")
@@ -114,7 +114,7 @@ public class GadgetRecipeProvider extends BaseRecipeProvider {
     });
     ShapedRecipeBuilder.shaped(RecipeCategory.FOOD, TinkerGadgets.cake.get(FoliageType.ICHOR))
       .define('M', TinkerFluids.ichor)
-      .define('S', Ingredient.of(Tags.Items.DUSTS_GLOWSTONE))
+      .define('S', Ingredient.of(ConventionalItemTags.GLOWSTONE_DUSTS))
       .define('E', Items.EGG)
       .define('W', Blocks.WARPED_ROOTS) // TODO: switch to ichor foliage one day
       .pattern("WWW").pattern("SES").pattern("MMM")
@@ -123,7 +123,7 @@ public class GadgetRecipeProvider extends BaseRecipeProvider {
     Item bucket = TinkerFluids.magma.asItem();
     ShapedRecipeBuilder.shaped(RecipeCategory.FOOD, TinkerGadgets.magmaCake)
                        .define('M', bucket)
-                       .define('S', Ingredient.of(Tags.Items.DUSTS_GLOWSTONE))
+                       .define('S', Ingredient.of(ConventionalItemTags.GLOWSTONE_DUSTS))
                        .define('E', Items.EGG)
                        .define('W', Blocks.CRIMSON_ROOTS)
                        .pattern("MMM").pattern("SES").pattern("WWW")

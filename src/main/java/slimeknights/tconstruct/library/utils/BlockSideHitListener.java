@@ -1,11 +1,10 @@
 package slimeknights.tconstruct.library.utils;
 
 import lombok.Getter;
+import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
 import net.minecraft.core.Direction;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.LeftClickBlock;
-import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.LeftClickBlock.Action;
 import org.jetbrains.annotations.ApiStatus.Internal;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.tools.capability.TinkerDataCapability;
@@ -27,25 +26,17 @@ public class BlockSideHitListener {
       return;
     }
     init = true;
-    NeoForge.EVENT_BUS.addListener(BlockSideHitListener::onLeftClickBlock);
-  }
-
-  /** Called when the player left-clicks a block to store the face */
-  private static void onLeftClickBlock(LeftClickBlock event) {
-    if (event.getAction() == Action.START) {
-      Direction face = event.getFace();
-      if (face != null) {
-        Player player = event.getEntity();
-        if (player.level().isClientSide()) {
-          clientSideHit = face;
-        } else {
-          TinkerDataCapability.Holder data = TinkerDataCapability.getData(player);
-          if (data != null) {
-            data.put(HIT_FACE, face);
-          }
+    AttackBlockCallback.EVENT.register((player, level, hand, pos, side) -> {
+      if (level.isClientSide()) {
+        clientSideHit = side;
+      } else {
+        TinkerDataCapability.Holder data = TinkerDataCapability.getData(player);
+        if (data != null) {
+          data.put(HIT_FACE, side);
         }
       }
-    }
+      return InteractionResult.PASS;
+    });
   }
 
   /**

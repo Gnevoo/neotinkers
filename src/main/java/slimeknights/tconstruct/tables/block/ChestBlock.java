@@ -5,6 +5,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.LivingEntity;
@@ -23,9 +24,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.IItemHandlerModifiable;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
 import slimeknights.tconstruct.tables.block.entity.chest.AbstractChestBlockEntity;
 
 import javax.annotation.Nullable;
@@ -89,8 +87,7 @@ public class ChestBlock extends TabbedTableBlock {
     ItemStack heldItem = playerInventory.getSelected();
 
     if (!heldItem.isEmpty() && te instanceof AbstractChestBlockEntity chest && chest.canInsert(player, heldItem)) {
-      IItemHandlerModifiable itemHandler = chest.getItemHandler();
-      ItemStack rest = ItemHandlerHelper.insertItem(itemHandler, heldItem, false);
+      ItemStack rest = insertItem(chest.getItemHandler(), heldItem);
       if (rest.isEmpty() || rest.getCount() < heldItem.getCount()) {
         playerInventory.items.set(playerInventory.selected, rest);
         return ItemInteractionResult.SUCCESS;
@@ -106,7 +103,7 @@ public class ChestBlock extends TabbedTableBlock {
     // chests keeping their inventory in the dropped item lose it in creative as no loot is generated
     // so like a shulker box, drop the same item as the loot table when a creative player breaks a non-empty chest
     if (!dropsItems && !level.isClientSide && player.isCreative() && level instanceof ServerLevel serverLevel
-        && level.getBlockEntity(pos) instanceof AbstractChestBlockEntity chest && !isEmpty(chest.getItemHandler())) {
+        && level.getBlockEntity(pos) instanceof AbstractChestBlockEntity chest && !chest.getItemHandler().isEmpty()) {
       for (ItemStack stack : Block.getDrops(state, serverLevel, pos, chest)) {
         ItemEntity itemEntity = new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, stack);
         itemEntity.setDefaultPickUpDelay();
@@ -116,20 +113,45 @@ public class ChestBlock extends TabbedTableBlock {
     return super.playerWillDestroy(level, pos, state, player);
   }
 
-  /** Checks if the given inventory has no items */
-  private static boolean isEmpty(IItemHandler inventory) {
-    for (int i = 0; i < inventory.getSlots(); i++) {
-      if (!inventory.getStackInSlot(i).isEmpty()) {
-        return false;
+  /**
+   * Inserts as much of the stack as fits into the container, respecting the slot filters and limits.
+   * @param container  Inventory to insert into
+   * @param stack      Stack to insert
+   * @return  Leftover stack that did not fit
+   */
+  private static ItemStack insertItem(Container container, ItemStack stack) {
+    ItemStack remaining = stack.copy();
+    int slots = container.getContainerSize();
+    for (int slot = 0; slot < slots && !remaining.isEmpty(); slot++) {
+      ItemStack existing = container.getItem(slot);
+      int limit = container.getMaxStackSize(remaining);
+      if (!existing.isEmpty()) {
+        if (!ItemStack.isSameItemSameComponents(existing, remaining)) {
+          continue;
+        }
+        limit -= existing.getCount();
       }
+      if (limit <= 0) {
+        continue;
+      }
+      int moved = Math.min(remaining.getCount(), limit);
+      if (!container.canPlaceItem(slot, remaining.copyWithCount(moved))) {
+        continue;
+      }
+      if (existing.isEmpty()) {
+        container.setItem(slot, remaining.copyWithCount(moved));
+      } else {
+        container.setItem(slot, existing.copyWithCount(existing.getCount() + moved));
+      }
+      remaining.shrink(moved);
     }
-    return true;
+    return remaining;
   }
 
   @Override
-  protected void dropInventoryItems(BlockState state, Level worldIn, BlockPos pos, IItemHandler inventory) {
+  protected void dropInventoryItems(BlockState state, Level worldIn, BlockPos pos, Container inventory) {
     if (dropsItems) {
-      dropInventoryItems(worldIn, pos, inventory);
+      super.dropInventoryItems(state, worldIn, pos, inventory);
     }
   }
 }

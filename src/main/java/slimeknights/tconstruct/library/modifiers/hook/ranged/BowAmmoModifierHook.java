@@ -1,16 +1,19 @@
 package slimeknights.tconstruct.library.modifiers.hook.ranged;
 
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.common.CommonHooks;
 import slimeknights.tconstruct.TConstruct;
+import slimeknights.tconstruct.common.TinkerTags;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
 import slimeknights.tconstruct.library.modifiers.ModifierHooks;
+import slimeknights.tconstruct.library.tools.helper.ModifierUtil;
+import slimeknights.tconstruct.library.tools.item.ranged.ModifiableBowItem;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 
 import javax.annotation.Nullable;
@@ -63,6 +66,33 @@ public interface BowAmmoModifierHook {
   }
 
   /**
+   * Replaces the ammo of a ballista with the special ammo it needs
+   * @param living  Entity with the bow
+   * @param bow     Bow, may be any item
+   * @param ammo    Ammo found by vanilla
+   * @return  Ammo to use
+   */
+  static ItemStack getBallistaAmmo(LivingEntity living, ItemStack bow, ItemStack ammo) {
+    // if the bow supports it, and we currently have arrows or nothing, we have a chance to swap the ammo
+    if (bow.is(TinkerTags.Items.BALLISTAS) && ModifierUtil.checkVolatileFlag(bow, ModifiableBowItem.KEY_BALLISTA) && (ammo.isEmpty() || ammo.is(ItemTags.ARROWS))) {
+      int flag = ModifierUtil.getPersistentInt(bow, ModifiableBowItem.KEY_BALLISTA, 0);
+      // if requesting a held ballista or haven't decided, find it in either hand
+      if (flag <= ModifiableBowItem.FLAG_BALLISTA_HELD) {
+        // the main hand goes first, but don't return the bow itself
+        for (ItemStack held : new ItemStack[] {living.getMainHandItem(), living.getOffhandItem()}) {
+          if (held != bow && held.is(TinkerTags.Items.BALLISTA_AMMO)) {
+            return held;
+          }
+        }
+      // if requesting a ballista from the quiver, cancel whatever stack we got from inventory
+      } else if (flag == ModifiableBowItem.FLAG_BALLISTA_QUIVER) {
+        return ItemStack.EMPTY;
+      }
+    }
+    return ammo;
+  }
+
+  /**
    * Gets ammo for the given tool without consuming it.
    * @param tool       Tool instance, for running modifier hooks
    * @param bow        Bow stack instance, for standard ammo lookup. If empty, will look up using the predicate on teh entity directly.
@@ -74,7 +104,7 @@ public interface BowAmmoModifierHook {
     // if no predicate, means we want the event result, used for ballista
     // TODO: this is a little bit janky in retrospective, probably just handle in the caller?
     if (predicate == null) {
-      return CommonHooks.getProjectile(living, bow, ItemStack.EMPTY);
+      return getBallistaAmmo(living, bow, ItemStack.EMPTY);
     }
     // locate standard ammo
     ItemStack standardAmmo;
@@ -172,8 +202,8 @@ public interface BowAmmoModifierHook {
     } else if (bow.isEmpty()) {
       standardAmmo = predicate == null ? ItemStack.EMPTY : findMatchingAmmo(ItemStack.EMPTY, living, predicate);
     } else if (predicate == null) {
-      // no predicate means we just want the event result to start, used for ballista
-      standardAmmo = CommonHooks.getProjectile(living, bow, ItemStack.EMPTY);
+      // no predicate means there is no standard ammo, used for ballista
+      standardAmmo = getBallistaAmmo(living, bow, ItemStack.EMPTY);
     } else {
       standardAmmo = living.getProjectile(bow);
     }
@@ -228,10 +258,6 @@ public interface BowAmmoModifierHook {
       // if standard ammo is empty, try finding a matching stack again
       if (!skipInventoryAmmo && standardAmmo.isEmpty()) {
         standardAmmo = findMatchingAmmo(bow, living, predicate);
-        /* TODO: was this necessary?
-        if (!bow.isEmpty()) {
-          standardAmmo = CommonHooks.getProjectile(living, bow, standardAmmo);
-        }*/
       }
       // next, try asking modifiers if they have anything new again
       int needed = projectilesDesired - resultStack.getCount();

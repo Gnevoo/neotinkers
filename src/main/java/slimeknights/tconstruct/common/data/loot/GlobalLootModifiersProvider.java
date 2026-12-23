@@ -2,9 +2,9 @@ package slimeknights.tconstruct.common.data.loot;
 
 import net.minecraft.advancements.critereon.EntityPredicate;
 import net.minecraft.advancements.critereon.EntityTypePredicate;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
-import net.minecraft.data.registries.VanillaRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
@@ -18,14 +18,14 @@ import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.predicates.LootItemEntityPropertyCondition;
 import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
-import net.neoforged.neoforge.common.data.GlobalLootModifierProvider;
-import net.neoforged.neoforge.common.loot.LootTableIdCondition;
+import slimeknights.mantle.loot.AbstractLootModifierProvider;
 import slimeknights.mantle.loot.AddEntryLootModifier;
 import slimeknights.mantle.loot.ReplaceItemLootModifier;
 import slimeknights.mantle.loot.condition.BlockTagLootCondition;
 import slimeknights.mantle.loot.condition.ContainsItemModifierLootCondition;
+import slimeknights.mantle.loot.condition.LootTableIdCondition;
+import slimeknights.mantle.loot.condition.TagFilledLootCondition;
 import slimeknights.mantle.loot.entry.TagPreferenceLootEntry;
-import slimeknights.mantle.recipe.condition.TagFilledCondition;
 import slimeknights.mantle.recipe.helper.ItemOutput;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.common.TinkerTags;
@@ -47,17 +47,21 @@ import java.util.concurrent.CompletableFuture;
 
 import static slimeknights.mantle.Mantle.commonResource;
 
-public class GlobalLootModifiersProvider extends GlobalLootModifierProvider {
-  public GlobalLootModifiersProvider(PackOutput output) {
-    super(output, CompletableFuture.completedFuture(VanillaRegistries.createLookup()), TConstruct.MOD_ID);
+public class GlobalLootModifiersProvider extends AbstractLootModifierProvider {
+  public GlobalLootModifiersProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
+    super(output, registries, TConstruct.MOD_ID);
   }
 
-  @SuppressWarnings("removal")
   @Override
-  protected void start() {
+  public String getName() {
+    return "Tinkers' Construct loot modifiers";
+  }
+
+  @Override
+  protected void addModifiers(HolderLookup.Provider registries) {
     add("wither_bone", ReplaceItemLootModifier.builder(Ingredient.of(Items.BONE), ItemOutput.fromItem(TinkerMaterials.necroticBone))
       .addCondition(LootTableIdCondition.builder(ResourceLocation.parse("entities/wither_skeleton")).build())
-      .addCondition(ConfigEnabledCondition.WITHER_BONE_DROP)
+      .addCondition(ConfigEnabledCondition.WITHER_BONE_DROP.forLoot())
       .build());
 
     // generic modifier hook
@@ -73,7 +77,7 @@ public class GlobalLootModifiersProvider extends GlobalLootModifierProvider {
       // 25% chance to drop
       .addFunction(SetItemCountFunction.setCount(UniformGenerator.between(-2, 1)).build())
       // each looting adds a chance of +1
-      .addFunction(EnchantedCountIncreaseFunction.lootingMultiplier(this.registries, UniformGenerator.between(0, 1)).build())
+      .addFunction(EnchantedCountIncreaseFunction.lootingMultiplier(registries, UniformGenerator.between(0, 1)).build())
       .build());
 
     // chrysophilite modifier hook
@@ -107,7 +111,7 @@ public class GlobalLootModifiersProvider extends GlobalLootModifierProvider {
     builder.addCondition(new BlockTagLootCondition(TagKey.create(Registries.BLOCK, ores)))
            .addCondition(new ContainsItemModifierLootCondition(Ingredient.of(TagKey.create(Registries.ITEM, ores))).inverted());
     if (optional) {
-      builder.addCondition(new TagFilledCondition<>(nuggets));
+      builder.addCondition(new TagFilledLootCondition<>(nuggets));
     }
     add("lustrous/" + name, builder.addCondition(new HasModifierLootCondition(ModifierIds.lustrous))
       .addFunction(SetItemCountFunction.setCount(UniformGenerator.between(2, 4)).build())

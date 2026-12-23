@@ -1,11 +1,9 @@
 package slimeknights.tconstruct.library.modifiers.util;
 
 import lombok.RequiredArgsConstructor;
-import net.neoforged.bus.api.EventPriority;
-import net.neoforged.bus.api.IEventBus;
 import slimeknights.tconstruct.library.modifiers.Modifier;
 import slimeknights.tconstruct.library.modifiers.ModifierId;
-import slimeknights.tconstruct.library.modifiers.ModifierManager.ModifierRegistrationEvent;
+import slimeknights.tconstruct.library.modifiers.ModifierManager;
 
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -14,7 +12,7 @@ import java.util.Map.Entry;
 import java.util.Set;
 import java.util.function.Supplier;
 
-/** Utility similar to {@link net.neoforged.neoforge.registries.DeferredRegister} but for modifiers, as they no longer use a forge registry */
+/** Utility for collecting modifiers under one domain and registering them with the {@link ModifierManager} */
 @RequiredArgsConstructor(staticName = "create")
 public class ModifierDeferredRegister {
   /** All modifiers will be registered under this domain */
@@ -24,12 +22,22 @@ public class ModifierDeferredRegister {
   /** List of dynamic modifiers to expect */
   private final Set<ModifierId> expected = new LinkedHashSet<>();
 
-  /** If true, the registration event has been seen, so its now too late to register new modifiers */
-  private boolean seenRegisterEvent = false;
+  /** If true, the modifiers have been registered, so it is too late to add new ones */
+  private boolean registered = false;
 
-  /** Registers the deferred register with the relevant forge event busses */
-  public void register(IEventBus bus) {
-    bus.addListener(EventPriority.NORMAL, false, ModifierRegistrationEvent.class, this::handleEvent);
+  /** Registers all collected modifiers with the modifier manager */
+  public void register() {
+    if (registered) {
+      throw new IllegalStateException("Modifiers have already been registered.");
+    }
+    registered = true;
+    ModifierManager manager = ModifierManager.INSTANCE;
+    for (Entry<ModifierId, Supplier<? extends Modifier>> entry : entries.entrySet()) {
+      manager.registerStatic(entry.getKey(), entry.getValue().get());
+    }
+    for (ModifierId id : expected) {
+      manager.registerExpected(id);
+    }
   }
 
   /**
@@ -42,8 +50,8 @@ public class ModifierDeferredRegister {
    */
   @Deprecated
   public <T extends Modifier> StaticModifier<T> register(String name, Supplier<? extends T> supplier) {
-    if (seenRegisterEvent) {
-      throw new IllegalStateException("Cannot register new entries to DeferredRegister after ModifierRegistrationEvent has been fired.");
+    if (registered) {
+      throw new IllegalStateException("Cannot register new entries to ModifierDeferredRegister after register() has been called.");
     }
     ModifierId id = new ModifierId(modId, name);
     if (expected.contains(id)) {
@@ -62,8 +70,8 @@ public class ModifierDeferredRegister {
    * @return  Dynamic modifier instance
    */
   public DynamicModifier registerDynamic(String name) {
-    if (seenRegisterEvent) {
-      throw new IllegalStateException("Cannot register new entries to DeferredRegister after ModifierRegistrationEvent has been fired.");
+    if (registered) {
+      throw new IllegalStateException("Cannot register new entries to ModifierDeferredRegister after register() has been called.");
     }
     ModifierId id = new ModifierId(modId, name);
     if (entries.containsKey(id)) {
@@ -71,16 +79,5 @@ public class ModifierDeferredRegister {
     }
     expected.add(id);
     return new DynamicModifier(id);
-  }
-
-  /** Called on modifier registration to register all entries */
-  private void handleEvent(ModifierRegistrationEvent event) {
-    seenRegisterEvent = true;
-    for (Entry<ModifierId, Supplier<? extends Modifier>> entry : entries.entrySet()) {
-      event.registerStatic(entry.getKey(), entry.getValue().get());
-    }
-    for (ModifierId id : expected) {
-      event.registerExpected(id);
-    }
   }
 }

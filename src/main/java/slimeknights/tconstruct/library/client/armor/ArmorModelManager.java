@@ -1,27 +1,20 @@
 package slimeknights.tconstruct.library.client.armor;
 
+import com.google.common.collect.Sets;
 import com.google.common.collect.ImmutableMap;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonSyntaxException;
-import net.minecraft.client.model.HumanoidModel;
-import net.minecraft.client.model.Model;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
-import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
-import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
+import slimeknights.mantle.data.listener.ReloadListeners;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
 import slimeknights.mantle.util.JsonHelper;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.client.armor.texture.ArmorTextureSupplier;
 import slimeknights.tconstruct.tools.client.material.CombatFishingHookRenderer;
 
-import javax.annotation.Nonnull;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
@@ -46,14 +39,14 @@ public class ArmorModelManager extends SimpleJsonResourceReloadListener {
   /** Map of location to texture suppliers */
   private Map<ResourceLocation,ArmorModel> models = Collections.emptyMap();
 
-  private static final List<ArmorModelDispatcher> DISPATCHERS = new ArrayList<>();
+  /** Names of the models that items use */
+  private final Set<ResourceLocation> usedModels = new HashSet<>();
 
   /**
    * Initializes this manager, registering it with the resource manager
-   * @param manager  Manager
    */
-  public static void init(RegisterClientReloadListenersEvent manager) {
-    manager.registerReloadListener(INSTANCE);
+  public static void init() {
+    ReloadListeners.resources(TConstruct.getResource("armor_models"), INSTANCE);
   }
 
   private ArmorModelManager() {
@@ -82,15 +75,8 @@ public class ArmorModelManager extends SimpleJsonResourceReloadListener {
     }
 
     this.models = builder.build();
-    // clear dispatcher model cache
-    Set<ResourceLocation> missing = new HashSet<>();
-    for (ArmorModelDispatcher dispatcher : DISPATCHERS) {
-      dispatcher.model = null;
-      ResourceLocation name = dispatcher.getName();
-      if (!this.models.containsKey(name)) {
-        missing.add(name);
-      }
-    }
+    MultilayerArmorRenderer.clearModels();
+    Set<ResourceLocation> missing = Sets.difference(usedModels, models.keySet());
     if (!missing.isEmpty()) {
       TConstruct.LOG.error("Missing armor models used by items: {}", missing);
     }
@@ -102,35 +88,8 @@ public class ArmorModelManager extends SimpleJsonResourceReloadListener {
     return models.getOrDefault(name, ArmorModel.EMPTY);
   }
 
-  /** Helper to cache armor models in the item */
-  public abstract static class ArmorModelDispatcher implements IClientItemExtensions {
-    private ArmorModel model;
-
-    public ArmorModelDispatcher() {
-      DISPATCHERS.add(this);
-    }
-
-    /**
-     * Gets the name of the model to use.
-     * Not a constructor parameter as forge initializes client extensions before we can store fields from the parent constructor.
-     */
-    protected abstract ResourceLocation getName();
-
-    /** Fetches the model from the cache */
-    protected ArmorModel getModel(ItemStack stack) {
-      if (model == null) {
-        model = ArmorModelManager.INSTANCE.getModel(getName());
-        if (model == ArmorModel.EMPTY) {
-          TConstruct.LOG.warn("Failed to find armor model {}, will skip rendering {}", getName(), stack);
-        }
-      }
-      return model;
-    }
-
-    @Nonnull
-    @Override
-    public Model getGenericArmorModel(LivingEntity living, ItemStack stack, EquipmentSlot slot, HumanoidModel<?> original) {
-      return MultilayerArmorModel.INSTANCE.setup(living, stack, slot, original, getModel(stack));
-    }
+  /** Marks a model as used by an item, to report it if missing */
+  void addUsedModel(ResourceLocation name) {
+    usedModels.add(name);
   }
 }

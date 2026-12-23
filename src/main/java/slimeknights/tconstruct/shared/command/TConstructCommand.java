@@ -1,18 +1,23 @@
 package slimeknights.tconstruct.shared.command;
 
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.synchronization.ArgumentTypeInfo;
+import net.minecraft.commands.synchronization.ArgumentTypeInfos;
+import net.minecraft.commands.synchronization.SingletonArgumentInfo;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.RegisterCommandsEvent;
-import net.neoforged.fml.ModLoadingContext;
 import slimeknights.mantle.command.argument.TagSourceArgument;
-import slimeknights.mantle.registration.deferred.ArgumentTypeDeferredRegister;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.materials.MaterialRegistry;
+import slimeknights.tconstruct.library.utils.TagUtil;
 import slimeknights.tconstruct.shared.command.argument.MaterialArgument;
 import slimeknights.tconstruct.shared.command.argument.MaterialStatsArgument;
 import slimeknights.tconstruct.shared.command.argument.MaterialVariantArgument;
@@ -33,27 +38,41 @@ import slimeknights.tconstruct.shared.command.subcommand.SlotsCommand;
 import slimeknights.tconstruct.shared.command.subcommand.StatsCommand;
 
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 public class TConstructCommand {
   public static final DynamicCommandExceptionType COMPONENT_ERROR = new DynamicCommandExceptionType(error -> (Component)error);
-  private static final ArgumentTypeDeferredRegister ARGUMENT_TYPE = new ArgumentTypeDeferredRegister(TConstruct.MOD_ID);
-
-  /** Registers all TConstruct command related content */
+  /** Registers all TConstruct command related content. Call before the registries freeze */
   public static void init() {
-    ARGUMENT_TYPE.register(ModLoadingContext.get().getActiveContainer().getEventBus());
-    ARGUMENT_TYPE.registerSingleton("slot_type", SlotTypeArgument.class, SlotTypeArgument::slotType);
-    ARGUMENT_TYPE.registerSingleton("tool_stat", ToolStatArgument.class, ToolStatArgument::stat);
-    ARGUMENT_TYPE.registerSingleton("modifier", ModifierArgument.class, ModifierArgument::modifier);
-    ARGUMENT_TYPE.registerSingleton("material", MaterialArgument.class, MaterialArgument::material);
-    ARGUMENT_TYPE.registerSingleton("material_variant", MaterialVariantArgument.class, MaterialVariantArgument::material);
-    ARGUMENT_TYPE.registerSingleton("material_stat", MaterialStatsArgument.class, MaterialStatsArgument::stats);
-    ARGUMENT_TYPE.registerSingleton("modifier_hook", ModifierHookArgument.class, ModifierHookArgument::modifierHook);
+    registerArgument("slot_type", SlotTypeArgument.class, SlotTypeArgument::slotType);
+    registerArgument("tool_stat", ToolStatArgument.class, ToolStatArgument::stat);
+    registerArgument("modifier", ModifierArgument.class, ModifierArgument::modifier);
+    registerArgument("material", MaterialArgument.class, MaterialArgument::material);
+    registerArgument("material_variant", MaterialVariantArgument.class, MaterialVariantArgument::material);
+    registerArgument("material_stat", MaterialStatsArgument.class, MaterialStatsArgument::stats);
+    registerArgument("modifier_hook", ModifierHookArgument.class, ModifierHookArgument::modifierHook);
 
     TagSourceArgument.registerCustom(ModifierTagSource.INSTANCE);
     TagSourceArgument.registerCustom(MaterialRegistry.getTagSource());
 
+    // track the current server, used by registry lookups without a level
+    TagUtil.init();
     // add command listener
-    NeoForge.EVENT_BUS.addListener(TConstructCommand::registerCommand);
+    CommandRegistrationCallback.EVENT.register((dispatcher, context, environment) -> registerCommand(dispatcher, context));
+  }
+
+  /**
+   * Registers an argument type that takes no context
+   * @param name           Argument name
+   * @param argumentClass  Class of the argument type
+   * @param argument       Argument instance
+   * @param <A>  Argument type
+   */
+  private static <A extends ArgumentType<?>> void registerArgument(String name, Class<A> argumentClass, Supplier<A> argument) {
+    SingletonArgumentInfo<A> info = SingletonArgumentInfo.contextFree(argument);
+    ArgumentTypeInfo<?,?> entry = info;
+    Registry.register(BuiltInRegistries.COMMAND_ARGUMENT_TYPE, TConstruct.getResource(name), entry);
+    ArgumentTypeInfos.BY_CLASS.put(argumentClass, entry);
   }
 
   /** Registers a sub command for the root Mantle command */
@@ -63,10 +82,9 @@ public class TConstructCommand {
     root.then(subCommand);
   }
 
-  /** Event listener to register the Mantle command */
-  private static void registerCommand(RegisterCommandsEvent event) {
+  /** Registers the root command with all its sub commands */
+  private static void registerCommand(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context) {
     LiteralArgumentBuilder<CommandSourceStack> builder = Commands.literal(TConstruct.MOD_ID);
-    CommandBuildContext context = event.getBuildContext();
 
     // sub commands
     register(builder, "modifiers", ModifiersCommand::register);
@@ -85,6 +103,6 @@ public class TConstructCommand {
     });
 
     // register final command
-    event.getDispatcher().register(builder);
+    dispatcher.register(builder);
   }
 }

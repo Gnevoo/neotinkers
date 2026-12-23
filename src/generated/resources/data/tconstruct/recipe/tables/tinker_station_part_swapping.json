@@ -2,7 +2,7 @@
   "type": "tconstruct:tinker_station_part_swapping",
   "max_stack_size": 16,
   "tools": {
-    "type": "neoforge:difference",
+    "fabric:type": "fabric:difference",
     "base": {
       "tag": "tconstruct:modifiable/multipart"
     },

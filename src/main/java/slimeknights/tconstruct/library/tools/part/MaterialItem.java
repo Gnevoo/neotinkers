@@ -115,7 +115,7 @@ public class MaterialItem extends Item implements IMaterialItem {
   /** 1.21: Item#getRarity(ItemStack) was removed in favor of the static rarity component, so style the name with the material rarity directly */
   public static Component withRarity(Component name, Rarity rarity) {
     if (rarity != Rarity.COMMON) {
-      return name.copy().withStyle(rarity.getStyleModifier());
+      return name.copy().withStyle(rarity.color());
     }
     return name;
   }
@@ -142,7 +142,7 @@ public class MaterialItem extends Item implements IMaterialItem {
 
   /** Gets the creator mod ID based on the material. */
   @SuppressWarnings("deprecation")  // deprecation? more like not deprecation
-  public static String getCreatorModId(IMaterialItem self, ItemStack stack) {
+  public static String getCreatorNamespace(IMaterialItem self, ItemStack stack) {
     MaterialVariantId material = self.getMaterial(stack);
     if (!MaterialId.UNKNOWN.equals(material)) {
       String namespace = material.getId().getNamespace();
@@ -155,8 +155,8 @@ public class MaterialItem extends Item implements IMaterialItem {
   }
 
   @Override
-  public String getCreatorModId(ItemStack stack) {
-    return getCreatorModId(this, stack);
+  public String getCreatorNamespace(ItemStack stack) {
+    return getCreatorNamespace(this, stack);
   }
 
 

@@ -12,7 +12,7 @@ import net.minecraft.world.item.TieredItem;
 import net.minecraft.world.item.Tiers;
 import net.minecraft.world.level.block.state.BlockState;
 import slimeknights.mantle.client.ResourceColorManager;
-import slimeknights.mantle.data.listener.ISafeManagerReloadListener;
+import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import slimeknights.tconstruct.TConstruct;
 
 import java.util.List;
@@ -53,7 +53,7 @@ public class HarvestTiers {
   /** Cache of name for each tier */
   private static final Map<Tier, Component> harvestLevelNames = Maps.newHashMap();
   /** Listener to clear name cache so we get new colors */
-  public static final ISafeManagerReloadListener RELOAD_LISTENER = manager -> harvestLevelNames.clear();
+  public static final ResourceManagerReloadListener RELOAD_LISTENER = manager -> harvestLevelNames.clear();
 
   /**
    * Gets a name for the given tier.

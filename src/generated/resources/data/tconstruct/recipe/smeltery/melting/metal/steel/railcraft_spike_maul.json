@@ -1,13 +1,15 @@
 {
-  "neoforge:conditions": [
+  "fabric:load_conditions": [
     {
-      "type": "neoforge:item_exists",
-      "item": "railcraft:steel_spike_maul"
+      "condition": "fabric:registry_contains",
+      "values": [
+        "railcraft:steel_spike_maul"
+      ]
     }
   ],
   "type": "tconstruct:damagable_melting",
   "ingredient": {
-    "type": "mantle:item_name",
+    "fabric:type": "mantle:item_name",
     "items": [
       "railcraft:steel_spike_maul"
     ]

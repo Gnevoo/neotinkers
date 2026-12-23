@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "tconstruct",
+  "version": "${version}",
+  "name": "Neo Tinkers' (Fabric)",
+  "description": "A little of this, a little of that, a lot of tinkering, and a lot of tools. Unofficial Fabric port of Neo Tinkers', not affiliated with SlimeKnights or Neo Tinkers'.",
+  "authors": [
+    "SlimeKnights",
+    "vancevoj",
+    "lxgnzlz05"
+  ],
+  "contact": {
+    "sources": "https://github.com/lxgnzlz05/neotinkers",
+    "issues": "https://github.com/lxgnzlz05/neotinkers/issues"
+  },
+  "license": "MIT",
+  "icon": "logo.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "slimeknights.tconstruct.TConstruct"
+    ],
+    "client": [
+      "slimeknights.tconstruct.client.TConstructClient"
+    ],
+    "fabric-datagen": [
+      "slimeknights.tconstruct.common.data.TinkerDataGenerator"
+    ]
+  },
+  "mixins": [
+    "tconstruct.mixins.json"
+  ],
+  "accessWidener": "tconstruct.accesswidener",
+  "depends": {
+    "fabricloader": ">=0.18.4",
+    "minecraft": "1.21.1",
+    "java": ">=21",
+    "fabric-api": "*",
+    "mantle": "*"
+  }
+}

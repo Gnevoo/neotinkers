@@ -7,6 +7,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -18,12 +19,13 @@ import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.tools.nbt.ToolStack;
 import slimeknights.tconstruct.library.utils.LegacyData;
 import slimeknights.tconstruct.tables.block.entity.inventory.IChestItemHandler;
+import slimeknights.tconstruct.tables.block.entity.inventory.IScalingContainer;
 import slimeknights.tconstruct.tables.menu.TinkerChestContainerMenu;
 
 import javax.annotation.Nullable;
 
 /** Shared base logic for all Tinkers' chest tile entities */
-public abstract class AbstractChestBlockEntity extends NameableBlockEntity {
+public abstract class AbstractChestBlockEntity extends NameableBlockEntity implements Container, IScalingContainer {
   private static final String KEY_ITEMS = "Items";
 
   @Getter
@@ -50,6 +52,75 @@ public abstract class AbstractChestBlockEntity extends NameableBlockEntity {
     return true;
   }
 
+  /* Container, delegated to the item handler */
+
+  @Override
+  public int getContainerSize() {
+    return itemHandler.getContainerSize();
+  }
+
+  @Override
+  public boolean isEmpty() {
+    return itemHandler.isEmpty();
+  }
+
+  @Override
+  public ItemStack getItem(int slot) {
+    return itemHandler.getItem(slot);
+  }
+
+  @Override
+  public ItemStack removeItem(int slot, int amount) {
+    return itemHandler.removeItem(slot, amount);
+  }
+
+  @Override
+  public ItemStack removeItemNoUpdate(int slot) {
+    return itemHandler.removeItemNoUpdate(slot);
+  }
+
+  @Override
+  public void setItem(int slot, ItemStack stack) {
+    itemHandler.setItem(slot, stack);
+  }
+
+  @Override
+  public int getMaxStackSize() {
+    return itemHandler.getMaxStackSize();
+  }
+
+  @Override
+  public int getMaxStackSize(ItemStack stack) {
+    return itemHandler.getMaxStackSize(stack);
+  }
+
+  @Override
+  public boolean canPlaceItem(int slot, ItemStack stack) {
+    return itemHandler.canPlaceItem(slot, stack);
+  }
+
+  @Override
+  public void setChanged() {
+    itemHandler.setChanged();
+  }
+
+  @Override
+  public boolean stillValid(Player player) {
+    return Container.stillValidBlockEntity(this, player);
+  }
+
+  @Override
+  public void clearContent() {
+    itemHandler.clearContent();
+  }
+
+  @Override
+  public int getVisualSize() {
+    return itemHandler.getVisualSize();
+  }
+
+  /* Serialization */
+
   @Override
   public void saveAdditional(CompoundTag tags, HolderLookup.Provider registries) {
     super.saveAdditional(tags, registries);
@@ -68,7 +139,7 @@ public abstract class AbstractChestBlockEntity extends NameableBlockEntity {
    */
   public void readInventory(CompoundTag tags, HolderLookup.Provider registries) {
     ListTag items = tags.getList(KEY_ITEMS, Tag.TAG_COMPOUND);
-    int slots = itemHandler.getSlots();
+    int slots = itemHandler.getContainerSize();
     for (int i = 0; i < items.size(); i++) {
       CompoundTag itemTags = items.getCompound(i);
       int slot = itemTags.getInt("Slot");
@@ -77,7 +148,7 @@ public abstract class AbstractChestBlockEntity extends NameableBlockEntity {
       }
       try {
         ItemStack.parse(registries, LegacyData.upgradeItem(itemTags)).ifPresent(stack -> {
-          itemHandler.setStackInSlot(slot, stack);
+          itemHandler.setItem(slot, stack);
           // tools in chests never tick, so rebuild tools saved by an older version as they load
           ToolStack.updateDataVersion(stack);
         });

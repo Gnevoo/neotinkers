@@ -1,22 +1,23 @@
 package slimeknights.tconstruct.plugin.emi;
 
+import slimeknights.tconstruct.smeltery.block.entity.module.SolidFuels;
+import com.google.common.base.Suppliers;
 import com.mojang.datafixers.util.Pair;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.neoforged.neoforge.common.util.Lazy;
-import net.neoforged.neoforge.fluids.FluidStack;
+import slimeknights.mantle.fluid.FluidStack;
 import slimeknights.tconstruct.common.TinkerTags;
 import slimeknights.tconstruct.library.recipe.fuel.MeltingFuel;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.Item;
 import slimeknights.tconstruct.TConstruct;
-import slimeknights.tconstruct.library.recipe.TinkerRecipeTypes;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+import java.util.function.Supplier;
 
 /**
  * Fuel lookup for the EMI recipes. Same as the JEI MeltingFuelHandler, which EMI cannot use: that class needs JEI's API,
@@ -30,7 +31,7 @@ final class EmiFuels {
   /** Ingredient showing examples of fuels */
   private static final Ingredient FUEL_EXAMPLES = Ingredient.of(TinkerTags.Items.FUEL_EXAMPLES);
   /** List of solid fuels for solid melting examples */
-  static final Lazy<List<ItemStack>> SOLID_FUELS = Lazy.of(() -> List.of(FUEL_EXAMPLES.getItems()));
+  static final Supplier<List<ItemStack>> SOLID_FUELS = Suppliers.memoize(() -> List.of(FUEL_EXAMPLES.getItems()));
 
   /** Updates the fuel cache, called on EMI load */
   static void setFuels(List<MeltingFuel> fuels) {
@@ -56,7 +57,7 @@ final class EmiFuels {
       for (Item item : BuiltInRegistries.ITEM) {
         try {
           ItemStack stack = new ItemStack(item);
-          if (!stack.isEmpty() && stack.getBurnTime(TinkerRecipeTypes.FUEL.get()) > 0) {
+          if (!stack.isEmpty() && SolidFuels.getBurnTime(stack.getItem()) > 0) {
             fuels.add(stack);
           }
         } catch (RuntimeException | LinkageError e) {
@@ -70,7 +71,7 @@ final class EmiFuels {
 
   /** Burn time of a solid fuel in ticks */
   static int getFuelDuration(ItemStack stack) {
-    return stack.getBurnTime(TinkerRecipeTypes.FUEL.get());
+    return SolidFuels.getBurnTime(stack.getItem());
   }
 
   /** Fluid fuels hot enough for the given recipe temperature */

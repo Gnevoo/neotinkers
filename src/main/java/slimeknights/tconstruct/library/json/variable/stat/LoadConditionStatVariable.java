@@ -1,7 +1,7 @@
 package slimeknights.tconstruct.library.json.variable.stat;
 
+import net.fabricmc.fabric.api.resource.conditions.v1.ResourceCondition;
 import net.minecraft.world.entity.LivingEntity;
-import net.neoforged.neoforge.common.conditions.ICondition;
 import slimeknights.mantle.data.loadable.mapping.ConditionalLoadable.ConditionalObject;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
@@ -16,7 +16,7 @@ import javax.annotation.Nullable;
  * @param conditions  Conditions to evaluate.
  */
 @SuppressWarnings("unused") // API
-public record LoadConditionStatVariable(ConditionalStatVariable ifTrue, ConditionalStatVariable ifFalse, ICondition... conditions) implements ConditionalStatVariable, ConditionalObject<ConditionalStatVariable> {
+public record LoadConditionStatVariable(ConditionalStatVariable ifTrue, ConditionalStatVariable ifFalse, ResourceCondition... conditions) implements ConditionalStatVariable, ConditionalObject<ConditionalStatVariable> {
   @Override
   public float getValue(IToolStackView tool, @Nullable LivingEntity entity) {
     return (Util.testConditions(conditions) ? ifTrue : ifFalse).getValue(tool, entity);

@@ -1,5 +1,12 @@
 package slimeknights.tconstruct.library.recipe.casting.container;
 
+import slimeknights.mantle.fluid.FluidTransferHelper;
+import net.minecraft.world.SimpleContainer;
+import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
+import net.fabricmc.fabric.api.transfer.v1.item.InventoryStorage;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
+import net.fabricmc.fabric.api.transfer.v1.context.ContainerItemContext;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import net.minecraft.core.HolderLookup;
@@ -12,15 +19,11 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidUtil;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
-import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
 import slimeknights.mantle.data.loadable.Loadables;
 import slimeknights.mantle.data.loadable.field.ContextKey;
 import slimeknights.mantle.data.loadable.primitive.IntLoadable;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
+import slimeknights.mantle.fluid.FluidStack;
 import slimeknights.mantle.recipe.IMultiRecipe;
 import slimeknights.mantle.recipe.helper.LoadableRecipeSerializer;
 import slimeknights.mantle.recipe.helper.TypeAwareRecipeSerializer;
@@ -68,11 +71,8 @@ public class ContainerFillingRecipe implements ICastingRecipe, IMultiRecipe<IDis
 
   @Override
   public int getFluidAmount(ICastingContainer inv) {
-    IFluidHandlerItem handler = inv.getStack().getCapability(Capabilities.FluidHandler.ITEM);
-    if (handler == null) {
-      return 0;
-    }
-    return handler.fill(getFillFluid(inv), FluidAction.SIMULATE);
+    Storage<FluidVariant> storage = ContainerItemContext.withConstant(inv.getStack()).find(FluidStorage.ITEM);
+    return storage == null ? 0 : FluidTransferHelper.simulateFill(storage, getFillFluid(inv), null);
   }
 
   @Override
@@ -92,12 +92,7 @@ public class ContainerFillingRecipe implements ICastingRecipe, IMultiRecipe<IDis
 
   @Override
   public boolean matches(ICastingContainer inv, Level worldIn) {
-    ItemStack stack = inv.getStack();
-    if (stack.getItem() != this.container.asItem()) {
-      return false;
-    }
-    IFluidHandlerItem handler = stack.getCapability(Capabilities.FluidHandler.ITEM);
-    return handler != null && handler.fill(getFillFluid(inv), FluidAction.SIMULATE) > 0;
+    return inv.getStack().is(this.container) && getFluidAmount(inv) > 0;
   }
 
   /** @deprecated use {@link ICastingRecipe#assemble(Container, HolderLookup.Provider)} */
@@ -109,13 +104,17 @@ public class ContainerFillingRecipe implements ICastingRecipe, IMultiRecipe<IDis
 
   @Override
   public ItemStack assemble(ICastingContainer inv, HolderLookup.Provider access) {
-    ItemStack stack = inv.getStack().copy();
-    IFluidHandlerItem handler = stack.getCapability(Capabilities.FluidHandler.ITEM);
-    if (handler == null) {
-      return stack;
+    return fill(inv.getStack(), getFillFluid(inv));
+  }
+
+  /** Gets a copy of the stack filled with the fluid. If it cannot hold the fluid, the copy is unchanged. */
+  private static ItemStack fill(ItemStack stack, FluidStack fluid) {
+    SimpleContainer slot = new SimpleContainer(stack.copy());
+    Storage<FluidVariant> storage = ContainerItemContext.ofSingleSlot(InventoryStorage.of(slot, null).getSlot(0)).find(FluidStorage.ITEM);
+    if (storage != null) {
+      FluidTransferHelper.fill(storage, fluid, null);
     }
-    handler.fill(getFillFluid(inv), FluidAction.EXECUTE);
-    return handler.getContainer();
+    return slot.getItem(0);
   }
 
   /* Display */
@@ -143,13 +142,7 @@ public class ContainerFillingRecipe implements ICastingRecipe, IMultiRecipe<IDis
         .map(fluid -> new FluidStack(fluid, fluidAmount))
         .toList();
       // fill the container with each fluid stack
-      List<ItemStack> results = fluids.stream().map(fluid -> {
-        ItemStack stack = new ItemStack(container);
-        return FluidUtil.getFluidHandler(stack).map(handler -> {
-          handler.fill(fluid, FluidAction.EXECUTE);
-          return handler.getContainer();
-        }).orElse(stack);
-      }).toList();
+      List<ItemStack> results = fluids.stream().map(fluid -> fill(new ItemStack(container), fluid)).toList();
       displayRecipes = List.of(DisplayCastingRecipe.from(this)
         // cast is just an empty container, which is "consumed"
         .cast(new ItemStack(container)).consumed()

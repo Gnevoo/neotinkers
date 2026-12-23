@@ -1,12 +1,15 @@
 package slimeknights.tconstruct.library.recipe.ingredient;
 
+import slimeknights.tconstruct.TConstruct;
+import net.minecraft.resources.ResourceLocation;
+import java.util.List;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredient;
+import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredientSerializer;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.common.crafting.ICustomIngredient;
-import net.neoforged.neoforge.common.crafting.IngredientType;
 import slimeknights.mantle.data.loadable.field.LoadableField;
 import slimeknights.mantle.data.loadable.field.RecordField;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
@@ -25,7 +28,8 @@ import java.util.Arrays;
 /**
  * Ingredient matching material items with the given value. Typically, matches ingots or blocks
  */
-public class MaterialValueIngredient implements ICustomIngredient {
+public class MaterialValueIngredient implements CustomIngredient {
+  public static final ResourceLocation ID = TConstruct.getResource("material_value");
   /** Field for the material predicate */
   private static final LoadableField<IJsonPredicate<MaterialVariantId>,MaterialValueIngredient> MATERIAL_FIELD = new MaterialPredicateField<>("material", i -> i.material);
   /** Loadable for parsing and serializing this ingredient */
@@ -34,8 +38,7 @@ public class MaterialValueIngredient implements ICustomIngredient {
     ValueField.INSTANCE,
     (material, value) -> new MaterialValueIngredient(material, value[0], value[1]));
   /** Ingredient type instance */
-  // TODO(neoport): register this IngredientType on NeoForgeRegistries.Keys.INGREDIENT_TYPES under id tconstruct:material_value
-  public static final IngredientType<MaterialValueIngredient> TYPE = new LoadableIngredientSerializer<>(LOADABLE).type();
+  public static final CustomIngredientSerializer<MaterialValueIngredient> TYPE = new LoadableIngredientSerializer<>(ID, LOADABLE);
 
   private final IJsonPredicate<MaterialVariantId> material;
   private final float minValue;
@@ -90,23 +93,23 @@ public class MaterialValueIngredient implements ICustomIngredient {
   }
 
   @Override
-  public java.util.stream.Stream<ItemStack> getItems() {
+  public List<ItemStack> getMatchingStacks() {
     if (items == null) {
       items = MaterialRecipeCache.getSortedRecipes().stream()
         .filter(this::test)
         .flatMap(material -> Arrays.stream(material.getIngredient().getItems()))
         .toArray(ItemStack[]::new);
     }
-    return Arrays.stream(items);
+    return List.of(items);
   }
 
   @Override
-  public boolean isSimple() {
-    return true;
+  public boolean requiresTesting() {
+    return false;
   }
 
   @Override
-  public IngredientType<?> getType() {
+  public CustomIngredientSerializer<?> getSerializer() {
     return TYPE;
   }
 

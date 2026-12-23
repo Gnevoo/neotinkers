@@ -1,10 +1,10 @@
 package slimeknights.tconstruct.world.block;
 
+import slimeknights.tconstruct.library.utils.PathTypeBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -18,7 +18,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 import javax.annotation.Nullable;
 
-public class CongealedSlimeBlock extends Block {
+public class CongealedSlimeBlock extends Block implements PathTypeBlock {
 
   private static final VoxelShape SHAPE = Block.box(1, 0, 1, 15, 15, 15);
   public CongealedSlimeBlock(Properties properties) {
@@ -38,7 +38,7 @@ public class CongealedSlimeBlock extends Block {
 
   @Nullable
   @Override
-  public PathType getBlockPathType(BlockState state, BlockGetter level, BlockPos pos, @Nullable Mob mob) {
+  public PathType getPathType(BlockState state) {
     return PathType.STICKY_HONEY;
   }
 
@@ -89,7 +89,7 @@ public class CongealedSlimeBlock extends Block {
             entityIn.setDeltaMovement(new Vec3(velocity * Math.signum(direction.x()), motion.y(), motion.z()));
             entityIn.hurtMarked = true;
             if (velocity > 0.1) {
-              worldIn.playSound(null, pos, getSoundType(state, worldIn, pos, entityIn).getStepSound(), SoundSource.BLOCKS, 1.0f, 1.0f);
+              worldIn.playSound(null, pos, getSoundType(state).getStepSound(), SoundSource.BLOCKS, 1.0f, 1.0f);
             }
           }
         } else {
@@ -97,7 +97,7 @@ public class CongealedSlimeBlock extends Block {
             entityIn.setDeltaMovement(new Vec3(motion.x(), motion.y(), velocity * Math.signum(direction.z())));
             entityIn.hurtMarked = true;
             if (velocity > 0.1) {
-              worldIn.playSound(null, pos, getSoundType(state, worldIn, pos, entityIn).getStepSound(), SoundSource.BLOCKS, 1.0f, 1.0f);
+              worldIn.playSound(null, pos, getSoundType(state).getStepSound(), SoundSource.BLOCKS, 1.0f, 1.0f);
             }
           }
         }

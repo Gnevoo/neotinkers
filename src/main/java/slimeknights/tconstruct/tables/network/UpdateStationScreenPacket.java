@@ -5,13 +5,12 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
+import net.minecraft.world.entity.player.Player;
 import slimeknights.mantle.network.packet.ISimplePacket;
-import slimeknights.mantle.network.packet.IThreadsafePacket;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.tables.client.inventory.BaseTabbedScreen;
 
-public class UpdateStationScreenPacket implements IThreadsafePacket {
+public class UpdateStationScreenPacket implements ISimplePacket {
   public static final UpdateStationScreenPacket INSTANCE = new UpdateStationScreenPacket();
   public static final Type<UpdateStationScreenPacket> TYPE = new Type<>(TConstruct.getResource("update_station_screen"));
   public static final StreamCodec<RegistryFriendlyByteBuf,UpdateStationScreenPacket> STREAM_CODEC = ISimplePacket.codec(buf -> INSTANCE);
@@ -27,7 +26,7 @@ public class UpdateStationScreenPacket implements IThreadsafePacket {
   }
 
   @Override
-  public void handleThreadsafe(IPayloadContext context) {
+  public void handle(Player player) {
     HandleClient.handle();
   }
 

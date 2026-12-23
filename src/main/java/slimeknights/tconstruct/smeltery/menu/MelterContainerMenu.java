@@ -1,9 +1,11 @@
 package slimeknights.tconstruct.smeltery.menu;
 
 import lombok.Getter;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
+import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.DataSlot;
@@ -11,18 +13,17 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.items.IItemHandler;
+import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import slimeknights.mantle.fluid.FluidTransferHelper;
 import slimeknights.mantle.fluid.transfer.IFluidContainerTransfer.TransferDirection;
 import slimeknights.mantle.fluid.transfer.IFluidContainerTransfer.TransferResult;
-import slimeknights.mantle.inventory.SmartItemHandlerSlot;
+import slimeknights.mantle.inventory.SmartContainerSlot;
 import slimeknights.mantle.util.sync.ValidZeroDataSlot;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.common.TinkerTags;
 import slimeknights.tconstruct.shared.inventory.TriggeringBaseContainerMenu;
 import slimeknights.tconstruct.smeltery.TinkerSmeltery;
+import slimeknights.tconstruct.smeltery.block.entity.HeaterBlockEntity;
 import slimeknights.tconstruct.smeltery.block.entity.controller.MelterBlockEntity;
 import slimeknights.tconstruct.smeltery.block.entity.module.MeltingModuleInventory;
 
@@ -43,9 +44,9 @@ public class MelterContainerMenu extends TriggeringBaseContainerMenu<MelterBlock
     // create slots
     if (melter != null) {
       MeltingModuleInventory inventory = melter.getItemHandler();
-      inputs = new Slot[inventory.getSlots()];
+      inputs = new Slot[inventory.getContainerSize()];
       for (int i = 0; i < inputs.length; i++) {
-        inputs[i] = this.addSlot(new SmartItemHandlerSlot(inventory, i, 22, 16 + (i * 18)));
+        inputs[i] = this.addSlot(new SmartContainerSlot(inventory, i, 22, 16 + (i * 18)));
       }
 
       // add fuel slot if present, we only add for the melter though
@@ -53,12 +54,10 @@ public class MelterContainerMenu extends TriggeringBaseContainerMenu<MelterBlock
       BlockPos down = melter.getBlockPos().below();
       if (world != null && world.getBlockState(down).is(TinkerTags.Blocks.FUEL_TANKS)) {
         BlockEntity te = world.getBlockEntity(down);
-        if (te != null) {
-          IItemHandler handler = world.getCapability(Capabilities.ItemHandler.BLOCK, down, null);
-          if (handler != null) {
-            this.addSlot(new SmartItemHandlerSlot(handler, 0, 151, 32));
-            hasFuelSlot = true;
-          }
+        Container handler = te instanceof HeaterBlockEntity heater ? heater.getItemHandler() : HopperBlockEntity.getContainerAt(world, down);
+        if (handler != null && handler.getContainerSize() > 0) {
+          this.addSlot(new SmartContainerSlot(handler, 0, 151, 32));
+          hasFuelSlot = true;
         }
       }
 
@@ -73,8 +72,8 @@ public class MelterContainerMenu extends TriggeringBaseContainerMenu<MelterBlock
     }
   }
 
-  public MelterContainerMenu(int id, Inventory inv, FriendlyByteBuf buf) {
-    this(id, inv, getTileEntityFromBuf(buf, MelterBlockEntity.class));
+  public MelterContainerMenu(int id, Inventory inv, BlockPos pos) {
+    this(id, inv, getClientBlockEntity(pos, MelterBlockEntity.class));
   }
 
   @Override
@@ -83,11 +82,11 @@ public class MelterContainerMenu extends TriggeringBaseContainerMenu<MelterBlock
       ItemStack held = getCarried();
       if (!held.isEmpty()) {
         if (!player.level().isClientSide && tile != null) {
-          IFluidHandler tank = id < 2 ? tile.getTank() : tile.getFuelModule().getTank();
+          Storage<FluidVariant> tank = id < 2 ? tile.getTank() : tile.getFuelModule().getTank();
           TransferResult result;
           // even means drain fluid, odd means fill
           if ((id & 1) == 0) {
-            result = FluidTransferHelper.fillStack(tank, held, tank.getFluidInTank(0));
+            result = FluidTransferHelper.fillStack(tank, held, FluidTransferHelper.getDrainable(tank, null));
           } else {
             result = FluidTransferHelper.interactWithStack(tank, held, TransferDirection.EMPTY_ITEM);
           }

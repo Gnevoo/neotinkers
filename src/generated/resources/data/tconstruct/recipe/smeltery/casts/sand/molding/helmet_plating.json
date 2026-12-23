@@ -3,16 +3,19 @@
   "material": {
     "tag": "tconstruct:casts/sand"
   },
-  "pattern": [
-    {
-      "item": "tconstruct:helmet_plating_dummy"
-    },
-    {
-      "type": "tconstruct:material",
-      "match": {
-        "item": "tconstruct:helmet_plating"
+  "pattern": {
+    "fabric:type": "fabric:any",
+    "ingredients": [
+      {
+        "item": "tconstruct:helmet_plating_dummy"
+      },
+      {
+        "fabric:type": "tconstruct:material",
+        "match": {
+          "item": "tconstruct:helmet_plating"
+        }
       }
-    }
-  ],
+    ]
+  },
   "result": "tconstruct:helmet_plating_sand_cast"
 }

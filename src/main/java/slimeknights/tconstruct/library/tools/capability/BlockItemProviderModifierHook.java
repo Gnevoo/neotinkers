@@ -4,7 +4,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.capabilities.ItemCapability;
 import slimeknights.mantle.data.loadable.Loadables;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
@@ -12,7 +11,6 @@ import slimeknights.tconstruct.library.modifiers.ModifierHooks;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 
 import javax.annotation.Nullable;
-import java.util.function.Supplier;
 
 /** A hook used to provide BlockItems through the {@link BlockItemProviderCapability}, for modifiers such as exchanging */
 public interface BlockItemProviderModifierHook {
@@ -65,23 +63,6 @@ public interface BlockItemProviderModifierHook {
                 }
             }
             TConstruct.LOG.warn("Could not find a modifier to consume {} from after providing it from ToolBlockItemProviderHook. This is likely causing a duplication glitch! Stack components: {}", Loadables.ITEM.getKey(backingStack.getItem()), backingStack.getComponents());
-        }
-    }
-
-    class Provider implements ToolCapabilityProvider.IToolCapabilityProvider {
-        private final BlockItemProviderCapability impl;
-        public Provider(Supplier<? extends IToolStackView> tool) {
-            this.impl = new CapabilityImpl(tool.get());
-        }
-
-        @SuppressWarnings("unchecked")
-        @Nullable
-        @Override
-        public <T> T getCapability(IToolStackView tool, ItemCapability<T, ?> cap) {
-            if (cap == BlockItemProviderCapability.CAPABILITY) {
-                return (T) impl;
-            }
-            return null;
         }
     }
 }

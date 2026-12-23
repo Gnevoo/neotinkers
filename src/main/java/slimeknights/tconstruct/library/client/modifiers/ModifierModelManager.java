@@ -6,18 +6,18 @@ import com.google.gson.JsonObject;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
+import net.fabricmc.fabric.api.event.Event;
+import net.fabricmc.fabric.api.event.EventFactory;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.inventory.InventoryMenu;
-import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
-import net.neoforged.bus.api.Event;
-import net.neoforged.fml.ModLoader;
-import net.neoforged.fml.event.IModBusEvent;
 import slimeknights.mantle.data.listener.IEarlySafeManagerReloadListener;
+import slimeknights.mantle.data.listener.ReloadListeners;
 import slimeknights.mantle.util.JsonHelper;
+import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.common.config.Config;
 import slimeknights.tconstruct.library.client.model.DynamicTextureLoader;
 import slimeknights.tconstruct.library.modifiers.ModifierId;
@@ -41,7 +41,7 @@ import java.util.function.Predicate;
 @Log4j2
 @Deprecated
 public class ModifierModelManager implements IEarlySafeManagerReloadListener {
-  /** Modifier file to load, has merging behavior but forge prevents multiple mods from loading the same file */
+  /** Modifier file to load, has merging behavior */
   private static final String VISIBLE_MODIFIERS = "tinkering/modifiers.json";
   /** Instance of this manager */
   public static final ModifierModelManager INSTANCE = new ModifierModelManager();
@@ -57,10 +57,9 @@ public class ModifierModelManager implements IEarlySafeManagerReloadListener {
 
   /**
    * Initializes this manager, registering it with the resource manager
-   * @param manager  Manager
    */
-  public static void init(RegisterClientReloadListenersEvent manager) {
-    manager.registerReloadListener(INSTANCE);
+  public static void init() {
+    ReloadListeners.resources(TConstruct.getResource("modifier_models"), INSTANCE);
   }
 
   /**
@@ -91,7 +90,7 @@ public class ModifierModelManager implements IEarlySafeManagerReloadListener {
   public void onReloadSafe(ResourceManager manager) {
     // fire an event so people can register loaders, was the easiest way to do so after modifiers are registered but before models load
     if (!eventFired) {
-      ModLoader.postEvent(new ModifierModelRegistrationEvent());
+      REGISTRATION.invoker().register(new ModifierModelRegistrationEvent());
       eventFired = true;
     }
 
@@ -228,8 +227,26 @@ public class ModifierModelManager implements IEarlySafeManagerReloadListener {
     return modelMap.build();
   }
 
-  /** Event fired when its time to register models */
-  public static class ModifierModelRegistrationEvent extends Event implements IModBusEvent {
+  /** Callback that registers the model loaders of the legacy modifier model system */
+  @FunctionalInterface
+  public interface ModifierModelRegistration {
+    /**
+     * Register unbaked models that modifiers can use
+     * @param event  Event to register into
+     */
+    void register(ModifierModelRegistrationEvent event);
+  }
+
+  /** Event fired when its time to register models, add listeners from the client initializer */
+  public static final Event<ModifierModelRegistration> REGISTRATION = EventFactory.createArrayBacked(ModifierModelRegistration.class,
+    listeners -> event -> {
+      for (ModifierModelRegistration listener : listeners) {
+        listener.register(event);
+      }
+    });
+
+  /** Data of the model registration event */
+  public static class ModifierModelRegistrationEvent {
     /**
      * Register a unbaked model that modifiers can use
      * @param name   Modifier model name

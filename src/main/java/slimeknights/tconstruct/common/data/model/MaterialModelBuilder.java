@@ -2,19 +2,19 @@ package slimeknights.tconstruct.common.data.model;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
-import net.neoforged.neoforge.client.model.generators.CustomLoaderBuilder;
-import net.neoforged.neoforge.client.model.generators.ModelBuilder;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
+import slimeknights.mantle.client.model.builder.GeometryBuilder;
 import slimeknights.tconstruct.TConstruct;
 
-public class MaterialModelBuilder<T extends ModelBuilder<T>> extends CustomLoaderBuilder<T> {
+/** Model builder for tool parts using the material loader */
+public class MaterialModelBuilder extends GeometryBuilder {
   private JsonArray offset = null;
-  public MaterialModelBuilder(T parent, ExistingFileHelper existingFileHelper) {
-    super(TConstruct.getResource("material"), parent, existingFileHelper, false);
+
+  public MaterialModelBuilder() {
+    super(TConstruct.getResource("material"));
   }
 
   /** Sets the offset */
-  public MaterialModelBuilder<T> offset(int x, int y) {
+  public MaterialModelBuilder offset(int x, int y) {
     this.offset = new JsonArray(2);
     this.offset.add(x);
     this.offset.add(y);
@@ -23,7 +23,7 @@ public class MaterialModelBuilder<T extends ModelBuilder<T>> extends CustomLoade
 
   @Override
   public JsonObject toJson(JsonObject json) {
-    super.toJson(json);
+    json = super.toJson(json);
     if (offset != null) {
       json.add("offset", offset);
     }

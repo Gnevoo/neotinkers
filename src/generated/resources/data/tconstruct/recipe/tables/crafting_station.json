@@ -6,7 +6,7 @@
       "item": "tconstruct:pattern"
     },
     "w": {
-      "type": "neoforge:difference",
+      "fabric:type": "fabric:difference",
       "base": {
         "tag": "c:workbenches"
       },

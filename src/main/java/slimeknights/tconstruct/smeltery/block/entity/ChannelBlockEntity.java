@@ -1,26 +1,25 @@
 package slimeknights.tconstruct.smeltery.block.entity;
 
+import net.fabricmc.fabric.api.lookup.v1.block.BlockApiCache;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
+import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
+import net.fabricmc.fabric.api.transfer.v1.storage.base.FilteringStorage;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Plane;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
-import net.neoforged.neoforge.fluids.capability.templates.EmptyFluidHandler;
-import net.minecraft.server.level.ServerLevel;
 import slimeknights.mantle.block.entity.MantleBlockEntity;
+import slimeknights.mantle.fluid.FluidStack;
+import slimeknights.mantle.fluid.FluidTransferHelper;
 import slimeknights.tconstruct.common.network.TinkerNetwork;
-import slimeknights.tconstruct.library.fluid.FillOnlyFluidHandler;
 import slimeknights.tconstruct.smeltery.TinkerSmeltery;
 import slimeknights.tconstruct.smeltery.block.ChannelBlock;
 import slimeknights.tconstruct.smeltery.block.ChannelBlock.ChannelConnection;
@@ -40,17 +39,17 @@ import java.util.Map;
 public class ChannelBlockEntity extends MantleBlockEntity implements IFluidPacketReceiver {
 	/** Channel internal tank */
 	private final ChannelTank tank = new ChannelTank(FaucetBlockEntity.MB_PER_TICK * 4, this);
-	/** Handler to return from channel top */
-	private final IFluidHandler topHandler = new FillOnlyFluidHandler(tank);
+	/** Storage to return from channel top */
+	private final Storage<FluidVariant> topHandler = FilteringStorage.insertOnlyOf(tank);
 	/** Tanks for inserting on each side */
-	private final Map<Direction,IFluidHandler> sideTanks = Util.make(new EnumMap<>(Direction.class), map -> {
+	private final Map<Direction,Storage<FluidVariant>> sideTanks = Util.make(new EnumMap<>(Direction.class), map -> {
 		for (Direction direction : Plane.HORIZONTAL) {
 			map.put(direction, new ChannelSideTank(this, tank, direction));
 		}
 	});
 
-	/** Cache of fluid handlers on all neighboring sides */
-	private final Map<Direction,BlockCapabilityCache<IFluidHandler,Direction>> neighborTanks = new EnumMap<>(Direction.class);
+	/** Cache of fluid storages on all neighboring sides */
+	private final Map<Direction,BlockApiCache<Storage<FluidVariant>,Direction>> neighborTanks = new EnumMap<>(Direction.class);
 
   /** Ticker instance for this TE, serverside only */
   public static final BlockEntityTicker<ChannelBlockEntity> SERVER_TICKER = (level, pos, state, self) -> self.tick(state);
@@ -77,9 +76,9 @@ public class ChannelBlockEntity extends MantleBlockEntity implements IFluidPacke
 
 	/* Fluid handlers */
 
-	/** Gets the fluid handler for the given side, used by {@code RegisterCapabilitiesEvent} */
+	/** Gets the fluid storage for the given side */
 	@Nullable
-	public IFluidHandler getFluidHandler(@Nullable Direction side) {
+	public Storage<FluidVariant> getFluidHandler(@Nullable Direction side) {
 		// top side gets the insert direct
 		if (side == null || side == Direction.UP) {
 			return topHandler;
@@ -90,28 +89,27 @@ public class ChannelBlockEntity extends MantleBlockEntity implements IFluidPacke
 			if (connection == ChannelConnection.IN) {
 				return sideTanks.get(side);
 			}
-			// for out, return an empty fluid handler so the block we are pouring into knows we support fluids, even though we disallow any interaction
+			// for out, return an empty fluid storage so the block we are pouring into knows we support fluids, even though we disallow any interaction
 			if (connection == ChannelConnection.OUT) {
-				return EmptyFluidHandler.INSTANCE;
+				return Storage.empty();
 			}
 		}
 		return null;
 	}
 
 	/**
-	 * Gets the fluid handler from a neighbor
+	 * Gets the fluid storage from a neighbor
 	 * @param side  Side of the neighbor to fetch
-	 * @return  Fluid handler, or null
+	 * @return  Fluid storage, or null
 	 */
 	@Nullable
-	protected IFluidHandler getNeighborHandler(Direction side) {
-		assert level != null;
-		if (level.isClientSide) {
+	protected Storage<FluidVariant> getNeighborHandler(Direction side) {
+		if (!(level instanceof ServerLevel serverLevel)) {
 			return null;
 		}
-		BlockCapabilityCache<IFluidHandler,Direction> cache = neighborTanks.computeIfAbsent(side, s ->
-			BlockCapabilityCache.create(Capabilities.FluidHandler.BLOCK, (ServerLevel) level, worldPosition.relative(s), s.getOpposite()));
-		return cache.getCapability();
+		BlockApiCache<Storage<FluidVariant>,Direction> cache = neighborTanks.computeIfAbsent(side, s ->
+			BlockApiCache.create(FluidStorage.SIDED, serverLevel, worldPosition.relative(s)));
+		return cache.find(side.getOpposite());
 	}
 
 	/**
@@ -242,8 +240,7 @@ public class ChannelBlockEntity extends MantleBlockEntity implements IFluidPacke
 	 */
 	private void tick(BlockState state) {
 		// must have fluid first
-		FluidStack fluid = tank.getFluid();
-		if (!fluid.isEmpty()) {
+		if (!tank.isEmpty()) {
 			// if we have down and can flow, skip sides
 			boolean hasFlown = false;
 			if(state.getValue(ChannelBlock.DOWN)) {
@@ -291,34 +288,25 @@ public class ChannelBlockEntity extends MantleBlockEntity implements IFluidPacke
 			return false;
 		}
 
-		// get the handler on the side, try filling
-		IFluidHandler handler = getNeighborHandler(side);
+		// get the storage on the side, try filling
+		Storage<FluidVariant> handler = getNeighborHandler(side);
 		return handler != null && fill(side, handler, flowRate);
 	}
 
 	/**
-	 * Fill the fluid handler on the given side
+	 * Fill the fluid storage on the given side
 	 * @param side     Side to fill
-	 * @param handler  Handler to fill
+	 * @param handler  Storage to fill
 	 * @param amount   Amount to fill
 	 * @return  True if the side successfully filled something
 	 */
-	protected boolean fill(Direction side, IFluidHandler handler, int amount) {
+	protected boolean fill(Direction side, Storage<FluidVariant> handler, int amount) {
 		// make sure we do not allow more than the fluid allows, should not happen but just in case
 		int usable = Math.min(tank.getMaxUsable(), amount);
-		if (usable > 0) {
-			// see how much works
-			FluidStack fluid = tank.drain(usable, FluidAction.SIMULATE);
-			int filled = handler.fill(fluid, FluidAction.SIMULATE);
-			if (filled > 0) {
-				// drain the amount that worked
-				fluid = tank.drain(filled, FluidAction.EXECUTE);
-				handler.fill(fluid, FluidAction.EXECUTE);
-
-				// mark that the side is flowing
-				setFlow(side, true);
-				return true;
-			}
+		if (usable > 0 && !FluidTransferHelper.tryTransfer(tank, handler, tank.getFluid().copyWithAmount(usable), null).isEmpty()) {
+			// mark that the side is flowing
+			setFlow(side, true);
+			return true;
 		}
 
 		// failed to flow, mark side as not flowing

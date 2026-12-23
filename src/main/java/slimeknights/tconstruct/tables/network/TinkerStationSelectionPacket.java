@@ -6,16 +6,15 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
 import slimeknights.mantle.network.packet.ISimplePacket;
-import slimeknights.mantle.network.packet.IThreadsafePacket;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.tools.layout.StationSlotLayoutLoader;
 import slimeknights.tconstruct.tables.menu.TinkerStationContainerMenu;
 
 @RequiredArgsConstructor
-public class TinkerStationSelectionPacket implements IThreadsafePacket {
+public class TinkerStationSelectionPacket implements ISimplePacket {
   public static final Type<TinkerStationSelectionPacket> TYPE = new Type<>(TConstruct.getResource("tinker_station_selection"));
   public static final StreamCodec<RegistryFriendlyByteBuf,TinkerStationSelectionPacket> STREAM_CODEC = ISimplePacket.codec(TinkerStationSelectionPacket::new);
 
@@ -35,8 +34,8 @@ public class TinkerStationSelectionPacket implements IThreadsafePacket {
   }
 
   @Override
-  public void handleThreadsafe(IPayloadContext context) {
-    if (context.player() instanceof ServerPlayer sender) {
+  public void handle(Player player) {
+    if (player instanceof ServerPlayer sender) {
       AbstractContainerMenu container = sender.containerMenu;
       if (container instanceof TinkerStationContainerMenu tinker) {
         tinker.setToolSelection(StationSlotLayoutLoader.getInstance().get(layoutName));

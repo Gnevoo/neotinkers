@@ -1,10 +1,22 @@
 package slimeknights.tconstruct.tools;
 
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.fabricmc.fabric.api.particle.v1.FabricParticleTypes;
+import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
+import net.fabricmc.fabric.api.entity.event.v1.EntityElytraEvents;
+import slimeknights.tconstruct.tools.logic.DoubleJumpHandler;
+import slimeknights.tconstruct.tools.logic.InteractionHandler;
+import slimeknights.tconstruct.tools.logic.ModifierEvents;
+import slimeknights.tconstruct.tools.logic.ToolEvents;
+import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
+import net.fabricmc.fabric.api.datagen.v1.FabricDataGenerator;
+import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredientSerializer;
+import net.fabricmc.fabric.api.resource.conditions.v1.ResourceConditions;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.SimpleParticleType;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.data.DataGenerator;
-import net.minecraft.data.PackOutput;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.player.Player;
@@ -17,21 +29,11 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunctionType;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
-import net.neoforged.neoforge.registries.NeoForgeRegistries;
-import net.neoforged.neoforge.data.event.GatherDataEvent;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.ModList;
-import net.neoforged.fml.ModLoadingContext;
-import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
-import net.neoforged.neoforge.registries.RegisterEvent;
-import net.neoforged.neoforge.registries.DeferredHolder;
+import slimeknights.mantle.registration.RegistryEntry;
 import slimeknights.mantle.registration.object.EnumObject;
 import slimeknights.mantle.registration.object.ItemObject;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.common.TinkerModule;
-import slimeknights.tconstruct.common.config.Config;
-import slimeknights.tconstruct.common.config.ConfigurableAction;
 import slimeknights.tconstruct.common.data.tags.MaterialTagProvider;
 import slimeknights.tconstruct.library.client.data.material.GeneratorPartTextureJsonGenerator;
 import slimeknights.tconstruct.library.client.data.material.MaterialPaletteDebugGenerator;
@@ -59,23 +61,15 @@ import slimeknights.tconstruct.library.modifiers.ModifierManager;
 import slimeknights.tconstruct.library.modifiers.modules.capacity.OverslimeModule;
 import slimeknights.tconstruct.library.modifiers.modules.interaction.edible.EdibleModule;
 import slimeknights.tconstruct.common.json.ConfigEnabledCondition;
-import slimeknights.tconstruct.library.json.condition.TagDifferencePresentCondition;
-import slimeknights.tconstruct.library.json.condition.TagIntersectionPresentCondition;
-import slimeknights.tconstruct.library.json.condition.TagNotEmptyCondition;
 import slimeknights.tconstruct.library.recipe.ingredient.BlockTagIngredient;
 import slimeknights.tconstruct.library.recipe.ingredient.InstrumentIngredient;
 import slimeknights.tconstruct.library.recipe.ingredient.MaterialIngredient;
 import slimeknights.tconstruct.library.recipe.ingredient.MaterialValueIngredient;
 import slimeknights.tconstruct.library.recipe.ingredient.NoContainerIngredient;
 import slimeknights.tconstruct.library.recipe.ingredient.ToolHookIngredient;
-import slimeknights.tconstruct.library.tools.IndestructibleItemEntity;
 import slimeknights.tconstruct.library.tools.SlotType;
-import slimeknights.tconstruct.library.tools.capability.BlockItemProviderModifierHook;
-import slimeknights.tconstruct.library.tools.capability.ToolCapabilityProvider;
 import slimeknights.tconstruct.library.tools.capability.ToolEnergyCapability;
-import slimeknights.tconstruct.library.tools.capability.fluid.ToolFluidCapability;
 import slimeknights.tconstruct.library.tools.capability.fluid.ToolTankHelper;
-import slimeknights.tconstruct.library.tools.capability.inventory.ToolInventoryCapability;
 import slimeknights.tconstruct.library.tools.definition.ModifiableArmorMaterial;
 import slimeknights.tconstruct.library.tools.definition.ToolDefinition;
 import slimeknights.tconstruct.library.tools.definition.module.ToolHooks;
@@ -134,7 +128,6 @@ import slimeknights.tconstruct.library.tools.nbt.MaterialNBT;
 import slimeknights.tconstruct.library.tools.nbt.ToolStack;
 import slimeknights.tconstruct.library.tools.stat.ToolStats;
 import slimeknights.tconstruct.library.utils.BlockSideHitListener;
-import slimeknights.tconstruct.shared.TinkerCommons;
 import slimeknights.tconstruct.tools.data.ArmorModelProvider;
 import slimeknights.tconstruct.tools.data.ModifierIds;
 import slimeknights.tconstruct.tools.data.StationSlotLayoutProvider;
@@ -178,22 +171,24 @@ public final class TinkerTools extends TinkerModule {
     SlotType.init();
     BlockSideHitListener.init();
     ModifierLootingHandler.init();
+    ToolEvents.init();
+    EntityElytraEvents.CUSTOM.register(ModifiableArmorItem::useElytra);
+    ModifierEvents.init();
+    InteractionHandler.init();
+    DoubleJumpHandler.init();
     RandomMaterial.init();
-    // register the equipment watcher attachment on the mod bus during construction (DeferredRegisters must be added before registry events fire)
-    EquipmentChangeWatcher.register(ModLoadingContext.get().getActiveContainer().getEventBus());
+    EquipmentChangeWatcher.init();
   }
 
   /** Creative tab for complete tools */
-  public static final DeferredHolder<? super CreativeModeTab, CreativeModeTab> tabTools = CREATIVE_TABS.register(
-    "tools", () -> CreativeModeTab.builder().title(TConstruct.makeTranslation("itemGroup", "tools"))
+  public static final RegistryEntry<? super CreativeModeTab, CreativeModeTab> tabTools = CREATIVE_TABS.register(
+    "tools", () -> FabricItemGroup.builder().title(TConstruct.makeTranslation("itemGroup", "tools"))
       .icon(() -> TinkerTools.pickaxe.get().getRenderTool())
       .displayItems(TinkerTools::addTabItems)
-      .withTabsBefore(TinkerCommons.tabGeneral.getId())
-      .withSearchBar()
       .build());
 
   /** Loot function type for tool add data */
-  public static final DeferredHolder<? super LootItemFunctionType<?>, LootItemFunctionType<AddToolDataFunction>> lootAddToolData = LOOT_FUNCTIONS.register("add_tool_data", () -> new LootItemFunctionType<>(AddToolDataFunction.CODEC));
+  public static final RegistryEntry<? super LootItemFunctionType<?>, LootItemFunctionType<AddToolDataFunction>> lootAddToolData = LOOT_FUNCTIONS.register("add_tool_data", () -> new LootItemFunctionType<>(AddToolDataFunction.CODEC));
 
   /*
    * Items
@@ -240,10 +235,10 @@ public final class TinkerTools extends TinkerModule {
   public static final ItemObject<ModifiableItem> minotaurAxe;
   static {
     // conditionally register minotaur axe as it's the easiest way to keep it out of JEI display
-    if (ModList.get().isLoaded("twilightforest")) {
+    if (FabricLoader.getInstance().isModLoaded("twilightforest")) {
       minotaurAxe = ITEMS.register("minotaur_axe", () -> new ModifiableItem(UNSTACKABLE_PROPS, ToolDefinitions.MINOTAUR_AXE));
     } else {
-      minotaurAxe = new ItemObject<>(DeferredHolder.<Item, ModifiableItem>create(Registries.ITEM, getResource("minotaur_axe")));
+      minotaurAxe = new ItemObject<>(() -> null, getResource("minotaur_axe"));
     }
   }
 
@@ -266,189 +261,150 @@ public final class TinkerTools extends TinkerModule {
   public static final ItemObject<ArrowItem> crystalshotItem = ITEMS.register("crystalshot", () -> new CrystalshotItem(ITEM_PROPS));
 
   /* Particles */
-  public static final DeferredHolder<? super SimpleParticleType, SimpleParticleType> hammerAttackParticle = PARTICLE_TYPES.register("hammer_attack", () -> new SimpleParticleType(true));
-  public static final DeferredHolder<? super SimpleParticleType, SimpleParticleType> axeAttackParticle = PARTICLE_TYPES.register("axe_attack", () -> new SimpleParticleType(true));
-  public static final DeferredHolder<? super SimpleParticleType, SimpleParticleType> bonkAttackParticle = PARTICLE_TYPES.register("bonk", () -> new SimpleParticleType(true));
+  public static final RegistryEntry<? super SimpleParticleType, SimpleParticleType> hammerAttackParticle = PARTICLE_TYPES.register("hammer_attack", () -> FabricParticleTypes.simple(true));
+  public static final RegistryEntry<? super SimpleParticleType, SimpleParticleType> axeAttackParticle = PARTICLE_TYPES.register("axe_attack", () -> FabricParticleTypes.simple(true));
+  public static final RegistryEntry<? super SimpleParticleType, SimpleParticleType> bonkAttackParticle = PARTICLE_TYPES.register("bonk", () -> FabricParticleTypes.simple(true));
 
   /* Entities */
-  public static final DeferredHolder<? super EntityType<IndestructibleItemEntity>, EntityType<IndestructibleItemEntity>> indestructibleItem = ENTITIES.register("indestructible_item", () ->
-    EntityType.Builder.<IndestructibleItemEntity>of(IndestructibleItemEntity::new, MobCategory.MISC)
-                      .sized(0.25F, 0.25F)
-                      .fireImmune());
-  public static final DeferredHolder<? super EntityType<CrystalshotEntity>, EntityType<CrystalshotEntity>> crystalshotEntity = ENTITIES.register("crystalshot", () ->
+  public static final RegistryEntry<? super EntityType<CrystalshotEntity>, EntityType<CrystalshotEntity>> crystalshotEntity = ENTITIES.register("crystalshot", () ->
     EntityType.Builder.<CrystalshotEntity>of(CrystalshotEntity::new, MobCategory.MISC)
                       .sized(0.5F, 0.5F)
                       .clientTrackingRange(4)
                       .updateInterval(20));
-  public static final DeferredHolder<? super EntityType<CombatFishingHook>, EntityType<CombatFishingHook>> fishingHook = ENTITIES.register("fishing_bobber", () -> EntityType.Builder.<CombatFishingHook>of(CombatFishingHook::new, MobCategory.MISC).noSave().noSummon().sized(0.25F, 0.25F).clientTrackingRange(4).updateInterval(5));
-  public static final DeferredHolder<? super EntityType<ModifiableArrow>, EntityType<ModifiableArrow>> materialArrow = ENTITIES.register("arrow", () -> EntityType.Builder.<ModifiableArrow>of(ModifiableArrow::new, MobCategory.MISC).sized(0.5F, 0.5F).clientTrackingRange(4).updateInterval(20));
-  public static final DeferredHolder<? super EntityType<ThrownShuriken>, EntityType<ThrownShuriken>> thrownShuriken = ENTITIES.register("thrown_shuriken", () -> EntityType.Builder.<ThrownShuriken>of(ThrownShuriken::new, MobCategory.MISC).sized(0.25F, 0.25F).clientTrackingRange(4).updateInterval(10));
-  public static final DeferredHolder<? super EntityType<ThrownTool>, EntityType<ThrownTool>> thrownTool = ENTITIES.register("thrown_tool", () -> EntityType.Builder.<ThrownTool>of(ThrownTool::new, MobCategory.MISC).sized(0.5f, 0.5f).clientTrackingRange(4).updateInterval(20));
+  public static final RegistryEntry<? super EntityType<CombatFishingHook>, EntityType<CombatFishingHook>> fishingHook = ENTITIES.register("fishing_bobber", () -> EntityType.Builder.<CombatFishingHook>of(CombatFishingHook::new, MobCategory.MISC).noSave().noSummon().sized(0.25F, 0.25F).clientTrackingRange(4).updateInterval(5));
+  public static final RegistryEntry<? super EntityType<ModifiableArrow>, EntityType<ModifiableArrow>> materialArrow = ENTITIES.register("arrow", () -> EntityType.Builder.<ModifiableArrow>of(ModifiableArrow::new, MobCategory.MISC).sized(0.5F, 0.5F).clientTrackingRange(4).updateInterval(20));
+  public static final RegistryEntry<? super EntityType<ThrownShuriken>, EntityType<ThrownShuriken>> thrownShuriken = ENTITIES.register("thrown_shuriken", () -> EntityType.Builder.<ThrownShuriken>of(ThrownShuriken::new, MobCategory.MISC).sized(0.25F, 0.25F).clientTrackingRange(4).updateInterval(10));
+  public static final RegistryEntry<? super EntityType<ThrownTool>, EntityType<ThrownTool>> thrownTool = ENTITIES.register("thrown_tool", () -> EntityType.Builder.<ThrownTool>of(ThrownTool::new, MobCategory.MISC).sized(0.5f, 0.5f).clientTrackingRange(4).updateInterval(20));
   static {
     // used for the fishing bobber
-    DATA_SERIALIZERS.register("material_variant", () -> MaterialVariantId.DATA_ACCESSOR);
+    EntityDataSerializers.registerSerializer(MaterialVariantId.DATA_ACCESSOR);
   }
 
 
   /* Containers */
-  public static final DeferredHolder<? super MenuType<ToolContainerMenu>, MenuType<ToolContainerMenu>> toolContainer = MENUS.register("tool_container", ToolContainerMenu::forClient);
+  public static final RegistryEntry<? super MenuType<ToolContainerMenu>, MenuType<ToolContainerMenu>> toolContainer = MENUS.register("tool_container", ToolContainerMenu::forClient, ToolContainerMenu.OpenData.STREAM_CODEC);
 
 
   /*
    * Events
    */
 
-  @SubscribeEvent
-  void commonSetup(FMLCommonSetupEvent event) {
-    ToolCapabilityProvider.register(ToolFluidCapability.Provider::new);
-    ToolCapabilityProvider.register(ToolInventoryCapability.Provider::new);
-    ToolCapabilityProvider.register((stack, tool) -> new ToolEnergyCapability.Provider(tool));
-    ToolCapabilityProvider.register((stack, tool) -> new BlockItemProviderModifierHook.Provider(tool));
-    for (ConfigurableAction action : Config.COMMON.toolTweaks) {
-      event.enqueueWork(action);
-    }
-    event.enqueueWork(() -> {
-      DispenserBlock.registerBehavior(TinkerTools.arrow.get(), ModifiableArrowDispenserBehavior.INSTANCE);
-      DispenserBlock.registerBehavior(TinkerTools.shuriken.get(), ModifiableShurikenDispenserBehavior.INSTANCE);
-      DispenserBlock.registerBehavior(TinkerTools.throwingAxe.get(), ModifiableShurikenDispenserBehavior.INSTANCE);
-      ModifierUtil.registerShieldDisabler(entity -> {
-        if (entity instanceof Player player && player.isBlocking()) {
-          player.disableShield();
-        }
-      }, EntityType.PLAYER);
-    });
+  @Override
+  protected void setup() {
+    DispenserBlock.registerBehavior(TinkerTools.arrow.get(), ModifiableArrowDispenserBehavior.INSTANCE);
+    DispenserBlock.registerBehavior(TinkerTools.shuriken.get(), ModifiableShurikenDispenserBehavior.INSTANCE);
+    DispenserBlock.registerBehavior(TinkerTools.throwingAxe.get(), ModifiableShurikenDispenserBehavior.INSTANCE);
+    ModifierUtil.registerShieldDisabler(entity -> {
+      if (entity instanceof Player player && player.isBlocking()) {
+        player.disableShield();
+      }
+    }, EntityType.PLAYER);
     ModifierHooks.init();
     ToolHooks.init();
+    CustomIngredientSerializer.register(ToolHookIngredient.TYPE);
+    CustomIngredientSerializer.register(NoContainerIngredient.TYPE);
+    CustomIngredientSerializer.register(BlockTagIngredient.TYPE);
+    CustomIngredientSerializer.register(MaterialIngredient.TYPE);
+    CustomIngredientSerializer.register(MaterialValueIngredient.TYPE);
+    CustomIngredientSerializer.register(InstrumentIngredient.TYPE);
+    ResourceConditions.register(ConfigEnabledCondition.TYPE);
+    Registry.register(BuiltInRegistries.ITEM_SUB_PREDICATE_TYPE, ToolStackItemPredicate.ID, ToolStackItemPredicate.TYPE);
   }
 
-  @SubscribeEvent
-  void registerIngredientTypes(RegisterEvent event) {
-    // 1.21: custom ingredients are registered as IngredientType on the NeoForge registry (was CraftingHelper.register)
-    if (event.getRegistryKey() == NeoForgeRegistries.Keys.INGREDIENT_TYPES) {
-      event.register(NeoForgeRegistries.Keys.INGREDIENT_TYPES, ToolHookIngredient.ID, () -> ToolHookIngredient.TYPE);
-      event.register(NeoForgeRegistries.Keys.INGREDIENT_TYPES, getResource("no_container"), () -> NoContainerIngredient.TYPE);
-      event.register(NeoForgeRegistries.Keys.INGREDIENT_TYPES, getResource("block_tag"), () -> BlockTagIngredient.TYPE);
-      event.register(NeoForgeRegistries.Keys.INGREDIENT_TYPES, getResource("material"), () -> MaterialIngredient.TYPE);
-      event.register(NeoForgeRegistries.Keys.INGREDIENT_TYPES, getResource("material_value"), () -> MaterialValueIngredient.TYPE);
-      event.register(NeoForgeRegistries.Keys.INGREDIENT_TYPES, InstrumentIngredient.ID, () -> InstrumentIngredient.TYPE);
-    }
-    // 1.21: custom ICondition codecs register on CONDITION_CODECS (was CraftingHelper.register)
-    if (event.getRegistryKey() == NeoForgeRegistries.Keys.CONDITION_CODECS) {
-      event.register(NeoForgeRegistries.Keys.CONDITION_CODECS, ConfigEnabledCondition.ID, () -> ConfigEnabledCondition.CODEC);
-      event.register(NeoForgeRegistries.Keys.CONDITION_CODECS, TagIntersectionPresentCondition.NAME, () -> TagIntersectionPresentCondition.CODEC);
-      event.register(NeoForgeRegistries.Keys.CONDITION_CODECS, TagDifferencePresentCondition.NAME, () -> TagDifferencePresentCondition.CODEC);
-      // tconstruct:tag_not_empty is used by every book's index.json (section visibility); without this
-      // the FileRepository fails to deserialize and the book breaks ("Unknown registry key ... tag_not_empty").
-      event.register(NeoForgeRegistries.Keys.CONDITION_CODECS, TagNotEmptyCondition.NAME, () -> TagNotEmptyCondition.CODEC);
-    }
-    // 1.21: tool item sub-predicate type, used by tool advancements to match Tinker tools (replaces legacy ItemPredicate.register)
-    if (event.getRegistryKey() == Registries.ITEM_SUB_PREDICATE_TYPE) {
-      event.register(Registries.ITEM_SUB_PREDICATE_TYPE, ToolStackItemPredicate.ID, () -> ToolStackItemPredicate.TYPE);
-    }
+  @Override
+  protected void registerLoaders() {
+    // register tool stats that are not defined directly in the class; safer than static init registration
+    ToolStats.register(OverslimeModule.OVERSLIME_STAT);
+    ToolStats.register(ToolTankHelper.CAPACITY_STAT);
+    ToolStats.register(ToolEnergyCapability.MAX_STAT);
+    ToolStats.registerConditional(EdibleModule.HUNGER);
+    ToolStats.registerConditional(EdibleModule.SATURATION);
+    ToolStats.register(EdibleModule.EAT_DURATION);
+    ToolStats.registerConditional(EdibleModule.COUNTER_CHANCE);
+
+    ToolModule.LOADER.register(getResource("empty"), ToolModule.EMPTY.getLoader());
+    // tool definition components
+    ToolModule.LOADER.register(getResource("base_stats"), SetStatsModule.LOADER);
+    ToolModule.LOADER.register(getResource("multiply_stats"), MultiplyStatsModule.LOADER);
+    ToolModule.LOADER.register(getResource("tool_actions"), ToolActionsModule.LOADER);
+    ToolModule.LOADER.register(getResource("traits"), ToolTraitsModule.LOADER);
+    ToolModule.LOADER.register(getResource("modifier_slots"), ToolSlotsModule.LOADER);
+    ToolModule.LOADER.register(getResource("volatile_flag"), VolatileFlagModule.LOADER);
+    ToolModule.LOADER.register(getResource("volatile_int"), VolatileIntModule.LOADER);
+    // harvest
+    ToolModule.LOADER.register(getResource("is_effective"), IsEffectiveModule.LOADER);
+    ToolModule.LOADER.register(getResource("mining_speed_modifier"), MiningSpeedModifierModule.LOADER);
+    ToolModule.LOADER.register(getResource("max_tier"), MaxTierModule.LOADER);
+    ToolModule.LOADER.register(getResource("one_click_break"), OneClickBreakModule.LOADER);
+    // material
+    ToolModule.LOADER.register(getResource("material_stats"), MaterialStatsModule.LOADER);
+    ToolModule.LOADER.register(getResource("part_stats"), PartStatsModule.LOADER);
+    ToolModule.LOADER.register(getResource("material_traits"), MaterialTraitsModule.LOADER);
+    ToolModule.LOADER.register(getResource("tool_parts"), PartsModule.LOADER);
+    ToolModule.LOADER.register(getResource("material_repair"), MaterialRepairModule.LOADER);
+    ToolModule.LOADER.register(getResource("default_materials"), DefaultMaterialsModule.LOADER);
+    ToolModule.LOADER.register(getResource("remapping_materials"), RemappingMaterialsModule.LOADER);
+    ToolModule.LOADER.register(getResource("statless_part_repair"), StatlessPartRepairModule.LOADER);
+    // aoe
+    AreaOfEffectIterator.LOADER.register(getResource("empty"), AreaOfEffectIterator.EMPTY.getLoader());
+    AreaOfEffectIterator.register(getResource("box_aoe"), BoxAOEIterator.LOADER);
+    AreaOfEffectIterator.register(getResource("circle_aoe"), CircleAOEIterator.LOADER);
+    AreaOfEffectIterator.register(getResource("tree_aoe"), TreeAOEIterator.LOADER);
+    AreaOfEffectIterator.register(getResource("vein_aoe"), VeiningAOEIterator.LOADER);
+    AreaOfEffectIterator.register(getResource("conditional_aoe"), ConditionalAOEIterator.LOADER);
+    // attack
+    ToolModule.LOADER.register(getResource("sweep_melee"), SweepWeaponAttack.LOADER);
+    ToolModule.LOADER.register(getResource("circle_melee"), CircleWeaponAttack.LOADER);
+    ToolModule.LOADER.register(getResource("melee_particle"), ParticleWeaponAttack.LOADER);
+    // generic tool modules
+    ToolModule.LOADER.register(getResource("attack_interaction"), AttackInteraction.LOADER);
+    ToolModule.LOADER.register(getResource("dual_option_interaction"), DualOptionInteraction.LOADER);
+    ToolModule.LOADER.register(getResource("preference_set_interaction"), PreferenceSetInteraction.LOADER);
+    ToolModule.LOADER.register(getResource("toggleable_set_interaction"), ToggleableSetInteraction.LOADER);
+    // special tool modules
+    ToolModule.LOADER.register(getResource("melting_fluid_effective"), MeltingFluidEffectiveModule.LOADER);
+    // display name
+    ToolModule.LOADER.register(getResource("item_name"), SimpleToolName.ITEM.getLoader());
+    ToolModule.LOADER.register(getResource("material_name"), MaterialToolNameModule.LOADER);
+    ToolModule.LOADER.register(getResource("stat_types_name"), StatTypesToolNameModule.LOADER);
+    ToolModule.LOADER.register(getResource("fixed_material_name"), FixedMaterialToolName.LOADER);
+    ToolModule.LOADER.register(getResource("unique_material_name"), UniqueMaterialToolName.LOADER);
+    ToolModule.LOADER.register(getResource("custom_material_name"), CustomMaterialName.LOADER);
+    // tool predicates
+    ToolContextPredicate.LOADER.register(getResource("has_upgrades"), ToolContextPredicate.HAS_UPGRADES.getLoader());
+    ToolContextPredicate.LOADER.register(getResource("has_modifier"), HasModifierPredicate.LOADER);
+    ToolContextPredicate.LOADER.register(getResource("has_material"), HasMaterialPredicate.LOADER);
+    ToolContextPredicate.LOADER.register(getResource("has_stat_type"), HasStatTypePredicate.LOADER);
+    ToolContextPredicate.LOADER.register(getResource("has_persistent_key"), PersistentDataPredicate.LOADER);
+    ToolContextPredicate.LOADER.register(getResource("has_hook"), HasToolHookPredicate.LOADER);
+    ToolStackPredicate.LOADER.register(getResource("not_broken"), ToolStackPredicate.NOT_BROKEN.getLoader());
+    ToolStackPredicate.LOADER.register(getResource("stat_in_range"), StatInRangePredicate.LOADER);
+    ToolStackPredicate.LOADER.register(getResource("stat_in_set"), StatInSetPredicate.LOADER);
+    ToolStackPredicate.LOADER.register(getResource("has_volatile_key"), VolatileDataPredicate.LOADER);
+    ToolStackPredicate.LOADER.register(getResource("variable_range"), ToolVariableRangePredicate.LOADER);
+    ToolStackPredicate.LOADER.register(getResource("tool_action"), ToolActionPredicate.LOADER);
   }
 
-  @SubscribeEvent
-  void registerRecipeSerializers(RegisterEvent event) {
-    if (event.getRegistryKey() == Registries.RECIPE_SERIALIZER) {
-      // register tool stats that are not defined directly in the class; safer than static init registration
-      ToolStats.register(OverslimeModule.OVERSLIME_STAT);
-      ToolStats.register(ToolTankHelper.CAPACITY_STAT);
-      ToolStats.register(ToolEnergyCapability.MAX_STAT);
-      ToolStats.registerConditional(EdibleModule.HUNGER);
-      ToolStats.registerConditional(EdibleModule.SATURATION);
-      ToolStats.register(EdibleModule.EAT_DURATION);
-      ToolStats.registerConditional(EdibleModule.COUNTER_CHANCE);
-
-      ToolModule.LOADER.register(getResource("empty"), ToolModule.EMPTY.getLoader());
-      // tool definition components
-      ToolModule.LOADER.register(getResource("base_stats"), SetStatsModule.LOADER);
-      ToolModule.LOADER.register(getResource("multiply_stats"), MultiplyStatsModule.LOADER);
-      ToolModule.LOADER.register(getResource("tool_actions"), ToolActionsModule.LOADER);
-      ToolModule.LOADER.register(getResource("traits"), ToolTraitsModule.LOADER);
-      ToolModule.LOADER.register(getResource("modifier_slots"), ToolSlotsModule.LOADER);
-      ToolModule.LOADER.register(getResource("volatile_flag"), VolatileFlagModule.LOADER);
-      ToolModule.LOADER.register(getResource("volatile_int"), VolatileIntModule.LOADER);
-      // harvest
-      ToolModule.LOADER.register(getResource("is_effective"), IsEffectiveModule.LOADER);
-      ToolModule.LOADER.register(getResource("mining_speed_modifier"), MiningSpeedModifierModule.LOADER);
-      ToolModule.LOADER.register(getResource("max_tier"), MaxTierModule.LOADER);
-      ToolModule.LOADER.register(getResource("one_click_break"), OneClickBreakModule.LOADER);
-      // material
-      ToolModule.LOADER.register(getResource("material_stats"), MaterialStatsModule.LOADER);
-      ToolModule.LOADER.register(getResource("part_stats"), PartStatsModule.LOADER);
-      ToolModule.LOADER.register(getResource("material_traits"), MaterialTraitsModule.LOADER);
-      ToolModule.LOADER.register(getResource("tool_parts"), PartsModule.LOADER);
-      ToolModule.LOADER.register(getResource("material_repair"), MaterialRepairModule.LOADER);
-      ToolModule.LOADER.register(getResource("default_materials"), DefaultMaterialsModule.LOADER);
-      ToolModule.LOADER.register(getResource("remapping_materials"), RemappingMaterialsModule.LOADER);
-      ToolModule.LOADER.register(getResource("statless_part_repair"), StatlessPartRepairModule.LOADER);
-      // aoe
-      AreaOfEffectIterator.LOADER.register(getResource("empty"), AreaOfEffectIterator.EMPTY.getLoader());
-      AreaOfEffectIterator.register(getResource("box_aoe"), BoxAOEIterator.LOADER);
-      AreaOfEffectIterator.register(getResource("circle_aoe"), CircleAOEIterator.LOADER);
-      AreaOfEffectIterator.register(getResource("tree_aoe"), TreeAOEIterator.LOADER);
-      AreaOfEffectIterator.register(getResource("vein_aoe"), VeiningAOEIterator.LOADER);
-      AreaOfEffectIterator.register(getResource("conditional_aoe"), ConditionalAOEIterator.LOADER);
-      // attack
-      ToolModule.LOADER.register(getResource("sweep_melee"), SweepWeaponAttack.LOADER);
-      ToolModule.LOADER.register(getResource("circle_melee"), CircleWeaponAttack.LOADER);
-      ToolModule.LOADER.register(getResource("melee_particle"), ParticleWeaponAttack.LOADER);
-      // generic tool modules
-      ToolModule.LOADER.register(getResource("attack_interaction"), AttackInteraction.LOADER);
-      ToolModule.LOADER.register(getResource("dual_option_interaction"), DualOptionInteraction.LOADER);
-      ToolModule.LOADER.register(getResource("preference_set_interaction"), PreferenceSetInteraction.LOADER);
-      ToolModule.LOADER.register(getResource("toggleable_set_interaction"), ToggleableSetInteraction.LOADER);
-      // special tool modules
-      ToolModule.LOADER.register(getResource("melting_fluid_effective"), MeltingFluidEffectiveModule.LOADER);
-      // display name
-      ToolModule.LOADER.register(getResource("item_name"), SimpleToolName.ITEM.getLoader());
-      ToolModule.LOADER.register(getResource("material_name"), MaterialToolNameModule.LOADER);
-      ToolModule.LOADER.register(getResource("stat_types_name"), StatTypesToolNameModule.LOADER);
-      ToolModule.LOADER.register(getResource("fixed_material_name"), FixedMaterialToolName.LOADER);
-      ToolModule.LOADER.register(getResource("unique_material_name"), UniqueMaterialToolName.LOADER);
-      ToolModule.LOADER.register(getResource("custom_material_name"), CustomMaterialName.LOADER);
-      // tool predicates
-      ToolContextPredicate.LOADER.register(getResource("has_upgrades"), ToolContextPredicate.HAS_UPGRADES.getLoader());
-      ToolContextPredicate.LOADER.register(getResource("has_modifier"), HasModifierPredicate.LOADER);
-      ToolContextPredicate.LOADER.register(getResource("has_material"), HasMaterialPredicate.LOADER);
-      ToolContextPredicate.LOADER.register(getResource("has_stat_type"), HasStatTypePredicate.LOADER);
-      ToolContextPredicate.LOADER.register(getResource("has_persistent_key"), PersistentDataPredicate.LOADER);
-      ToolContextPredicate.LOADER.register(getResource("has_hook"), HasToolHookPredicate.LOADER);
-      ToolStackPredicate.LOADER.register(getResource("not_broken"), ToolStackPredicate.NOT_BROKEN.getLoader());
-      ToolStackPredicate.LOADER.register(getResource("stat_in_range"), StatInRangePredicate.LOADER);
-      ToolStackPredicate.LOADER.register(getResource("stat_in_set"), StatInSetPredicate.LOADER);
-      ToolStackPredicate.LOADER.register(getResource("has_volatile_key"), VolatileDataPredicate.LOADER);
-      ToolStackPredicate.LOADER.register(getResource("variable_range"), ToolVariableRangePredicate.LOADER);
-      ToolStackPredicate.LOADER.register(getResource("tool_action"), ToolActionPredicate.LOADER);
-    }
-  }
-
-  @SubscribeEvent
-  void gatherData(final GatherDataEvent event) {
-    DataGenerator generator = event.getGenerator();
-    PackOutput packOutput = generator.getPackOutput();
-    ExistingFileHelper existingFileHelper = event.getExistingFileHelper();
-    boolean server = event.includeServer();
-    boolean client = event.includeClient();
-    generator.addProvider(server, new ToolsRecipeProvider(packOutput));
-    generator.addProvider(server, new MaterialRecipeProvider(packOutput));
-    MaterialDataProvider materials = new MaterialDataProvider(packOutput);
-    generator.addProvider(server, materials);
-    generator.addProvider(server, new MaterialStatsDataProvider(packOutput, materials));
-    generator.addProvider(server, new MaterialTraitsDataProvider(packOutput, materials));
-    generator.addProvider(server, new ToolDefinitionDataProvider(packOutput));
-    generator.addProvider(server, new StationSlotLayoutProvider(packOutput));
-    generator.addProvider(server, new MaterialTagProvider(packOutput, existingFileHelper));
-    generator.addProvider(client, new ToolItemModelProvider(packOutput, existingFileHelper));
+  @Override
+  protected void generateData(FabricDataGenerator.Pack pack) {
+    pack.addProvider((FabricDataOutput output) -> new ToolsRecipeProvider(output));
+    pack.addProvider((FabricDataOutput output) -> new MaterialRecipeProvider(output));
+    MaterialDataProvider materials = pack.addProvider((FabricDataOutput output) -> new MaterialDataProvider(output));
+    pack.addProvider((FabricDataOutput packOutput) -> new MaterialStatsDataProvider(packOutput, materials));
+    pack.addProvider((FabricDataOutput packOutput) -> new MaterialTraitsDataProvider(packOutput, materials));
+    pack.addProvider((FabricDataOutput output) -> new ToolDefinitionDataProvider(output));
+    pack.addProvider((FabricDataOutput output) -> new StationSlotLayoutProvider(output));
+    pack.addProvider((FabricDataOutput output) -> new MaterialTagProvider(output));
+    pack.addProvider((FabricDataOutput output) -> new ToolItemModelProvider(output));
     TinkerMaterialSpriteProvider materialSprites = new TinkerMaterialSpriteProvider();
     TinkerPartSpriteProvider partSprites = new TinkerPartSpriteProvider();
-    generator.addProvider(client, new MaterialRenderInfoProvider(packOutput, materialSprites, existingFileHelper));
-    generator.addProvider(client, new GeneratorPartTextureJsonGenerator(packOutput, TConstruct.MOD_ID, partSprites));
-    generator.addProvider(client, new MaterialPartTextureGenerator(packOutput, existingFileHelper, partSprites, materialSprites));
-    generator.addProvider(client, new MaterialPaletteDebugGenerator(packOutput, TConstruct.MOD_ID, materialSprites));
-    generator.addProvider(client, new ArmorModelProvider(packOutput));
-    generator.addProvider(client, new TinkerTrimMaterialPaletteGenerator(packOutput, existingFileHelper, materialSprites));
-    generator.addProvider(client, new ModifierModelMapProvider(packOutput));
+    pack.addProvider((FabricDataOutput packOutput) -> new MaterialRenderInfoProvider(packOutput, materialSprites));
+    pack.addProvider((FabricDataOutput packOutput) -> new GeneratorPartTextureJsonGenerator(packOutput, TConstruct.MOD_ID, partSprites));
+    pack.addProvider((FabricDataOutput packOutput) -> new MaterialPartTextureGenerator(packOutput, partSprites, materialSprites));
+    pack.addProvider((FabricDataOutput packOutput) -> new MaterialPaletteDebugGenerator(packOutput, TConstruct.MOD_ID, materialSprites));
+    pack.addProvider((FabricDataOutput output) -> new ArmorModelProvider(output));
+    pack.addProvider((FabricDataOutput packOutput) -> new TinkerTrimMaterialPaletteGenerator(packOutput, materialSprites));
+    pack.addProvider((FabricDataOutput output) -> new ModifierModelMapProvider(output));
   }
 
   /** Adds all relevant items to the creative tab */
@@ -494,7 +450,7 @@ public final class TinkerTools extends TinkerModule {
     acceptTool(output, warPick);
     acceptTool(output, battlesign);
     acceptTool(output, swasher);
-    if (ModList.get().isLoaded("twilightforest")) {
+    if (FabricLoader.getInstance().isModLoaded("twilightforest")) {
       acceptTool(output, minotaurAxe);
     }
 

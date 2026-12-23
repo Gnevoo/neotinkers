@@ -2,6 +2,10 @@ package slimeknights.tconstruct.library.tools.helper;
 
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.ArmorMaterials;
+import net.minecraft.world.item.ItemStack;
+import slimeknights.tconstruct.library.tools.item.armor.ModifiableArmorItem;
 
 /**
  * Utinet.minecraft.world.damagesource.CombatRulesation logic
@@ -80,7 +84,7 @@ public class ArmorUtil {
   }
 
   /**
-   * Calculates the final damage for use in {@link net.neoforged.neoforge.event.entity.living.LivingHurtEvent}. Requires applying several inverse functions to cancel out vanilla formulas that are applied later
+   * Calculates the final damage for use in the damage modifier hooks. Requires applying several inverse functions to cancel out vanilla formulas that are applied later
    * @param originalDamage     Original damage to be dealt
    * @param armor              Armor amount on the player
    * @param toughness          Armor toughness attribute
@@ -138,5 +142,11 @@ public class ArmorUtil {
    */
   public static String getDummyArmorTexture(EquipmentSlot slot) {
     return slot == EquipmentSlot.LEGS ? DIAMOND_LEGGINGS : DIAMOND_ARMOR;
+  }
+
+  /** Checks if an item makes piglins neutral when worn */
+  public static boolean makesPiglinsNeutral(ItemStack stack) {
+    return stack.getItem() instanceof ArmorItem armor
+           && (armor.getMaterial().is(ArmorMaterials.GOLD) || armor instanceof ModifiableArmorItem && ModifierUtil.checkVolatileFlag(stack, ModifiableArmorItem.PIGLIN_NEUTRAL));
   }
 }

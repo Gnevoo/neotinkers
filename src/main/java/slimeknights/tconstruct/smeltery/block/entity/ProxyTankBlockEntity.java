@@ -1,8 +1,11 @@
 package slimeknights.tconstruct.smeltery.block.entity;
 
+import net.minecraft.world.Container;
+import slimeknights.tconstruct.common.network.InventorySlotSyncPacket;
 import lombok.Getter;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
+import net.fabricmc.fabric.api.transfer.v1.storage.StorageView;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
@@ -18,10 +21,12 @@ import slimeknights.tconstruct.library.utils.LegacyData;
 import slimeknights.tconstruct.smeltery.TinkerSmeltery;
 import slimeknights.tconstruct.smeltery.block.entity.tank.ProxyItemTank;
 
+import java.util.Iterator;
+
 import static net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING;
 
 /** Block entity with a tank that proxies to the nested item handler */
-public class ProxyTankBlockEntity extends MantleBlockEntity implements IFluidTankUpdater {
+public class ProxyTankBlockEntity extends MantleBlockEntity implements IFluidTankUpdater, InventorySlotSyncPacket.Target {
   /** Direct access to the fluid handler and item handler */
   @Getter
   private final ProxyItemTank<ProxyTankBlockEntity> itemTank = new ProxyItemTank<>(this);
@@ -43,11 +48,16 @@ public class ProxyTankBlockEntity extends MantleBlockEntity implements IFluidTan
    * @return  Tank comparator strength
    */
   private int calculateComparatorStrength() {
-    int capacity = itemTank.getTankCapacity(0);
-    if (capacity == 0) {
+    Iterator<StorageView<FluidVariant>> iterator = itemTank.iterator();
+    if (!iterator.hasNext()) {
       return 0;
     }
-    return 1 + 14 * itemTank.getFluidInTank(0).getAmount() / capacity;
+    StorageView<FluidVariant> view = iterator.next();
+    long capacity = view.getCapacity();
+    if (capacity <= 0) {
+      return 0;
+    }
+    return (int)(1 + 14 * Math.min(view.getAmount(), capacity) / capacity);
   }
 
   /** Gets the current comparator strength */
@@ -72,7 +82,7 @@ public class ProxyTankBlockEntity extends MantleBlockEntity implements IFluidTan
 
   /* Interaction */
 
-  /** Called when a player interacts with the fluid cannon */
+  /** Called when a player interacts with the proxy tank */
   public void interact(Player player, InteractionHand hand, boolean clickedTank) {
     // skip client side
     if (level == null || level.isClientSide) {
@@ -85,8 +95,8 @@ public class ProxyTankBlockEntity extends MantleBlockEntity implements IFluidTan
     // if we have an active tank, try interacting
     if (!inventory.isEmpty()) {
       // must have a held item to interact
-      if (!held.isEmpty() && FluidTransferHelper.interactWithContainer(level, worldPosition, itemTank, player, hand).didTransfer()
-        || FluidTransferHelper.interactWithFilledBucket(level, worldPosition, itemTank, player, hand, getBlockState().getValue(HORIZONTAL_FACING)).didTransfer()) {
+      if (!held.isEmpty() && (FluidTransferHelper.interactWithContainer(level, worldPosition, itemTank, player, hand).didTransfer()
+        || FluidTransferHelper.interactWithFilledBucket(level, worldPosition, itemTank, player, hand, getBlockState().getValue(HORIZONTAL_FACING)).didTransfer())) {
         return;
       }
       // if we clicked the tank, don't try and swap items unless we have no tank
@@ -98,9 +108,9 @@ public class ProxyTankBlockEntity extends MantleBlockEntity implements IFluidTan
     // no fluid transfer? swap items around
     // inventory is empty means place item inside
     if (inventory.isEmpty()) {
-      if (!held.isEmpty() && itemTank.isItemValid(0, held)) {
+      if (!held.isEmpty() && itemTank.canPlaceItem(0, held)) {
         // split the stack to place into inventory
-        ItemStack stack = held.split(itemTank.getSlotLimit(0));
+        ItemStack stack = held.split(itemTank.getMaxStackSize());
         player.setItemInHand(hand, held.isEmpty() ? ItemStack.EMPTY : held);
         itemTank.setStack(stack);
       }
@@ -109,7 +119,7 @@ public class ProxyTankBlockEntity extends MantleBlockEntity implements IFluidTan
       player.setItemInHand(hand, inventory);
       itemTank.setStack(ItemStack.EMPTY);
     } else {
-      // the proxy tank prefers you giving it the same instance it had before on no change
+      inventory = inventory.copy();
       player.addItem(inventory);
       itemTank.setStack(inventory);
     }
@@ -136,5 +146,10 @@ public class ProxyTankBlockEntity extends MantleBlockEntity implements IFluidTan
   protected void saveSynced(CompoundTag tag, HolderLookup.Provider registries) {
     super.saveSynced(tag, registries);
     tag.put(TAG_ITEM, itemTank.writeToNBT(registries));
+  }
+
+  @Override
+  public Container getSyncedContainer() {
+    return itemTank;
   }
 }

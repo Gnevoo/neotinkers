@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.shared.block;
 
+import net.minecraft.world.level.block.SlimeBlock;
+import slimeknights.tconstruct.library.utils.StickyBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -10,19 +12,19 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.Vec3;
 
-public class SlimesteelBlock extends Block {
+public class SlimesteelBlock extends Block implements StickyBlock {
   public SlimesteelBlock(Properties properties) {
     super(properties);
   }
 
   @Override
-  public boolean isSlimeBlock(BlockState state) {
-    return true;
+  public boolean isSticky(BlockState state) {
+    return false;
   }
 
   @Override
   public boolean canStickTo(BlockState state, BlockState other) {
-    return other.isSlimeBlock();
+    return other.getBlock() instanceof SlimeBlock;
   }
 
   @Override

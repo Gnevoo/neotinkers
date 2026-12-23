@@ -18,7 +18,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.phys.HitResult;
 import slimeknights.tconstruct.gadgets.TinkerGadgets;
 
 /** Extension of {@link ArmorStand} with extra features */
@@ -132,7 +131,7 @@ public class FancyArmorStandEntity extends ArmorStand {
   }
 
   @Override
-  public ItemStack getPickedResult(HitResult target) {
+  public ItemStack getPickResult() {
     return new ItemStack(getStandItem());
   }
 
@@ -142,7 +141,7 @@ public class FancyArmorStandEntity extends ArmorStand {
   }
 
   @Override
-  protected void brokenByPlayer(ServerLevel level, DamageSource source) {
+  public void brokenByPlayer(ServerLevel level, DamageSource source) {
     ItemStack stack = new ItemStack(getStandItem());
     if (this.hasCustomName()) {
       stack.set(DataComponents.CUSTOM_NAME, this.getCustomName());

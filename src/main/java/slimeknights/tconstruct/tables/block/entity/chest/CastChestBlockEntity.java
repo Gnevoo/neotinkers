@@ -21,14 +21,17 @@ public class CastChestBlockEntity extends AbstractChestBlockEntity {
   /** Item handler for cast chests */
   public static class CastChestIItemHandler extends ScalingChestItemHandler {
     @Override
-    public int getSlotLimit(int slot) {
+    public int getMaxStackSize() {
       return 4;
     }
 
     @Override
-    public boolean isItemValid(int slot, ItemStack stack) {
-      for (int i = 0; i < this.getSlots(); i++) {
-        if (ItemStack.isSameItem(stack, this.getStackInSlot(i))) {
+    public boolean canPlaceItem(int slot, ItemStack stack) {
+      if (!super.canPlaceItem(slot, stack)) {
+        return false;
+      }
+      for (int i = 0; i < this.getContainerSize(); i++) {
+        if (ItemStack.isSameItem(stack, this.getItem(i))) {
           return i == slot;
         }
       }

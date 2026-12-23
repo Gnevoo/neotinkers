@@ -4,9 +4,9 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.neoforge.fluids.FluidStack;
 import slimeknights.mantle.Mantle;
 import slimeknights.mantle.data.registry.NamedComponentRegistry;
+import slimeknights.mantle.fluid.FluidStack;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.modifiers.modules.ModifierModule;
 import slimeknights.tconstruct.library.modifiers.modules.build.ModifierTraitModule;
@@ -70,10 +70,7 @@ public class ToolTankHelper {
     if (fluid.getAmount() > capacity) {
       fluid.setAmount(capacity);
     }
-    // 1.21: FluidStack.save RETURNS the encoded tag and must be used; discarding it lost the tool tank
-    // fluid on save (tank modifier emptied on reload).
-    CompoundTag saved = (CompoundTag) fluid.save(TagUtil.registryAccess(), new CompoundTag());
-    tool.getPersistentData().put(fluidKey, saved);
+    tool.getPersistentData().put(fluidKey, fluid.save(TagUtil.registryAccess()));
     return fluid;
   }
 }

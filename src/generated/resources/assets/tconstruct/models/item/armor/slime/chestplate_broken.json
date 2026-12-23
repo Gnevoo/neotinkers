@@ -1,6 +1,6 @@
 {
   "loader": "tconstruct:tool",
-  "parent": "neoforge:item/default",
+  "parent": "tconstruct:item/base/generated",
   "textures": {
     "slime": "tconstruct:item/tool/armor/slime/chestplate/slime_broken",
     "ribcage": "tconstruct:item/tool/armor/slime/chestplate/ribcage_broken"

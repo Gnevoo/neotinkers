@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.smeltery.block.component;
 
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariantAttributes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
@@ -22,7 +23,7 @@ import net.minecraft.world.level.block.state.StateDefinition.Builder;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.BlockHitResult;
-import net.neoforged.neoforge.fluids.FluidStack;
+import slimeknights.mantle.fluid.FluidStack;
 import slimeknights.mantle.fluid.FluidTransferHelper;
 import slimeknights.tconstruct.library.recipe.FluidValues;
 import slimeknights.tconstruct.library.utils.NBTTags;
@@ -40,11 +41,9 @@ public class SearedTankBlock extends SearedBlock implements ITankBlock, EntityBl
   public static final ToIntFunction<BlockState> LIGHT_GETTER = state -> state.getValue(SearedTankBlock.LIGHT);
 
   private final int capacity;
-  private final PushReaction pushReaction;
   public SearedTankBlock(Properties properties, int capacity, PushReaction pushReaction) {
-    super(properties, true);
+    super(properties.pushReaction(pushReaction), true);
     this.capacity = capacity;
-    this.pushReaction = pushReaction;
     registerDefaultState(defaultBlockState().setValue(LIGHT, 0));
   }
 
@@ -61,11 +60,6 @@ public class SearedTankBlock extends SearedBlock implements ITankBlock, EntityBl
   protected void createBlockStateDefinition(Builder<Block, BlockState> builder) {
     super.createBlockStateDefinition(builder);
     builder.add(LIGHT);
-  }
-
-  @Override
-  public PushReaction getPistonPushReaction(BlockState pState) {
-    return pushReaction;
   }
 
   @Deprecated
@@ -91,9 +85,9 @@ public class SearedTankBlock extends SearedBlock implements ITankBlock, EntityBl
   /** Helper for setting the light level on placement */
   public static BlockState setLightLevel(BlockState state, BlockPlaceContext context) {
     ItemStack stack = context.getItemInHand();
-    FluidStack fluid = TankItem.getTank(stack, 1).getFluid();
+    FluidStack fluid = TankItem.getTank(stack).getFluid();
     if (!fluid.isEmpty()) {
-      state = state.setValue(LIGHT, fluid.getFluid().getFluidType().getLightLevel(fluid));
+      state = state.setValue(LIGHT, FluidVariantAttributes.getLuminance(fluid.toVariant()));
     }
     return state;
   }

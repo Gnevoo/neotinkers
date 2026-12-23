@@ -1,7 +1,6 @@
 package slimeknights.tconstruct.tools.modifiers.traits.skull;
 
 import net.minecraft.core.Holder;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
@@ -46,7 +45,7 @@ public class SelfDestructiveModifier extends SingleLevelModifier implements Keyb
 
   /** Self destructing is a DeferredHolder with a wildcard registry type, so wrap the effect as a Holder<MobEffect> */
   private static Holder<MobEffect> selfDestructing() {
-    return BuiltInRegistries.MOB_EFFECT.wrapAsHolder(TinkerEffects.selfDestructing.value());
+    return TinkerEffects.selfDestructing.holder();
   }
 
   @Override

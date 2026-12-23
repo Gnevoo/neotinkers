@@ -6,19 +6,18 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
 import slimeknights.mantle.network.packet.ISimplePacket;
-import slimeknights.mantle.network.packet.IThreadsafePacket;
 import slimeknights.tconstruct.TConstruct;
 
 /**
  * Packet to notify neighbors that a block changed, used when breaking blocks in weird contexts that vanilla suppresses updates in for some reason
  */
 @RequiredArgsConstructor
-public class UpdateNeighborsPacket implements IThreadsafePacket {
+public class UpdateNeighborsPacket implements ISimplePacket {
   public static final Type<UpdateNeighborsPacket> TYPE = new Type<>(TConstruct.getResource("update_neighbors"));
   public static final StreamCodec<RegistryFriendlyByteBuf,UpdateNeighborsPacket> STREAM_CODEC = ISimplePacket.codec(UpdateNeighborsPacket::new);
 
@@ -42,7 +41,7 @@ public class UpdateNeighborsPacket implements IThreadsafePacket {
   }
 
   @Override
-  public void handleThreadsafe(IPayloadContext context) {
+  public void handle(Player player) {
     HandleClient.handle(this);
   }
 

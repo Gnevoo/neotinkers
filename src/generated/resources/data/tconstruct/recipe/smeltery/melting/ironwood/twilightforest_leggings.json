@@ -1,8 +1,10 @@
 {
-  "neoforge:conditions": [
+  "fabric:load_conditions": [
     {
-      "type": "neoforge:item_exists",
-      "item": "twilightforest:ironwood_leggings"
+      "condition": "fabric:registry_contains",
+      "values": [
+        "twilightforest:ironwood_leggings"
+      ]
     }
   ],
   "type": "tconstruct:damagable_melting",
@@ -14,7 +16,7 @@
     }
   ],
   "ingredient": {
-    "type": "mantle:item_name",
+    "fabric:type": "mantle:item_name",
     "items": [
       "twilightforest:ironwood_leggings"
     ]

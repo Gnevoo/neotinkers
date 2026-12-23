@@ -75,7 +75,7 @@ public abstract class HeatingControllerBlock extends ControllerBlock {
     super.setPlacedBy(world, pos, state, placer, stack);
     if (world.getBlockEntity(pos) instanceof HeatingStructureBlockEntity te) {
       // update controller texture
-      if (!stack.isComponentsPatchEmpty()) {
+      if (!stack.getComponentsPatch().isEmpty()) {
         te.updateTexture(RetexturedHelper.getTextureName(stack));
       }
       // check structure

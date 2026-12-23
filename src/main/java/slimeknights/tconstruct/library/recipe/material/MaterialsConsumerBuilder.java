@@ -9,7 +9,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.item.crafting.ShapelessRecipe;
-import net.neoforged.neoforge.common.conditions.ICondition;
 import slimeknights.mantle.recipe.data.ConsumerWrapperBuilder;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.materials.definition.MaterialVariantId;
@@ -64,7 +63,7 @@ public class MaterialsConsumerBuilder {
     }
 
     @Override
-    public void accept(ResourceLocation id, Recipe<?> recipe, @Nullable AdvancementHolder advancement, ICondition... conditions) {
+    public void accept(ResourceLocation id, Recipe<?> recipe, @Nullable AdvancementHolder advancement) {
       Recipe<?> wrapped;
       if (partCount > 0) {
         // shapeless: wrap the vanilla shapeless recipe, the first partCount ingredients are the parts
@@ -81,7 +80,7 @@ public class MaterialsConsumerBuilder {
           throw error(id, recipe, "shaped");
         }
       }
-      original.accept(id, wrapped, advancement, conditions);
+      original.accept(id, wrapped, advancement);
     }
 
     /** Logs a useful error before failing the conversion */

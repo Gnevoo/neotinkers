@@ -1,13 +1,15 @@
 {
-  "neoforge:conditions": [
+  "fabric:load_conditions": [
     {
-      "type": "neoforge:item_exists",
-      "item": "mekanism:osmium_shield"
+      "condition": "fabric:registry_contains",
+      "values": [
+        "mekanism:osmium_shield"
+      ]
     }
   ],
   "type": "tconstruct:damagable_melting",
   "ingredient": {
-    "type": "mantle:item_name",
+    "fabric:type": "mantle:item_name",
     "items": [
       "mekanism:osmium_shield"
     ]

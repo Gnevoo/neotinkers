@@ -128,7 +128,7 @@ public interface ITinkerableContainer extends IRecipeContainer, RecipeInput {
     default void shrinkInput(int slot, int amount) {
       ItemStack stack = getInput(slot);
       if (!stack.isEmpty()) {
-        ItemStack container = stack.getCraftingRemainingItem();
+        ItemStack container = stack.getRecipeRemainder();
         if (container.isEmpty() && stack.getItem() == Items.POTION) {
           container = new ItemStack(Items.GLASS_BOTTLE);
         }

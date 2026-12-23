@@ -10,7 +10,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.locale.Language;
-import net.neoforged.neoforge.fluids.FluidStack;
 import slimeknights.mantle.client.book.HTMLUtils;
 import slimeknights.mantle.client.book.data.BookData;
 import slimeknights.mantle.client.book.data.content.PageContent;
@@ -21,6 +20,7 @@ import slimeknights.mantle.client.screen.book.element.BookElement;
 import slimeknights.mantle.client.screen.book.element.TextComponentElement;
 import slimeknights.mantle.client.screen.book.element.TextElement;
 import slimeknights.mantle.data.loadable.Loadables;
+import slimeknights.mantle.fluid.FluidStack;
 import slimeknights.mantle.fluid.tooltip.FluidTooltipHandler;
 import slimeknights.mantle.util.html.HtmlElement;
 import slimeknights.mantle.util.html.HtmlGroup;
@@ -142,7 +142,7 @@ public class FluidEffectContent extends PageContent {
     if (!fluids.isEmpty()) {
       HtmlGroup fluidTooltip = HtmlGroup.indent();
       FluidStack fluid = this.fluids.get(0);
-      fluidTooltip.add(HtmlElement.span().add(HTMLUtils.toHtml(fluid.getDisplayName())));
+      fluidTooltip.add(HtmlElement.span().add(HTMLUtils.toHtml(fluid.getHoverName())));
       List<Component> tooltip = new ArrayList<>();
       FluidTooltipHandler.appendMaterialNoShift(fluid.getFluid(), fluid.getAmount(), tooltip);
       tooltip.add(FluidTooltipHandler.formatModName(Loadables.FLUID.getKey(fluid.getFluid())));

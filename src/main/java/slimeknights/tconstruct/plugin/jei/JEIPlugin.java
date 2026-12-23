@@ -9,7 +9,7 @@ import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.helpers.IModIdHelper;
 import mezz.jei.api.ingredients.subtypes.IIngredientSubtypeInterpreter;
 import mezz.jei.api.ingredients.subtypes.UidContext;
-import mezz.jei.api.neoforge.NeoForgeTypes;
+import mezz.jei.api.fabric.ingredients.fluids.IJeiFluidIngredient;
 import mezz.jei.api.recipe.category.extensions.vanilla.crafting.IExtendableCraftingRecipeCategory;
 import mezz.jei.api.recipe.transfer.IRecipeTransferHandlerHelper;
 import mezz.jei.api.registration.IAdvancedRegistration;
@@ -24,6 +24,7 @@ import mezz.jei.api.registration.IVanillaCategoryExtensionRegistration;
 import mezz.jei.api.runtime.IIngredientManager;
 import mezz.jei.api.runtime.IIngredientVisibility;
 import mezz.jei.api.runtime.IJeiRuntime;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
@@ -44,10 +45,8 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.Fluid;
-import net.neoforged.fml.ModList;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidType;
 import slimeknights.mantle.client.SafeClientAccess;
+import slimeknights.mantle.fluid.FluidStack;
 import slimeknights.mantle.recipe.helper.RecipeHelper;
 import slimeknights.mantle.registration.object.FluidObject;
 import slimeknights.mantle.util.RetexturedHelper;
@@ -127,6 +126,7 @@ import slimeknights.tconstruct.plugin.jei.transfer.CraftingStationTransferInfo;
 import slimeknights.tconstruct.plugin.jei.transfer.TinkerStationTransferInfo;
 import slimeknights.tconstruct.plugin.jei.transfer.ToolInventoryTransferInfo;
 import slimeknights.tconstruct.plugin.jei.util.GuiContainerTankHandler;
+import slimeknights.tconstruct.plugin.jei.util.JeiFluids;
 import slimeknights.tconstruct.plugin.jei.util.PotionSubtypeInterpreter;
 import slimeknights.tconstruct.plugin.jei.util.TankHidingIngredientListener;
 import slimeknights.tconstruct.plugin.jei.util.ToolPartSubtypeInterpreter;
@@ -528,7 +528,7 @@ public class JEIPlugin implements IModPlugin {
 
     // potions
     registry.registerSubtypeInterpreter(TinkerFluids.potion.asItem(), (PotionSubtypeInterpreter<ItemStack>)(stack -> stack.get(DataComponents.POTION_CONTENTS)));
-    registry.registerSubtypeInterpreter(NeoForgeTypes.FLUID_STACK, TinkerFluids.potion.get(), (PotionSubtypeInterpreter<FluidStack>)(fluid -> fluid.get(DataComponents.POTION_CONTENTS)));
+    registry.registerSubtypeInterpreter(JeiFluids.TYPE, TinkerFluids.potion.get(), (PotionSubtypeInterpreter<IJeiFluidIngredient>)(fluid -> fluid.getFluidVariant().getComponentMap().get(DataComponents.POTION_CONTENTS)));
 
     // parts
     for (Holder<Item> item : BuiltInRegistries.ITEM.getTagOrEmpty(TinkerTags.Items.TOOL_PARTS)) {
@@ -587,7 +587,7 @@ public class JEIPlugin implements IModPlugin {
    * @param fluid   Fluid to remove
    */
   private static void removeFluid(List<FluidStack> remove, Fluid fluid) {
-    remove.add(new FluidStack(fluid, FluidType.BUCKET_VOLUME));
+    remove.add(new FluidStack(fluid, FluidStack.BUCKET));
   }
 
   @SuppressWarnings("deprecation")
@@ -681,17 +681,17 @@ public class JEIPlugin implements IModPlugin {
         removeFluid(removeFluids, fluid.get());
       }
     }
-    if (!ModList.get().isLoaded("ceramics")) {
+    if (!FabricLoader.getInstance().isModLoaded("ceramics")) {
       removeItems.add(new ItemStack(TinkerFluids.moltenPorcelain));
       removeFluid(removeFluids, TinkerFluids.moltenPorcelain.get());
     }
 
     // add potion fluids for each potion variant if requested
     if (Config.CLIENT.showPotionFluidInJEI.get()) {
-      manager.addIngredientsAtRuntime(NeoForgeTypes.FLUID_STACK,
+      manager.addIngredientsAtRuntime(JeiFluids.TYPE,
                                       BuiltInRegistries.POTION.holders().filter(holder -> {
                                         return !holder.is(Potions.WATER) && !holder.is(TinkerTags.Potions.HIDDEN_FLUID);
-                                      }).map(holder -> PotionFluidType.potionFluid(holder.key(), FluidType.BUCKET_VOLUME)).toList());
+                                      }).map(holder -> JeiFluids.of(PotionFluidType.potionFluid(holder.key(), FluidStack.BUCKET))).toList());
     }
     // remove variantless potion fluid
     removeFluid(removeFluids, TinkerFluids.potion.get());
@@ -710,7 +710,7 @@ public class JEIPlugin implements IModPlugin {
     if (!showItems.isEmpty()) {
       visibility.unhideIngredients(VanillaTypes.ITEM_STACK, showItems, Set.of(UidContext.Ingredient));
     }
-    manager.removeIngredientsAtRuntime(NeoForgeTypes.FLUID_STACK, removeFluids);
+    manager.removeIngredientsAtRuntime(JeiFluids.TYPE, JeiFluids.of(removeFluids));
 
     // hide easter egg recipes
     Level level = SafeClientAccess.getLevel();

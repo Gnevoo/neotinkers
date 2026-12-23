@@ -1,9 +1,8 @@
 package slimeknights.tconstruct.library.json.variable.mining;
 
+import net.fabricmc.fabric.api.resource.conditions.v1.ResourceCondition;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.player.Player;
-import net.neoforged.neoforge.common.conditions.ICondition;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent.BreakSpeed;
 import slimeknights.mantle.data.loadable.mapping.ConditionalLoadable.ConditionalObject;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
 import slimeknights.tconstruct.library.modifiers.hook.mining.BreakSpeedContext;
@@ -19,11 +18,11 @@ import javax.annotation.Nullable;
  * @param conditions  Conditions to evaluate.
  */
 @SuppressWarnings("unused") // API
-public record LoadConditionMiningSpeedVariable(MiningSpeedVariable ifTrue, MiningSpeedVariable ifFalse, ICondition... conditions) implements MiningSpeedVariable, ConditionalObject<MiningSpeedVariable> {
+public record LoadConditionMiningSpeedVariable(MiningSpeedVariable ifTrue, MiningSpeedVariable ifFalse, ResourceCondition... conditions) implements MiningSpeedVariable, ConditionalObject<MiningSpeedVariable> {
   @Deprecated
   @Override
-  public float getValue(IToolStackView tool, @Nullable BreakSpeed event, @Nullable Player player, @Nullable Direction sideHit) {
-    return (Util.testConditions(conditions) ? ifTrue : ifFalse).getValue(tool, event, player, sideHit);
+  public float getValue(IToolStackView tool, @Nullable BreakSpeedContext context, @Nullable Player player, @Nullable Direction sideHit) {
+    return (Util.testConditions(conditions) ? ifTrue : ifFalse).getValue(tool, context, player, sideHit);
   }
 
   @Override

@@ -126,8 +126,9 @@ public class OverslimeCraftingTableRecipe extends CustomRecipe {
         }
         repairNeeded -= repairPerItem;
       }
-      if (stack.hasCraftingRemainingItem()) {
-        list.set(i, stack.getCraftingRemainingItem());
+      ItemStack remainder = stack.getRecipeRemainder();
+      if (!remainder.isEmpty()) {
+        list.set(i, remainder);
       }
     }
     return list;

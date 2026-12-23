@@ -1,11 +1,11 @@
 package slimeknights.tconstruct.common.data.tags;
 
+import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
+import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagProvider;
 import net.minecraft.core.HolderLookup.Provider;
-import net.minecraft.data.PackOutput;
-import net.minecraft.data.tags.BiomeTagsProvider;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
-import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.common.TinkerTags;
 
 import java.util.concurrent.CompletableFuture;
@@ -26,21 +26,35 @@ import static net.minecraft.world.level.biome.Biomes.END_MIDLANDS;
 import static net.minecraft.world.level.biome.Biomes.SMALL_END_ISLANDS;
 
 @SuppressWarnings("unchecked")
-public class BiomeTagProvider extends BiomeTagsProvider {
-  public BiomeTagProvider(PackOutput packOutput, CompletableFuture<Provider> lookupProvider, ExistingFileHelper existingFileHelper) {
-    super(packOutput, lookupProvider, TConstruct.MOD_ID, existingFileHelper);
+public class BiomeTagProvider extends FabricTagProvider<Biome> {
+  public BiomeTagProvider(FabricDataOutput packOutput, CompletableFuture<Provider> lookupProvider) {
+    super(packOutput, Registries.BIOME, lookupProvider);
   }
 
   @Override
   protected void addTags(Provider provider) {
-    this.tag(TinkerTags.Biomes.CLAY_ISLANDS).addTags(IS_DEEP_OCEAN, IS_OCEAN, IS_BEACH, IS_RIVER, IS_MOUNTAIN, IS_BADLANDS, IS_HILL);
-    this.tag(TinkerTags.Biomes.EARTHSLIME_ISLANDS).addTags(IS_DEEP_OCEAN, IS_OCEAN);
-    this.tag(TinkerTags.Biomes.SKYSLIME_ISLANDS).addTags(IS_DEEP_OCEAN, IS_OCEAN, IS_BEACH, IS_RIVER, IS_MOUNTAIN, IS_BADLANDS, IS_HILL, IS_TAIGA, IS_FOREST);
-    this.tag(TinkerTags.Biomes.BLOOD_ISLANDS).addTags(IS_NETHER);
-    this.tag(TinkerTags.Biomes.ENDERSLIME_ISLANDS).add(END_HIGHLANDS, END_MIDLANDS, SMALL_END_ISLANDS, END_BARRENS);
+    this.getOrCreateTagBuilder(TinkerTags.Biomes.CLAY_ISLANDS).forceAddTag(IS_DEEP_OCEAN)
+      .forceAddTag(IS_OCEAN)
+      .forceAddTag(IS_BEACH)
+      .forceAddTag(IS_RIVER)
+      .forceAddTag(IS_MOUNTAIN)
+      .forceAddTag(IS_BADLANDS)
+      .forceAddTag(IS_HILL);
+    this.getOrCreateTagBuilder(TinkerTags.Biomes.EARTHSLIME_ISLANDS).forceAddTag(IS_DEEP_OCEAN).forceAddTag(IS_OCEAN);
+    this.getOrCreateTagBuilder(TinkerTags.Biomes.SKYSLIME_ISLANDS).forceAddTag(IS_DEEP_OCEAN)
+      .forceAddTag(IS_OCEAN)
+      .forceAddTag(IS_BEACH)
+      .forceAddTag(IS_RIVER)
+      .forceAddTag(IS_MOUNTAIN)
+      .forceAddTag(IS_BADLANDS)
+      .forceAddTag(IS_HILL)
+      .forceAddTag(IS_TAIGA)
+      .forceAddTag(IS_FOREST);
+    this.getOrCreateTagBuilder(TinkerTags.Biomes.BLOOD_ISLANDS).forceAddTag(IS_NETHER);
+    this.getOrCreateTagBuilder(TinkerTags.Biomes.ENDERSLIME_ISLANDS).add(END_HIGHLANDS, END_MIDLANDS, SMALL_END_ISLANDS, END_BARRENS);
 
     // filling common tag as Forge doesn't provide it. TODO 1.21: can switch to Neo tag
-    this.tag(TinkerTags.Biomes.NO_DEFAULT_MONSTERS).add(Biomes.MUSHROOM_FIELDS, Biomes.DEEP_DARK);
+    this.getOrCreateTagBuilder(TinkerTags.Biomes.NO_DEFAULT_MONSTERS).add(Biomes.MUSHROOM_FIELDS, Biomes.DEEP_DARK);
   }
 
   @Override

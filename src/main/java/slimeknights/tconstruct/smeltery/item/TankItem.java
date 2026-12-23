@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.smeltery.item;
 
+import net.fabricmc.fabric.api.transfer.v1.context.ContainerItemContext;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -19,10 +21,8 @@ import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.material.Fluid;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 import slimeknights.mantle.data.loadable.Loadables;
+import slimeknights.mantle.fluid.FluidStack;
 import slimeknights.mantle.fluid.FluidTransferHelper;
 import slimeknights.mantle.fluid.tooltip.FluidTooltipHandler;
 import slimeknights.mantle.fluid.transfer.FluidContainerTransferManager;
@@ -32,6 +32,7 @@ import slimeknights.mantle.item.BlockTooltipItem;
 import slimeknights.mantle.registration.object.EnumObject;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.common.TinkerTags;
+import slimeknights.tconstruct.library.fluid.FluidTank;
 import slimeknights.tconstruct.library.recipe.FluidValues;
 import slimeknights.tconstruct.library.utils.LegacyData;
 import slimeknights.tconstruct.library.utils.NBTTags;
@@ -40,14 +41,11 @@ import slimeknights.tconstruct.smeltery.TinkerSmeltery;
 import slimeknights.tconstruct.smeltery.block.component.SearedTankBlock.TankType;
 import slimeknights.tconstruct.smeltery.block.entity.component.TankBlockEntity;
 
-import javax.annotation.Nullable;
 import java.util.List;
 import java.util.function.Consumer;
-import java.util.function.Predicate;
 
 public class TankItem extends BlockTooltipItem {
   public static final String FLUID_ID = TConstruct.makeTranslationKey("item", "tank.fluid_id");
-  private static final Predicate<FluidStack> NO_FILL = FluidStack::isEmpty;
   /** Sub-key used by {@link FluidTank} to store the fluid stack within the tank compound */
   private static final String TAG_FLUID = "Fluid";
 
@@ -64,9 +62,16 @@ public class TankItem extends BlockTooltipItem {
     return data != null && data.copyTag().contains(NBTTags.TANK, Tag.TAG_COMPOUND);
   }
 
+  /** Updates the max stack size component when a stack-limited tank is filled or emptied */
+  private static void updateMaxStackSize(ItemStack stack, boolean filled) {
+    if (stack.getItem() instanceof TankItem tankItem && tankItem.limitStackSize) {
+      stack.set(DataComponents.MAX_STACK_SIZE, filled ? 16 : tankItem.getDefaultMaxStackSize());
+    }
+  }
+
   @Override
   public void verifyComponentsAfterLoad(ItemStack stack) {
-    // tank items saved by 1.20.1 hold the fluid in the Forge format
+    // tank items saved by 1.20.1 hold the fluid in the legacy format
     CustomData data = stack.get(DataComponents.CUSTOM_DATA);
     if (data != null && data.contains(NBTTags.TANK)) {
       CompoundTag tag = data.copyTag();
@@ -75,34 +80,24 @@ public class TankItem extends BlockTooltipItem {
         tag.put(NBTTags.TANK, LegacyData.upgradeTank(tank));
         stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
       }
+      if (limitStackSize && stack.getMaxStackSize() > 16) {
+        stack.set(DataComponents.MAX_STACK_SIZE, 16);
+      }
     }
   }
 
   @Override
-  public boolean hasCraftingRemainingItem(ItemStack stack) {
-    return isFilled(stack);
-  }
-
-  @Override
-  public ItemStack getCraftingRemainingItem(ItemStack stack) {
+  public ItemStack getRecipeRemainder(ItemStack stack) {
     return isFilled(stack) ? new ItemStack(this) : ItemStack.EMPTY;
-  }
-
-  @Override
-  public int getMaxStackSize(ItemStack stack) {
-    if (!limitStackSize) {
-      return super.getMaxStackSize(stack);
-    }
-    return isFilled(stack) ? 16: 64;
   }
 
   @Override
   public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
     if (stack.has(DataComponents.CUSTOM_DATA)) {
-      FluidTank tank = getTank(stack, 1);
+      FluidTank tank = getTank(stack);
       if (tank.getFluidAmount() > 0) {
         FluidStack fluid = tank.getFluid();
-        tooltip.add(fluid.getDisplayName().plainCopy().withStyle(ChatFormatting.GRAY));
+        tooltip.add(fluid.getHoverName().plainCopy().withStyle(ChatFormatting.GRAY));
         if (flag.isAdvanced()) {
           tooltip.add(Component.translatable(FLUID_ID, Loadables.FLUID.getKey(fluid.getFluid())).withStyle(ChatFormatting.DARK_GRAY));
         }
@@ -116,7 +111,7 @@ public class TankItem extends BlockTooltipItem {
 
   /** Checks if the given stack has fluid transfer */
   public static boolean mayHaveFluid(ItemStack stack) {
-    return FluidContainerTransferManager.INSTANCE.mayHaveTransfer(stack) || stack.getCapability(Capabilities.FluidHandler.ITEM) != null;
+    return FluidContainerTransferManager.INSTANCE.mayHaveTransfer(stack) || ContainerItemContext.withConstant(stack).find(FluidStorage.ITEM) != null;
   }
 
   @Override
@@ -128,8 +123,8 @@ public class TankItem extends BlockTooltipItem {
       if (!slotStack.isEmpty() && held.getItem() != slotStack.getItem() && mayHaveFluid(slotStack)) {
         // target must be stack size 1, if not then it's not safe to modify it
         if (slotStack.getCount() == 1) {
-          // transfer fluid - but we work with just 1 tank at a time instead of trying to transfer the whole stack
-          FluidTank tank = getTank(held, 1);
+          // transfer fluid - work with just 1 tank at a time
+          FluidTank tank = getTank(held);
           TransferResult result = FluidTransferHelper.interactWithStack(tank, slotStack, TransferDirection.REVERSE);
           // update held tank and slot item if something changed
           if (result != null) {
@@ -190,15 +185,12 @@ public class TankItem extends BlockTooltipItem {
   public boolean overrideOtherStackedOnMe(ItemStack stack, ItemStack held, Slot slot, ClickAction action, Player player, SlotAccess pAccess) {
     // take over right click, unless there is no held item (we still want split stack support)
     if (action == ClickAction.SECONDARY && slot.allowModification(player) && !held.isEmpty() && mayHaveFluid(held)) {
-      // we can safely modify tanks of size larger than 1,
-      // though our fluid transfer logic does not handle well transferring between two tanks with no 1mb increments
-      if (stack.getCount() == 1 || held.getItem() instanceof TankItem) {
-        // transfer the fluid
+      // if both tanks are empty, just do standard stack operations; makes it nice and easy to move just 1 item at a time
+      if (!isFilled(stack) && ItemStack.isSameItemSameComponents(stack, held)) {
+        return false;
+      }
+      if (stack.getCount() == 1) {
         FluidTank tank = getTank(stack);
-        // if both tanks are empty, just do standard stack operations; makes it nice and easy to move just 1 item at a time
-        if (tank.isEmpty() && ItemStack.isSameItemSameComponents(stack, held)) {
-          return false;
-        }
         TransferResult result = FluidTransferHelper.interactWithStack(tank, held, TransferDirection.AUTO);
         if (result != null) {
           // play sound
@@ -228,6 +220,7 @@ public class TankItem extends BlockTooltipItem {
         stack.set(DataComponents.CUSTOM_DATA, CustomData.of(nbt));
       }
     }
+    updateMaxStackSize(stack, false);
   }
 
   /**
@@ -241,6 +234,7 @@ public class TankItem extends BlockTooltipItem {
       removeTank(stack);
     } else {
       CustomData.update(DataComponents.CUSTOM_DATA, stack, nbt -> nbt.put(NBTTags.TANK, tank.writeToNBT(TagUtil.registryAccess(), new CompoundTag())));
+      updateMaxStackSize(stack, true);
     }
     return stack;
   }
@@ -258,6 +252,7 @@ public class TankItem extends BlockTooltipItem {
       CompoundTag tag = new CompoundTag();
       tag.put(TAG_FLUID, fluid.save(TagUtil.registryAccess()));
       CustomData.update(DataComponents.CUSTOM_DATA, stack, nbt -> nbt.put(NBTTags.TANK, tag));
+      updateMaxStackSize(stack, true);
     }
     return stack;
   }
@@ -270,31 +265,15 @@ public class TankItem extends BlockTooltipItem {
   }
 
   /**
-   * Gets the tank for the given stack, scaled by the stack size.
+   * Gets the tank for a single item of the given stack.
    * @param stack  Tank stack
    * @return  Tank stored in the stack
    */
-  public FluidTank getTank(ItemStack stack) {
-    int count = stack.getCount();
-    FluidTank tank = getTank(stack, count);
-    // disallow filling if the current size is larger than 16
-    if (limitStackSize && count > 16) {
-      tank.setValidator(NO_FILL);
-    }
-    return tank;
-  }
-
-  /**
-   * Gets the tank for the given stack
-   * @param stack  Tank stack
-   * @param scale  Number of tanks in a stack, being filled or drained together.
-   * @return  Tank stored in the stack
-   */
-  public static FluidTank getTank(ItemStack stack, int scale) {
-    FluidTank tank = ScaledFluidTank.create(TankBlockEntity.getCapacity(stack.getItem()), scale);
+  public static FluidTank getTank(ItemStack stack) {
+    FluidTank tank = new FluidTank(TankBlockEntity.getCapacity(stack.getItem()));
     CustomData data = stack.get(DataComponents.CUSTOM_DATA);
     if (data != null) {
-      tank.readFromNBT(TagUtil.registryAccess(), LegacyData.upgradeTank(data.copyTag().getCompound(NBTTags.TANK)));
+      tank.readFromNBT(TagUtil.registryAccess(), data.copyTag().getCompound(NBTTags.TANK));
     }
     return tank;
   }

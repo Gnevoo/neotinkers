@@ -1,5 +1,11 @@
 package slimeknights.tconstruct.world;
 
+import net.fabricmc.fabric.api.particle.v1.FabricParticleTypes;
+import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
+import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
+import net.fabricmc.fabric.api.datagen.v1.FabricDataGenerator;
+import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
+import net.minecraft.world.entity.SpawnPlacements;
 import com.google.common.collect.ImmutableSet;
 import net.minecraft.core.Direction;
 import net.minecraft.core.dispenser.BlockSource;
@@ -8,8 +14,6 @@ import net.minecraft.core.dispenser.OptionalDispenseItemBehavior;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.data.DataGenerator;
-import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -46,15 +50,7 @@ import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
-import net.neoforged.neoforge.common.world.BiomeModifier;
-import net.neoforged.neoforge.data.event.GatherDataEvent;
-import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
-import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
-import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent.Operation;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
-import net.neoforged.neoforge.registries.NeoForgeRegistries;
-import net.neoforged.neoforge.registries.DeferredHolder;
+import slimeknights.mantle.registration.RegistryEntry;
 import slimeknights.mantle.registration.object.EntityObject;
 import slimeknights.mantle.registration.object.EnumObject;
 import slimeknights.mantle.registration.object.ItemObject;
@@ -71,7 +67,6 @@ import slimeknights.tconstruct.library.utils.Util;
 import slimeknights.tconstruct.shared.TinkerCommons;
 import slimeknights.tconstruct.shared.TinkerMaterials;
 import slimeknights.tconstruct.shared.block.SlimeType;
-import slimeknights.tconstruct.smeltery.TinkerSmeltery;
 import slimeknights.tconstruct.tools.TinkerModifiers;
 import slimeknights.tconstruct.world.block.CongealedSlimeBlock;
 import slimeknights.tconstruct.world.block.CrystalClusterBlock;
@@ -116,11 +111,10 @@ public final class TinkerWorld extends TinkerModule {
   }
 
   /** Creative tab for anything that is naturally found in the world */
-  public static final DeferredHolder<CreativeModeTab, CreativeModeTab> tabWorld = CREATIVE_TABS.register(
-    "world", () -> CreativeModeTab.builder().title(TConstruct.makeTranslation("itemGroup", "world"))
+  public static final RegistryEntry<CreativeModeTab, CreativeModeTab> tabWorld = CREATIVE_TABS.register(
+    "world", () -> FabricItemGroup.builder().title(TConstruct.makeTranslation("itemGroup", "world"))
       .icon(() -> new ItemStack(TinkerWorld.cobaltOre))
       .displayItems(TinkerWorld::addTabItems)
-      .withTabsBefore(TinkerSmeltery.tabSmeltery.getId())
       .build());
 
   /*
@@ -264,10 +258,6 @@ public final class TinkerWorld extends TinkerModule {
   public static final ResourceKey<ConfiguredFeature<?,?>> configuredEnderGeode = key(Registries.CONFIGURED_FEATURE, "ender_geode");
   public static final ResourceKey<PlacedFeature> placedEnderGeode = key(Registries.PLACED_FEATURE, "ender_geode");
 
-  public static final ResourceKey<BiomeModifier> spawnEarthGeode = key(NeoForgeRegistries.Keys.BIOME_MODIFIERS, "earth_geode");
-  public static final ResourceKey<BiomeModifier> spawnSkyGeode = key(NeoForgeRegistries.Keys.BIOME_MODIFIERS, "sky_geode");
-  public static final ResourceKey<BiomeModifier> spawnIchorGeode = key(NeoForgeRegistries.Keys.BIOME_MODIFIERS, "ichor_geode");
-  public static final ResourceKey<BiomeModifier> spawnEnderGeode = key(NeoForgeRegistries.Keys.BIOME_MODIFIERS, "ender_geode");
 
   // heads
   public static final EnumObject<TinkerHeadType,SkullBlock> heads = BLOCKS.registerEnumNoItem(TinkerHeadType.values(), "head", TinkerWorld::makeHead);
@@ -280,35 +270,28 @@ public final class TinkerWorld extends TinkerModule {
   // our own copy of the slime to make spawning a bit easier
   public static final EntityObject<SkySlimeEntity> skySlimeEntity = ENTITIES.registerWithEgg("sky_slime", () ->
     EntityType.Builder.of(SkySlimeEntity::new, MobCategory.MONSTER)
-                      .setShouldReceiveVelocityUpdates(true)
-                      .setTrackingRange(20)
+                      .clientTrackingRange(20)
                       .sized(0.52F, 0.52F).eyeHeight(0.325F).spawnDimensionsScale(4.0F), 0x47eff5, 0xacfff4);
   public static final EntityObject<EnderSlimeEntity> enderSlimeEntity = ENTITIES.registerWithEgg("ender_slime", () ->
     EntityType.Builder.of(EnderSlimeEntity::new, MobCategory.MONSTER)
-                      .setShouldReceiveVelocityUpdates(true)
-                      .setTrackingRange(32)
+                      .clientTrackingRange(32)
                       .sized(0.52F, 0.52F).eyeHeight(0.325F).spawnDimensionsScale(4.0F), 0x6300B0, 0xD37CFF);
   public static final EntityObject<TerracubeEntity> terracubeEntity = ENTITIES.registerWithEgg("terracube", () ->
     EntityType.Builder.of(TerracubeEntity::new, MobCategory.MONSTER)
-                      .setShouldReceiveVelocityUpdates(true)
-                      .setTrackingRange(8)
+                      .clientTrackingRange(8)
                       .sized(0.52F, 0.52F).eyeHeight(0.325F).spawnDimensionsScale(4.0F), 0xAFB9D6, 0xA1A7B1);
 
-  public static final ResourceKey<BiomeModifier> spawnOverworldSlime = key(NeoForgeRegistries.Keys.BIOME_MODIFIERS, "spawn_overworld_slime");
-  public static final ResourceKey<BiomeModifier> spawnTerracube = key(NeoForgeRegistries.Keys.BIOME_MODIFIERS, "spawn_terracube");
-  public static final ResourceKey<BiomeModifier> spawnEndSlime = key(NeoForgeRegistries.Keys.BIOME_MODIFIERS, "spawn_end_slime");
 
   /*
    * Particles
    */
-  public static final DeferredHolder<ParticleType<?>, SimpleParticleType> skySlimeParticle = PARTICLE_TYPES.register("sky_slime", () -> new SimpleParticleType(false));
-  public static final DeferredHolder<ParticleType<?>, SimpleParticleType> enderSlimeParticle = PARTICLE_TYPES.register("ender_slime", () -> new SimpleParticleType(false));
-  public static final DeferredHolder<ParticleType<?>, SimpleParticleType> terracubeParticle = PARTICLE_TYPES.register("terracube", () -> new SimpleParticleType(false));
+  public static final RegistryEntry<ParticleType<?>, SimpleParticleType> skySlimeParticle = PARTICLE_TYPES.register("sky_slime", () -> FabricParticleTypes.simple(false));
+  public static final RegistryEntry<ParticleType<?>, SimpleParticleType> enderSlimeParticle = PARTICLE_TYPES.register("ender_slime", () -> FabricParticleTypes.simple(false));
+  public static final RegistryEntry<ParticleType<?>, SimpleParticleType> terracubeParticle = PARTICLE_TYPES.register("terracube", () -> FabricParticleTypes.simple(false));
 
   /*
    * Features
    */
-  public static ResourceKey<BiomeModifier> spawnCobaltOre = key(NeoForgeRegistries.Keys.BIOME_MODIFIERS, "cobalt_ore");
   // small veins, standard distribution
   public static ResourceKey<ConfiguredFeature<?,?>> configuredSmallCobaltOre = key(Registries.CONFIGURED_FEATURE, "cobalt_ore_small");
   public static ResourceKey<PlacedFeature> placedSmallCobaltOre = key(Registries.PLACED_FEATURE, "cobalt_ore_small");
@@ -320,13 +303,6 @@ public final class TinkerWorld extends TinkerModule {
   /*
    * Events
    */
-
-  @SubscribeEvent
-  void entityAttributes(EntityAttributeCreationEvent event) {
-    event.put(skySlimeEntity.get(), Monster.createMonsterAttributes().build());
-    event.put(enderSlimeEntity.get(), Monster.createMonsterAttributes().build());
-    event.put(terracubeEntity.get(), Monster.createMonsterAttributes().build());
-  }
 
   /** Sets all fire info for the given wood */
   private static void setWoodFireInfo(FireBlock fireBlock, WoodBlockObject wood) {
@@ -343,74 +319,66 @@ public final class TinkerWorld extends TinkerModule {
     fireBlock.setFlammable(wood.getStrippedWood(), 5, 5);
   }
 
-  @SubscribeEvent
-  void registerSpawnPlacement(RegisterSpawnPlacementsEvent event) {
-    event.register(EntityType.SLIME, new SlimePlacementPredicate<>(TinkerTags.Blocks.EARTH_SLIME_SPAWN), Operation.OR);
-    event.register(skySlimeEntity.get(),   SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new SlimePlacementPredicate<>(TinkerTags.Blocks.SKY_SLIME_SPAWN), Operation.OR);
-    event.register(enderSlimeEntity.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new SlimePlacementPredicate<>(TinkerTags.Blocks.ENDER_SLIME_SPAWN), Operation.OR);
-    event.register(terracubeEntity.get(),  SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, TerracubeEntity::canSpawnHere, Operation.OR);
+  @Override
+  protected void setup() {
+    // entities
+    FabricDefaultAttributeRegistry.register(skySlimeEntity.get(), Monster.createMonsterAttributes());
+    FabricDefaultAttributeRegistry.register(enderSlimeEntity.get(), Monster.createMonsterAttributes());
+    FabricDefaultAttributeRegistry.register(terracubeEntity.get(), Monster.createMonsterAttributes());
+    SpawnPlacements.register(skySlimeEntity.get(),   SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new SlimePlacementPredicate<>(TinkerTags.Blocks.SKY_SLIME_SPAWN));
+    SpawnPlacements.register(enderSlimeEntity.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new SlimePlacementPredicate<>(TinkerTags.Blocks.ENDER_SLIME_SPAWN));
+    SpawnPlacements.register(terracubeEntity.get(),  SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, TerracubeEntity::canSpawnHere);
+    BiomeContents.init();
+    WorldEvents.init();
 
-  }
-
-  @SubscribeEvent
-  void commonSetup(final FMLCommonSetupEvent event) {
     // compostables
-    event.enqueueWork(() -> {
-      slimeLeaves.forEach((type, block) -> ComposterBlock.COMPOSTABLES.put(block, type.isNether() ? 0.85f : 0.35f));
-      slimeSapling.forEach(block -> ComposterBlock.COMPOSTABLES.put(block, 0.35f));
-      slimeTallGrass.forEach(block -> ComposterBlock.COMPOSTABLES.put(block, 0.35f));
-      slimeFern.forEach(block -> ComposterBlock.COMPOSTABLES.put(block, 0.65f));
-      slimeGrassSeeds.forEach(block -> ComposterBlock.COMPOSTABLES.put(block, 0.35F));
-      ComposterBlock.COMPOSTABLES.put(skySlimeVine.asItem(), 0.5f);
-      ComposterBlock.COMPOSTABLES.put(enderSlimeVine.asItem(), 0.5f);
-      ComposterBlock.COMPOSTABLES.put(enderbarkRoots.asItem(), 0.4f);
+    slimeLeaves.forEach((type, block) -> ComposterBlock.COMPOSTABLES.put(block, type.isNether() ? 0.85f : 0.35f));
+    slimeSapling.forEach(block -> ComposterBlock.COMPOSTABLES.put(block, 0.35f));
+    slimeTallGrass.forEach(block -> ComposterBlock.COMPOSTABLES.put(block, 0.35f));
+    slimeFern.forEach(block -> ComposterBlock.COMPOSTABLES.put(block, 0.65f));
+    slimeGrassSeeds.forEach(block -> ComposterBlock.COMPOSTABLES.put(block, 0.35F));
+    ComposterBlock.COMPOSTABLES.put(skySlimeVine.asItem(), 0.5f);
+    ComposterBlock.COMPOSTABLES.put(enderSlimeVine.asItem(), 0.5f);
+    ComposterBlock.COMPOSTABLES.put(enderbarkRoots.asItem(), 0.4f);
 
-      // head equipping
-      DispenseItemBehavior dispenseArmor = new OptionalDispenseItemBehavior() {
-        @Override
-        protected ItemStack execute(BlockSource source, ItemStack stack) {
-          this.setSuccess(ArmorItem.dispenseArmor(source, stack));
-          return stack;
-        }
-      };
-      TinkerWorld.heads.forEach(head -> DispenserBlock.registerBehavior(head, dispenseArmor));
-      // heads in firework stars
-      TinkerWorld.heads.forEach(head -> FireworkStarRecipe.SHAPE_BY_ITEM.put(head.asItem(), FireworkExplosion.Shape.CREEPER));
-      // inject heads into the tile entity type
-      event.enqueueWork(() -> {
-        ImmutableSet.Builder<Block> builder = ImmutableSet.builder();
-        builder.addAll(BlockEntityType.SKULL.validBlocks);
-        TinkerWorld.heads.forEach(head -> builder.add(head));
-        TinkerWorld.wallHeads.forEach(head -> builder.add(head));
-        BlockEntityType.SKULL.validBlocks = builder.build();
-      });
-    });
+    // head equipping
+    DispenseItemBehavior dispenseArmor = new OptionalDispenseItemBehavior() {
+      @Override
+      protected ItemStack execute(BlockSource source, ItemStack stack) {
+        this.setSuccess(ArmorItem.dispenseArmor(source, stack));
+        return stack;
+      }
+    };
+    TinkerWorld.heads.forEach(head -> DispenserBlock.registerBehavior(head, dispenseArmor));
+    // heads in firework stars
+    TinkerWorld.heads.forEach(head -> FireworkStarRecipe.SHAPE_BY_ITEM.put(head.asItem(), FireworkExplosion.Shape.CREEPER));
+    // inject heads into the tile entity type
+    ImmutableSet.Builder<Block> builder = ImmutableSet.builder();
+    builder.addAll(BlockEntityType.SKULL.validBlocks);
+    TinkerWorld.heads.forEach(head -> builder.add(head));
+    TinkerWorld.wallHeads.forEach(head -> builder.add(head));
+    BlockEntityType.SKULL.validBlocks = builder.build();
 
     // flammability
-    event.enqueueWork(() -> {
-      FireBlock fireblock = (FireBlock)Blocks.FIRE;
-      // plants
-      BiConsumer<FoliageType, Block> plantFireInfo = (type, block) -> {
-        if (!type.isNether()) {
-          fireblock.setFlammable(block, 30, 60);
-        }
-      };
-      slimeLeaves.forEach(plantFireInfo);
-      slimeTallGrass.forEach(plantFireInfo);
-      slimeFern.forEach(plantFireInfo);
-      // vines
-      fireblock.setFlammable(skySlimeVine.get(), 15, 100);
-      fireblock.setFlammable(enderSlimeVine.get(), 15, 100);
-    });
+    FireBlock fireblock = (FireBlock)Blocks.FIRE;
+    // plants
+    BiConsumer<FoliageType, Block> plantFireInfo = (type, block) -> {
+      if (!type.isNether()) {
+        fireblock.setFlammable(block, 30, 60);
+      }
+    };
+    slimeLeaves.forEach(plantFireInfo);
+    slimeTallGrass.forEach(plantFireInfo);
+    slimeFern.forEach(plantFireInfo);
+    // vines
+    fireblock.setFlammable(skySlimeVine.get(), 15, 100);
+    fireblock.setFlammable(enderSlimeVine.get(), 15, 100);
   }
 
-  @SubscribeEvent
-  void gatherData(final GatherDataEvent event) {
-    DataGenerator generator = event.getGenerator();
-    boolean server = event.includeServer();
-    PackOutput packOutput = generator.getPackOutput();
-    generator.addProvider(server, new WorldRecipeProvider(packOutput));
-    generator.addProvider(server, new MobEquipmentProvider(packOutput));
+  @Override
+  protected void generateData(FabricDataGenerator.Pack pack) {
+    pack.addProvider((FabricDataOutput output) -> new WorldRecipeProvider(output));
+    pack.addProvider((FabricDataOutput output) -> new MobEquipmentProvider(output));
   }
 
   /** Adds all relevant items to the creative tab */
@@ -510,7 +478,7 @@ public final class TinkerWorld extends TinkerModule {
 
   /** Creates a skull wall block for the given head type */
   private static WallSkullBlock makeWallHead(TinkerHeadType type) {
-    BlockBehaviour.Properties props = BlockBehaviour.Properties.of().strength(1.0F).lootFrom(() -> heads.get(type));
+    BlockBehaviour.Properties props = BlockBehaviour.Properties.of().strength(1.0F).dropsLike(heads.get(type));
     if (type.isPiglin()) {
       return new PiglinWallHeadBlock(type, props);
     }

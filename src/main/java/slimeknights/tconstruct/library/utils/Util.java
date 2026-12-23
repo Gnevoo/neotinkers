@@ -4,6 +4,7 @@
 
 package slimeknights.tconstruct.library.utils;
 
+import net.fabricmc.fabric.api.resource.conditions.v1.ResourceCondition;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.locale.Language;
@@ -18,14 +19,10 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.conditions.ICondition;
-import net.neoforged.fml.ModList;
-import net.neoforged.fml.ModLoadingContext;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.Marker;
 import org.apache.logging.log4j.MarkerManager;
-import slimeknights.mantle.util.DataLoadedConditionContext;
 import slimeknights.tconstruct.TConstruct;
 
 import javax.annotation.Nullable;
@@ -62,9 +59,9 @@ public class Util {
    * Gets the currently active mod, assuming its not Tinkers
    * @return  Currently active mod ID
    */
+  // TODO(fabric): Fabric has no concept of the currently loading mod, so the cause prefix in TinkerAPIException is dropped
   public static Optional<String> getCurrentlyActiveExternalMod() {
-    return Optional.ofNullable(ModLoadingContext.get().getActiveContainer().getModId())
-      .filter(activeModId -> !TConstruct.MOD_ID.equals(activeModId));
+    return Optional.empty();
   }
 
   /**
@@ -239,9 +236,9 @@ public class Util {
   }
 
   /** Tests the given list of conditions using {@link DataLoadedConditionContext#INSTANCE} to see if all pass. */
-  public static boolean testConditions(ICondition[] conditions) {
-    for (ICondition condition : conditions) {
-      if (!condition.test(DataLoadedConditionContext.INSTANCE)) {
+  public static boolean testConditions(ResourceCondition[] conditions) {
+    for (ResourceCondition condition : conditions) {
+      if (!condition.test(null)) {
         return false;
       }
     }
@@ -251,21 +248,5 @@ public class Util {
   /** Creates a new client block entity data packet with better generics than the vanilla method */
   public static <B extends BlockEntity> ClientboundBlockEntityDataPacket createBEPacket(B be, Function<? super B,CompoundTag> tagFunction) {
     return new ClientboundBlockEntityDataPacket(be.getBlockPos(), be.getType(), tagFunction.apply(be));
-  }
-
-  /** Cache of neo forge status, to make lookups faster in hot code */
-  private static Boolean IS_NEO_FORGE = null;
-
-  /** Checks if we are currently running on NeoForge as opposed to Forge. Allows branching solutions for each loader if needed */
-  public static boolean isNeo() {
-    if (IS_NEO_FORGE == null) {
-      IS_NEO_FORGE = ModList.get().getModContainerById("forge").filter(mod -> mod.getModInfo().getDisplayName().equals("NeoForge")).isPresent();
-    }
-    return IS_NEO_FORGE;
-  }
-
-  /** Checks if we are currently running on Forge as opposed to NeoForge. Allows branching solutions for each loader if needed */
-  public static boolean isForge() {
-    return !isNeo();
   }
 }

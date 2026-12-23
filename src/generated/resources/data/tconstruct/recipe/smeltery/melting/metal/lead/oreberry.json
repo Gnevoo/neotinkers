@@ -1,13 +1,15 @@
 {
-  "neoforge:conditions": [
+  "fabric:load_conditions": [
     {
-      "type": "neoforge:item_exists",
-      "item": "oreberriesreplanted:lead_oreberry"
+      "condition": "fabric:registry_contains",
+      "values": [
+        "oreberriesreplanted:lead_oreberry"
+      ]
     }
   ],
   "type": "tconstruct:melting",
   "ingredient": {
-    "type": "mantle:item_name",
+    "fabric:type": "mantle:item_name",
     "items": [
       "oreberriesreplanted:lead_oreberry"
     ]

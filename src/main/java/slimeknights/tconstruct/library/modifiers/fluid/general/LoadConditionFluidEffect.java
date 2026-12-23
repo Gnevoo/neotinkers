@@ -1,10 +1,10 @@
 package slimeknights.tconstruct.library.modifiers.fluid.general;
 
-import net.neoforged.neoforge.common.conditions.ICondition;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
+import net.fabricmc.fabric.api.resource.conditions.v1.ResourceCondition;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
 import slimeknights.mantle.data.registry.GenericLoaderRegistry;
+import slimeknights.mantle.fluid.FluidStack;
+import slimeknights.tconstruct.library.fluid.FluidAction;
 import slimeknights.tconstruct.library.modifiers.fluid.EffectLevel;
 import slimeknights.tconstruct.library.modifiers.fluid.FluidEffect;
 import slimeknights.tconstruct.library.modifiers.fluid.FluidEffectContext;
@@ -19,24 +19,24 @@ import slimeknights.tconstruct.library.utils.Util;
  * @param <C> Context type
  */
 @SuppressWarnings("unused") // API
-public record LoadConditionFluidEffect<C extends FluidEffectContext>(FluidEffect<? super C> ifTrue, FluidEffect<? super C> ifFalse, GenericLoaderRegistry<FluidEffect<? super C>> registry, ICondition... conditions) implements FluidEffect<C> {
+public record LoadConditionFluidEffect<C extends FluidEffectContext>(FluidEffect<? super C> ifTrue, FluidEffect<? super C> ifFalse, GenericLoaderRegistry<FluidEffect<? super C>> registry, ResourceCondition... conditions) implements FluidEffect<C> {
   /** Creates a new load condition block effect */
-  public static LoadConditionFluidEffect<FluidEffectContext.Block> block(FluidEffect<? super FluidEffectContext.Block> ifTrue, FluidEffect<? super FluidEffectContext.Block> ifFalse, ICondition... conditions) {
+  public static LoadConditionFluidEffect<FluidEffectContext.Block> block(FluidEffect<? super FluidEffectContext.Block> ifTrue, FluidEffect<? super FluidEffectContext.Block> ifFalse, ResourceCondition... conditions) {
     return new LoadConditionFluidEffect<>(ifTrue, ifFalse, FluidEffect.BLOCK_EFFECTS, conditions);
   }
 
   /** Creates a new load condition block effect */
-  public static LoadConditionFluidEffect<FluidEffectContext.Block> block(FluidEffect<? super FluidEffectContext.Block> ifTrue, ICondition... conditions) {
+  public static LoadConditionFluidEffect<FluidEffectContext.Block> block(FluidEffect<? super FluidEffectContext.Block> ifTrue, ResourceCondition... conditions) {
     return block(ifTrue, FluidEffect.EMPTY, conditions);
   }
 
   /** Creates a new load condition entity effect */
-  public static LoadConditionFluidEffect<FluidEffectContext.Entity> entity(FluidEffect<? super FluidEffectContext.Entity> ifTrue, FluidEffect<? super FluidEffectContext.Entity> ifFalse, ICondition... conditions) {
+  public static LoadConditionFluidEffect<FluidEffectContext.Entity> entity(FluidEffect<? super FluidEffectContext.Entity> ifTrue, FluidEffect<? super FluidEffectContext.Entity> ifFalse, ResourceCondition... conditions) {
     return new LoadConditionFluidEffect<>(ifTrue, ifFalse, FluidEffect.ENTITY_EFFECTS, conditions);
   }
 
   /** Creates a new load condition entity effect */
-  public static LoadConditionFluidEffect<FluidEffectContext.Entity> entity(FluidEffect<? super FluidEffectContext.Entity> ifTrue, ICondition... conditions) {
+  public static LoadConditionFluidEffect<FluidEffectContext.Entity> entity(FluidEffect<? super FluidEffectContext.Entity> ifTrue, ResourceCondition... conditions) {
     return entity(ifTrue, FluidEffect.EMPTY, conditions);
   }
 

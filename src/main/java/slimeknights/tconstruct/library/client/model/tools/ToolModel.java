@@ -6,7 +6,6 @@ import com.google.common.collect.ImmutableList;
 import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSyntaxException;
-import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.mojang.math.Transformation;
 import it.unimi.dsi.fastutil.ints.Int2IntArrayMap;
@@ -14,9 +13,10 @@ import it.unimi.dsi.fastutil.ints.Int2IntFunction;
 import it.unimi.dsi.fastutil.ints.Int2IntMap;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
+import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
+import net.fabricmc.fabric.api.renderer.v1.model.ForwardingBakedModel;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.color.item.ItemColor;
-import net.minecraft.client.color.item.ItemColors;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.block.model.ItemOverrides;
@@ -31,24 +31,25 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec2;
-import net.neoforged.neoforge.client.model.BakedModelWrapper;
-import net.neoforged.neoforge.client.model.IModelBuilder;
-import net.neoforged.neoforge.client.model.IQuadTransformer;
-import net.neoforged.neoforge.client.model.QuadTransformers;
-import net.neoforged.neoforge.client.model.data.ModelData;
-import net.neoforged.neoforge.client.model.geometry.IGeometryBakingContext;
-import net.neoforged.neoforge.client.model.geometry.IGeometryLoader;
-import net.neoforged.neoforge.client.model.geometry.IUnbakedGeometry;
+import org.joml.Matrix3f;
+import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
-import slimeknights.mantle.client.model.util.ColoredBlockModel;
+import org.joml.Vector4f;
+import slimeknights.mantle.client.model.baked.LayeredModel;
+import slimeknights.mantle.client.model.geometry.GeometryContext;
+import slimeknights.mantle.client.model.geometry.GeometryLoader;
+import slimeknights.mantle.client.model.geometry.ModelRenderType;
+import slimeknights.mantle.client.model.geometry.UnbakedGeometry;
 import slimeknights.mantle.client.model.util.MantleItemLayerModel;
+import slimeknights.mantle.client.model.util.QuadTransforms;
 import slimeknights.mantle.data.loadable.Loadable;
 import slimeknights.mantle.data.loadable.Loadables;
 import slimeknights.mantle.data.loadable.mapping.CompactLoadable;
@@ -61,6 +62,7 @@ import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.common.config.Config;
 import slimeknights.tconstruct.library.client.materials.MaterialRenderInfo.TintedSprite;
 import slimeknights.tconstruct.library.client.materials.MaterialRenderInfoLoader;
+import slimeknights.tconstruct.library.client.model.PerspectiveModel;
 import slimeknights.tconstruct.library.client.modifiers.IBakedModifierModel;
 import slimeknights.tconstruct.library.client.modifiers.ModifierModelMap;
 import slimeknights.tconstruct.library.client.modifiers.ModifierModelMapManager;
@@ -95,11 +97,11 @@ import java.util.function.Supplier;
  * Model handling all tools, both multipart and non.
  */
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
-public class ToolModel implements IUnbakedGeometry<ToolModel> {
+public class ToolModel implements UnbakedGeometry {
   /** Location used for baking dynamic models, name does not matter so just using a constant */
   private static final ResourceLocation BAKE_LOCATION = TConstruct.getResource("dynamic_model_baking");
   /** Shared loader instance */
-  public static final IGeometryLoader<ToolModel> LOADER = ToolModel::deserialize;
+  public static final GeometryLoader<ToolModel> LOADER = ToolModel::deserialize;
   /** Set of transform types that make tools render small */
   private static final BitSet SMALL_TOOL_TYPES = new BitSet();
   /** Persistent data key for the set of invisible modifiers */
@@ -172,16 +174,6 @@ public class ToolModel implements IUnbakedGeometry<ToolModel> {
     }
     return -1;
   };
-
-  /**
-   * Registers an item color handler for a part item
-   * @param colors  Item colors instance
-   * @param item    Material item
-   */
-  @SuppressWarnings("deprecation")  // yeah forge, you have nice event, this is happening during the event so its fine
-  public static void registerItemColors(ItemColors colors, Supplier<? extends IModifiable> item) {
-    colors.register(ToolModel.COLOR_HANDLER, item.get());
-  }
 
   /** Gets an offset from JSON, or the default value if absent */
   private static Vec2 getOffset(JsonObject parent, String key) {
@@ -285,11 +277,14 @@ public class ToolModel implements IUnbakedGeometry<ToolModel> {
   private final boolean showTraits;
 
   /**
-   * adds quads for relevant modifiers
+   * Adds quads for relevant modifiers
    * @param spriteGetter    Sprite getter instance
    * @param modifierModels  Map of modifier models
+   * @param firstModifiers  List of modifiers to show first
+   * @param showTraits      If true, shows traits as well as crafted modifiers
    * @param tool            Tool instance
    * @param quadConsumer    Consumer for finished quads
+   * @param pixels          Item layer pixel tracker to prevent z-fighting
    * @param transforms      Transforms to apply
    * @param isLarge         If true, the quads are for a large tool
    */
@@ -362,13 +357,13 @@ public class ToolModel implements IUnbakedGeometry<ToolModel> {
     }
   }
 
-  /** Makes a model builder for the given context and overrides */
-  private static IModelBuilder<?> makeModelBuilder(IGeometryBakingContext context, ItemOverrides overrides, TextureAtlasSprite particle) {
-    return IModelBuilder.of(context.useAmbientOcclusion(), false, false, context.getTransforms(), overrides, particle, MantleItemLayerModel.getDefaultRenderType(context));
+  /** Makes a flat item model builder for the given context and overrides */
+  private static LayeredModel.Builder makeModelBuilder(GeometryContext context, ItemOverrides overrides, TextureAtlasSprite particle) {
+    return new LayeredModel.Builder(context.useAmbientOcclusion(), false, false, context.getTransforms(), overrides, particle);
   }
 
   /**
-   * Same as {@link #bake(IGeometryBakingContext, ModelBaker, Function, ModelState, ItemOverrides)}, but uses fewer arguments and does not require an instance
+   * Same as {@link #bake(GeometryContext, ModelBaker, Function, ModelState, ItemOverrides)}, but uses fewer arguments and does not require an instance
    * @param owner           Model configuration
    * @param spriteGetter    Sprite getter function
    * @param largeTransforms Transform to apply to the large parts. If null, only generates small parts
@@ -384,7 +379,7 @@ public class ToolModel implements IUnbakedGeometry<ToolModel> {
    * @param leftExtraQuads  Additional quads to add to the left-handed model. Will be a large model if {@code largeTransforms} is non-null, otherwise small.
    * @return  Baked model
    */
-  private static BakedModel bakeInternal(IGeometryBakingContext owner, Function<Material, TextureAtlasSprite> spriteGetter, @Nullable Transformation largeTransforms,
+  private static BakedModel bakeInternal(GeometryContext owner, Function<Material, TextureAtlasSprite> spriteGetter, @Nullable Transformation largeTransforms,
                                          List<ToolPart> parts, ModifierModelMap modifierModels, List<FirstModifier> firstModifiers, boolean showTraits,
                                          List<MaterialVariantId> materials, @Nullable IToolStackView tool, ItemOverrides overrides,
                                          Collection<BakedQuad> smallExtraQuads, Collection<BakedQuad> largeExtraQuads, Collection<BakedQuad> leftExtraQuads) {
@@ -441,56 +436,47 @@ public class ToolModel implements IUnbakedGeometry<ToolModel> {
       TConstruct.LOG.error("Created tool model without a particle sprite, this means it somehow has no parts. This should not be possible");
     }
 
-    // time to bake the model. Opted for a small amount of redundant code to minimize operations as this is run dynamically
-    IModelBuilder<?> smallBuilder = makeModelBuilder(owner, overrides, particle);
-    IModelBuilder<?> guiBuilder = makeModelBuilder(owner, overrides, particle);
-    IModelBuilder<?> leftBuilder = !leftExtraQuads.isEmpty() ? makeModelBuilder(owner, overrides, particle) : null;
+    // time to bake the model
+    ModelRenderType renderType = owner.getRenderType();
+    LayeredModel.Builder smallBuilder = makeModelBuilder(owner, overrides, particle);
+    List<BakedQuad> guiQuads = new ArrayList<>();
+    LayeredModel.Builder leftBuilder = !leftExtraQuads.isEmpty() ? makeModelBuilder(owner, overrides, particle) : null;
+    boolean leftIsSmall = largeTransforms == null && leftBuilder != null;
 
-    // if we lack a large model, feed left builder with small quads
-    if (largeTransforms == null && leftBuilder != null) {
-      smallQuads.build(quads -> quads.forEach(quad -> {
-        smallBuilder.addUnculledFace(quad);
-        leftBuilder.addUnculledFace(quad);
+    smallQuads.build(quads -> {
+      smallBuilder.addQuads(renderType, quads);
+      if (leftIsSmall) {
+        leftBuilder.addQuads(renderType, quads);
+      }
+      for (BakedQuad quad : quads) {
         if (quad.getDirection() == Direction.SOUTH) {
-          guiBuilder.addUnculledFace(quad);
+          guiQuads.add(quad);
         }
-      }));
-    } else {
-      smallQuads.build(quads -> quads.forEach(quad -> {
-        smallBuilder.addUnculledFace(quad);
-        if (quad.getDirection() == Direction.SOUTH) {
-          guiBuilder.addUnculledFace(quad);
-        }
-      }));
-    }
+      }
+    });
 
     // smallExtraQuads are never added to the leftBuilder
+    smallBuilder.addQuads(renderType, smallExtraQuads);
     for (BakedQuad quad : smallExtraQuads) {
-      smallBuilder.addUnculledFace(quad);
       if (quad.getDirection() == Direction.SOUTH) {
-        guiBuilder.addUnculledFace(quad);
+        guiQuads.add(quad);
       }
     }
     BakedModel small = smallBuilder.build();
-    BakedModel gui = guiBuilder.build();
+    BakedModel gui = makeModelBuilder(owner, overrides, particle).addQuads(renderType, guiQuads).build();
 
     // if no large, use small for right
     BakedModel right;
     if (largeTransforms != null) {
-      IModelBuilder<?> largeBuilder = makeModelBuilder(owner, overrides, particle);
-      // if left, fill with large quads
-      if (leftBuilder != null) {
-        largeQuads.build(quads -> quads.forEach(quad -> {
-          largeBuilder.addUnculledFace(quad);
-          leftBuilder.addUnculledFace(quad);
-        }));
-      } else {
-        largeQuads.build(quads -> quads.forEach(largeBuilder::addUnculledFace));
-      }
+      LayeredModel.Builder largeBuilder = makeModelBuilder(owner, overrides, particle);
+      largeQuads.build(quads -> {
+        largeBuilder.addQuads(renderType, quads);
+        if (leftBuilder != null) {
+          leftBuilder.addQuads(renderType, quads);
+        }
+      });
       // left has not received any extra quads
-      for (BakedQuad quad : largeExtraQuads) {
-        largeBuilder.addUnculledFace(quad);
-      }
+      largeBuilder.addQuads(renderType, largeExtraQuads);
       right = largeBuilder.build();
     } else {
       right = small;
@@ -499,9 +485,7 @@ public class ToolModel implements IUnbakedGeometry<ToolModel> {
     // if no left, use right for left
     BakedModel left;
     if (leftBuilder != null) {
-      for (BakedQuad quad : leftExtraQuads) {
-        leftBuilder.addUnculledFace(quad);
-      }
+      leftBuilder.addQuads(renderType, leftExtraQuads);
       left = leftBuilder.build();
     } else {
       left = right;
@@ -512,13 +496,13 @@ public class ToolModel implements IUnbakedGeometry<ToolModel> {
   }
 
   @Override
-  public BakedModel bake(IGeometryBakingContext owner, ModelBaker baker, Function<Material,TextureAtlasSprite> spriteGetter, ModelState modelTransform, ItemOverrides overrides) {
+  public BakedModel bake(GeometryContext owner, ModelBaker baker, Function<Material, TextureAtlasSprite> spriteGetter, ModelState modelTransform, ItemOverrides overrides) {
     // warn on deprecated keys
     if (showTraits) {
-      TConstruct.LOG.warn("Using deprecated key 'show_traits' in tool model {}, use 'constant' in modifier model maps with 'tconstruct:trait' instead", BAKE_LOCATION);
+      TConstruct.LOG.warn("Using deprecated key 'show_traits' in tool model {}, use 'constant' in modifier model maps with 'tconstruct:trait' instead", owner.getModelName());
     }
     if (!firstModifiers.isEmpty()) {
-      TConstruct.LOG.warn("Using deprecated key 'first_modifiers' in tool model {}, use 'constant' in modifier model maps with 'tconstruct:crafted' and an early ID instead", BAKE_LOCATION);
+      TConstruct.LOG.warn("Using deprecated key 'first_modifiers' in tool model {}, use 'constant' in modifier model maps with 'tconstruct:crafted' and an early ID instead", owner.getModelName());
     }
 
     // default is just a single part named tool, no material
@@ -526,7 +510,7 @@ public class ToolModel implements IUnbakedGeometry<ToolModel> {
     if (toolParts.isEmpty()) {
       toolParts = ToolPart.DEFAULT_PARTS;
     }
-    // if requested, check all that all material textures exist
+    // if requested, check that all material textures exist
     if (Config.CLIENT.logMissingMaterialTextures.get()) {
       for (ToolPart part : toolParts) {
         if (part.hasMaterials()) {
@@ -548,8 +532,8 @@ public class ToolModel implements IUnbakedGeometry<ToolModel> {
     Transformation largeAmmoTransforms = null;
     Transformation leftAmmoTransforms = null;
     if (ammoKey != null) {
-      // flipping rotates it 180 degrees, but because the origin is 0,0 instead of 0.5,0,5 it gets shifted
-      // I could do some composition to shift the orgin, but its faster to just correct for it below
+      // flipping rotates it 180 degrees, but because the origin is 0,0 instead of 0.5,0.5 it gets shifted
+      // I could do some composition to shift the origin, but its faster to just correct for it below
       Quaternionf ammoRotation = flipAmmo ? Axis.YP.rotationDegrees(-180) : null;
       float flipOffset = flipAmmo ? 1 : 0;
 
@@ -562,8 +546,8 @@ public class ToolModel implements IUnbakedGeometry<ToolModel> {
       smallAmmoTransforms = new Transformation(translation, ammoRotation, null, null);
       if (isLarge) {
         translation = new Vector3f(
-          (offset.x/2 + largeAmmoOffset.x + 4f) / 16 + flipOffset,
-          (-offset.y/2 - largeAmmoOffset.y + 4f) / 16,
+          (offset.x / 2 + largeAmmoOffset.x + 4f) / 16 + flipOffset,
+          (-offset.y / 2 - largeAmmoOffset.y + 4f) / 16,
           1f / 16 + flipOffset
         );
         largeAmmoTransforms = new Transformation(translation, ammoRotation, null, null);
@@ -575,37 +559,46 @@ public class ToolModel implements IUnbakedGeometry<ToolModel> {
         leftAmmoTransforms = new Transformation(translation, ammoRotation, null, null);
       }
     }
-    overrides = new MaterialOverrideHandler(owner, toolParts, firstModifiers, showTraits, largeTransforms, modifierModels, overrides, ammoKey, flipAmmo, smallAmmoTransforms, largeAmmoTransforms, leftAmmoTransforms);
+    overrides = new MaterialOverrideHandler(owner, toolParts, firstModifiers, showTraits, largeTransforms, modifierModels, overrides, ammoKey, smallAmmoTransforms, largeAmmoTransforms, leftAmmoTransforms);
     // bake the original with no tool, meaning it will skip modifiers and materials
     return bakeInternal(owner, spriteGetter, largeTransforms, toolParts, modifierModels, firstModifiers, showTraits, List.of(), null, overrides, List.of(), List.of(), List.of());
   }
 
   /** Swaps out the large model for the small or gui model as needed */
-  private static class BakedToolModel extends BakedModelWrapper<BakedModel> {
+  private static class BakedToolModel extends ForwardingBakedModel implements PerspectiveModel {
     /** Model to use for left-handed display. May be same as right-handed; ammo makes different */
     private final BakedModel left;
     /** Model to use for contexts requesting small models, such as smeltery blocks. Same as right if the tool has no large. */
     private final BakedModel small;
     /** Model to use in the GUI */
     private final BakedModel gui;
+
+    /**
+     * Creates a new baked tool model
+     * @param right  Default and right-handed model
+     * @param left   Left-handed model
+     * @param small  Small model for contexts such as smeltery blocks
+     * @param gui    Flat model for GUI display
+     */
     public BakedToolModel(BakedModel right, BakedModel left, BakedModel small, BakedModel gui) {
-      super(right);
+      this.wrapped = right;
       this.left = left;
       this.small = small;
       this.gui = gui;
     }
 
     @Override
-    public BakedModel applyTransform(ItemDisplayContext cameraTransformType, PoseStack mat, boolean applyLeftHandTransform) {
-      BakedModel model = originalModel;
-      if (cameraTransformType == ItemDisplayContext.GUI) {
-        model = gui;
-      } else if (cameraTransformType == ItemDisplayContext.FIRST_PERSON_LEFT_HAND || cameraTransformType == ItemDisplayContext.THIRD_PERSON_LEFT_HAND) {
-        model = left;
-      } else if (originalModel != small && SMALL_TOOL_TYPES.get(cameraTransformType.ordinal())) {
-        model = small;
+    public BakedModel forDisplay(ItemDisplayContext display) {
+      if (display == ItemDisplayContext.GUI) {
+        return gui;
       }
-      return model.applyTransform(cameraTransformType, mat, applyLeftHandTransform);
+      if (display == ItemDisplayContext.FIRST_PERSON_LEFT_HAND || display == ItemDisplayContext.THIRD_PERSON_LEFT_HAND) {
+        return left;
+      }
+      if (getWrappedModel() != small && SMALL_TOOL_TYPES.get(display.ordinal())) {
+        return small;
+      }
+      return getWrappedModel();
     }
   }
 
@@ -660,7 +653,7 @@ public class ToolModel implements IUnbakedGeometry<ToolModel> {
       .build();
 
     // parameters needed for rebaking
-    private final IGeometryBakingContext owner;
+    private final GeometryContext owner;
     private final List<ToolPart> toolParts;
     private final List<FirstModifier> firstModifiers;
     private final boolean showTraits;
@@ -669,7 +662,6 @@ public class ToolModel implements IUnbakedGeometry<ToolModel> {
     private final ModifierModelMap modifierModels;
     @Nullable
     private final ResourceLocation ammoKey;
-    private final boolean flipAmmo;
     @Nullable
     private final Transformation smallAmmoTransforms;
     @Nullable
@@ -677,7 +669,7 @@ public class ToolModel implements IUnbakedGeometry<ToolModel> {
     @Nullable
     private final Transformation leftAmmoTransforms;
 
-    private MaterialOverrideHandler(IGeometryBakingContext owner, List<ToolPart> toolParts, List<FirstModifier> firstModifiers, boolean showTraits, @Nullable Transformation largeTransforms, ModifierModelMap modifierModels, ItemOverrides nested, @Nullable ResourceLocation ammoKey, boolean flipAmmo, @Nullable Transformation smallAmmoTransforms, @Nullable Transformation largeAmmoTransforms, @Nullable Transformation leftAmmoTransforms) {
+    private MaterialOverrideHandler(GeometryContext owner, List<ToolPart> toolParts, List<FirstModifier> firstModifiers, boolean showTraits, @Nullable Transformation largeTransforms, ModifierModelMap modifierModels, ItemOverrides nested, @Nullable ResourceLocation ammoKey, @Nullable Transformation smallAmmoTransforms, @Nullable Transformation largeAmmoTransforms, @Nullable Transformation leftAmmoTransforms) {
       super(nested);
       this.owner = owner;
       this.toolParts = toolParts;
@@ -686,15 +678,70 @@ public class ToolModel implements IUnbakedGeometry<ToolModel> {
       this.largeTransforms = largeTransforms;
       this.modifierModels = modifierModels;
       this.ammoKey = ammoKey;
-      this.flipAmmo = flipAmmo;
       this.smallAmmoTransforms = smallAmmoTransforms;
       this.largeAmmoTransforms = largeAmmoTransforms;
       this.leftAmmoTransforms = leftAmmoTransforms;
     }
 
     /**
-     * Bakes a copy of this model using the given material
+     * Transforms a list of quads by the given transformation, returning new quads with updated positions, normals, and facing directions.
+     * @param quads      Quads to transform
+     * @param transform  Transformation to apply
+     * @return  Transformed quads
+     */
+    private static List<BakedQuad> transformQuads(List<BakedQuad> quads, Transformation transform) {
+      if (quads.isEmpty() || Transformation.identity().equals(transform)) {
+        return quads;
+      }
+      Matrix4f posMatrix = transform.getMatrix();
+      Matrix3f normalMatrix = new Matrix3f(posMatrix).invert().transpose();
+      Vector4f pos = new Vector4f();
+      Vector3f normal = new Vector3f();
+      List<BakedQuad> result = new ArrayList<>(quads.size());
+      for (BakedQuad quad : quads) {
+        int[] vertices = Arrays.copyOf(quad.getVertices(), quad.getVertices().length);
+        for (int i = 0; i < 4; i++) {
+          int offset = i * QuadTransforms.VERTEX_STRIDE;
+          pos.set(
+            Float.intBitsToFloat(vertices[offset]),
+            Float.intBitsToFloat(vertices[offset + 1]),
+            Float.intBitsToFloat(vertices[offset + 2]),
+            1f
+          );
+          posMatrix.transform(pos);
+          vertices[offset] = Float.floatToRawIntBits(pos.x());
+          vertices[offset + 1] = Float.floatToRawIntBits(pos.y());
+          vertices[offset + 2] = Float.floatToRawIntBits(pos.z());
+
+          int packedNormal = vertices[offset + QuadTransforms.NORMAL_OFFSET];
+          if (packedNormal != 0) {
+            normal.set(
+              (byte) (packedNormal & 0xFF) / 127f,
+              (byte) ((packedNormal >> 8) & 0xFF) / 127f,
+              (byte) ((packedNormal >> 16) & 0xFF) / 127f
+            );
+            normalMatrix.transform(normal);
+            if (normal.lengthSquared() > 0) {
+              normal.normalize();
+            }
+            int bx = ((int) (Mth.clamp(normal.x(), -1f, 1f) * 127f)) & 0xFF;
+            int by = ((int) (Mth.clamp(normal.y(), -1f, 1f) * 127f)) & 0xFF;
+            int bz = ((int) (Mth.clamp(normal.z(), -1f, 1f) * 127f)) & 0xFF;
+            vertices[offset + QuadTransforms.NORMAL_OFFSET] = bx | (by << 8) | (bz << 16);
+          }
+        }
+        Direction direction = Direction.rotate(posMatrix, quad.getDirection());
+        result.add(new BakedQuad(vertices, quad.getTintIndex(), direction, quad.getSprite(), quad.isShade()));
+      }
+      return result;
+    }
+
+    /**
+     * Bakes a copy of this model using the given materials, modifiers, and ammo
      * @param materials  New materials for the model
+     * @param tool       Tool instance for modifier rendering
+     * @param ammo       Loaded ammo stack, or empty if none
+     * @param seed       Render seed for resolving ammo overrides
      * @return  Baked model
      */
     private BakedModel bakeDynamic(List<MaterialVariantId> materials, IToolStackView tool, ItemStack ammo, int seed) {
@@ -710,41 +757,34 @@ public class ToolModel implements IUnbakedGeometry<ToolModel> {
           List<BakedQuad> ammoQuads = new ArrayList<>();
           RandomSource rand = RandomSource.create();
           for (Direction direction : Direction.values()) {
-            ammoQuads.addAll(ammoModel.getQuads(null, direction, rand, ModelData.EMPTY, null));
+            ammoQuads.addAll(ammoModel.getQuads(null, direction, rand));
           }
-          ammoQuads.addAll(ammoModel.getQuads(null, null, rand, ModelData.EMPTY, null));
+          ammoQuads.addAll(ammoModel.getQuads(null, null, rand));
 
           // bake tints into static colors; saves us having to redirect item colors which is slow
-          Int2IntMap tints = new Int2IntArrayMap();
-          ItemColors colors = Minecraft.getInstance().getItemColors();
-          Int2IntFunction colorGetter = tint -> ColoredBlockModel.swapColorRedBlue(colors.getColor(ammo, tint));
+          ItemColor ammoColor = ColorProviderRegistry.ITEM.get(ammo.getItem());
+          Int2IntMap tints = ammoColor != null ? new Int2IntArrayMap() : null;
+          Int2IntFunction colorGetter = ammoColor != null ? tint -> 0xFF000000 | ammoColor.getColor(ammo, tint) : null;
           ammoQuads = ammoQuads.stream().map(quad -> {
-            if (quad.isTinted() || (flipAmmo && quad.getDirection().getAxis() != Direction.Axis.Y)) {
-              int[] vertices = quad.getVertices();
-              if (quad.isTinted()) {
-                int abgr = 0xFF000000 | tints.computeIfAbsent(quad.getTintIndex(), colorGetter);
-                vertices = Arrays.copyOf(vertices, vertices.length);
-                for (int i = 0; i < 4; i++) {
-                  vertices[i * IQuadTransformer.STRIDE + IQuadTransformer.COLOR] = abgr;
-                }
+            if (quad.isTinted()) {
+              int[] vertices = Arrays.copyOf(quad.getVertices(), quad.getVertices().length);
+              BakedQuad copy = new BakedQuad(vertices, -1, quad.getDirection(), quad.getSprite(), quad.isShade());
+              if (tints != null) {
+                QuadTransforms.setColor(copy, tints.computeIfAbsent(quad.getTintIndex(), colorGetter));
               }
-              Direction direction = quad.getDirection();
-              if (flipAmmo && direction.getAxis() != Direction.Axis.Y) {
-                direction = direction.getOpposite();
-              }
-              return new BakedQuad(vertices, -1, direction, quad.getSprite(), quad.isShade(), quad.hasAmbientOcclusion());
+              return copy;
             }
             return quad;
           }).toList();
           // got our quads, now we need to offset them for the model
           if (smallAmmoTransforms != null) {
-            smallAmmoQuads = QuadTransformers.applying(smallAmmoTransforms).process(ammoQuads);
+            smallAmmoQuads = transformQuads(ammoQuads, smallAmmoTransforms);
           }
           if (largeAmmoTransforms != null) {
-            largeAmmoQuads = QuadTransformers.applying(largeAmmoTransforms).process(ammoQuads);
+            largeAmmoQuads = transformQuads(ammoQuads, largeAmmoTransforms);
           }
           if (leftAmmoTransforms != null) {
-            leftAmmoQuads = QuadTransformers.applying(leftAmmoTransforms).process(ammoQuads);
+            leftAmmoQuads = transformQuads(ammoQuads, leftAmmoTransforms);
           }
         }
       }
@@ -761,7 +801,7 @@ public class ToolModel implements IUnbakedGeometry<ToolModel> {
       if (resolved != originalModel) {
         return resolved;
       }
-      
+
       // use material IDs for the sake of internal rendering materials
       List<MaterialVariantId> materialIds = MaterialIdNBT.from(stack).getMaterials();
       IToolStackView tool = ToolStack.from(stack);
@@ -827,12 +867,17 @@ public class ToolModel implements IUnbakedGeometry<ToolModel> {
       ItemStack ammo;
       ModDataNBT persistentData = tool.getPersistentData();
       if (ammoKey != null && persistentData.contains(ammoKey, Tag.TAG_COMPOUND)) {
-        CompoundTag ammoTag = persistentData.getCompound(ammoKey);
-        ammo = LegacyData.parseItem(Minecraft.getInstance().level.registryAccess(), ammoTag);
-        builder.add(ammo.getItem());
-        // 1.21: item NBT moved to components; the serialized ammo tag is the stable cache discriminator
-        if (!ammoTag.isEmpty()) {
-          builder.add(ammoTag);
+        ClientLevel level = world != null ? world : Minecraft.getInstance().level;
+        if (level != null) {
+          CompoundTag ammoTag = persistentData.getCompound(ammoKey);
+          ammo = LegacyData.parseItem(level.registryAccess(), ammoTag);
+          builder.add(ammo.getItem());
+          // 1.21: item NBT moved to components; the serialized ammo tag is the stable cache discriminator
+          if (!ammoTag.isEmpty()) {
+            builder.add(ammoTag);
+          }
+        } else {
+          ammo = ItemStack.EMPTY;
         }
       } else {
         ammo = ItemStack.EMPTY;

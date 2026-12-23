@@ -23,11 +23,11 @@
     "value": "defense"
   },
   "tools": {
-    "type": "neoforge:intersection",
-    "children": [
+    "fabric:type": "fabric:all",
+    "ingredients": [
       {
-        "type": "neoforge:compound",
-        "children": [
+        "fabric:type": "fabric:any",
+        "ingredients": [
           {
             "tag": "tconstruct:modifiable/armor"
           },

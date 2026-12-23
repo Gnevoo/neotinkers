@@ -1,5 +1,10 @@
 package slimeknights.tconstruct.common.data.loot;
 
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.resources.ResourceKey;
+import java.util.function.BiConsumer;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import net.minecraft.advancements.critereon.EntityFlagsPredicate;
 import net.minecraft.advancements.critereon.EntityPredicate;
 import net.minecraft.advancements.critereon.MinMaxBounds;
@@ -35,27 +40,35 @@ import slimeknights.tconstruct.world.TinkerWorld;
 import slimeknights.tconstruct.world.entity.ArmoredSlimeEntity;
 
 import javax.annotation.Nullable;
-import java.util.Map.Entry;
-import java.util.stream.Stream;
 
 public class EntityLootTableProvider extends EntityLootSubProvider {
   /** Condition matching an entity that is currently on fire, used to smelt drops */
   private static final LootItemCondition.Builder ENTITY_ON_FIRE = LootItemEntityPropertyCondition.hasProperties(EntityTarget.THIS, EntityPredicate.Builder.entity().flags(EntityFlagsPredicate.Builder.flags().setOnFire(true)));
 
+  private final Map<ResourceKey<LootTable>,LootTable.Builder> tables = new LinkedHashMap<>();
+
   protected EntityLootTableProvider(HolderLookup.Provider registries) {
     super(FeatureFlags.REGISTRY.allFlags(), registries);
   }
 
+  /** Vanilla rejects tables for our armor stand and requires tables for all entities of any mod, so keep track of the tables on our own */
   @Override
-  protected Stream<EntityType<?>> getKnownEntityTypes() {
-    return BuiltInRegistries.ENTITY_TYPE.entrySet().stream()
-                                   .filter(entry -> TConstruct.MOD_ID.equals(entry.getKey().location().getNamespace()))
-                                   .map(Entry::getValue);
+  protected void add(EntityType<?> type, ResourceKey<LootTable> table, LootTable.Builder builder) {
+    if (tables.put(table, builder) != null) {
+      throw new IllegalStateException("Duplicate loot table " + table.location());
+    }
   }
 
   @Override
-  protected boolean canHaveLootTable(EntityType<?> type) {
-    return super.canHaveLootTable(type) || type == TinkerGadgets.armorStandEntity.get();
+  public void generate(BiConsumer<ResourceKey<LootTable>,LootTable.Builder> output) {
+    this.generate();
+    BuiltInRegistries.ENTITY_TYPE.entrySet().forEach(entry -> {
+      EntityType<?> type = entry.getValue();
+      if (TConstruct.MOD_ID.equals(entry.getKey().location().getNamespace()) && type.getCategory() != MobCategory.MISC && !tables.containsKey(type.getDefaultLootTable())) {
+        throw new IllegalStateException("Missing loot table for " + entry.getKey().location());
+      }
+    });
+    tables.forEach(output);
   }
 
   @Override

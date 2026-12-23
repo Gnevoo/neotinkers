@@ -1,6 +1,6 @@
 package slimeknights.tconstruct.common.registration;
 
-import net.neoforged.neoforge.fluids.FluidType;
+import slimeknights.mantle.fluid.FluidAttributes;
 import slimeknights.mantle.registration.deferred.FluidDeferredRegister;
 import slimeknights.tconstruct.fluids.fluids.SlimeFluidType;
 
@@ -16,8 +16,8 @@ public class FluidDeferredRegisterExtension extends FluidDeferredRegister {
   }
 
   /** Registers a slime fluid with slime-like behavior. Same as {@link #registerSlime(String)} but also sets the fluid type. */
-  public Builder registerSlime(String name, FluidType.Properties properties) {
-    return registerSlime(name).type(() -> new SlimeFluidType(properties));
+  public Builder registerSlime(String name, FluidAttributes.Properties properties) {
+    return registerSlime(name).type(new SlimeFluidType(properties));
   }
 
   /** Registers a fluid with stone-like behavior. Has even less flow distance than lava but flows a bit faster */

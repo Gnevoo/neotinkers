@@ -1,6 +1,7 @@
 package slimeknights.tconstruct.library.modifiers.fluid.block;
 
 import lombok.Getter;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.RegistryAccess;
@@ -19,13 +20,10 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
-import net.neoforged.neoforge.common.CommonHooks;
-import net.neoforged.neoforge.common.util.TriState;
-import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
 import slimeknights.mantle.data.loadable.record.SingletonLoader;
+import slimeknights.mantle.fluid.FluidStack;
 import slimeknights.tconstruct.common.TinkerTags;
+import slimeknights.tconstruct.library.fluid.FluidAction;
 import slimeknights.tconstruct.library.modifiers.fluid.EffectLevel;
 import slimeknights.tconstruct.library.modifiers.fluid.FluidEffect;
 import slimeknights.tconstruct.library.modifiers.fluid.FluidEffectContext;
@@ -82,7 +80,7 @@ public enum BlockInteractFluidEffect implements FluidEffect<FluidEffectContext.B
     Player player = context.getPlayer();
     boolean skipBlock = false;
     if (player != null) {
-      skipBlock = player.isSecondaryUseActive() && (!player.getMainHandItem().doesSneakBypassUse(world, pos, player) || !player.getOffhandItem().doesSneakBypassUse(player.level(), pos, player));
+      skipBlock = player.isSecondaryUseActive() && (!player.getMainHandItem().isEmpty() || !player.getOffhandItem().isEmpty());
     } else if (entity != null) {
       skipBlock = entity.isShiftKeyDown() && (!entity.getMainHandItem().isEmpty() || !entity.getOffhandItem().isEmpty());
     }
@@ -101,13 +99,11 @@ public enum BlockInteractFluidEffect implements FluidEffect<FluidEffectContext.B
       }
 
       // try the event
-      TriState useItem = TriState.DEFAULT;
-      TriState useBlock = TriState.DEFAULT;
       if (player != null) {
-        PlayerInteractEvent.RightClickBlock event = CommonHooks.onRightClickBlock(player, hand, pos, hitResult);
-        if (event.isCanceled()) {
+        InteractionResult result = UseBlockCallback.EVENT.invoker().interact(player, world, hand, hitResult);
+        if (result != InteractionResult.PASS) {
           // if successful, swing hand
-          if (event.getCancellationResult().consumesAction()) {
+          if (result.consumesAction()) {
             if (entity != null) {
               entity.swing(hand, true);
             }
@@ -115,30 +111,14 @@ public enum BlockInteractFluidEffect implements FluidEffect<FluidEffectContext.B
           }
           return 0;
         }
-        useItem = event.getUseItem();
-        useBlock = event.getUseBlock();
       }
       // skipped: never spectator mode if we made it this far
 
       // use the item
       UseOnContext useContext = new UseOnContext(world, player, hand, heldItem, hitResult);
-      if (useItem != TriState.FALSE && !heldItem.isEmpty()) {
-        InteractionResult result = heldItem.onItemUseFirst(useContext);
-        if (result != InteractionResult.PASS) {
-          if (result.consumesAction()) {
-            if (entity != null) {
-              entity.swing(hand, true);
-            }
-            damageIfNeeded(useContext);
-            return 1;
-          }
-          return 0; // failure exits the loop
-        }
-      }
-
       // click the block
       ItemStack original = heldItem.copy();
-      if (player != null && (useBlock == TriState.TRUE || (useItem == TriState.DEFAULT && !skipBlock))) {
+      if (player != null && !skipBlock) {
         // 1.21 split block use into a held-item interaction and an item-less interaction; run the item one first and fall back
         ItemInteractionResult itemResult = state.useItemOn(heldItem, world, player, hand, hitResult);
         InteractionResult result;
@@ -157,7 +137,7 @@ public enum BlockInteractFluidEffect implements FluidEffect<FluidEffectContext.B
       }
 
       // post block item usage
-      if (useItem == TriState.TRUE || (useItem == TriState.DEFAULT && !heldItem.isEmpty() && (player == null || !player.getCooldowns().isOnCooldown(heldItem.getItem())))) {
+      if (!heldItem.isEmpty() && (player == null || !player.getCooldowns().isOnCooldown(heldItem.getItem()))) {
         InteractionResult result;
         if (player != null && player.isCreative()) {
           int oldCount = heldItem.getCount();

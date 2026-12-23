@@ -1,0 +1,40 @@
+package slimeknights.tconstruct.mixin.client;
+
+import slimeknights.tconstruct.tools.client.ModifierClientEvents;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.sugar.Local;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.gui.Gui;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.world.effect.MobEffectInstance;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import slimeknights.tconstruct.common.TinkerEffect;
+import slimeknights.tconstruct.tools.client.HelmetChargingOverlay;
+import slimeknights.tconstruct.tools.modifiers.effect.HelmetChargingEffect;
+
+import java.util.Collection;
+import java.util.List;
+
+/** Draws the charge of the helmet over the icon of its effect, and hides effects that should not show in the HUD */
+@Mixin(Gui.class)
+public class GuiMixin {
+  @ModifyExpressionValue(method = "renderEffects", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;getActiveEffects()Ljava/util/Collection;"))
+  private Collection<MobEffectInstance> tconstruct$filterHidden(Collection<MobEffectInstance> original) {
+    return TinkerEffect.removeHidden(original);
+  }
+
+  @Inject(method = "renderEffects", at = @At(value = "INVOKE", target = "Ljava/util/List;add(Ljava/lang/Object;)Z", shift = At.Shift.AFTER))
+  private void tconstruct$renderHelmetCharge(GuiGraphics graphics, DeltaTracker delta, CallbackInfo ci, @Local MobEffectInstance effect, @Local List<Runnable> icons, @Local(ordinal = 2) int x, @Local(ordinal = 3) int y) {
+    if (effect.getEffect().value() instanceof HelmetChargingEffect) {
+      icons.add(() -> HelmetChargingOverlay.render(graphics, effect.getDuration(), x + 3, y + 3));
+    }
+  }
+
+  @Inject(method = "renderItemHotbar", at = @At("TAIL"))
+  private void tconstruct$renderHotbar(GuiGraphics graphics, DeltaTracker delta, CallbackInfo ci) {
+    ModifierClientEvents.renderHotbar(graphics, delta);
+  }
+}

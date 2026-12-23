@@ -3,16 +3,19 @@
   "material": {
     "tag": "tconstruct:casts/sand"
   },
-  "pattern": [
-    {
-      "item": "tconstruct:chestplate_plating_dummy"
-    },
-    {
-      "type": "tconstruct:material",
-      "match": {
-        "item": "tconstruct:chestplate_plating"
+  "pattern": {
+    "fabric:type": "fabric:any",
+    "ingredients": [
+      {
+        "item": "tconstruct:chestplate_plating_dummy"
+      },
+      {
+        "fabric:type": "tconstruct:material",
+        "match": {
+          "item": "tconstruct:chestplate_plating"
+        }
       }
-    }
-  ],
+    ]
+  },
   "result": "tconstruct:chestplate_plating_sand_cast"
 }

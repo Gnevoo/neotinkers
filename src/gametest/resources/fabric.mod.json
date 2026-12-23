@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "tconstruct-gametest",
+  "version": "1",
+  "name": "Neo Tinkers' game tests",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": [
+      "slimeknights.tconstruct.gametest.DataGameTests"
+    ]
+  },
+  "depends": {
+    "tconstruct": "*"
+  }
+}

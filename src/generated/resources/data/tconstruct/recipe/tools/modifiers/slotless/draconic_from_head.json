@@ -9,7 +9,7 @@
   "level": 1,
   "result": "tconstruct:draconic",
   "tools": {
-    "type": "neoforge:difference",
+    "fabric:type": "fabric:difference",
     "base": {
       "tag": "tconstruct:modifiable/bonus_slots"
     },

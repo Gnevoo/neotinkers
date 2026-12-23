@@ -13,7 +13,6 @@ import net.minecraft.util.GsonHelper;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.phys.Vec2;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import org.jetbrains.annotations.ApiStatus.NonExtendable;
 import slimeknights.mantle.data.GenericDataProvider;
 import slimeknights.mantle.data.loadable.Loadables;
@@ -34,12 +33,13 @@ import java.util.stream.Stream;
 
 /** Helper for generating tool item models */
 public abstract class AbstractToolItemModelProvider extends GenericDataProvider {
+  /** Existing item models to start from */
+  private static final DataGenResources MODELS = new DataGenResources(PackType.CLIENT_RESOURCES, "models/item", ".json");
+
   protected final Map<String,JsonObject> models = new HashMap<>();
-  protected final ExistingFileHelper existingFileHelper;
   protected final String modId;
-  public AbstractToolItemModelProvider(PackOutput packOutput, ExistingFileHelper existingFileHelper, String modId) {
+  public AbstractToolItemModelProvider(PackOutput packOutput, String modId) {
     super(packOutput, Target.RESOURCE_PACK, "models/item");
-    this.existingFileHelper = existingFileHelper;
     this.modId = modId;
   }
 
@@ -287,13 +287,12 @@ public abstract class AbstractToolItemModelProvider extends GenericDataProvider 
 
   /** Reads a JSON file */
   protected JsonObject readJson(ResourceLocation path) throws IOException {
-    try (BufferedReader reader = existingFileHelper.getResource(path, PackType.CLIENT_RESOURCES, ".json", "models/item").openAsReader()) {
+    try (BufferedReader reader = MODELS.openAsReader(path)) {
       return GsonHelper.parse(reader);
     }
   }
 
   /** Creates a resource location under this mod */
-  @SuppressWarnings("removal")
   protected ResourceLocation resource(String name) {
     return ResourceLocation.fromNamespaceAndPath(modId, name);
   }

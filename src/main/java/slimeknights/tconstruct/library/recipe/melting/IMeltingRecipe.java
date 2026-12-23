@@ -1,12 +1,14 @@
 package slimeknights.tconstruct.library.recipe.melting;
 
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariantAttributes;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.material.Fluid;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import slimeknights.mantle.fluid.FluidStack;
 import slimeknights.mantle.recipe.ICustomOutputRecipe;
 import slimeknights.mantle.registration.object.FluidObject;
+import slimeknights.tconstruct.library.fluid.TankStorage;
 import slimeknights.tconstruct.library.recipe.FluidValues;
 import slimeknights.tconstruct.library.recipe.TinkerRecipeTypes;
 import slimeknights.tconstruct.smeltery.TinkerSmeltery;
@@ -41,7 +43,7 @@ public interface IMeltingRecipe extends ICustomOutputRecipe<IMeltingContainer> {
    * @param inv      Input inventory
    * @param handler  Fluid handler to fill with the byproduct
    */
-  default void handleByproducts(IMeltingContainer inv, IFluidHandler handler) {}
+  default void handleByproducts(IMeltingContainer inv, TankStorage handler) {}
 
   /* Recipe data */
 
@@ -59,19 +61,24 @@ public interface IMeltingRecipe extends ICustomOutputRecipe<IMeltingContainer> {
 
   double LOG9_2 = 0.31546487678;
 
+  /** Gets the temperature for a fluid in Celsius */
+  static int getTemperature(FluidVariant fluid) {
+    return FluidVariantAttributes.getTemperature(fluid) - 300;
+  }
+
   /** Gets the temperature for a fluid */
   static int getTemperature(Fluid fluid) {
-    return fluid.getFluidType().getTemperature() - 300;
+    return getTemperature(FluidVariant.of(fluid));
   }
 
   /** Gets the temperature for a fluid */
   static int getTemperature(FluidStack fluid) {
-    return fluid.getFluid().getFluidType().getTemperature(fluid) - 300;
+    return getTemperature(fluid.toVariant());
   }
 
   /** Gets the temperature for a fluid */
   static int getTemperature(FluidObject<?> fluid) {
-    return fluid.getType().getTemperature() - 300;
+    return getTemperature(fluid.get());
   }
 
   /**

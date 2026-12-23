@@ -1,22 +1,20 @@
 package slimeknights.tconstruct.library.client.modifiers.model;
 
 import com.mojang.math.Transformation;
+import net.fabricmc.fabric.api.transfer.v1.client.fluid.FluidVariantRendering;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariantAttributes;
 import net.minecraft.client.renderer.block.model.BakedQuad;
-import net.minecraft.client.renderer.block.model.BlockElement;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.Material;
-import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.level.material.Fluid;
-import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
-import net.neoforged.neoforge.client.model.QuadTransformers;
-import net.neoforged.neoforge.client.model.SimpleModelState;
-import net.neoforged.neoforge.client.model.geometry.UnbakedGeometryHelper;
-import net.neoforged.neoforge.fluids.FluidStack;
 import org.joml.Vector3f;
-import slimeknights.mantle.client.model.util.ColoredBlockModel;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
+import slimeknights.mantle.fluid.FluidStack;
 import slimeknights.mantle.util.ItemLayerPixels;
+import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.client.model.FluidContainerModel;
+import slimeknights.tconstruct.library.client.model.MaskedItemQuads;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
 import slimeknights.tconstruct.library.tools.capability.fluid.ToolTankHelper;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
@@ -35,11 +33,9 @@ public record FluidModifierModel(@Nullable Material small, @Nullable Material la
     ToolTankHelper.LOADABLE.defaultField("tank_helper", ToolTankHelper.TANK_HELPER, false, FluidModifierModel::tankHelper),
     FluidModifierModel::new);
 
-  /**
-   * The vanilla model bakery uses an orgin of 0.5,0.5,0.5, and forges dynamic fluid code uses the vanilla model bakery. (see{@link net.minecraft.client.renderer.block.model.FaceBakery} {@code #rotateVertexBy()} for vanilla bakery)
-   * However, item layer wants an origin of 0,0,0, which is what we expect in our tool models. So cancel out the origin.
-   */
-  private static final Vector3f ORIGIN = new Vector3f(-0.5f, -0.5f, -0.5f);
+  /** Translation to and from the vanilla block origin at 0.5, as tool transforms use the origin at 0 */
+  private static final Transformation BLOCK_ORIGIN = new Transformation(new Vector3f(0.5f, 0.5f, 0.5f), null, null, null);
+  private static final Transformation ITEM_ORIGIN = new Transformation(new Vector3f(-0.5f, -0.5f, -0.5f), null, null, null);
 
   /** Instance with default tank helper */
   public FluidModifierModel(@Nullable Material small, @Nullable Material large) {
@@ -78,29 +74,34 @@ public record FluidModifierModel(@Nullable Material small, @Nullable Material la
     }
   }
 
+  /**
+   * Converts a tool transform, which rotates around the origin at 0, into the transform vanilla face baking expects, which rotates around the block origin at 0.5.
+   * @param transform  Tool transform
+   * @return  Equivalent transform around the block origin
+   */
+  private static Transformation toBlockOrigin(Transformation transform) {
+    if (Transformation.identity().equals(transform)) {
+      return transform;
+    }
+    return ITEM_ORIGIN.compose(transform).compose(BLOCK_ORIGIN);
+  }
+
   /** Adds quads for the given fluid */
   public static void addQuads(FluidStack fluid, Material template, Function<Material,TextureAtlasSprite> spriteGetter, Transformation transforms, Consumer<Collection<BakedQuad>> quadConsumer) {
-    // must have texture for the proper state
     // fluid properties
-    IClientFluidTypeExtensions attributes = IClientFluidTypeExtensions.of(fluid.getFluid());
-    TextureAtlasSprite fluidSprite = spriteGetter.apply(new Material(InventoryMenu.BLOCK_ATLAS, attributes.getStillTexture(fluid)));
-
-    // build fluid like the forge dynamic container model
-    // 1.21: createUnbakedItemMaskElements now takes the sprite directly (not SpriteContents)
-    List<BlockElement> unbaked = UnbakedGeometryHelper.createUnbakedItemMaskElements(-1, spriteGetter.apply(template)); // Use template as mask
-    // TODO: is there anything that can be done about the fluid? to prevent weird offsets?
-    // 1.21: bakeElements(List, spriteGetter, ModelState) returns the quads directly (no trailing location)
-    List<BakedQuad> fluidQuads = UnbakedGeometryHelper.bakeElements(unbaked, mat -> fluidSprite, new SimpleModelState(transforms.applyOrigin(ORIGIN).compose(FluidContainerModel.FLUID_TRANSFORM), false)); // Bake with fluid texture
-
-    // apply brightness and color
-    int luminosity = fluid.getFluid().getFluidType().getLightLevel(fluid);
-    if (luminosity > 0) {
-      QuadTransformers.settingEmissivity(luminosity).processInPlace(fluidQuads);
+    FluidVariant variant = fluid.toVariant();
+    TextureAtlasSprite fluidSprite = FluidVariantRendering.getSprite(variant);
+    if (fluidSprite == null) {
+      TConstruct.LOG.warn("No sprite for fluid {}, skipping its modifier quads", variant);
+      return;
     }
-    int color = attributes.getTintColor(fluid);
-    if (color != -1) {
-      ColoredBlockModel.applyColorQuadTransformer(color).processInPlace(fluidQuads);
-    }
+
+    // bake the template as a mask with the fluid texture, like the fluid container model
+    TextureAtlasSprite maskSprite = spriteGetter.apply(template);
+    MaskedItemQuads.SimpleModelState state = new MaskedItemQuads.SimpleModelState(toBlockOrigin(transforms).compose(FluidContainerModel.FLUID_TRANSFORM), false);
+    int color = FluidVariantRendering.getColor(variant);
+    int luminosity = FluidVariantAttributes.getLuminance(variant);
+    List<BakedQuad> fluidQuads = MaskedItemQuads.bake(maskSprite, fluidSprite, -1, color, luminosity, state);
     quadConsumer.accept(fluidQuads);
   }
 }

@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.plugin.jsonthings;
 
+import com.google.common.base.Suppliers;
 import dev.gigaherz.jsonthings.things.IFlexBlock;
 import dev.gigaherz.jsonthings.things.serializers.FlexBlockType.DefaultTypeProperties;
 import dev.gigaherz.jsonthings.things.serializers.FlexBlockType;
@@ -15,7 +16,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition.Builder;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.material.FlowingFluid;
-import net.neoforged.neoforge.common.util.Lazy;
 import slimeknights.mantle.data.loadable.Loadables;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.plugin.jsonthings.block.FlexBurningLiquidBlock;
@@ -23,6 +23,7 @@ import slimeknights.tconstruct.plugin.jsonthings.block.FlexMobEffectLiquidBlock;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.function.Supplier;
 
 /** Collection of custom block types added by Tinkers */
 public class FlexBlockTypes {
@@ -57,7 +58,7 @@ public class FlexBlockTypes {
       int effectLevel = GsonHelper.getAsInt(data, "burn_time");
       return (props, builder) -> {
         final List<Property<?>> _properties = builder.getProperties();
-        Lazy<MobEffect> effect = Lazy.of(() -> Loadables.MOB_EFFECT.fromKey(effectName, "effect"));
+        Supplier<MobEffect> effect = Suppliers.memoize(() -> Loadables.MOB_EFFECT.fromKey(effectName, "effect"));
         return new FlexMobEffectLiquidBlock(props, builder.getPropertyDefaultValues(), flowingFluid(Objects.requireNonNullElse(fluidField, builder.getRegistryName())), () -> new MobEffectInstance(BuiltInRegistries.MOB_EFFECT.wrapAsHolder(effect.get()), 5*20, effectLevel - 1)) {
           @Override
           protected void createBlockStateDefinition(Builder<Block,BlockState> stateBuilder) {

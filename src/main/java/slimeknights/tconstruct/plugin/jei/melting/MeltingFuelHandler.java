@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.plugin.jei.melting;
 
+import slimeknights.tconstruct.smeltery.block.entity.module.SolidFuels;
+import com.google.common.base.Suppliers;
 import com.mojang.datafixers.util.Pair;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntMaps;
@@ -10,12 +12,9 @@ import mezz.jei.api.ingredients.subtypes.UidContext;
 import mezz.jei.api.runtime.IIngredientManager;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.item.crafting.RecipeType;
-import net.neoforged.neoforge.common.util.Lazy;
-import net.neoforged.neoforge.fluids.FluidStack;
+import slimeknights.mantle.fluid.FluidStack;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.common.TinkerTags;
-import slimeknights.tconstruct.library.recipe.TinkerRecipeTypes;
 import slimeknights.tconstruct.library.recipe.fuel.MeltingFuel;
 
 import java.util.ArrayList;
@@ -23,6 +22,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+import java.util.function.Supplier;
 
 public class MeltingFuelHandler {
   /**
@@ -37,7 +37,7 @@ public class MeltingFuelHandler {
   /** Ingredient showing examples of fuels */
   private static final Ingredient FUEL_EXAMPLES = Ingredient.of(TinkerTags.Items.FUEL_EXAMPLES);
   /** List of solid fuels for solid melting examples */
-  public static final Lazy<List<ItemStack>> SOLID_FUELS = Lazy.of(() -> List.of(FUEL_EXAMPLES.getItems()));
+  public static final Supplier<List<ItemStack>> SOLID_FUELS = Suppliers.memoize(() -> List.of(FUEL_EXAMPLES.getItems()));
   /** Item stack helper for grabbing cache keys */
   private static IIngredientHelper<ItemStack> itemHelper = null;
 
@@ -84,10 +84,9 @@ public class MeltingFuelHandler {
     List<ItemStack> fuels = new ArrayList<>(allStacks.size());
     Object2IntMap<Object> newFuels = new Object2IntOpenHashMap<>(allStacks.size());
     itemHelper = ingredientManager.getIngredientHelper(VanillaTypes.ITEM_STACK);
-    RecipeType<?> fuel = TinkerRecipeTypes.FUEL.get();
     for (ItemStack stack : allStacks) {
       try {
-        int burnTime = stack.getBurnTime(fuel);
+        int burnTime = SolidFuels.getBurnTime(stack.getItem());
         if (burnTime > 0) {
           fuels.add(stack);
           newFuels.put(itemHelper.getUid(stack, UidContext.Ingredient), burnTime);

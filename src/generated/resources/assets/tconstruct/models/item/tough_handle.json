@@ -1,5 +1,5 @@
 {
-  "parent": "neoforge:item/default",
+  "parent": "tconstruct:item/base/generated",
   "loader": "tconstruct:material",
   "textures": {
     "texture": "tconstruct:item/tool/parts/tough_handle"

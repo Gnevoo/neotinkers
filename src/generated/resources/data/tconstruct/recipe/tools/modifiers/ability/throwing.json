@@ -2,31 +2,34 @@
   "type": "tconstruct:modifier",
   "allow_crystal": true,
   "check_trait_level": true,
-  "inputs": [
-    {
-      "type": "tconstruct:material",
-      "match": {
-        "item": "tconstruct:bow_limb"
+  "inputs": {
+    "fabric:type": "fabric:any",
+    "ingredients": [
+      {
+        "fabric:type": "tconstruct:material",
+        "match": {
+          "item": "tconstruct:bow_limb"
+        }
+      },
+      {
+        "tag": "c:ingots/cinderslime"
+      },
+      {
+        "fabric:type": "tconstruct:material",
+        "match": {
+          "item": "tconstruct:bow_grip"
+        }
       }
-    },
-    {
-      "tag": "c:ingots/cinderslime"
-    },
-    {
-      "type": "tconstruct:material",
-      "match": {
-        "item": "tconstruct:bow_grip"
-      }
-    }
-  ],
+    ]
+  },
   "level": 1,
   "result": "tconstruct:throwing",
   "slots": {
     "abilities": 1
   },
   "tools": {
-    "type": "neoforge:intersection",
-    "children": [
+    "fabric:type": "fabric:all",
+    "ingredients": [
       {
         "tag": "tconstruct:modifiable/durability"
       },
@@ -34,8 +37,8 @@
         "tag": "tconstruct:modifiable/interactable/charge"
       },
       {
-        "type": "neoforge:compound",
-        "children": [
+        "fabric:type": "fabric:any",
+        "ingredients": [
           {
             "tag": "tconstruct:modifiable/melee/weapon"
           },

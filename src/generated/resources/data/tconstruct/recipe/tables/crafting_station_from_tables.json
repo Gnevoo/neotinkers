@@ -6,7 +6,7 @@
       "item": "tconstruct:pattern"
     },
     "w": {
-      "type": "neoforge:difference",
+      "fabric:type": "fabric:difference",
       "base": {
         "tag": "tconstruct:tables"
       },
@@ -24,7 +24,7 @@
     "id": "tconstruct:crafting_station"
   },
   "texture": {
-    "type": "neoforge:difference",
+    "fabric:type": "fabric:difference",
     "base": {
       "tag": "tconstruct:tables"
     },

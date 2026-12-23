@@ -2,6 +2,7 @@ package slimeknights.tconstruct.common.data;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.PackOutput.Target;
@@ -10,7 +11,6 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.RecipeType;
-import net.neoforged.neoforge.common.Tags;
 import slimeknights.mantle.command.RemoveRecipesCommand;
 import slimeknights.mantle.data.GenericDataProvider;
 import slimeknights.mantle.data.predicate.IJsonPredicate;
@@ -40,7 +40,7 @@ public class ConfigurationDataProvider extends GenericDataProvider {
     item(meltingRecipes, "melt", ItemPredicate.or(
       ItemPredicate.tag(TinkerTags.Items.MODIFIABLE),
       ItemPredicate.tag(TinkerTags.Items.BOOKS),
-      ItemPredicate.tag(Tags.Items.DYES),
+      ItemPredicate.tag(ConventionalItemTags.DYES),
       ItemPredicate.HAS_CONTAINER
     ).inverted());
     item(meltingRecipes, "inputs", ItemPredicate.ANY);
@@ -50,7 +50,7 @@ public class ConfigurationDataProvider extends GenericDataProvider {
     // recipe removal preset that makes ingots not smeltable in furnaces
     JsonObject removeIngots = removePreset("ingot_smelting");
     item(removeIngots, "result", ItemPredicate.and(
-      ItemPredicate.tag(Tags.Items.INGOTS),
+      ItemPredicate.tag(ConventionalItemTags.INGOTS),
       ItemPredicate.set(Items.BRICK, TinkerSmeltery.searedBrick.get(), TinkerSmeltery.scorchedBrick.get()).inverted(),
       TinkerPredicate.CASTABLE
     ));
@@ -60,7 +60,7 @@ public class ConfigurationDataProvider extends GenericDataProvider {
     // recipe removal preset that makes nuggets not smeltable in furnaces, recycle in the smeltery!
     JsonObject removeNuggets = removePreset("nugget_smelting");
     item(removeNuggets, "result", ItemPredicate.and(
-      ItemPredicate.tag(Tags.Items.NUGGETS),
+      ItemPredicate.tag(ConventionalItemTags.NUGGETS),
       TinkerPredicate.CASTABLE
     ));
     item(removeNuggets, "input", ItemPredicate.ANY);
@@ -75,11 +75,11 @@ public class ConfigurationDataProvider extends GenericDataProvider {
         ItemPredicate.tag(ItemTags.SHOVELS),
         ItemPredicate.tag(ItemTags.SWORDS),
         ItemPredicate.tag(ItemTags.HOES),
-        ItemPredicate.tag(Tags.Items.TOOLS_SHIELD),
-        ItemPredicate.tag(Tags.Items.TOOLS_BOW),
-        ItemPredicate.tag(Tags.Items.TOOLS_CROSSBOW),
-        ItemPredicate.tag(Tags.Items.TOOLS_FISHING_ROD),
-        ItemPredicate.tag(Tags.Items.ARMORS),
+        ItemPredicate.tag(ConventionalItemTags.SHIELD_TOOLS),
+        ItemPredicate.tag(ConventionalItemTags.BOW_TOOLS),
+        ItemPredicate.tag(ConventionalItemTags.CROSSBOW_TOOLS),
+        ItemPredicate.tag(ConventionalItemTags.FISHING_ROD_TOOLS),
+        ItemPredicate.tag(ConventionalItemTags.ARMORS),
         ItemPredicate.set(Items.FLINT_AND_STEEL, Items.SHEARS, Items.BRUSH)
       ),
       ItemPredicate.tag(TinkerTags.Items.MODIFIABLE).inverted()

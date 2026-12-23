@@ -1,5 +1,5 @@
 {
-  "remove": [
+  "fabric:remove": [
     "tconstruct:greenheart_planks",
     "tconstruct:greenheart_planks_slab",
     "tconstruct:greenheart_planks_stairs",

@@ -1,8 +1,8 @@
 package slimeknights.tconstruct.smeltery.block;
 
+import slimeknights.tconstruct.library.utils.PathTypeBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -15,7 +15,7 @@ import slimeknights.tconstruct.common.TinkerDamageTypes;
 import slimeknights.tconstruct.shared.block.KnightMetalBlock;
 
 /** Combination of {@link FluidCannonBlock} with {@link KnightMetalBlock} */
-public class KnightMetalFluidCannonBlock extends FluidCannonBlock {
+public class KnightMetalFluidCannonBlock extends FluidCannonBlock implements PathTypeBlock {
   public KnightMetalFluidCannonBlock(Properties properties, int capacity, float power, float velocity, float inaccuracy) {
     super(properties, capacity, power, velocity, inaccuracy);
   }
@@ -27,7 +27,7 @@ public class KnightMetalFluidCannonBlock extends FluidCannonBlock {
 
   @Nullable
   @Override
-  public PathType getBlockPathType(BlockState state, BlockGetter level, BlockPos pos, @Nullable Mob mob) {
+  public PathType getPathType(BlockState state) {
     return PathType.DAMAGE_OTHER;
   }
 

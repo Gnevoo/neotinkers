@@ -1,8 +1,8 @@
 package slimeknights.tconstruct.plugin.jei.entity;
 
+import com.google.common.base.Suppliers;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
-import net.neoforged.neoforge.common.util.Lazy;
 import net.minecraft.core.registries.BuiltInRegistries;
 import slimeknights.mantle.recipe.helper.FluidOutput;
 import slimeknights.mantle.recipe.ingredient.EntityIngredient;
@@ -14,6 +14,7 @@ import slimeknights.tconstruct.smeltery.block.entity.module.EntityMeltingModule;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Supplier;
 
 /**
  * Extension of entity melting recipe for the sake of displaying entities in the default "recipe"
@@ -41,10 +42,10 @@ public class DefaultEntityMeltingRecipe extends EntityMeltingRecipe {
     return EntityIngredient.of(unusedTypes);
   }
 
-  private final Lazy<EntityIngredient> entities;
+  private final Supplier<EntityIngredient> entities;
   public DefaultEntityMeltingRecipe(List<EntityMeltingRecipe> recipes) {
     super(TConstruct.getResource("__default"), EntityIngredient.EMPTY, FluidOutput.fromStack(EntityMeltingModule.getDefaultFluid()), 2);
-    entities = Lazy.of(() -> getEntityList(recipes));
+    entities = Suppliers.memoize(() -> getEntityList(recipes));
   }
 
   @Override

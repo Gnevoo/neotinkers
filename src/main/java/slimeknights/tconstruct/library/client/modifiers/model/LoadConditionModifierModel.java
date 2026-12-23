@@ -1,10 +1,10 @@
 package slimeknights.tconstruct.library.client.modifiers.model;
 
 import com.mojang.math.Transformation;
+import net.fabricmc.fabric.api.resource.conditions.v1.ResourceCondition;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.Material;
-import net.neoforged.neoforge.common.conditions.ICondition;
 import slimeknights.mantle.data.loadable.mapping.ConditionalLoadable.ConditionalObject;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
 import slimeknights.mantle.util.ItemLayerPixels;
@@ -22,8 +22,8 @@ import java.util.function.Function;
  * @param ifFalse     Variable to use if any condition is false.
  * @param conditions  Conditions to evaluate.
  */
-public record LoadConditionModifierModel(ModifierModel ifTrue, ModifierModel ifFalse, ICondition... conditions) implements ModifierModel, ConditionalObject<ModifierModel> {
-  public LoadConditionModifierModel(ModifierModel ifTrue, ICondition... conditions) {
+public record LoadConditionModifierModel(ModifierModel ifTrue, ModifierModel ifFalse, ResourceCondition... conditions) implements ModifierModel, ConditionalObject<ModifierModel> {
+  public LoadConditionModifierModel(ModifierModel ifTrue, ResourceCondition... conditions) {
     this(ifTrue, ModifierModel.EMPTY, conditions);
   }
 

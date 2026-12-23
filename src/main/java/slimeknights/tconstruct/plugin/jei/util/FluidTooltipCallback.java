@@ -2,14 +2,13 @@ package slimeknights.tconstruct.plugin.jei.util;
 
 import com.mojang.datafixers.util.Either;
 import mezz.jei.api.gui.builder.ITooltipBuilder;
-import mezz.jei.api.neoforge.NeoForgeTypes;
 import mezz.jei.api.gui.ingredient.IRecipeSlotRichTooltipCallback;
 import mezz.jei.api.gui.ingredient.IRecipeSlotView;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
-import net.neoforged.neoforge.fluids.FluidStack;
+import slimeknights.mantle.fluid.FluidStack;
 import slimeknights.mantle.fluid.tooltip.FluidTooltipHandler;
 
 import java.util.ArrayList;
@@ -35,7 +34,7 @@ public interface FluidTooltipCallback extends mezz.jei.api.gui.ingredient.IRecip
       Component component = listIterator.next();
       if (component.getContents() instanceof TranslatableContents translatable && AMOUNT_KEY.equals(translatable.getKey())) {
         listIterator.remove();
-        FluidStack fluid = recipeSlotView.getDisplayedIngredient(NeoForgeTypes.FLUID_STACK).orElse(FluidStack.EMPTY);
+        FluidStack fluid = JeiFluids.getDisplayed(recipeSlotView);
         List<Component> newTooltip = new ArrayList<>();
         onFluidTooltip(fluid, recipeSlotView, newTooltip);
         tooltip.addAll(listIterator.nextIndex(), newTooltip);
@@ -43,7 +42,7 @@ public interface FluidTooltipCallback extends mezz.jei.api.gui.ingredient.IRecip
       }
     }
     // failed to find the tooltip to replace, so just append our stuff at the end
-    FluidStack fluid = recipeSlotView.getDisplayedIngredient(NeoForgeTypes.FLUID_STACK).orElse(FluidStack.EMPTY);
+    FluidStack fluid = JeiFluids.getDisplayed(recipeSlotView);
     onFluidTooltip(fluid, recipeSlotView, tooltip);
   }
 
@@ -54,14 +53,14 @@ public interface FluidTooltipCallback extends mezz.jei.api.gui.ingredient.IRecip
       FormattedText line = listIterator.next().left().orElse(null);
       if (line instanceof Component component && component.getContents() instanceof TranslatableContents translatable && AMOUNT_KEY.equals(translatable.getKey())) {
         listIterator.remove();
-        FluidStack fluid = recipeSlotView.getDisplayedIngredient(NeoForgeTypes.FLUID_STACK).orElse(FluidStack.EMPTY);
+        FluidStack fluid = JeiFluids.getDisplayed(recipeSlotView);
         onFluidTooltip(fluid, recipeSlotView, tooltip);
         return;
       }
     }
     // failed to find the tooltip to replace, so just append our stuff at the end
-    recipeSlotView.getDisplayedIngredient(NeoForgeTypes.FLUID_STACK)
-      .ifPresent(fluid -> onFluidTooltip(fluid, recipeSlotView, tooltip));
+    recipeSlotView.getDisplayedIngredient(JeiFluids.TYPE)
+      .ifPresent(fluid -> onFluidTooltip(JeiFluids.toStack(fluid), recipeSlotView, tooltip));
   }
 
   /** Adds rich information about the fluid to the tooltip. */

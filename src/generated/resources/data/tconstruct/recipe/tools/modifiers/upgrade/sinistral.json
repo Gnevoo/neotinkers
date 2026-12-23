@@ -19,8 +19,8 @@
     "upgrades": 1
   },
   "tools": {
-    "type": "neoforge:intersection",
-    "children": [
+    "fabric:type": "fabric:all",
+    "ingredients": [
       {
         "tag": "tconstruct:modifiable/ranged/crossbows"
       },

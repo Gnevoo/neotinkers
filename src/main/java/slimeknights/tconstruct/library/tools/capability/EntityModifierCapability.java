@@ -1,16 +1,13 @@
 package slimeknights.tconstruct.library.tools.capability;
 
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.minecraft.nbt.NbtOps;
+import com.mojang.serialization.Dynamic;
+import com.mojang.serialization.Codec;
 import lombok.Getter;
 import lombok.Setter;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.ListTag;
 import net.minecraft.world.entity.Entity;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.attachment.AttachmentType;
-import net.neoforged.neoforge.common.util.INBTSerializable;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
-import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.tools.nbt.ModifierNBT;
 
@@ -20,8 +17,6 @@ import java.util.function.Predicate;
 
 /**
  * Capability to allow an entity to store modifiers, used on projectiles fired from modifiable items.
- * <p>
- * In NeoForge 1.21 this is backed by a serialized {@link AttachmentType data attachment} replacing the old Forge capability.
  */
 public class EntityModifierCapability {
   /** Default instance to use with orElse */
@@ -45,25 +40,21 @@ public class EntityModifierCapability {
   /** List of predicates to check if the entity supports this capability */
   private static final List<Predicate<Entity>> ENTITY_PREDICATES = new ArrayList<>();
 
-  /** Deferred register for the attachment type. Must be registered on the mod bus during construction via {@link #register(IEventBus)}. */
-  private static final DeferredRegister<AttachmentType<?>> ATTACHMENTS = DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, TConstruct.MOD_ID);
-
-  /** Attachment holding the entity modifiers. Serialized so projectiles keep their modifiers across save/load. */
-  public static final DeferredHolder<AttachmentType<?>, AttachmentType<Storage>> ATTACHMENT =
-    ATTACHMENTS.register("modifiers", () -> AttachmentType.serializable(Storage::new).build());
+  /** Saved so projectiles keep their modifiers */
+  private static final AttachmentType<Storage> ATTACHMENT = AttachmentRegistry.createPersistent(TConstruct.getResource("modifiers"), Storage.CODEC);
 
   /** Gets the capability for the entity or an empty instance if missing */
   public static EntityModifiers getCapability(Entity entity) {
-    // only create the attachment for supported entities, returning the read-only empty instance otherwise to preserve old behavior
-    if (entity.hasData(ATTACHMENT) || supportCapability(entity)) {
-      return entity.getData(ATTACHMENT);
+    // only supported entities may get new data
+    if (entity.hasAttached(ATTACHMENT) || supportCapability(entity)) {
+      return entity.getAttachedOrCreate(ATTACHMENT, Storage::new);
     }
     return EMPTY;
   }
 
   /** Gets the data or an empty instance if missing */
   public static ModifierNBT getOrEmpty(Entity entity) {
-    Storage storage = entity.getExistingDataOrNull(ATTACHMENT);
+    Storage storage = entity.getAttached(ATTACHMENT);
     return storage != null ? storage.getModifiers() : ModifierNBT.EMPTY;
   }
 
@@ -82,24 +73,21 @@ public class EntityModifierCapability {
     ENTITY_PREDICATES.add(predicate);
   }
 
-  /** Registers the attachment type with the mod event bus. Call during mod construction. */
-  public static void register(IEventBus bus) {
-    ATTACHMENTS.register(bus);
-  }
+  /** Modifiers of an entity */
+  private static class Storage implements EntityModifiers {
+    private static final Codec<Storage> CODEC = Codec.PASSTHROUGH.xmap(
+      dynamic -> new Storage(ModifierNBT.readFromNBT(dynamic.convert(NbtOps.INSTANCE).getValue())),
+      storage -> new Dynamic<>(NbtOps.INSTANCE, storage.modifiers.serializeToNBT()));
 
-  /** Mutable storage backing the attachment, serialized via the modifier NBT list. */
-  public static class Storage implements INBTSerializable<ListTag>, EntityModifiers {
     @Getter @Setter
-    private ModifierNBT modifiers = ModifierNBT.EMPTY;
+    private ModifierNBT modifiers;
 
-    @Override
-    public ListTag serializeNBT(HolderLookup.Provider provider) {
-      return modifiers.serializeToNBT();
+    private Storage(ModifierNBT modifiers) {
+      this.modifiers = modifiers;
     }
 
-    @Override
-    public void deserializeNBT(HolderLookup.Provider provider, ListTag nbt) {
-      modifiers = ModifierNBT.readFromNBT(nbt);
+    private Storage() {
+      this(ModifierNBT.EMPTY);
     }
   }
 

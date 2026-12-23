@@ -11,10 +11,10 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
-import net.neoforged.neoforge.common.ItemAbility;
-import net.neoforged.neoforge.common.ItemAbilities;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
 import slimeknights.mantle.data.loadable.record.SingletonLoader;
+import slimeknights.mantle.item.action.ToolAction;
+import slimeknights.mantle.item.action.ToolActions;
 import slimeknights.mantle.util.OffhandCooldownTracker;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
@@ -63,14 +63,14 @@ public enum FishingModule implements ModifierModule, GeneralInteractionModifierH
   }
 
   @Override
-  public boolean canPerformAction(IToolStackView tool, ModifierEntry modifier, ItemAbility toolAction) {
-    return toolAction == ItemAbilities.FISHING_ROD_CAST;
+  public boolean canPerformAction(IToolStackView tool, ModifierEntry modifier, ToolAction toolAction) {
+    return toolAction == ToolActions.FISHING_ROD_CAST;
   }
 
   @Override
   public InteractionResult onToolUse(IToolStackView tool, ModifierEntry modifier, Player player, InteractionHand hand, InteractionSource source) {
     // disallow casting if the main hand can cast. Only comes up if the main hand is doing left click fishing; vanilla limitations means we can't support that
-    if (source != InteractionSource.ARMOR && !tool.isBroken() && tool.getHook(ToolHooks.INTERACTION).canInteract(tool, modifier.getId(), source) && (hand == InteractionHand.MAIN_HAND || !player.getMainHandItem().canPerformAction(ItemAbilities.FISHING_ROD_CAST))) {
+    if (source != InteractionSource.ARMOR && !tool.isBroken() && tool.getHook(ToolHooks.INTERACTION).canInteract(tool, modifier.getId(), source) && (hand == InteractionHand.MAIN_HAND || !ToolActions.FISHING_ROD_CAST.canPerform(player.getMainHandItem()))) {
       Level level = player.level();
       if (player.fishing != null) {
         ItemStack stack = player.getItemInHand(hand);
@@ -111,7 +111,7 @@ public enum FishingModule implements ModifierModule, GeneralInteractionModifierH
           }
 
           // fetch the persistent data for the hook as modifiers may want to store data
-          ModDataNBT arrowData = PersistentDataCapability.getOrWarn(hook);
+          ModDataNBT arrowData = PersistentDataCapability.getData(hook);
 
           // let modifiers such as fiery and punch set properties
           for (ModifierEntry entry : modifiers.getModifiers()) {
@@ -148,7 +148,7 @@ public enum FishingModule implements ModifierModule, GeneralInteractionModifierH
     // if the main hand changed such that it gained the ability to fish, then vanilla is going to move our fishing bobber to attach to the mainhand
     // so just retrieve it to prevent a cheese
     // there is technically an issue with us inheriting someone elses bobber, but thats just a worse version of our bobber, so not really a cheese
-    if (slotType == EquipmentSlot.OFFHAND && context.getChangedSlot() == EquipmentSlot.MAINHAND && context.getEntity() instanceof Player player && player.fishing != null && !context.getOriginal().canPerformAction(ItemAbilities.FISHING_ROD_CAST) && context.getReplacement().canPerformAction(ItemAbilities.FISHING_ROD_CAST)) {
+    if (slotType == EquipmentSlot.OFFHAND && context.getChangedSlot() == EquipmentSlot.MAINHAND && context.getEntity() instanceof Player player && player.fishing != null && !ToolActions.FISHING_ROD_CAST.canPerform(context.getOriginal()) && ToolActions.FISHING_ROD_CAST.canPerform(context.getReplacement())) {
       player.fishing.discard();
     }
   }

@@ -1,13 +1,15 @@
 {
-  "neoforge:conditions": [
+  "fabric:load_conditions": [
     {
-      "type": "neoforge:item_exists",
-      "item": "allomancy:duralumin_flakes"
+      "condition": "fabric:registry_contains",
+      "values": [
+        "allomancy:duralumin_flakes"
+      ]
     }
   ],
   "type": "tconstruct:melting",
   "ingredient": {
-    "type": "mantle:item_name",
+    "fabric:type": "mantle:item_name",
     "items": [
       "allomancy:duralumin_flakes"
     ]

@@ -1,7 +1,7 @@
 package slimeknights.tconstruct.tables.menu;
 
+import net.minecraft.core.BlockPos;
 import lombok.Getter;
-import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -54,8 +54,8 @@ public class PartBuilderContainerMenu extends TabbedContainerMenu<PartBuilderBlo
     }
   }
 
-  public PartBuilderContainerMenu(int id, Inventory inv, FriendlyByteBuf buf) {
-    this(id, inv, getTileEntityFromBuf(buf, PartBuilderBlockEntity.class));
+  public PartBuilderContainerMenu(int id, Inventory inv, BlockPos pos) {
+    this(id, inv, getClientBlockEntity(pos, PartBuilderBlockEntity.class));
   }
 
   @Override

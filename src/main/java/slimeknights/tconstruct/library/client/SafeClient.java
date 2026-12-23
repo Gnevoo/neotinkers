@@ -1,12 +1,12 @@
 package slimeknights.tconstruct.library.client;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
-import net.neoforged.fml.loading.FMLEnvironment;
+import slimeknights.tconstruct.library.fluid.FluidTank;
 
 /**
  * This class contains various methods that are safe to call on both sides, which internally call client only code.
@@ -20,7 +20,7 @@ public class SafeClient {
    * @param newAmount   New fluid amount
    */
   public static void updateFluidModel(BlockEntity be, FluidTank tank, int oldAmount, int newAmount) {
-    if (FMLEnvironment.dist == Dist.CLIENT) {
+    if (FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT) {
       ClientOnly.updateFluidModel(be, tank, oldAmount, newAmount);
     }
   }
@@ -34,7 +34,6 @@ public class SafeClient {
         // if the amount change is bigger than a single increment, or we changed whether we have a fluid, update the world renderer
         BlockState state = be.getBlockState();
         if (oldAmount != newAmount) {
-          be.requestModelDataUpdate();
           Minecraft.getInstance().levelRenderer.blockChanged(level, be.getBlockPos(), state, state, 3);
         }
       }

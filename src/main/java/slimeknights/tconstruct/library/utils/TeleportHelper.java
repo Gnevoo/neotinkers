@@ -12,9 +12,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.RelativeMovement;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.entity.EntityTeleportEvent;
 import slimeknights.tconstruct.common.Sounds;
+import slimeknights.tconstruct.library.events.teleport.TeleportEvent;
 
 import java.util.EnumSet;
 import java.util.Set;
@@ -51,9 +50,8 @@ public class TeleportHelper {
       }
 
       level.gameEvent(GameEvent.TELEPORT, living.position(), GameEvent.Context.of(living));
-      EntityTeleportEvent event = factory.create(living, x, y, z);
-      NeoForge.EVENT_BUS.post(event);
-      if (!event.isCanceled() && living.randomTeleport(event.getTargetX(), event.getTargetY(), event.getTargetZ(), true)) {
+      TeleportEvent event = factory.create(living, x, y, z);
+      if (event.fire() && living.randomTeleport(event.getTargetX(), event.getTargetY(), event.getTargetZ(), true)) {
         SoundEvent soundevent = Sounds.SLIME_TELEPORT.getSound();
         // sound where we left
         level.playSound(null, posX, posY, posZ, soundevent, living.getSoundSource(), 1.0F, 1.0F);
@@ -76,9 +74,8 @@ public class TeleportHelper {
   }
 
   /** Fires the teleport event, then teleports the player if it works */
-  public static boolean tryTeleport(EntityTeleportEvent event) {
-    NeoForge.EVENT_BUS.post(event);
-    if (!event.isCanceled()) {
+  public static boolean tryTeleport(TeleportEvent event) {
+    if (event.fire()) {
       // spawn particles at old location
       Entity entity = event.getEntity();
       spawnParticles(entity);
@@ -100,6 +97,6 @@ public class TeleportHelper {
   /** Predicate to test if the entity can teleport, typically just fires a cancelable event */
   @FunctionalInterface
   public interface ITeleportEventFactory {
-    EntityTeleportEvent create(LivingEntity entity, double x, double y, double z);
+    TeleportEvent create(LivingEntity entity, double x, double y, double z);
   }
 }

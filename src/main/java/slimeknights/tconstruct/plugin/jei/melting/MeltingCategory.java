@@ -3,7 +3,7 @@ package slimeknights.tconstruct.plugin.jei.melting;
 import com.mojang.datafixers.util.Either;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
-import mezz.jei.api.neoforge.NeoForgeTypes;
+import slimeknights.tconstruct.plugin.jei.util.JeiFluids;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.builder.IRecipeSlotBuilder;
 import mezz.jei.api.gui.drawable.IDrawableStatic;
@@ -15,7 +15,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.material.Fluid;
-import net.neoforged.neoforge.fluids.FluidStack;
+import slimeknights.mantle.fluid.FluidStack;
 import slimeknights.mantle.fluid.tooltip.FluidTooltipHandler;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.common.config.Config;
@@ -79,9 +79,9 @@ public class MeltingCategory extends AbstractMeltingCategory {
     List<FluidStack> outputs = recipe.getOutputs();
     IRecipeSlotBuilder outputSlot = builder.addOutputSlot(96, 4)
       .addRichTooltipCallback(tooltip)
-      .setFluidRenderer(FluidValues.METAL_BLOCK, false, 32, 32)
+      .setFluidRenderer(FluidStack.toDroplets(FluidValues.METAL_BLOCK), false, 32, 32)
       .setOverlay(tankOverlay, 0, 0)
-      .addIngredients(NeoForgeTypes.FLUID_STACK, outputs)
+      .addIngredients(JeiFluids.TYPE, JeiFluids.of(outputs))
       .setSlotName(FLUID_SLOT);
     // apply focus link if the sizes match
     if (outputs.size() > 1 && outputs.size() == inputs.size()) {
@@ -102,8 +102,8 @@ public class MeltingCategory extends AbstractMeltingCategory {
     // liquid fuel
     builder.addSlot(RecipeIngredientRole.RENDER_ONLY, 4, 4)
            .addRichTooltipCallback(FUEL_TOOLTIP)
-           .setFluidRenderer(1, false, 12, fuelHeight)
-           .addIngredients(NeoForgeTypes.FLUID_STACK, MeltingFuelHandler.getUsableFuels(recipe.getTemperature()));
+           .setFluidRenderer(FluidStack.toDroplets(1), false, 12, fuelHeight)
+           .addIngredients(JeiFluids.TYPE, JeiFluids.of(MeltingFuelHandler.getUsableFuels(recipe.getTemperature())));
   }
 
   /** Adds amounts to outputs and temperatures to fuels */

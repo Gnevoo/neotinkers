@@ -17,7 +17,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.component.CustomData;
-import net.neoforged.neoforge.fluids.FluidStack;
+import slimeknights.mantle.fluid.FluidStack;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.tools.nbt.ToolDataComponents;
 import slimeknights.tconstruct.library.tools.nbt.ToolStack;
@@ -154,7 +154,7 @@ public final class LegacyData {
   }
 
   /**
-   * Upgrades a tank tag for {@link net.neoforged.neoforge.fluids.capability.templates.FluidTank#readFromNBT}. Forge 1.20.1 tanks wrote the
+   * Upgrades a tank tag for a tank read from NBT. Forge 1.20.1 tanks wrote the
    * fluid keys directly into the tank tag, current tanks nest them under {@code Fluid}. Returns the tag itself if it is not legacy.
    */
   public static CompoundTag upgradeTank(CompoundTag tag) {
@@ -187,7 +187,7 @@ public final class LegacyData {
    */
   public static void migrateToolStack(ItemStack stack) {
     CustomData data = stack.get(DataComponents.CUSTOM_DATA);
-    if (data == null || stack.has(ToolDataComponents.TOOL_DATA) || !hasLegacyToolData(data)) {
+    if (data == null || stack.has(ToolDataComponents.TOOL_DATA.get()) || !hasLegacyToolData(data)) {
       return;
     }
     CompoundTag custom = data.copyTag();
@@ -216,7 +216,7 @@ public final class LegacyData {
     } else {
       stack.set(DataComponents.CUSTOM_DATA, CustomData.of(custom));
     }
-    stack.set(ToolDataComponents.TOOL_DATA, tool);
+    stack.set(ToolDataComponents.TOOL_DATA.get(), tool);
   }
 
   /**

@@ -1,25 +1,64 @@
 package slimeknights.tconstruct.smeltery.block.entity.tank;
 
+import slimeknights.mantle.fluid.FluidStack;
+import net.fabricmc.fabric.api.transfer.v1.context.ContainerItemContext;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
+import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
+import net.fabricmc.fabric.api.transfer.v1.item.base.SingleStackStorage;
+import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
+import net.fabricmc.fabric.api.transfer.v1.storage.StorageView;
+import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
+import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
 import slimeknights.mantle.block.entity.MantleBlockEntity;
-import slimeknights.mantle.inventory.SingleItemHandler;
+import slimeknights.mantle.inventory.SingleItemContainer;
 import slimeknights.mantle.util.RegistryHelper;
 import slimeknights.tconstruct.common.TinkerTags;
 import slimeknights.tconstruct.common.network.InventorySlotSyncPacket;
 import slimeknights.tconstruct.common.network.TinkerNetwork;
-import slimeknights.tconstruct.library.fluid.EmptyFluidHandlerItem;
 import slimeknights.tconstruct.library.fluid.IFluidTankUpdater;
 
-/** Fluid handler that proxies to an item stack tank */
-public class ProxyItemTank<T extends MantleBlockEntity & IFluidTankUpdater> extends SingleItemHandler<T> implements IFluidHandler {
-  private IFluidHandlerItem itemTank;
+import java.util.Iterator;
+
+/** Fluid storage that proxies to the stored item's fluid storage */
+public class ProxyItemTank<T extends MantleBlockEntity & IFluidTankUpdater> extends SingleItemContainer<T> implements Storage<FluidVariant> {
+  /** True while updating the stored stack inside a transaction before final commit */
+  private boolean suppressNotify = false;
+
+  /** Slot backing the container context for the stored item's fluid storage */
+  private final SingleStackStorage itemSlot = new SingleStackStorage() {
+    @Override
+    protected ItemStack getStack() {
+      return ProxyItemTank.this.getStack();
+    }
+
+    @Override
+    protected void setStack(ItemStack stack) {
+      suppressNotify = true;
+      try {
+        ProxyItemTank.super.setStack(stack.isEmpty() ? ItemStack.EMPTY : stack);
+      } finally {
+        suppressNotify = false;
+      }
+    }
+
+    @Override
+    protected int getCapacity(ItemVariant itemVariant) {
+      return Math.min(super.getCapacity(itemVariant), getMaxStackSize());
+    }
+
+    @Override
+    protected void onFinalCommit() {
+      ProxyItemTank.super.setChanged();
+      syncContents();
+    }
+  };
+  private final ContainerItemContext itemContext = ContainerItemContext.ofSingleSlot(itemSlot);
+
   public ProxyItemTank(T parent) {
     super(parent, 1);
   }
@@ -27,111 +66,111 @@ public class ProxyItemTank<T extends MantleBlockEntity & IFluidTankUpdater> exte
   @SuppressWarnings("deprecation")
   @Override
   protected boolean isItemValid(ItemStack stack) {
-    // can only store items that are fluid handlers, though allow blacklist in case something is really broken
+    // can only store items that provide a fluid storage, though allow blacklist in case something is broken
     // blacklist is mostly used for items that don't support incremental filling, as this block really isn't good at working with them
-    // we check the container item so we don't have to put every bucket in the tag. Not bothering with complex container items; odds are item stack sensitive just returns the same item
+    // we check the container item so we don't have to put every bucket in the tag
     Item craftRemainingItem = stack.getItem().getCraftingRemainingItem();
     return !stack.is(TinkerTags.Items.PROXY_TANK_BLACKLIST)
       && (craftRemainingItem == null || !RegistryHelper.contains(TinkerTags.Items.PROXY_TANK_BLACKLIST, craftRemainingItem))
-      && (stack.getCapability(Capabilities.FluidHandler.ITEM) != null);
+      && ContainerItemContext.withConstant(stack).find(FluidStorage.ITEM) != null;
   }
 
-  /** Used by the fluid handler logic to sync changes as we directly mutate the internal stack */
-  private void setStack(ItemStack newStack, boolean syncSame) {
-    // if swapping to an empty stack, switch to the empty stack instance
-    // prevents accidently having a 0 stack size capability
-    if (newStack.isEmpty()) {
-      newStack = ItemStack.EMPTY;
-    }
-    // update stack
-    ItemStack oldStack = getStack();
-    super.setStack(newStack);
-
-    // server side may need to sync
+  /** Notifies the block entity and syncs the slot to clients on the server */
+  private void syncContents() {
     Level world = parent.getLevel();
-    boolean needsUpdate = world != null && !world.isClientSide;
-    if (oldStack != newStack) {
-      // if the stack instance changed, discard cached cap and sync
-      itemTank = null;
-      if (needsUpdate) {
-        // both stacks being empty means our stack shrunk by 1 and is being replaced with ItemStack.EMPTY
-        needsUpdate = (oldStack.isEmpty() && newStack.isEmpty()) || !ItemStack.isSameItemSameComponents(oldStack, newStack);
-      }
-    } else if (needsUpdate) {
-      needsUpdate = syncSame;
-    }
-    // sync changes
-    if (needsUpdate) {
+    if (world != null && !world.isClientSide) {
       parent.onTankContentsChanged();
       BlockPos pos = parent.getBlockPos();
-      TinkerNetwork.getInstance().sendToClientsAround(new InventorySlotSyncPacket(newStack, 0, pos), world, pos);
+      TinkerNetwork.getInstance().sendToClientsAround(new InventorySlotSyncPacket(getStack(), 0, pos), world, pos);
     }
   }
 
   @Override
   public void setStack(ItemStack newStack) {
-    setStack(newStack, false);
-  }
-
-  /** Gets the fluid handler for the item */
-  private IFluidHandlerItem getItemTank() {
-    if (itemTank == null) {
-      ItemStack stack = getStack();
-      IFluidHandlerItem handler = stack.getCapability(Capabilities.FluidHandler.ITEM);
-      itemTank = handler != null ? handler : new EmptyFluidHandlerItem(stack);
+    if (newStack.isEmpty()) {
+      newStack = ItemStack.EMPTY;
     }
-    return itemTank;
-  }
-
-  @Override
-  public int getTanks() {
-    return getItemTank().getTanks();
-  }
-
-  @Override
-  public FluidStack getFluidInTank(int tank) {
-    return getItemTank().getFluidInTank(tank);
-  }
-
-  @Override
-  public int getTankCapacity(int tank) {
-    return getItemTank().getTankCapacity(tank);
-  }
-
-  @Override
-  public boolean isFluidValid(int tank, FluidStack stack) {
-    return getItemTank().isFluidValid(tank, stack);
-  }
-
-  @Override
-  public int fill(FluidStack resource, FluidAction action) {
-    IFluidHandlerItem tank = getItemTank();
-    int filled = tank.fill(resource, action);
-    // if something happened, force a sync of the item stack
-    // hopefully it's the same instance, but we still need a client sync likely
-    if (filled > 0 && action.execute()) {
-      setStack(tank.getContainer(), true);
+    ItemStack oldStack = getStack();
+    boolean changed = !ItemStack.matches(oldStack, newStack) || (oldStack.isEmpty() && oldStack != newStack);
+    if (Transaction.isOpen()) {
+      suppressNotify = true;
+      try {
+        super.setStack(newStack);
+      } finally {
+        suppressNotify = false;
+      }
+    } else {
+      super.setStack(newStack);
+      if (changed) {
+        syncContents();
+      }
     }
-    return filled;
   }
 
   @Override
-  public FluidStack drain(FluidStack resource, FluidAction action) {
-    IFluidHandlerItem tank = getItemTank();
-    FluidStack drained = tank.drain(resource, action);
-    if (!drained.isEmpty() && action.execute()) {
-      setStack(tank.getContainer(), true);
+  public void setChanged() {
+    if (suppressNotify) {
+      return;
     }
-    return drained;
+    super.setChanged();
+    // InventoryStorage calls setChanged() in its outer close callback after committing item transfers
+    if (Transaction.getLifecycle() == Transaction.Lifecycle.OUTER_CLOSING) {
+      syncContents();
+    }
+  }
+
+  /** Gets the first fluid in the stored item, for display */
+  public FluidStack getFluid() {
+    for (StorageView<FluidVariant> view : getItemTank().nonEmptyViews()) {
+      return FluidStack.of(view.getResource(), FluidStack.fromDroplets(view.getAmount()));
+    }
+    return FluidStack.EMPTY;
+  }
+
+  /** Gets the capacity of the first tank of the stored item in millibuckets, for display */
+  public int getFluidCapacity() {
+    for (StorageView<FluidVariant> view : getItemTank()) {
+      return (int)(view.getCapacity() / FluidStack.DROPLETS_PER_MB);
+    }
+    return 0;
+  }
+
+  /** Gets the fluid storage for the currently stored item, or an empty storage if none */
+  private Storage<FluidVariant> getItemTank() {
+    Storage<FluidVariant> storage = itemContext.find(FluidStorage.ITEM);
+    return storage != null ? storage : Storage.empty();
+  }
+
+
+  /* Storage */
+
+  @Override
+  public boolean supportsInsertion() {
+    return getItemTank().supportsInsertion();
   }
 
   @Override
-  public FluidStack drain(int maxDrain, FluidAction action) {
-    IFluidHandlerItem tank = getItemTank();
-    FluidStack drained = tank.drain(maxDrain, action);
-    if (!drained.isEmpty() && action.execute()) {
-      setStack(tank.getContainer(), true);
-    }
-    return drained;
+  public long insert(FluidVariant resource, long maxAmount, TransactionContext transaction) {
+    return getItemTank().insert(resource, maxAmount, transaction);
+  }
+
+  @Override
+  public boolean supportsExtraction() {
+    return getItemTank().supportsExtraction();
+  }
+
+  @Override
+  public long extract(FluidVariant resource, long maxAmount, TransactionContext transaction) {
+    return getItemTank().extract(resource, maxAmount, transaction);
+  }
+
+  @Override
+  public Iterator<StorageView<FluidVariant>> iterator() {
+    return getItemTank().iterator();
+  }
+
+  @Override
+  public Iterator<StorageView<FluidVariant>> nonEmptyIterator() {
+    return getItemTank().nonEmptyIterator();
   }
 }

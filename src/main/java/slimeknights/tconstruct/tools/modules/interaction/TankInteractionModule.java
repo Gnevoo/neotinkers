@@ -1,7 +1,9 @@
 package slimeknights.tconstruct.tools.modules.interaction;
 
+import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
@@ -9,11 +11,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
+import slimeknights.mantle.fluid.FluidStack;
 import slimeknights.mantle.fluid.FluidTransferHelper;
 import slimeknights.tconstruct.library.json.TinkerLoadables;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
@@ -55,14 +54,13 @@ public record TankInteractionModule(@Nullable InteractionSource source) implemen
 
     Level world = context.getLevel();
     BlockPos target = context.getClickedPos();
-    // must have a TE that has a fluid handler capability
+    // must have a block entity that stores fluids, the blocks without one are cauldrons which have their own interactions
     BlockEntity te = world.getBlockEntity(target);
     if (te == null) {
       return InteractionResult.PASS;
     }
-    Direction face = context.getClickedFace();
-    IFluidHandler cap = world.getCapability(Capabilities.FluidHandler.BLOCK, target, face);
-    if (cap == null) {
+    Storage<FluidVariant> tank = FluidStorage.SIDED.find(world, target, te.getBlockState(), te, context.getClickedFace());
+    if (tank == null) {
       return InteractionResult.PASS;
     }
 
@@ -76,7 +74,7 @@ public record TankInteractionModule(@Nullable InteractionSource source) implemen
       if (sneaking) {
         // must have something to fill
         if (!fluidStack.isEmpty()) {
-          int added = cap.fill(fluidStack, FluidAction.EXECUTE);
+          int added = FluidTransferHelper.fill(tank, fluidStack, null);
           if (added > 0) {
             sound = FluidTransferHelper.getEmptySound(fluidStack);
             fluidStack.shrink(added);
@@ -85,15 +83,16 @@ public record TankInteractionModule(@Nullable InteractionSource source) implemen
         }
         // if nothing currently, will drain whatever
       } else if (fluidStack.isEmpty()) {
-        FluidStack drained = cap.drain(TANK_HELPER.getCapacity(tool), FluidAction.EXECUTE);
+        FluidStack drainable = FluidTransferHelper.getDrainable(tank, null);
+        FluidStack drained = FluidTransferHelper.drain(tank, drainable.copyWithAmount(Math.min(drainable.getAmount(), TANK_HELPER.getCapacity(tool))), null);
         if (!drained.isEmpty()) {
           TANK_HELPER.setFluid(tool, drained);
-          sound = FluidTransferHelper.getFillSound(fluidStack);
+          sound = FluidTransferHelper.getFillSound(drained);
         }
       } else {
         // filter drained to be the same as the current fluid
-        FluidStack drained = cap.drain(fluidStack.copyWithAmount(TANK_HELPER.getCapacity(tool) - fluidStack.getAmount()), FluidAction.EXECUTE);
-        if (!drained.isEmpty() && FluidStack.isSameFluidSameComponents(drained, fluidStack)) {
+        FluidStack drained = FluidTransferHelper.drain(tank, fluidStack.copyWithAmount(TANK_HELPER.getCapacity(tool) - fluidStack.getAmount()), null);
+        if (!drained.isEmpty()) {
           fluidStack.grow(drained.getAmount());
           TANK_HELPER.setFluid(tool, fluidStack);
           sound = FluidTransferHelper.getFillSound(fluidStack);

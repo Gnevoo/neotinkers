@@ -8,17 +8,16 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
 import slimeknights.mantle.network.packet.ISimplePacket;
-import slimeknights.mantle.network.packet.IThreadsafePacket;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.common.TinkerTags;
 import slimeknights.tconstruct.tools.logic.InteractionHandler;
 
 /** Packet sent client to server when an empty hand interaction */
 @RequiredArgsConstructor
-public enum InteractWithAirPacket implements IThreadsafePacket {
+public enum InteractWithAirPacket implements ISimplePacket {
   /** Right click with an empty main hand and a chestplate */
   MAINHAND(InteractionHand.MAIN_HAND),
   /** Right click with an empty off hand and a chestplate */
@@ -52,8 +51,8 @@ public enum InteractWithAirPacket implements IThreadsafePacket {
   }
 
   @Override
-  public void handleThreadsafe(IPayloadContext context) {
-    if (context.player() instanceof ServerPlayer player && !player.isSpectator()) {
+  public void handle(Player sender) {
+    if (sender instanceof ServerPlayer player && !player.isSpectator()) {
       if (this == LEFT_CLICK) {
         ItemStack held = player.getItemInHand(hand);
         if (held.is(TinkerTags.Items.INTERACTABLE_LEFT)) {

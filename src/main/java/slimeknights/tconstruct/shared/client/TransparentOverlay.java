@@ -1,0 +1,95 @@
+package slimeknights.tconstruct.shared.client;
+
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.BufferUploader;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.shapes.BooleanOp;
+import net.minecraft.world.phys.shapes.Shapes;
+import org.joml.Matrix4f;
+import slimeknights.tconstruct.common.TinkerTags;
+
+/**
+ * Renders the screen overlay of blocks in {@link TinkerTags.Blocks#TRANSPARENT_OVERLAY}, which tint the screen while the player's view is inside them.
+ * Replaces the vanilla texture overlay for those blocks.
+ */
+public final class TransparentOverlay {
+  private TransparentOverlay() {}
+
+  /**
+   * Renders the overlay of the block blocking the player's view, if it uses the transparent overlay
+   * @param minecraft  Minecraft instance
+   * @param state      State of the block blocking the view
+   * @param player     Player to render for
+   * @param poseStack  Screen pose stack
+   * @return  True if the block uses this overlay, meaning the vanilla overlay must not draw
+   */
+  public static boolean render(Minecraft minecraft, BlockState state, Player player, PoseStack poseStack) {
+    if (!state.is(TinkerTags.Blocks.TRANSPARENT_OVERLAY)) {
+      return false;
+    }
+    Level level = minecraft.level;
+    if (level != null) {
+      // locate the blocking block, using the same sample points as the vanilla view blocking lookup
+      BlockPos.MutableBlockPos mutablePos = new BlockPos.MutableBlockPos();
+      for (int i = 0; i < 8; i++) {
+        mutablePos.set(
+          player.getX() + ((i >> 0) % 2 - 0.5F) * player.getBbWidth() * 0.8F,
+          player.getEyeY() + ((i >> 1) % 2 - 0.5F) * 0.1F * player.getScale(),
+          player.getZ() + ((i >> 2) % 2 - 0.5F) * player.getBbWidth() * 0.8F);
+        if (state == level.getBlockState(mutablePos) && state.isViewBlocking(level, mutablePos)) {
+          renderOverlay(minecraft, level, state, mutablePos.immutable(), player, poseStack);
+          break;
+        }
+      }
+    }
+    return true;
+  }
+
+  /** Draws the overlay quad for the block at the given position, if the player collides with it */
+  private static void renderOverlay(Minecraft minecraft, Level level, BlockState state, BlockPos pos, Player player, PoseStack poseStack) {
+    float width = player.getBbWidth() * 0.8F;
+    // check collision of the block again, for non-full blocks
+    if (!Shapes.joinIsNotEmpty(state.getShape(level, pos).move(pos.getX(), pos.getY(), pos.getZ()), Shapes.create(AABB.ofSize(player.getEyePosition(), width, 1.0E-6D, width)), BooleanOp.AND)) {
+      return;
+    }
+
+    TextureAtlasSprite texture = minecraft.getBlockRenderer().getBlockModelShaper().getParticleIcon(state);
+    RenderSystem.setShaderTexture(0, texture.atlasLocation());
+    // position and texture only, the color is passed through the shader color below
+    RenderSystem.setShader(GameRenderer::getPositionTexShader);
+
+    // brightness of the water overlay, with blending for the translucent texture
+    BlockPos eyePos = BlockPos.containing(player.getX(), player.getEyeY(), player.getZ());
+    float brightness = LightTexture.getBrightness(level.dimensionType(), level.getMaxLocalRawBrightness(eyePos));
+    RenderSystem.enableBlend();
+    RenderSystem.defaultBlendFunc();
+    RenderSystem.setShaderColor(brightness, brightness, brightness, 1.0f);
+
+    // draw the quad
+    float u0 = texture.getU0();
+    float u1 = texture.getU1();
+    float v0 = texture.getV0();
+    float v1 = texture.getV1();
+    Matrix4f matrix = poseStack.last().pose();
+    BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+    buffer.addVertex(matrix, -1, -1, -0.5f).setUv(u1, v1);
+    buffer.addVertex(matrix, 1, -1, -0.5f).setUv(u0, v1);
+    buffer.addVertex(matrix, 1, 1, -0.5f).setUv(u0, v0);
+    buffer.addVertex(matrix, -1, 1, -0.5f).setUv(u1, v0);
+    BufferUploader.drawWithShader(buffer.buildOrThrow());
+    RenderSystem.disableBlend();
+  }
+}

@@ -2,11 +2,10 @@ package slimeknights.tconstruct.library.events.teleport;
 
 import lombok.Getter;
 import net.minecraft.world.entity.LivingEntity;
-import net.neoforged.neoforge.event.entity.EntityTeleportEvent;
 import slimeknights.tconstruct.world.entity.EnderSlimeEntity;
 
 /* Fired when an ender slime teleport or teleports another entity */
-public class EnderSlimeTeleportEvent extends EntityTeleportEvent.EnderEntity {
+public class EnderSlimeTeleportEvent extends TeleportEvent {
   /** Gets the slime that caused this teleport. If this is the same as {@link #getEntity()} then the slime is teleporting itself */
   @Getter
   private final EnderSlimeEntity slime;

@@ -23,9 +23,9 @@ import net.minecraft.world.level.block.TntBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.gameevent.GameEvent;
-import net.neoforged.neoforge.common.ItemAbility;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
 import slimeknights.mantle.data.loadable.record.SingletonLoader;
+import slimeknights.mantle.item.action.ToolAction;
 import slimeknights.tconstruct.common.TinkerTags;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
 import slimeknights.tconstruct.library.modifiers.ModifierHooks;
@@ -57,9 +57,9 @@ public enum PlaceFireModule implements ModifierModule, EntityInteractionModifier
   private static final List<ModuleHook<?>> DEFAULT_HOOKS = HookProvider.<PlaceFireModule>defaultHooks(ModifierHooks.ENTITY_INTERACT, ModifierHooks.BLOCK_INTERACT, ModifierHooks.TOOL_ACTION, ModifierHooks.REMOVE_BLOCK);
   public static final RecordLoadable<PlaceFireModule> LOADER = new SingletonLoader<>(INSTANCE);
   /** Generic action for the sake of people who want compat but do not want to request a specific action */
-  private static final ItemAbility LIGHT_FIRE = ItemAbility.get("light_fire");
+  private static final ToolAction LIGHT_FIRE = ToolAction.get("light_fire");
   /** Compat with mods adding custom campfires */
-  private static final ItemAbility LIGHT_CAMPFIRE = ItemAbility.get("light_campfire");
+  private static final ToolAction LIGHT_CAMPFIRE = ToolAction.get("light_campfire");
 
   @Override
   public RecordLoadable<PlaceFireModule> getLoader() {
@@ -72,7 +72,7 @@ public enum PlaceFireModule implements ModifierModule, EntityInteractionModifier
   }
 
   @Override
-  public boolean canPerformAction(IToolStackView tool, ModifierEntry modifier, ItemAbility toolAction) {
+  public boolean canPerformAction(IToolStackView tool, ModifierEntry modifier, ToolAction toolAction) {
     return toolAction == LIGHT_CAMPFIRE || toolAction == LIGHT_FIRE;
   }
 
@@ -101,8 +101,8 @@ public enum PlaceFireModule implements ModifierModule, EntityInteractionModifier
     }
 
     // ignite the TNT
-    if (state.getBlock() instanceof TntBlock tnt) {
-      tnt.onCaughtFire(state, world, pos, sideHit, player);
+    if (state.getBlock() instanceof TntBlock) {
+      TntBlock.explode(world, pos, player);
       world.setBlock(pos, Blocks.AIR.defaultBlockState(), 11);
       return true;
     }

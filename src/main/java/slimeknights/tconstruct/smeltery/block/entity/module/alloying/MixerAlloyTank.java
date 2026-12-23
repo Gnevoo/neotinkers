@@ -3,22 +3,29 @@ package slimeknights.tconstruct.smeltery.block.entity.module.alloying;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
+import net.fabricmc.fabric.api.lookup.v1.block.BlockApiCache;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
+import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
+import net.fabricmc.fabric.api.transfer.v1.storage.StorageView;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
-import net.neoforged.neoforge.fluids.capability.templates.EmptyFluidHandler;
 import slimeknights.mantle.block.entity.MantleBlockEntity;
+import slimeknights.mantle.fluid.FluidStack;
+import slimeknights.mantle.fluid.FluidTransferHelper;
 import slimeknights.tconstruct.common.TinkerTags;
+import slimeknights.tconstruct.library.fluid.FluidAction;
+import slimeknights.tconstruct.library.fluid.ReadOnlyTankStorage;
+import slimeknights.tconstruct.library.fluid.TankStorage;
 import slimeknights.tconstruct.library.recipe.alloying.IMutableAlloyTank;
 
 import javax.annotation.Nullable;
+import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.EnumSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -31,7 +38,7 @@ public class MixerAlloyTank implements IMutableAlloyTank {
   /** Handler parent */
   private final MantleBlockEntity parent;
   /** Tank for outputs */
-  private final IFluidHandler outputTank;
+  private final TankStorage outputTank;
 
   /** Current temperature. Provided as a getter and setter as there are a few contexts with different source for temperature */
   @Getter
@@ -39,13 +46,15 @@ public class MixerAlloyTank implements IMutableAlloyTank {
   private int temperature = 0;
 
   // side tank cache
-  /** Cache of present fluid handlers for each of the sides; absent key with present {@link #checked} entry means no handler */
-  private final Map<Direction,IFluidHandler> inputs = new EnumMap<>(Direction.class);
-  /** Set of sides already queried since the last refresh, so we can distinguish "no handler" from "not yet fetched" */
+  /** Cache of present fluid storages for each of the sides; absent key with present {@link #checked} entry means no storage */
+  private final Map<Direction,Storage<FluidVariant>> inputs = new EnumMap<>(Direction.class);
+  /** Server-side lookup caches for neighboring fluid storages */
+  private final Map<Direction,BlockApiCache<Storage<FluidVariant>,Direction>> serverCaches = new EnumMap<>(Direction.class);
+  /** Set of sides already queried since the last refresh, so we can distinguish "no storage" from "not yet fetched" */
   private final Set<Direction> checked = EnumSet.noneOf(Direction.class);
-  /** Map of tank index to tank on the side */
+  /** Indexed list of neighboring tanks */
   @Nullable
-  private IFluidHandler[] indexedList = null;
+  private List<Storage<FluidVariant>> indexedList = null;
 
   // state
   /** If true, tanks are marked for refresh later */
@@ -59,19 +68,17 @@ public class MixerAlloyTank implements IMutableAlloyTank {
     return currentTanks;
   }
 
-  /** Gets the map of index to direction */
-  private IFluidHandler[] indexTanks() {
-    // convert map into indexed list of fluid handlers, will be cleared next time a side updates
+  /** Gets the indexed list of neighboring fluid storages */
+  private List<Storage<FluidVariant>> indexTanks() {
+    // convert map into indexed list of fluid storages, will be cleared next time a side updates
     if (indexedList == null) {
-      indexedList = new IFluidHandler[currentTanks];
+      indexedList = new ArrayList<>(currentTanks);
       if (currentTanks > 0) {
-        int nextTank = 0;
         for (Direction direction : Direction.values()) {
           if (direction != Direction.DOWN) {
-            IFluidHandler handler = inputs.get(direction);
+            Storage<FluidVariant> handler = inputs.get(direction);
             if (handler != null) {
-              indexedList[nextTank] = handler;
-              nextTank++;
+              indexedList.add(handler);
             }
           }
         }
@@ -80,35 +87,44 @@ public class MixerAlloyTank implements IMutableAlloyTank {
     return indexedList;
   }
 
-  /** Gets the fluid handler for the given tank index */
-  public IFluidHandler getFluidHandler(int tank) {
+  /** Gets the fluid storage for the given tank index, or null if out of bounds */
+  @Nullable
+  public Storage<FluidVariant> getInputStorage(int tank) {
     checkTanks();
-    // invalid index, nothing
     if (tank >= currentTanks || tank < 0) {
-      return EmptyFluidHandler.INSTANCE;
+      return null;
     }
-    return indexTanks()[tank];
+    return indexTanks().get(tank);
+  }
+
+  /** Gets the tank view for the given tank index, for GUI display */
+  public TankStorage getFluidHandler(int tank) {
+    return ReadOnlyTankStorage.of(getInputStorage(tank));
   }
 
   @Override
   public FluidStack getFluidInTank(int tank) {
-    checkTanks();
-    // invalid index, nothing
-    if (tank >= currentTanks || tank < 0) {
+    Storage<FluidVariant> storage = getInputStorage(tank);
+    if (storage == null) {
       return FluidStack.EMPTY;
     }
     // get the first fluid from the proper tank, we do not support multiple fluids on a side
-    return indexTanks()[tank].getFluidInTank(0);
+    if (storage instanceof TankStorage tankStorage) {
+      return tankStorage.getFluidInTank(0);
+    }
+    for (StorageView<FluidVariant> view : storage) {
+      return FluidStack.of(view.getResource(), FluidStack.fromDroplets(view.getAmount()));
+    }
+    return FluidStack.EMPTY;
   }
 
   @Override
   public FluidStack drain(int tank, FluidStack fluidStack) {
-    checkTanks();
-    // invalid index, nothing
-    if (tank >= currentTanks || tank < 0) {
+    Storage<FluidVariant> storage = getInputStorage(tank);
+    if (storage == null) {
       return FluidStack.EMPTY;
     }
-    return indexTanks()[tank].drain(fluidStack, FluidAction.EXECUTE);
+    return FluidTransferHelper.drain(storage, fluidStack, null);
   }
 
   @Override
@@ -139,11 +155,16 @@ public class MixerAlloyTank implements IMutableAlloyTank {
           BlockPos target = parent.getBlockPos().relative(direction);
           // limit by blocks as that gives the modpack more control, say they want to allow only scorched tanks
           if (world.getBlockState(target).is(TinkerTags.Blocks.ALLOYER_TANKS)) {
-            // if we found a tank, increment the number of tanks
-            IFluidHandler capability = world.getCapability(Capabilities.FluidHandler.BLOCK, target, direction.getOpposite());
+            Storage<FluidVariant> storage;
+            if (world instanceof ServerLevel serverLevel) {
+              storage = serverCaches.computeIfAbsent(direction, d -> BlockApiCache.create(FluidStorage.SIDED, serverLevel, target))
+                                    .find(direction.getOpposite());
+            } else {
+              storage = FluidStorage.SIDED.find(world, target, direction.getOpposite());
+            }
             checked.add(direction);
-            if (capability != null) {
-              inputs.put(direction, capability);
+            if (storage != null) {
+              inputs.put(direction, storage);
               currentTanks++;
             }
           }
@@ -154,19 +175,19 @@ public class MixerAlloyTank implements IMutableAlloyTank {
   }
 
   /**
-   * Called on block update or when a capability invalidates to mark that a direction needs updates
+   * Called on block update to mark that a direction needs updates
    * @param direction  Side updating
-   * @param checkInput If true, validates that the side contains an input before reducing tank count. False when invalidated through the capability
-   * */
+   * @param checkInput Kept for API compatibility; tank count is updated when a cached input is removed
+   */
   public void refresh(Direction direction, boolean checkInput) {
     if (direction == Direction.DOWN) {
       return;
     }
-    if (!checkInput || inputs.get(direction) != null) {
+    if (inputs.remove(direction) != null) {
       currentTanks--;
     }
-    inputs.remove(direction);
     checked.remove(direction);
+    serverCaches.remove(direction);
     needsRefresh = true;
     indexedList = null;
   }

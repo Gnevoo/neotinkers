@@ -16,7 +16,7 @@ import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.ItemAbilities;
+import slimeknights.mantle.item.action.ToolActions;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.client.armor.texture.ArmorTextureSupplier;
 import slimeknights.tconstruct.library.client.armor.texture.TintedArmorTexture;
@@ -115,7 +115,7 @@ public class CombatFishingHookRenderer extends EntityRenderer<CombatFishingHook>
       // handle hand side
       int sideOffset = player.getMainArm() == HumanoidArm.RIGHT ? 1 : -1;
       ItemStack itemstack = player.getMainHandItem();
-      if (!itemstack.canPerformAction(ItemAbilities.FISHING_ROD_CAST)) {
+      if (!ToolActions.FISHING_ROD_CAST.canPerform(itemstack)) {
         sideOffset = -sideOffset;
       }
 

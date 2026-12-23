@@ -1,11 +1,11 @@
 package slimeknights.tconstruct.tables.menu;
 
+import slimeknights.tconstruct.tables.menu.slot.OffhandSlot;
+import net.minecraft.core.BlockPos;
 import lombok.Getter;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ItemStack;
@@ -67,7 +67,7 @@ public class TinkerStationContainerMenu extends TabbedContainerMenu<TinkerStatio
       if (slotType == ArmorItem.Type.BODY) continue; // players have no BODY (animal armor) slot; skip 1.21's 5th type
       this.addSlot(new ArmorSlot(inv, slotType.getSlot(), 152, 20 + slotType.ordinal() * 18));
     }
-    this.addSlot(new Slot(inv, 40, 132, 74).setBackground(InventoryMenu.BLOCK_ATLAS, InventoryMenu.EMPTY_ARMOR_SLOT_SHIELD));
+    this.addSlot(new OffhandSlot(inv, 132, 74));
 
     this.addInventorySlots();
   }
@@ -76,10 +76,10 @@ public class TinkerStationContainerMenu extends TabbedContainerMenu<TinkerStatio
    * Factory constructor
    * @param id   Window ID
    * @param inv  Player inventory
-   * @param buf  Buffer for fetching tile
+   * @param pos  Position of the block entity
    */
-  public TinkerStationContainerMenu(int id, Inventory inv, FriendlyByteBuf buf) {
-    this(id, inv, getTileEntityFromBuf(buf, TinkerStationBlockEntity.class));
+  public TinkerStationContainerMenu(int id, Inventory inv, BlockPos pos) {
+    this(id, inv, getClientBlockEntity(pos, TinkerStationBlockEntity.class));
   }
 
   @Override
