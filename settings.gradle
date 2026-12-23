@@ -7,5 +7,5 @@ pluginManagement {
 
 rootProject.name = 'TConstruct'
 
-// Both forks build together: git clone -b fabric/1.21.1 https://github.com/lxgnzlz05/neomantle ../Mantle
+// Both forks build together: git clone -b fabric/1.21.1 https://github.com/Gnevoo/neomantle ../Mantle
 includeBuild '../Mantle'

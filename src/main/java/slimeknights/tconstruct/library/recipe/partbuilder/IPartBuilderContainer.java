@@ -1,7 +1,6 @@
 package slimeknights.tconstruct.library.recipe.partbuilder;
 
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.RecipeInput;
 import slimeknights.mantle.recipe.container.ISingleStackContainer;
 import slimeknights.tconstruct.library.recipe.material.IMaterialValue;
 
@@ -10,7 +9,7 @@ import javax.annotation.Nullable;
 /**
  * Inventory interface for the part builder
  */
-public interface IPartBuilderContainer extends ISingleStackContainer, RecipeInput {
+public interface IPartBuilderContainer extends ISingleStackContainer {
   /**
    * Gets the material recipe based on the current slot contents
    * @return  Material recipe, or null if the slot contents are not a valid material
@@ -46,15 +45,8 @@ public interface IPartBuilderContainer extends ISingleStackContainer, RecipeInpu
     return getStack().isEmpty() && getPatternStack().isEmpty();
   }
 
-  /** @deprecated always 2, not useful */
-  @Deprecated
-  @Override
-  default int getContainerSize() {
-    return 2;
-  }
-
   @Override
   default int size() {
-    return getContainerSize();
+    return 2;
   }
 }

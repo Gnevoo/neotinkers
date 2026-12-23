@@ -4,6 +4,7 @@ import slimeknights.tconstruct.library.recipe.TinkerRecipeTypes;
 import java.util.List;
 import lombok.Getter;
 import slimeknights.mantle.registration.ModRegistrar;
+import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -25,6 +26,8 @@ import slimeknights.tconstruct.library.tools.nbt.ToolDataComponents;
 import slimeknights.tconstruct.library.tools.definition.ToolDefinitionLoader;
 import slimeknights.tconstruct.library.tools.layout.StationSlotLayoutLoader;
 import slimeknights.tconstruct.library.utils.Util;
+import slimeknights.tconstruct.plugin.DummmmmmyPlugin;
+import slimeknights.tconstruct.plugin.craftingtweaks.CraftingTweaksPlugin;
 import slimeknights.tconstruct.shared.TinkerAttributes;
 import slimeknights.tconstruct.shared.TinkerCommons;
 import slimeknights.tconstruct.shared.TinkerEffects;
@@ -77,6 +80,15 @@ public class TConstruct implements ModInitializer {
     TinkerModule.setupAll(modules);
     ToolDefinitionLoader.init();
     StationSlotLayoutLoader.init();
+
+    // integrations with code, the classes may only be loaded if the mod is present
+    FabricLoader loader = FabricLoader.getInstance();
+    if (loader.isModLoaded("craftingtweaks")) {
+      CraftingTweaksPlugin.init();
+    }
+    if (loader.isModLoaded("dummmmmmy")) {
+      DummmmmmyPlugin.init();
+    }
   }
 
   /** Creates all modules, done this way rather than with entrypoints to give us control over the order */

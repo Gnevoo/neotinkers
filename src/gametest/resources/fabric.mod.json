@@ -12,6 +12,7 @@
       "slimeknights.tconstruct.gametest.VisualTour"
     ],
     "fabric-gametest": [
+      "slimeknights.tconstruct.gametest.CompatGameTests",
       "slimeknights.tconstruct.gametest.DataGameTests",
       "slimeknights.tconstruct.gametest.NetworkGameTests",
       "slimeknights.tconstruct.gametest.PlacementGameTests",

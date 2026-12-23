@@ -96,6 +96,7 @@ Fabric no tiene equivalente para esto, o la solución sería peor que la diferen
 - **Condiciones de recetas:** usan los ids de Fabric (`fabric:load_conditions`); un paquete de datos para la versión de
   NeoForge hay que adaptarlo. `fabric:registry_contains` solo vale en recetas y logros; en materiales, modificadores y
   transferencias de fluidos siempre da falso, usa ahí `fabric:all_mods_loaded` o `mantle:tag_filled`.
+- **Modificadores de botín:** van en `data/<id>/mantle/loot_modifiers`, porque otros mods usan `loot_modifiers` con su formato.
 - **Configuración:** archivos `.json5`.
 - **Efecto de carga (piggyback):** un solo icono para todos los niveles.
 - **Fluidos de otros mods sin textura registrada:** no se dibujan.
@@ -108,6 +109,28 @@ Fabric no tiene equivalente para esto, o la solución sería peor que la diferen
 - [x] Generación de datos igual a la original, salvo las diferencias de arriba.
 - [x] Recorrido visual automático (`./gradlew runVisualTour`): bloques, objetos, pantallas, fundición, libros y equipo.
 - [x] JEI y EMI.
+- [x] El jar final arranca en servidor y en cliente (`./gradlew runFinalVisualTour`). Los nombres de Minecraft se traducen al crear
+  el jar, así que hay fallos que no se ven en desarrollo: pásalo siempre antes de publicar.
 - [ ] Repaso a mano de `docs/IN_GAME_TESTS.md`.
 - [ ] Partida en un servidor dedicado con otro jugador.
-- [ ] Integraciones excluidas del proyecto: Dummmmmmy, Immersive Engineering, Json Things, Crafting Tweaks y Diet.
+- [x] Integraciones con los mods que existen para Fabric 1.21.1 (`./gradlew runCompatGameTest`, con los jar finales).
+
+## Compatibilidad con otros mods
+
+Tinkers se integra de dos formas: con código (JEI, Crafting Tweaks...) y con datos que se activan solos cuando el otro mod
+está instalado (recetas, metales y etiquetas). Los datos se conservan todos, así que si un mod llega a Fabric con los mismos
+identificadores, funcionará sin cambios.
+
+| Mod | En Fabric 1.21.1 | Integración |
+|---|---|---|
+| JEI, EMI | Sí | Todas las categorías de recetas |
+| Crafting Tweaks | Sí | Botones de girar, repartir y vaciar en la estación de trabajo. Neo Tinkers la tiene desactivada |
+| Dummmmmmy | Sí | Las armas arrojadizas desactivan el escudo del muñeco. Neo Tinkers la tiene desactivada |
+| Farmer's Delight (Refabricated) | Sí | Masa de trigo y fundición de cuchillos |
+| The One Probe | Sí | Modificador para el casco |
+| Iron Chests | Sí | El cofre aparece al lado de la estación de trabajo |
+| Ender Zoology, Wall-Jump TXF | Sí | Sus encantamientos se convierten en modificadores |
+| Architect's Palette | Sí | Conexión de las plataformas |
+| Tech Reborn, Energized Power y otros con metales | Sí | Fundición y colada de sus metales, por las etiquetas `c:` |
+| Create, Twilight Forest, Ceramics, Immersive Engineering, Mekanism, Quark, Cyclic, Allomancy, Ensorcellation, Railcraft, Tools Complement, Oreberries Replanted, Headlight | No | Los datos están listos. Immersive Engineering necesitaría además su código (`ImmersiveEngineeringPlugin`) |
+| Json Things, Diet | No | Solo código, excluido de la compilación |

@@ -7,6 +7,10 @@
     {
       "id": "walljump:doublejump",
       "required": false
+    },
+    {
+      "id": "walljump:double_jump",
+      "required": false
     }
   ]
 }

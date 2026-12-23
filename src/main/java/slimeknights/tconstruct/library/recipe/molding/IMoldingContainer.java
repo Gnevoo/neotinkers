@@ -2,12 +2,11 @@ package slimeknights.tconstruct.library.recipe.molding;
 
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeInput;
-import slimeknights.mantle.recipe.container.IRecipeContainer;
 
 /**
  * Inventory for molding recipes
  */
-public interface IMoldingContainer extends IRecipeContainer, RecipeInput {
+public interface IMoldingContainer extends RecipeInput {
   /**
    * Gets the material being molded, typically sand
    * @return  Material item
@@ -19,7 +18,6 @@ public interface IMoldingContainer extends IRecipeContainer, RecipeInput {
    * @return  Pattern item
    */
   ItemStack getPattern();
-
 
   /* Required methods */
 
@@ -35,17 +33,10 @@ public interface IMoldingContainer extends IRecipeContainer, RecipeInput {
   }
 
   @Override
-  default int getContainerSize() {
-    return 2;
-  }
-
-  // RecipeInput#size; mirrors getContainerSize
-  @Override
   default int size() {
     return 2;
   }
 
-  // disambiguate the unrelated isEmpty() defaults inherited from Container (via IRecipeContainer) and RecipeInput
   @Override
   default boolean isEmpty() {
     return getPattern().isEmpty() && getMaterial().isEmpty();

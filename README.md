@@ -1,27 +1,37 @@
 ![Neo Tinkers'](.github/images/banner.png)
 
-[![Join the Neo Tinkers' Discord!](https://img.shields.io/badge/Join_the_Neo_Tinkers%27_Discord!-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/PTPBSCHBfZ)
+# Neo Tinkers' for Fabric (beta)
 
-# Neo Tinkers'
+Native **Fabric** port of [Neo Tinkers'](https://github.com/vancevoj/neotinkers), the NeoForge version of **Tinkers' Construct 3**, for **Minecraft 1.21.1**. It is written for Fabric API, without a compatibility layer.
 
-**Neo Tinkers'** is a faithful 1:1 **Minecraft NeoForge** version of **Tinkers' Construct 3**. It is an actively maintained project that always follows the latest Tinkers' Construct 3 release and keeps it up-to-date with the latest Minecraft versions!
+**This is an unofficial fork.** All content is by SlimeKnights, and the port to 1.21.1 it is based on is by vancevoj. Neither of them made, endorses or supports this version: please report its problems [here](../../issues), not to them.
 
-Full content credit for the mod goes to SlimeKnights. I take no credit for any of the original work. This project is in no way endorsed by or affiliated with SlimeKnights.
+## Requirements
 
-**Requires [Neo Mantle](https://github.com/vancevoj/neomantle)**: the port of Mantle, a dependency mod. Install it alongside this one.
+| | |
+|---|---|
+| Minecraft | 1.21.1 |
+| Fabric Loader | 0.18.4 or newer |
+| [Fabric API](https://modrinth.com/mod/fabric-api) | Required |
+| [Neo Mantle for Fabric](https://github.com/Gnevoo/neomantle/tree/fabric/1.21.1) | Required, the NeoForge version does not work |
+| JEI or EMI | Optional, to see the recipes |
 
-## Minecraft 1.21.1
+It is a beta: make a backup of your world before using it.
 
-Neo Tinkers' for Minecraft 1.21.1. Download a release for the most stable version: every release is tested before it goes out, and reported bugs are fixed first. This branch always has the newest work, which can be ahead of the latest release.
+## Compatibility
 
-Want to use Forge 1.20.1 Tinkers' Construct addons? Try the [1.21.1 Experimental build](https://github.com/vancevoj/neotinkers/tree/1.21.1-experimental).
+The integrations of Tinkers' Construct are kept for the mods that have a version for Fabric 1.21.1: JEI, EMI, Crafting Tweaks, MmmMmmMmmMmm (test dummies), Farmer's Delight Refabricated, The One Probe, Iron Chests, Ender Zoology, Wall-Jump TXF and Architect's Palette. Metals of any mod that uses the common `c:` tags, such as Tech Reborn or Energized Power, can be melted and cast.
 
-## Download
+The full list and the differences with the NeoForge version are in [FABRIC_PORT.md](FABRIC_PORT.md) (in Spanish).
 
-Get **both** Neo Tinkers' and Neo Mantle for the same Minecraft version.
+## Building
 
-- **GitHub:** [Neo Tinkers' releases](https://github.com/vancevoj/neotinkers/releases/) and [Neo Mantle releases](https://github.com/vancevoj/neomantle/releases/)
-- **CurseForge:** [Neo Tinkers'](https://www.curseforge.com/minecraft/mc-mods/neotinkers) and [Neo Mantle](https://www.curseforge.com/minecraft/mc-mods/neomantle)
+Clone [Neo Mantle for Fabric](https://github.com/Gnevoo/neomantle/tree/fabric/1.21.1) in a folder named `Mantle` next to this one, and run `./gradlew build`. The mod is left in `build/libs`. `./gradlew test`, `runGameTest` and `runCompatGameTest` run the tests.
+
+## Credits and thanks
+
+- **[SlimeKnights](https://github.com/SlimeKnights)**, the authors of [Tinkers' Construct](https://github.com/SlimeKnights/TinkersConstruct): mDiyo, boni, KnightMiner, progwml6 and everyone who has contributed to it over the years. The mod, its art and its ideas are theirs. Thank you for one of the best mods Minecraft has had.
+- **[vancevoj](https://github.com/vancevoj)**, author of [Neo Tinkers'](https://github.com/vancevoj/neotinkers), who brought it to Minecraft 1.21.1 on NeoForge. This port starts from that work and would not exist without it. Thank you.
 
 ## License
 

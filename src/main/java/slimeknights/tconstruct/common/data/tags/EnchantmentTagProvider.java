@@ -40,7 +40,7 @@ public class EnchantmentTagProvider extends FabricTagProvider.EnchantmentTagProv
 
     // ability
     modifierTag(ModifierIds.autosmelt, "cyclic:auto_smelt", "ensorcellation:smelting");
-    modifierTag(ModifierIds.doubleJump, "cyclic:launch", "walljump:doublejump");
+    modifierTag(ModifierIds.doubleJump, "cyclic:launch", "walljump:doublejump", "walljump:double_jump");
     modifierTag(ModifierIds.expanded, "cyclic:excavate", "ensorcellation:excavating", "ensorcellation:furrowing");
     modifierTag(ModifierIds.luck, "ensorcellation:hunter");
     modifierTag(ModifierIds.multishot, "cyclic:multishot", "ensorcellation:volley");

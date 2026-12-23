@@ -1,3 +1,7 @@
+import net.fabricmc.loom.task.RemapJarTask
+import net.fabricmc.loom.task.prod.ClientProductionRunTask
+import net.fabricmc.loom.task.prod.ServerProductionRunTask
+
 plugins {
     id 'net.fabricmc.fabric-loom-remap' version '1.19.7'
     id 'maven-publish'
@@ -16,6 +20,10 @@ repositories {
     maven { name = 'Parchment'; url = 'https://maven.parchmentmc.org' }
     maven { name = 'BlameJared (JEI)'; url = 'https://maven.blamejared.com/' }
     maven { name = 'TerraformersMC (EMI)'; url = 'https://maven.terraformersmc.com/releases' }
+    exclusiveContent {
+        forRepository { maven { name = 'Modrinth'; url = 'https://api.modrinth.com/maven' } }
+        filter { includeGroup 'maven.modrinth' }
+    }
 }
 
 loom {
@@ -47,15 +55,16 @@ loom.runs.register('visualTour') {
 sourceSets.main {
     // debug resources help develop the mod, they are not shipped
     resources.exclude 'assets/tconstruct/debug'
-    // integrations with mods that are not in the class path
+    // integrations with mods that have no version for Fabric 1.21.1
     java {
-        exclude 'slimeknights/tconstruct/plugin/craftingtweaks/**'
         exclude 'slimeknights/tconstruct/plugin/jsonthings/**'
         exclude 'slimeknights/tconstruct/plugin/ImmersiveEngineeringPlugin.java'
         exclude 'slimeknights/tconstruct/plugin/DietPlugin.java'
-        exclude 'slimeknights/tconstruct/plugin/DummmmmmyPlugin.java'
     }
 }
+
+// mods we integrate with and what they need
+configurations { compatMods { transitive = false } }
 
 dependencies {
     minecraft "com.mojang:minecraft:${minecraft_version}"
@@ -71,6 +80,8 @@ dependencies {
 
     modCompileOnly "mezz.jei:jei-${minecraft_version}-fabric-api:${jei_version}"
     modCompileOnly "dev.emi:emi-fabric:${emi_version}:api"
+    modCompileOnly "maven.modrinth:crafting-tweaks:${crafting_tweaks_version}"
+    modCompileOnly "maven.modrinth:mmmmmmmmmmmm:${dummmmmmy_version}"
     // recipe viewer for the development runs, for example ./gradlew runClient -Precipe_viewer=jei
     switch (findProperty('recipe_viewer')) {
         case 'jei' -> {
@@ -80,6 +91,12 @@ dependencies {
         }
         case 'emi' -> modLocalRuntime "dev.emi:emi-fabric:${emi_version}"
     }
+
+    // for runCompatGameTest and runFinalVisualTour
+    productionRuntimeMods fabricApi.module('fabric-gametest-api-v1', fabric_api_version)
+    productionRuntimeMods "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+    productionRuntimeMods 'slimeknights.mantle:Mantle'
+    compat_mods.split(',').each { compatMods "maven.modrinth:${it.trim()}" }
 
     compileOnly 'com.google.code.findbugs:jsr305:3.0.2'
     compileOnly 'com.google.errorprone:error_prone_annotations:2.26.1'
@@ -105,7 +122,41 @@ tasks.withType(JavaCompile).configureEach {
 
 test { useJUnitPlatform() }
 
+// runs the game tests on a normal server, with the jars that players use and the mods we integrate with
+def gametestJar = tasks.register('gametestJar', Jar) {
+    from sourceSets.gametest.output
+    archiveClassifier = 'gametest-dev'
+    destinationDirectory = layout.buildDirectory.dir('devlibs')
+}
+def remapGametestJar = tasks.register('remapGametestJar', RemapJarTask) {
+    inputFile = gametestJar.flatMap { it.archiveFile }
+    classpath.from sourceSets.gametest.compileClasspath
+    addNestedDependencies = false
+    archiveClassifier = 'gametest'
+    destinationDirectory = layout.buildDirectory.dir('devlibs')
+}
+tasks.register('runCompatGameTest', ServerProductionRunTask) {
+    group = 'verification'
+    mods.from configurations.compatMods
+    installerVersion = '1.1.0'
+    // some of the mods need a newer one than we do
+    loaderVersion = compat_loader_version
+    mods.from remapGametestJar
+    runDir = layout.buildDirectory.dir('run/compatGameTest')
+    jvmArgs.addAll '-Dfabric-api.gametest', '-Dtconstruct.compat_test=true', '-Xmx3G'
+    doFirst { runDir.get().asFile.mkdirs() }
+}
+
 jar { from('LICENSE') }
+
+// same as runVisualTour, with the jars that players use
+tasks.register('runFinalVisualTour', ClientProductionRunTask) {
+    group = 'verification'
+    mods.from remapGametestJar
+    runDir = layout.buildDirectory.dir('run/finalVisualTour')
+    jvmArgs.addAll '-Dtconstruct.visual_tour=true', '-Xmx3G'
+    doFirst { runDir.get().asFile.mkdirs() }
+}
 
 publishing {
     publications { register('mavenJava', MavenPublication) { from components.java } }

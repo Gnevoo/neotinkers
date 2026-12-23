@@ -11,7 +11,11 @@ import slimeknights.tconstruct.tools.logic.ToolEvents;
 /** Lets our tools change the damage after armor and enchantments. Players have their own copy of the method. */
 @Mixin({LivingEntity.class, Player.class})
 public class ReducedDamageMixin {
-  @ModifyExpressionValue(method = "actuallyHurt", at = @At(value = "INVOKE", target = "getDamageAfterMagicAbsorb(Lnet/minecraft/world/damagesource/DamageSource;F)F"))
+  // each class calls the method on itself, so only one of the targets is found in each. Targets need the class to be translated in the final jar
+  @ModifyExpressionValue(method = "actuallyHurt", at = {
+    @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;getDamageAfterMagicAbsorb(Lnet/minecraft/world/damagesource/DamageSource;F)F"),
+    @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;getDamageAfterMagicAbsorb(Lnet/minecraft/world/damagesource/DamageSource;F)F")
+  })
   private float tconstruct$modifyReducedDamage(float damage, DamageSource source) {
     return ToolEvents.livingDamage((LivingEntity) (Object) this, source, damage);
   }
