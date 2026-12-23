@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "neoforge_compat",
+  "version": "0.0.1",
+  "name": "NeoForge compat for Neo Tinkers'",
+  "description": "The parts of the NeoForge API used by Neo Mantle and Neo Tinkers', on Fabric.",
+  "license": "LGPL-2.1-only",
+  "environment": "*",
+  "accessWidener": "neoforge_compat.classtweaker",
+  "depends": { "fabricloader": ">=0.18.4", "minecraft": "1.21.1", "java": ">=21", "fabric-api": "*" }
+}
