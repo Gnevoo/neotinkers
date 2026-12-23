@@ -16,7 +16,7 @@ Native **Fabric** port of [Neo Tinkers'](https://github.com/vancevoj/neotinkers)
 | [Neo Mantle for Fabric](https://github.com/Gnevoo/neomantle/tree/fabric/1.21.1) | Required, the NeoForge version does not work |
 | JEI or EMI | Optional, to see the recipes |
 
-It is a beta: make a backup of your world before using it.
+**Download both mods:** [Neo Tinkers' for Fabric](../../releases) and [Neo Mantle for Fabric](https://github.com/Gnevoo/neomantle/releases). It is a beta: make a backup of your world before using it.
 
 ## Compatibility
 
