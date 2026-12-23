@@ -1,0 +1,129 @@
+package slimeknights.tconstruct.gametest;
+
+import io.netty.buffer.ByteBufUtil;
+import io.netty.buffer.Unpooled;
+import io.netty.channel.embedded.EmbeddedChannel;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.fabricmc.fabric.impl.networking.RegistrationPayload;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
+import net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import slimeknights.tconstruct.TConstruct;
+import slimeknights.tconstruct.library.materials.definition.UpdateMaterialsPacket;
+import slimeknights.tconstruct.library.materials.stats.UpdateMaterialStatsPacket;
+import slimeknights.tconstruct.library.materials.traits.UpdateMaterialTraitsPacket;
+import slimeknights.tconstruct.library.modifiers.UpdateModifiersPacket;
+import slimeknights.tconstruct.library.modifiers.fluid.UpdateFluidEffectsPacket;
+import slimeknights.tconstruct.library.tools.definition.UpdateToolDefinitionDataPacket;
+import slimeknights.tconstruct.library.tools.layout.UpdateTinkerSlotLayoutsPacket;
+
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.stream.Stream;
+
+/** Single player shares its objects with the server, so only these tests notice when something cannot be sent to a player on another PC */
+public class NetworkGameTests implements FabricGameTest {
+  /** Packets over this size are rejected by the client */
+  private static final int MAX_SIZE = 1048576;
+
+  /** Encodes and decodes the object, adding an error if something is lost */
+  private static <T> void roundTrip(GameTestHelper helper, List<String> errors, String name, StreamCodec<? super RegistryFriendlyByteBuf,T> codec, T object) {
+    RegistryFriendlyByteBuf buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), helper.getLevel().registryAccess());
+    try {
+      codec.encode(buffer, object);
+      byte[] first = ByteBufUtil.getBytes(buffer);
+      T decoded = codec.decode(buffer);
+      if (buffer.isReadable()) {
+        errors.add(name + " leaves " + buffer.readableBytes() + " bytes");
+        return;
+      }
+      buffer.clear();
+      codec.encode(buffer, decoded);
+      // sets and maps may be sent in another order, but nothing may be added or lost
+      byte[] second = ByteBufUtil.getBytes(buffer);
+      if (!Arrays.equals(sorted(first), sorted(second))) {
+        int index = Arrays.mismatch(first, second);
+        errors.add(name + " has " + first.length + " bytes and then " + second.length + ", changes from " + around(first, index) + " to " + around(second, index));
+      }
+      if (first.length >= MAX_SIZE) {
+        errors.add(name + " has " + first.length + " bytes");
+      }
+    } catch (RuntimeException e) {
+      TConstruct.LOG.error("Failed to send {}", name, e);
+      errors.add(name + ": " + e);
+    } finally {
+      buffer.release();
+    }
+  }
+
+  /** Shows the bytes around the first change as text, as most of the data is resource locations */
+  private static String around(byte[] bytes, int index) {
+    int start = Math.max(0, index - 150);
+    String text = new String(bytes, start, Math.min(bytes.length, index + 100) - start, StandardCharsets.ISO_8859_1);
+    return '"' + text.replaceAll("[^ -~]", ".") + '"';
+  }
+
+  private static byte[] sorted(byte[] bytes) {
+    byte[] sorted = bytes.clone();
+    Arrays.sort(sorted);
+    return sorted;
+  }
+
+  private static void assertEmpty(GameTestHelper helper, List<String> errors) {
+    errors.forEach(error -> TConstruct.LOG.error("Network test: {}", error));
+    helper.assertTrue(errors.isEmpty(), errors.size() + " errors, first: " + (errors.isEmpty() ? "" : errors.getFirst()));
+  }
+
+  @GameTest(template = EMPTY_STRUCTURE)
+  public void recipesAreSent(GameTestHelper helper) {
+    List<String> errors = new ArrayList<>();
+    int count = 0;
+    for (RecipeHolder<?> recipe : helper.getLevel().getRecipeManager().getRecipes()) {
+      if (recipe.id().getNamespace().equals(TConstruct.MOD_ID)) {
+        roundTrip(helper, errors, recipe.id().toString(), RecipeHolder.STREAM_CODEC, recipe);
+        count++;
+      }
+    }
+    helper.assertTrue(count > 1000, "Only " + count + " recipes");
+    assertEmpty(helper, errors);
+    helper.succeed();
+  }
+
+  @GameTest(template = EMPTY_STRUCTURE)
+  public void dataPackContentsAreSent(GameTestHelper helper) {
+    List<ResourceLocation> expected = Stream.of(UpdateMaterialsPacket.TYPE, UpdateMaterialStatsPacket.TYPE, UpdateMaterialTraitsPacket.TYPE, UpdateModifiersPacket.TYPE,
+      UpdateFluidEffectsPacket.TYPE, UpdateToolDefinitionDataPacket.TYPE, UpdateTinkerSlotLayoutsPacket.TYPE).map(CustomPacketPayload.Type::id).toList();
+    EmbeddedChannel channel = new EmbeddedChannel();
+    ServerPlayer player = TestPlayers.create(helper, BlockPos.ZERO, ItemStack.EMPTY, channel);
+    // tell the server which packets the client knows, as a client with the mod does
+    player.connection.handleCustomPayload(new ServerboundCustomPayloadPacket(new RegistrationPayload(RegistrationPayload.REGISTER, expected)));
+    channel.runPendingTasks();
+    channel.releaseOutbound();
+    ServerLifecycleEvents.SYNC_DATA_PACK_CONTENTS.invoker().onSyncDataPackContents(player, true);
+    channel.runPendingTasks();
+
+    List<String> errors = new ArrayList<>();
+    List<ResourceLocation> missing = new ArrayList<>(expected);
+    for (Object message = channel.readOutbound(); message != null; message = channel.readOutbound()) {
+      if (message instanceof ClientboundCustomPayloadPacket packet && missing.remove(packet.payload().type().id())) {
+        roundTrip(helper, errors, packet.payload().type().id().toString(), ClientboundCustomPayloadPacket.GAMEPLAY_STREAM_CODEC, packet);
+      }
+    }
+    TestPlayers.remove(player);
+    helper.assertTrue(missing.isEmpty(), "Not sent: " + missing);
+    assertEmpty(helper, errors);
+    helper.succeed();
+  }
+}

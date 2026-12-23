@@ -1,11 +1,17 @@
 package slimeknights.tconstruct.gametest;
 
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.materials.MaterialRegistry;
 import slimeknights.tconstruct.library.modifiers.ModifierManager;
@@ -46,6 +52,34 @@ public class DataGameTests implements FabricGameTest {
     for (Item item : BuiltInRegistries.ITEM) {
       if (item instanceof IModifiable tool && BuiltInRegistries.ITEM.getKey(item).getNamespace().equals(TConstruct.MOD_ID)) {
         helper.assertTrue(tool.getToolDefinition().isDataLoaded(), "No definition for " + item);
+      }
+    }
+    helper.succeed();
+  }
+
+  /** The game closes if a tab lists an item twice */
+  @GameTest(template = EMPTY_STRUCTURE)
+  public void creativeTabsBuild(GameTestHelper helper) {
+    var parameters = new CreativeModeTab.ItemDisplayParameters(helper.getLevel().enabledFeatures(), true, helper.getLevel().registryAccess());
+    for (CreativeModeTab tab : BuiltInRegistries.CREATIVE_MODE_TAB) {
+      if (BuiltInRegistries.CREATIVE_MODE_TAB.getKey(tab).getNamespace().equals(TConstruct.MOD_ID)) {
+        tab.buildContents(parameters);
+        helper.assertFalse(tab.getDisplayItems().isEmpty(), "Empty tab " + tab.getDisplayName().getString());
+      }
+    }
+    helper.succeed();
+  }
+
+  /** The game closes if a block creates a block entity whose type does not list the block */
+  @GameTest(template = EMPTY_STRUCTURE)
+  public void blockEntitiesAcceptTheirBlocks(GameTestHelper helper) {
+    BlockPos pos = helper.absolutePos(BlockPos.ZERO);
+    for (Block block : BuiltInRegistries.BLOCK) {
+      if (block instanceof EntityBlock entityBlock && BuiltInRegistries.BLOCK.getKey(block).getNamespace().equals(TConstruct.MOD_ID)) {
+        for (BlockState state : block.getStateDefinition().getPossibleStates()) {
+          BlockEntity blockEntity = entityBlock.newBlockEntity(pos, state);
+          helper.assertTrue(blockEntity == null || blockEntity.getType().isValid(state), "Invalid block entity for " + state);
+        }
       }
     }
     helper.succeed();

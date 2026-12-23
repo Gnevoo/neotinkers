@@ -25,6 +25,12 @@
     ],
     "fabric-datagen": [
       "slimeknights.tconstruct.common.data.TinkerDataGenerator"
+    ],
+    "jei_mod_plugin": [
+      "slimeknights.tconstruct.plugin.jei.JEIPlugin"
+    ],
+    "emi": [
+      "slimeknights.tconstruct.plugin.emi.TConstructEMIPlugin"
     ]
   },
   "mixins": [

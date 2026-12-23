@@ -39,10 +39,19 @@ public class FuelCategory extends AbstractRecipeCategory<MeltingFuel> {
   private static final Component LASTS = TConstruct.makeTranslation("jei", "fuel.duration.lasts");
   private static final String FUEL_SLOT = "fuel";
 
+  /** Left side of the text, after the fuel */
+  private static final int TEXT_X = 21;
+
   private final IDrawableStatic fuelBar;
+
   public FuelCategory(IGuiHelper helper) {
-    super(TConstructJEIConstants.FUEL, TITLE, helper.createDrawableItemLike(TinkerFluids.blazingBlood), 132, 40);
+    super(TConstructJEIConstants.FUEL, TITLE, helper.createDrawableItemLike(TinkerFluids.blazingBlood), getCategoryWidth(), 40);
     this.fuelBar = helper.createDrawable(AbstractMeltingCategory.BACKGROUND_LOC, 3, 3, 14, 34);
+  }
+
+  /** Gets the width that fits the longest line, which depends on the language */
+  private static int getCategoryWidth() {
+    return Math.max(132, TEXT_X + Minecraft.getInstance().font.width(Component.translatable(KEY_MULTIPLIER, 1.5f)) + 3);
   }
 
   @Override
@@ -74,7 +83,7 @@ public class FuelCategory extends AbstractRecipeCategory<MeltingFuel> {
     List<FluidStack> fluids = recipe.getInputs();
     Component title = SOLID;
     IRecipeSlotView fuel = CategoryUtil.findSlot(builder.getRecipeSlots().getSlots(), FUEL_SLOT);
-    ScreenPosition fuelPosition = new ScreenPosition(21, 31);
+    ScreenPosition fuelPosition = new ScreenPosition(TEXT_X, 31);
     Font font = Minecraft.getInstance().font;
     if (!fluids.isEmpty()) {
       FluidStack fluid = fluids.get(0);
@@ -85,12 +94,12 @@ public class FuelCategory extends AbstractRecipeCategory<MeltingFuel> {
     } else if (fuel != null) {
       builder.addWidget(new SolidFuelWidget(fuelPosition, 105, font, fuel));
     }
-    builder.addText(title, 111, 9).setPosition(21, 0).setColor(Color.WHITE.getRGB()).setShadow(true);
+    builder.addText(title, getWidth() - TEXT_X, 9).setPosition(TEXT_X, 0).setColor(Color.WHITE.getRGB()).setShadow(true);
     // show temperature and multiplier on the same line
-    builder.addText(Component.translatable(KEY_TEMPERATURE, recipe.getTemperature()), 111, 9)
-      .setPosition(21, 11).setColor(Color.GRAY.getRGB());
-    builder.addText(Component.translatable(KEY_MULTIPLIER, recipe.getRate() / 10f), 111, 9)
-      .setPosition(21, 21).setColor(Color.GRAY.getRGB());
+    builder.addText(Component.translatable(KEY_TEMPERATURE, recipe.getTemperature()), getWidth() - TEXT_X, 9)
+      .setPosition(TEXT_X, 11).setColor(Color.GRAY.getRGB());
+    builder.addText(Component.translatable(KEY_MULTIPLIER, recipe.getRate() / 10f), getWidth() - TEXT_X, 9)
+      .setPosition(TEXT_X, 21).setColor(Color.GRAY.getRGB());
   }
 
 

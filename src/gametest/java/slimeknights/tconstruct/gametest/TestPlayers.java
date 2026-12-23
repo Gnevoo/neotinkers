@@ -23,10 +23,16 @@ final class TestPlayers {
 
   /** Adds a survival player next to the position, holding the stack. Discard it at the end of the test. */
   static ServerPlayer create(GameTestHelper helper, BlockPos target, ItemStack held) {
+    return create(helper, target, held, new EmbeddedChannel());
+  }
+
+  /** Same as above, with a channel to read what the server sends to the player */
+  static ServerPlayer create(GameTestHelper helper, BlockPos target, ItemStack held, EmbeddedChannel channel) {
     CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "test-player"), false);
     ServerPlayer player = new ServerPlayer(helper.getLevel().getServer(), helper.getLevel(), cookie.gameProfile(), cookie.clientInformation());
     Connection connection = new Connection(PacketFlow.SERVERBOUND);
-    new EmbeddedChannel(connection);
+    channel.pipeline().addLast(connection);
+    channel.pipeline().fireChannelActive();
     helper.getLevel().getServer().getPlayerList().placeNewPlayer(connection, player, cookie);
     player.setGameMode(GameType.SURVIVAL);
     player.moveTo(helper.absoluteVec(target.west().getCenter()));
@@ -36,8 +42,13 @@ final class TestPlayers {
 
   /** Right clicks the top of the block at the target */
   static InteractionResult useOn(GameTestHelper helper, ServerPlayer player, BlockPos target) {
+    return useOn(helper, player, target, Direction.UP);
+  }
+
+  /** Right clicks a side of the block at the target */
+  static InteractionResult useOn(GameTestHelper helper, ServerPlayer player, BlockPos target, Direction side) {
     BlockPos pos = helper.absolutePos(target);
-    return player.gameMode.useItemOn(player, helper.getLevel(), player.getMainHandItem(), InteractionHand.MAIN_HAND, new BlockHitResult(pos.getCenter(), Direction.UP, pos, false));
+    return player.gameMode.useItemOn(player, helper.getLevel(), player.getMainHandItem(), InteractionHand.MAIN_HAND, new BlockHitResult(pos.getCenter().relative(side, 0.5), side, pos, false));
   }
 
   /** Removes the player from the server */

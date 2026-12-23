@@ -5,6 +5,11 @@ Lo que se ve o se oye no lo comprueban los tests automáticos. Esta lista se rep
 **Preparación:** `./gradlew runClient`, un mundo creativo nuevo con trucos y, para las partes de herramientas,
 cambiar a supervivencia con `/gamemode survival`. Apunta la fecha y el resultado en la tabla del final.
 
+**Atajo:** `./gradlew runVisualTour` abre el juego, coloca todos los bloques, dibuja todos los objetos, abre cada pantalla y
+libro, y se cierra solo. Deja las capturas en `build/run/visualTour/screenshots`. Los modelos que faltan salen en el
+registro como `VISUAL TOUR: missing…`. Con `-Precipe_viewer=jei` o `-Precipe_viewer=emi` también abre nuestras categorías de
+recetas. Mira las capturas antes de empezar: lo que ya se vea bien ahí no hace falta repetirlo.
+
 Cada prueba dice qué hacer y qué debe pasar. Si pasa otra cosa, copia `run/logs/latest.log` y abre una incidencia.
 
 ## 1. Arranque

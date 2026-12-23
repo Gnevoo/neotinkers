@@ -36,6 +36,14 @@ fabricApi {
     }
 }
 
+// opens the client, draws everything we have and saves screenshots to build/run/visualTour/screenshots
+loom.runs.register('visualTour') {
+    client()
+    source sourceSets.gametest
+    vmArg '-Dtconstruct.visual_tour=true'
+    runDir = 'build/run/visualTour'
+}
+
 sourceSets.main {
     // debug resources help develop the mod, they are not shipped
     resources.exclude 'assets/tconstruct/debug'
@@ -63,6 +71,15 @@ dependencies {
 
     modCompileOnly "mezz.jei:jei-${minecraft_version}-fabric-api:${jei_version}"
     modCompileOnly "dev.emi:emi-fabric:${emi_version}:api"
+    // recipe viewer for the development runs, for example ./gradlew runClient -Precipe_viewer=jei
+    switch (findProperty('recipe_viewer')) {
+        case 'jei' -> {
+            modLocalRuntime "mezz.jei:jei-${minecraft_version}-fabric:${jei_version}"
+            // JEI includes it in its jar, which does not work in development
+            modLocalRuntime "net.mezzdev.config:mezz_config-${minecraft_version}-fabric:${mezz_config_version}"
+        }
+        case 'emi' -> modLocalRuntime "dev.emi:emi-fabric:${emi_version}"
+    }
 
     compileOnly 'com.google.code.findbugs:jsr305:3.0.2'
     compileOnly 'com.google.errorprone:error_prone_annotations:2.26.1'

@@ -1,0 +1,89 @@
+package slimeknights.tconstruct.gametest;
+
+import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import slimeknights.tconstruct.TConstruct;
+import slimeknights.tconstruct.smeltery.TinkerSmeltery;
+import slimeknights.tconstruct.smeltery.block.FaucetBlock;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** Places blocks by hand, as a survival player does */
+public class PlacementGameTests implements FabricGameTest {
+  private static final BlockPos GROUND = new BlockPos(3, 1, 3);
+
+  /** Places every block we have on top of grass, and checks that the item is used and block entities are created */
+  @GameTest(template = EMPTY_STRUCTURE)
+  public void allBlocksCanBePlaced(GameTestHelper helper) {
+    ServerPlayer player = TestPlayers.create(helper, GROUND, ItemStack.EMPTY);
+    BlockPos pos = helper.absolutePos(GROUND.above());
+    List<String> errors = new ArrayList<>();
+    int placed = 0;
+    for (Item item : BuiltInRegistries.ITEM) {
+      if (!(item instanceof BlockItem) || !BuiltInRegistries.ITEM.getKey(item).getNamespace().equals(TConstruct.MOD_ID)) {
+        continue;
+      }
+      // clear both halves of tall blocks before the next one
+      helper.setBlock(GROUND.above(2), Blocks.AIR);
+      helper.setBlock(GROUND.above(), Blocks.AIR);
+      helper.setBlock(GROUND, Blocks.GRASS_BLOCK);
+      ItemStack stack = new ItemStack(item, 2);
+      player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+      if (!TestPlayers.useOn(helper, player, GROUND).consumesAction()) {
+        // plants and hanging blocks need another support, but the item must not be lost
+        if (stack.getCount() != 2) {
+          errors.add(item + " was used without being placed");
+        }
+        continue;
+      }
+      placed++;
+      BlockState state = helper.getLevel().getBlockState(pos);
+      Block block = state.getBlock();
+      if (!BuiltInRegistries.BLOCK.getKey(block).getNamespace().equals(TConstruct.MOD_ID)) {
+        errors.add(item + " placed " + state);
+      } else if (stack.getCount() != 1) {
+        errors.add(item + " left " + stack.getCount() + " items");
+      } else if (block instanceof EntityBlock entityBlock && entityBlock.newBlockEntity(pos, state) != null && helper.getLevel().getBlockEntity(pos) == null) {
+        errors.add(item + " has no block entity");
+      }
+    }
+    TestPlayers.remove(player);
+    errors.forEach(error -> TConstruct.LOG.error("Placement test: {}", error));
+    TConstruct.LOG.info("Placement test: placed {} blocks", placed);
+    helper.assertTrue(placed > 250, "Only " + placed + " blocks could be placed");
+    helper.assertTrue(errors.isEmpty(), errors.size() + " errors, first: " + (errors.isEmpty() ? "" : errors.getFirst()));
+    helper.succeed();
+  }
+
+  /** Controllers look at the player, and faucets away from the block they are placed on */
+  @GameTest(template = EMPTY_STRUCTURE)
+  public void blocksFaceThePlayer(GameTestHelper helper) {
+    ServerPlayer player = TestPlayers.create(helper, GROUND, new ItemStack(TinkerSmeltery.smelteryController));
+    helper.setBlock(GROUND, Blocks.STONE);
+    // looking to the south
+    player.setYRot(0);
+    TestPlayers.useOn(helper, player, GROUND);
+    helper.assertBlockProperty(GROUND.above(), BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH);
+
+    player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(TinkerSmeltery.searedFaucet));
+    TestPlayers.useOn(helper, player, GROUND, Direction.EAST);
+    helper.assertBlockProperty(GROUND.east(), FaucetBlock.FACING, Direction.EAST);
+    TestPlayers.remove(player);
+    helper.succeed();
+  }
+}

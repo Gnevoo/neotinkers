@@ -11,9 +11,14 @@ import java.util.function.Predicate;
 /** Extended implementation of {@link net.minecraft.advancements.critereon.NbtPredicate} that supports syncing over the network */
 public record TagPredicate(@Nullable CompoundTag tag) implements Predicate<CompoundTag> {
   /** Loadable instance */
-  public static final RecordLoadable<TagPredicate> LOADABLE = NBTLoadable.ALLOW_STRING.map(TagPredicate::new, p -> p.tag);
+  public static final RecordLoadable<TagPredicate> LOADABLE = NBTLoadable.ALLOW_STRING.map(TagPredicate::of, p -> p.tag);
   /** Instance that matches any NBT */
   public static final TagPredicate ANY = new TagPredicate(null);
+
+  /** Creates a predicate for the tag. A tag with nothing to match, which is also how {@link #ANY} arrives over the network, gives {@link #ANY} */
+  public static TagPredicate of(@Nullable CompoundTag tag) {
+    return tag == null || tag.isEmpty() ? ANY : new TagPredicate(tag);
+  }
 
   @Override
   public boolean test(@Nullable CompoundTag toTest) {

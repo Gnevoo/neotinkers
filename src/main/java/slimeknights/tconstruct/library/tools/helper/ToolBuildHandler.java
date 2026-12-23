@@ -3,6 +3,7 @@ package slimeknights.tconstruct.library.tools.helper;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackLinkedSet;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.common.recipe.RecipeCacheInvalidator;
 import slimeknights.tconstruct.library.materials.MaterialRegistry;
@@ -24,6 +25,7 @@ import slimeknights.tconstruct.library.tools.part.IToolPart;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Set;
 import java.util.function.Consumer;
 
 /**
@@ -141,10 +143,12 @@ public final class ToolBuildHandler {
       }
       // add all materials to the parent, conditionally to search
       if (!added) {
+        // parts that cannot use the material fallback to the first allowed, so two materials may lead to the same tool. Creative tabs do not allow duplicates
+        Set<ItemStack> tools = ItemStackLinkedSet.createTypeAndComponentsSet();
         for (IMaterial material : MaterialRegistry.getInstance().getVisibleMaterials()) {
           // if we added it and we want a single material, we are done
           ItemStack tool = createSingleMaterial(item, MaterialVariant.of(material));
-          if (!tool.isEmpty()) {
+          if (!tool.isEmpty() && tools.add(tool)) {
             tab.accept(tool);
             // if filter is set we wanted just the 1 item
             if (!showOnlyMaterial.isEmpty()) {

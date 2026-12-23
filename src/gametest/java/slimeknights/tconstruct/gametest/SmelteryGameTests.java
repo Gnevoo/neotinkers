@@ -18,7 +18,10 @@ import slimeknights.mantle.fluid.FluidStack;
 import slimeknights.tconstruct.fluids.TinkerFluids;
 import slimeknights.tconstruct.library.recipe.FluidValues;
 import slimeknights.tconstruct.smeltery.TinkerSmeltery;
+import slimeknights.tconstruct.smeltery.block.FaucetBlock;
+import slimeknights.tconstruct.smeltery.block.component.SearedTankBlock.TankType;
 import slimeknights.tconstruct.smeltery.block.entity.CastingBlockEntity;
+import slimeknights.tconstruct.smeltery.block.entity.component.TankBlockEntity;
 import slimeknights.tconstruct.smeltery.block.entity.controller.MelterBlockEntity;
 
 /** Tests melting and casting through the same storages that pipes from other mods use */
@@ -46,6 +49,23 @@ public class SmelteryGameTests implements FabricGameTest {
     helper.succeedWhen(() -> {
       helper.assertTrue(table.getItem(CastingBlockEntity.OUTPUT).is(Items.IRON_INGOT), "The table has no ingot");
       helper.assertTrue(table.getItem(CastingBlockEntity.INPUT).is(TinkerSmeltery.ingotCast.get()), "The table used up the gold cast");
+    });
+  }
+
+  @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 1200)
+  public void faucetPoursIntoBasin(GameTestHelper helper) {
+    BlockPos faucet = TARGET.above();
+    helper.setBlock(TARGET, TinkerSmeltery.searedBasin.get());
+    helper.setBlock(faucet.north(), TinkerSmeltery.searedTank.get(TankType.INGOT_TANK));
+    helper.setBlock(faucet, TinkerSmeltery.searedFaucet.get().defaultBlockState().setValue(FaucetBlock.FACING, Direction.SOUTH));
+    insert(helper, faucet.north(), TinkerFluids.moltenIron.get(), 1000);
+    helper.useBlock(faucet);
+    CastingBlockEntity basin = helper.getBlockEntity(TARGET);
+    helper.succeedWhen(() -> {
+      helper.assertTrue(basin.getItem(CastingBlockEntity.OUTPUT).is(Items.IRON_BLOCK), "The basin has no iron block");
+      TankBlockEntity tank = helper.getBlockEntity(faucet.north());
+      int left = tank.getTank().getFluidAmount();
+      helper.assertTrue(left == 1000 - FluidValues.METAL_BLOCK, "The tank has " + left + " mB left");
     });
   }
 

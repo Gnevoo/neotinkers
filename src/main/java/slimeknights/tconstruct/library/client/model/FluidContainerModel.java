@@ -150,11 +150,9 @@ public record FluidContainerModel(FluidStack fluid, boolean flipGas) implements 
   public BakedModel bake(GeometryContext context, ModelBaker bakery, Function<Material,TextureAtlasSprite> spriteGetter, ModelState modelState, ItemOverrides overrides) {
     // We need to disable GUI 3D and block lighting for this to render properly
     context = new FlatContext(context);
-    // only do contained fluid if we did not set the fluid in the model properties
-    if (fluid.isEmpty()) {
-      overrides = new ContainedFluidOverrideHandler(context, overrides, modelState, flipGas);
-    }
-    return bakeInternal(context, spriteGetter, modelState, overrides, fluid.toVariant(), flipGas);
+    // fluid sprites are not available until the atlas is uploaded, so the fluid is always added when the item is first rendered
+    overrides = new FluidOverrideHandler(context, overrides, modelState, fluid.toVariant(), flipGas);
+    return bakeInternal(context, spriteGetter, modelState, overrides, FluidVariant.blank(), flipGas);
   }
 
   /** Context that disables GUI 3D and block lighting, needed for fluids in items to render flat and bright */
@@ -174,15 +172,17 @@ public record FluidContainerModel(FluidStack fluid, boolean flipGas) implements 
     }
   }
 
-  /** Handles swapping the model based on the contained fluid */
+  /** Handles swapping the model based on the fluid set in the model, or the contained fluid if the model has none */
   @RequiredArgsConstructor
-  private static final class ContainedFluidOverrideHandler extends ItemOverrides {
+  private static final class FluidOverrideHandler extends ItemOverrides {
     /** Cache of the baked models, keyed by fluid variant since a stack also compares its amount */
     private final Map<FluidVariant,BakedModel> cache = new ConcurrentHashMap<>();
 
     private final GeometryContext context;
     private final ItemOverrides nested;
     private final ModelState modelState;
+    /** Fluid set in the model, blank to use the fluid contained in the stack */
+    private final FluidVariant fixedFluid;
     private final boolean flipGas;
 
     /** Gets the model directly, for creating the cached models */
@@ -194,6 +194,9 @@ public record FluidContainerModel(FluidStack fluid, boolean flipGas) implements 
     public BakedModel resolve(BakedModel originalModel, ItemStack stack, @Nullable ClientLevel world, @Nullable LivingEntity entity, int seed) {
       BakedModel overriden = nested.resolve(originalModel, stack, world, entity, seed);
       if (overriden != originalModel) return overriden;
+      if (!fixedFluid.isBlank()) {
+        return cache.computeIfAbsent(fixedFluid, this::getUncachedModel);
+      }
       if (!stack.isEmpty()) {
         Storage<FluidVariant> storage = ContainerItemContext.withConstant(stack).find(FluidStorage.ITEM);
         if (storage != null) {

@@ -24,6 +24,9 @@ public class FuelEmiRecipe extends BasicEmiRecipe {
   private static final String KEY_LIQUID_DURATION = TConstruct.makeTranslationKey("jei", "fuel.duration.liquid");
   private static final String KEY_SOLID_DURATION = TConstruct.makeTranslationKey("jei", "fuel.duration.solid");
 
+  /** Left side of the text, after the fuel */
+  private static final int TEXT_X = 21;
+
   private final MeltingFuel fuel;
   private final List<FluidStack> fluids;
   private final List<ItemStack> solidFuels;
@@ -42,6 +45,17 @@ public class FuelEmiRecipe extends BasicEmiRecipe {
     }
   }
 
+  /** Text with the speed of the fuel */
+  private Component multiplier() {
+    return Component.translatable(AbstractMeltingEmiRecipe.KEY_MULTIPLIER, fuel.getRate() / 10f);
+  }
+
+  /** The text does not fit in the standard width in some languages */
+  @Override
+  public int getDisplayWidth() {
+    return Math.max(super.getDisplayWidth(), TEXT_X + Minecraft.getInstance().font.width(multiplier()) + 3);
+  }
+
   @Override
   public void addWidgets(WidgetHolder widgets) {
     Font font = Minecraft.getInstance().font;
@@ -51,7 +65,7 @@ public class FuelEmiRecipe extends BasicEmiRecipe {
       widgets.addTexture(AbstractMeltingEmiRecipe.BACKGROUND_LOC, 3, 3, 14, 34, 3, 3);
       widgets.add(TConstructEmiHelper.tank(fluids, 4, 4, 12, 32, 100, AbstractMeltingEmiRecipe::unitTooltip)).drawBack(false);
       int duration = fuel.getDuration() / 5;
-      widgets.addDrawable(21, 31, 105, 9, (graphics, mouseX, mouseY, delta) -> {
+      widgets.addDrawable(TEXT_X, 31, 105, 9, (graphics, mouseX, mouseY, delta) -> {
         FluidStack fluid = TConstructEmiHelper.current(fluids, FluidStack.EMPTY);
         if (!fluid.isEmpty()) {
           graphics.drawString(font, LASTS, 0, 0, Color.GRAY.getRGB(), false);
@@ -61,7 +75,7 @@ public class FuelEmiRecipe extends BasicEmiRecipe {
       });
     } else {
       widgets.add(TConstructEmiHelper.slot(solidFuels, 1, 11));
-      widgets.addDrawable(21, 31, 105, 9, (graphics, mouseX, mouseY, delta) -> {
+      widgets.addDrawable(TEXT_X, 31, 105, 9, (graphics, mouseX, mouseY, delta) -> {
         ItemStack stack = TConstructEmiHelper.current(solidFuels, ItemStack.EMPTY);
         if (!stack.isEmpty()) {
           graphics.drawString(font, LASTS, 0, 0, Color.GRAY.getRGB(), false);
@@ -70,8 +84,8 @@ public class FuelEmiRecipe extends BasicEmiRecipe {
         }
       });
     }
-    widgets.addText(title, 21, 0, Color.WHITE.getRGB(), true);
-    widgets.addText(Component.translatable(AbstractMeltingEmiRecipe.KEY_TEMPERATURE, fuel.getTemperature()), 21, 11, Color.GRAY.getRGB(), false);
-    widgets.addText(Component.translatable(AbstractMeltingEmiRecipe.KEY_MULTIPLIER, fuel.getRate() / 10f), 21, 21, Color.GRAY.getRGB(), false);
+    widgets.addText(title, TEXT_X, 0, Color.WHITE.getRGB(), true);
+    widgets.addText(Component.translatable(AbstractMeltingEmiRecipe.KEY_TEMPERATURE, fuel.getTemperature()), TEXT_X, 11, Color.GRAY.getRGB(), false);
+    widgets.addText(multiplier(), TEXT_X, 21, Color.GRAY.getRGB(), false);
   }
 }

@@ -5,8 +5,16 @@
   "name": "Neo Tinkers' game tests",
   "environment": "*",
   "entrypoints": {
+    "jei_mod_plugin": [
+      "slimeknights.tconstruct.gametest.JeiTour"
+    ],
+    "client": [
+      "slimeknights.tconstruct.gametest.VisualTour"
+    ],
     "fabric-gametest": [
       "slimeknights.tconstruct.gametest.DataGameTests",
+      "slimeknights.tconstruct.gametest.NetworkGameTests",
+      "slimeknights.tconstruct.gametest.PlacementGameTests",
       "slimeknights.tconstruct.gametest.SmelteryGameTests",
       "slimeknights.tconstruct.gametest.ToolGameTests"
     ]

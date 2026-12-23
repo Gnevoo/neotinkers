@@ -104,7 +104,10 @@ Fabric no tiene equivalente para esto, o la solución sería peor que la diferen
 
 - [x] Mantle compila y pasa sus tests.
 - [x] Tinkers compila sin código de NeoForge.
-- [x] Tests de juego de Tinkers.
+- [x] Tests de juego de Tinkers (`./gradlew runGameTest`): datos, fundición, herramientas, colocación a mano de todos los bloques y envío por red de recetas y datos.
 - [x] Generación de datos igual a la original, salvo las diferencias de arriba.
-- [ ] Repaso visual de `docs/IN_GAME_TESTS.md`.
+- [x] Recorrido visual automático (`./gradlew runVisualTour`): bloques, objetos, pantallas, fundición, libros y equipo.
+- [x] JEI y EMI.
+- [ ] Repaso a mano de `docs/IN_GAME_TESTS.md`.
+- [ ] Partida en un servidor dedicado con otro jugador.
 - [ ] Integraciones excluidas del proyecto: Dummmmmmy, Immersive Engineering, Json Things, Crafting Tweaks y Diet.
