@@ -3,21 +3,18 @@
   "add_to_set": false,
   "allow_traits": false,
   "data_key": "tconstruct:invisible_modifiers",
-  "inputs": {
-    "fabric:type": "fabric:any",
-    "ingredients": [
-      {
-        "fabric:type": "mantle:fluid_container",
-        "display": {
-          "item": "minecraft:milk_bucket"
-        },
-        "fluid": {
-          "amount": 1000,
-          "tag": "c:milk"
-        }
+  "inputs": [
+    {
+      "fabric:type": "mantle:fluid_container",
+      "display": {
+        "item": "minecraft:milk_bucket"
+      },
+      "fluid": {
+        "amount": 1000,
+        "tag": "c:milk"
       }
-    ]
-  },
+    }
+  ],
   "modifier_predicate": {
     "type": "mantle:inverted",
     "inverted_type": "tconstruct:tag",

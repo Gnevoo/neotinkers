@@ -1,9 +1,11 @@
 package slimeknights.tconstruct.gadgets.data;
 
+import java.util.concurrent.CompletableFuture;
+import net.minecraft.core.HolderLookup;
+import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags;
 import net.minecraft.advancements.Criterion;
 import net.minecraft.advancements.critereon.InventoryChangeTrigger;
-import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
@@ -33,8 +35,8 @@ import slimeknights.tconstruct.world.TinkerWorld;
 import slimeknights.tconstruct.world.block.FoliageType;
 
 public class GadgetRecipeProvider extends BaseRecipeProvider {
-  public GadgetRecipeProvider(PackOutput packOutput) {
-    super(packOutput);
+  public GadgetRecipeProvider(FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registries) {
+    super(output, registries);
   }
 
   @Override

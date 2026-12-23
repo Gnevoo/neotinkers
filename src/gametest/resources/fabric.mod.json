@@ -6,7 +6,9 @@
   "environment": "*",
   "entrypoints": {
     "fabric-gametest": [
-      "slimeknights.tconstruct.gametest.DataGameTests"
+      "slimeknights.tconstruct.gametest.DataGameTests",
+      "slimeknights.tconstruct.gametest.SmelteryGameTests",
+      "slimeknights.tconstruct.gametest.ToolGameTests"
     ]
   },
   "depends": {

@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.gadgets;
 
+import java.util.concurrent.CompletableFuture;
+import net.minecraft.core.HolderLookup;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.minecraft.world.effect.MobEffect;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataGenerator;
@@ -163,7 +165,7 @@ public final class TinkerGadgets extends TinkerModule {
 
   @Override
   protected void generateData(FabricDataGenerator.Pack pack) {
-    pack.addProvider((FabricDataOutput output) -> new GadgetRecipeProvider(output));
+    pack.addProvider((FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registries) -> new GadgetRecipeProvider(output, registries));
   }
 
   /** Adds all relevant items to the creative tab, called by general tab */

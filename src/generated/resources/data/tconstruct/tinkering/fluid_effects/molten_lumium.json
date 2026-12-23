@@ -1,4 +1,19 @@
 {
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:or",
+      "values": [
+        {
+          "condition": "tconstruct:config",
+          "prop": "force_integration_materials"
+        },
+        {
+          "condition": "mantle:tag_filled",
+          "tag": "c:ingots/lumium"
+        }
+      ]
+    }
+  ],
   "block_effects": [
     {
       "type": "tconstruct:mob_effect_cloud",
@@ -17,21 +32,6 @@
           "effect": "minecraft:jump_boost",
           "level": 1,
           "time": 100
-        }
-      ]
-    }
-  ],
-  "fabric:load_conditions": [
-    {
-      "condition": "fabric:or",
-      "values": [
-        {
-          "condition": "tconstruct:config",
-          "prop": "force_integration_materials"
-        },
-        {
-          "condition": "mantle:tag_filled",
-          "tag": "c:ingots/lumium"
         }
       ]
     }

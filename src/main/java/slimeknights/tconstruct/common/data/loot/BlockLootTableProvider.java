@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.common.data.loot;
 
+import net.minecraft.resources.ResourceKey;
+import java.util.function.BiConsumer;
 import java.util.concurrent.CompletableFuture;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricBlockLootTableProvider;
@@ -69,6 +71,12 @@ public class BlockLootTableProvider extends FabricBlockLootTableProvider {
   }
 
   @SuppressWarnings("deprecation")  // the vanilla registry is perfectly fine for our uses, will make migration away from forge registries easier
+  @Override
+  public void generate(BiConsumer<ResourceKey<LootTable>,LootTable.Builder> output) {
+    // vanilla sets the sequence in its own provider, which Fabric does not use
+    super.generate((key, table) -> output.accept(key, table.setRandomSequence(key.location())));
+  }
+
   @Override
   public void generate() {
     this.addCommon();

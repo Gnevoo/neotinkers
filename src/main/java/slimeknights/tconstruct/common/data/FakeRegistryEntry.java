@@ -58,6 +58,6 @@ public class FakeRegistryEntry {
     return getOrCreate(BuiltInRegistries.ENTITY_TYPE, id, true, () ->
       EntityType.Builder.of((type, level) -> {
         throw new UnsupportedOperationException("Cannot create instance of fake entity");
-      }, MobCategory.MISC).build(id.toString()));
+      }, MobCategory.MISC).build());
   }
 }

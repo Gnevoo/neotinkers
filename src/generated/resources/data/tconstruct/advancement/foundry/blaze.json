@@ -176,7 +176,8 @@
               "id": "tconstruct:blazing_blood"
             }
           }
-        }
+        },
+        "minecraft:max_stack_size": 16
       },
       "count": 1,
       "id": "tconstruct:scorched_fuel_gauge"

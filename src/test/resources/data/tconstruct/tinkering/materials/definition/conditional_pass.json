@@ -1,6 +1,6 @@
 {
   "condition": {
-    "type": "forge:true"
+    "condition": "fabric:true"
   },
   "craftable": false
 }

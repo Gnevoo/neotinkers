@@ -83,7 +83,7 @@
     {
       "type": "tconstruct:conditional_aoe",
       "condition": {
-        "condition": "mantle:tag",
+        "type": "mantle:tag",
         "tag": "tconstruct:tree_log"
       },
       "if_false": {

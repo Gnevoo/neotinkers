@@ -1,19 +1,6 @@
 {
   "fabric:load_conditions": [
     {
-      "condition": "fabric:or",
-      "values": [
-        {
-          "condition": "tconstruct:config",
-          "prop": "allow_ingotless_alloys"
-        },
-        {
-          "condition": "mantle:tag_filled",
-          "tag": "c:ingots/pewter"
-        }
-      ]
-    },
-    {
       "condition": "fabric:and",
       "values": [
         {
@@ -23,6 +10,19 @@
         {
           "condition": "mantle:tag_filled",
           "tag": "c:ingots/tin"
+        }
+      ]
+    },
+    {
+      "condition": "fabric:or",
+      "values": [
+        {
+          "condition": "tconstruct:config",
+          "prop": "allow_ingotless_alloys"
+        },
+        {
+          "condition": "mantle:tag_filled",
+          "tag": "c:ingots/pewter"
         }
       ]
     }

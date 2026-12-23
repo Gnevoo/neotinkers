@@ -147,7 +147,7 @@ public class TinkerItemModelProvider {
 
   /** Generated item with a texture */
   private void generated(ResourceLocation item, ResourceLocation texture) {
-    ModelTemplates.FLAT_ITEM.create(item, TextureMapping.layer0(texture), this.modelOutput);
+    ModelTemplates.FLAT_ITEM.create(item.withPrefix("item/"), TextureMapping.layer0(texture), this.modelOutput);
   }
 
   /** Generated item with a texture in the item folder of the item's namespace */
@@ -172,7 +172,7 @@ public class TinkerItemModelProvider {
 
   /** Item model with the vanilla skull template */
   private void skullItem(ItemLike head) {
-    this.modelOutput.accept(id(head), () -> new ModelJson()
+    this.modelOutput.accept(id(head).withPrefix("item/"), () -> new ModelJson()
       .parent(ResourceLocation.withDefaultNamespace("item/template_skull"))
       .build());
   }

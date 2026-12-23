@@ -1,0 +1,108 @@
+package slimeknights.tconstruct.gametest;
+
+import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.animal.Cow;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import slimeknights.tconstruct.library.materials.definition.MaterialVariant;
+import slimeknights.tconstruct.library.tools.helper.ToolBuildHandler;
+import slimeknights.tconstruct.library.tools.helper.ToolDamageUtil;
+import slimeknights.tconstruct.library.tools.item.IModifiable;
+import slimeknights.tconstruct.library.tools.nbt.ToolStack;
+import slimeknights.tconstruct.tools.TinkerTools;
+import slimeknights.tconstruct.tools.data.material.MaterialIds;
+
+/** Tests using tools the way a player does */
+public class ToolGameTests implements FabricGameTest {
+  private static final BlockPos TARGET = new BlockPos(3, 2, 3);
+
+  private static ItemStack makeTool(IModifiable tool) {
+    return ToolBuildHandler.createSingleMaterial(tool, MaterialVariant.of(MaterialIds.iron, ""));
+  }
+
+  @GameTest(template = EMPTY_STRUCTURE)
+  public void pickaxeMinesStone(GameTestHelper helper) {
+    ItemStack pickaxe = makeTool(TinkerTools.pickaxe.get());
+    helper.assertTrue(pickaxe.isDamageableItem() && pickaxe.getMaxDamage() > 100, "The pickaxe has a durability of " + pickaxe.getMaxDamage());
+    helper.assertTrue(pickaxe.getDestroySpeed(Blocks.STONE.defaultBlockState()) > 3, "The pickaxe mines at speed " + pickaxe.getDestroySpeed(Blocks.STONE.defaultBlockState()));
+    helper.assertTrue(pickaxe.isCorrectToolForDrops(Blocks.IRON_ORE.defaultBlockState()), "The pickaxe cannot harvest iron");
+
+    ServerPlayer player = TestPlayers.create(helper, TARGET, pickaxe);
+    helper.setBlock(TARGET, Blocks.STONE);
+    helper.assertTrue(player.gameMode.destroyBlock(helper.absolutePos(TARGET)), "The block was not destroyed");
+    helper.assertBlockNotPresent(Blocks.STONE, TARGET);
+    helper.assertItemEntityPresent(Items.COBBLESTONE, TARGET, 2);
+    helper.assertTrue(player.getMainHandItem().getDamageValue() == 1, "The pickaxe has " + player.getMainHandItem().getDamageValue() + " damage");
+    TestPlayers.remove(player);
+    helper.succeed();
+  }
+
+  @GameTest(template = EMPTY_STRUCTURE)
+  public void brokenToolsStayAndRepair(GameTestHelper helper) {
+    ItemStack pickaxe = makeTool(TinkerTools.pickaxe.get());
+    ServerPlayer player = TestPlayers.create(helper, TARGET, pickaxe);
+    // same call as vanilla uses to damage items, breaks normal items
+    pickaxe.hurtAndBreak(100000, player, EquipmentSlot.MAINHAND);
+    helper.assertTrue(player.getMainHandItem() == pickaxe && !pickaxe.isEmpty(), "The broken pickaxe is gone");
+    helper.assertTrue(ToolDamageUtil.isBroken(pickaxe), "The pickaxe is not broken");
+    helper.assertTrue(pickaxe.getDestroySpeed(Blocks.STONE.defaultBlockState()) <= 1, "The broken pickaxe still mines");
+
+    ToolDamageUtil.repair(ToolStack.from(pickaxe), 50);
+    helper.assertFalse(ToolDamageUtil.isBroken(pickaxe), "The pickaxe is still broken after the repair");
+    helper.assertTrue(pickaxe.getDestroySpeed(Blocks.STONE.defaultBlockState()) > 3, "The repaired pickaxe does not mine");
+    TestPlayers.remove(player);
+    helper.succeed();
+  }
+
+  @GameTest(template = EMPTY_STRUCTURE)
+  public void swordDoesMoreDamage(GameTestHelper helper) {
+    ItemStack sword = makeTool(TinkerTools.sword.get());
+    ServerPlayer player = TestPlayers.create(helper, TARGET, sword);
+    // applies the attributes of the held item and recovers the attack strength
+    for (int i = 0; i < 40; i++) {
+      player.doTick();
+    }
+    Cow cow = helper.spawnWithNoFreeWill(EntityType.COW, TARGET);
+    player.attack(cow);
+    float damage = cow.getMaxHealth() - cow.getHealth();
+    helper.assertTrue(damage > 3, "The sword only did " + damage + " damage");
+    helper.assertTrue(sword.getDamageValue() > 0, "The sword took no damage");
+    TestPlayers.remove(player);
+    helper.succeed();
+  }
+
+  @GameTest(template = EMPTY_STRUCTURE)
+  public void axeStripsAndScrapes(GameTestHelper helper) {
+    ServerPlayer player = TestPlayers.create(helper, TARGET, makeTool(TinkerTools.handAxe.get()));
+    helper.setBlock(TARGET, Blocks.OAK_LOG);
+    helper.assertTrue(TestPlayers.useOn(helper, player, TARGET).consumesAction(), "The axe did nothing to the log");
+    helper.assertBlockPresent(Blocks.STRIPPED_OAK_LOG, TARGET);
+    helper.assertTrue(player.getMainHandItem().getDamageValue() > 0, "The axe took no damage");
+
+    helper.setBlock(TARGET, Blocks.EXPOSED_COPPER);
+    TestPlayers.useOn(helper, player, TARGET);
+    helper.assertBlockPresent(Blocks.COPPER_BLOCK, TARGET);
+    helper.setBlock(TARGET, Blocks.WAXED_COPPER_BLOCK);
+    TestPlayers.useOn(helper, player, TARGET);
+    helper.assertBlockPresent(Blocks.COPPER_BLOCK, TARGET);
+    TestPlayers.remove(player);
+    helper.succeed();
+  }
+
+  @GameTest(template = EMPTY_STRUCTURE)
+  public void mattockTillsDirt(GameTestHelper helper) {
+    ServerPlayer player = TestPlayers.create(helper, TARGET, makeTool(TinkerTools.mattock.get()));
+    helper.setBlock(TARGET, Blocks.DIRT);
+    TestPlayers.useOn(helper, player, TARGET);
+    helper.assertBlockPresent(Blocks.FARMLAND, TARGET);
+    TestPlayers.remove(player);
+    helper.succeed();
+  }
+}

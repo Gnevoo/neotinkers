@@ -1,13 +1,16 @@
 {
   "type": "tconstruct:material",
-  "ingredient": [
-    {
-      "tag": "c:storage_blocks/copper"
-    },
-    {
-      "item": "minecraft:waxed_copper_block"
-    }
-  ],
+  "ingredient": {
+    "fabric:type": "fabric:any",
+    "ingredients": [
+      {
+        "tag": "c:storage_blocks/copper"
+      },
+      {
+        "item": "minecraft:waxed_copper_block"
+      }
+    ]
+  },
   "leftover": {
     "count": 1,
     "tag": "c:ingots/copper"

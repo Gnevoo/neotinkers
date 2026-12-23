@@ -3,7 +3,8 @@
   "allow_crystal": true,
   "inputs": [
     {
-      "ingredient": [
+      "fabric:type": "fabric:any",
+      "ingredients": [
         {
           "tag": "c:ores/diamond"
         },

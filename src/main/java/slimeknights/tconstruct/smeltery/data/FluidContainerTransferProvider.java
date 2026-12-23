@@ -2,7 +2,6 @@ package slimeknights.tconstruct.smeltery.data;
 
 import net.fabricmc.fabric.api.resource.conditions.v1.ResourceConditions;
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalFluidTags;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Items;
@@ -55,7 +54,8 @@ public class FluidContainerTransferProvider extends AbstractFluidContainerTransf
   @SuppressWarnings("removal")
   protected void addContainerlessEmpty(String name, String domain, FluidOutput fluid) {
     ResourceLocation id = ResourceLocation.fromNamespaceAndPath(domain, name);
-    addTransfer(domain + '_' + name, new EmptyFluidContainerTransfer(ItemNameIngredient.from(id).toVanilla(), ItemOutput.EMPTY, fluid), ResourceConditions.registryContains(Registries.ITEM, id));
+    // Fabric only supports the registry contains condition in recipes and advancements
+    addTransfer(domain + '_' + name, new EmptyFluidContainerTransfer(ItemNameIngredient.from(id).toVanilla(), ItemOutput.EMPTY, fluid), ResourceConditions.allModsLoaded(domain));
   }
 
   @Override

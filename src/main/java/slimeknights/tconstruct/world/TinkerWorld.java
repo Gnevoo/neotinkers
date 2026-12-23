@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.world;
 
+import java.util.concurrent.CompletableFuture;
+import net.minecraft.core.HolderLookup;
 import net.fabricmc.fabric.api.particle.v1.FabricParticleTypes;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
@@ -377,7 +379,7 @@ public final class TinkerWorld extends TinkerModule {
 
   @Override
   protected void generateData(FabricDataGenerator.Pack pack) {
-    pack.addProvider((FabricDataOutput output) -> new WorldRecipeProvider(output));
+    pack.addProvider((FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registries) -> new WorldRecipeProvider(output, registries));
     pack.addProvider((FabricDataOutput output) -> new MobEquipmentProvider(output));
   }
 

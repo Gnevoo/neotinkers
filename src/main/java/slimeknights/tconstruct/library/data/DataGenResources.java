@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.data;
 
+import javax.annotation.Nullable;
 import net.minecraft.server.packs.resources.ResourceProvider;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.IoSupplier;
@@ -23,6 +24,10 @@ import java.util.Optional;
  * @param extension  Extension of the files, including the dot
  */
 public record DataGenResources(PackType type, String folder, String extension) {
+  /** Folder where the data generator writes, null when not generating data */
+  @Nullable
+  private static final Path OUTPUT_FOLDER = Optional.ofNullable(System.getProperty("fabric-api.datagen.output-dir")).map(Path::of).orElse(null);
+
   /** Finds the file with the given name relative to the folder, without extension */
   public Optional<Path> find(ResourceLocation id) {
     return find(type, id.withPath(folder + '/' + id.getPath() + extension));
@@ -37,6 +42,10 @@ public record DataGenResources(PackType type, String folder, String extension) {
   /** Finds the file with the given full location */
   private static Optional<Path> find(PackType type, ResourceLocation location) {
     String path = String.join("/", type.getDirectory(), location.getNamespace(), location.getPath());
+    // the files from the previous run are in the mod as well, but they are the result and not a source
+    if (OUTPUT_FOLDER != null && Files.exists(OUTPUT_FOLDER.resolve(path))) {
+      return Optional.empty();
+    }
     return FabricLoader.getInstance().getAllMods().stream()
       .flatMap(mod -> mod.findPath(path).stream())
       .findFirst();

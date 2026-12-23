@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.fixture;
 
-import lombok.AllArgsConstructor;
 import slimeknights.mantle.data.loadable.Loadable;
 import slimeknights.tconstruct.library.materials.IMaterialRegistry;
 import slimeknights.tconstruct.library.materials.definition.IMaterial;
@@ -20,13 +19,12 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-@AllArgsConstructor
-public class MaterialRegistryFixture implements IMaterialRegistry {
-  private final Map<MaterialId, IMaterial> materials;
-  private final Map<MaterialId, Map<MaterialStatsId, IMaterialStats>> stats;
-  private final Map<MaterialStatsId, IMaterialStats> defaultStats;
-  private final Map<MaterialId,MaterialTraits> traits;
-
+public record MaterialRegistryFixture(
+  Map<MaterialId,IMaterial> materials,
+  Map<MaterialId,Map<MaterialStatsId,IMaterialStats>> stats,
+  Map<MaterialStatsId,IMaterialStats> defaultStats,
+  Map<MaterialId,MaterialTraits> traits
+) implements IMaterialRegistry {
 
   /* Materials */
 

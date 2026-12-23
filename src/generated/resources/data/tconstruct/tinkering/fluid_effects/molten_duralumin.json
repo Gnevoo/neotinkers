@@ -1,16 +1,4 @@
 {
-  "block_effects": [
-    {
-      "type": "tconstruct:mob_effect_cloud",
-      "effects": [
-        {
-          "effect": "minecraft:invisibility",
-          "level": 1,
-          "time": 100
-        }
-      ]
-    }
-  ],
   "fabric:load_conditions": [
     {
       "condition": "fabric:or",
@@ -22,6 +10,18 @@
         {
           "condition": "mantle:tag_filled",
           "tag": "c:ingots/duralumin"
+        }
+      ]
+    }
+  ],
+  "block_effects": [
+    {
+      "type": "tconstruct:mob_effect_cloud",
+      "effects": [
+        {
+          "effect": "minecraft:invisibility",
+          "level": 1,
+          "time": 100
         }
       ]
     }

@@ -1,22 +1,19 @@
 package slimeknights.tconstruct.library.tools.definition;
 
 import com.google.common.collect.ImmutableMap;
-import io.netty.buffer.Unpooled;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraftforge.common.ToolActions;
+import slimeknights.mantle.item.action.ToolActions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import slimeknights.mantle.data.predicate.block.BlockPredicate;
 import slimeknights.tconstruct.fixture.MaterialItemFixture;
-import slimeknights.tconstruct.fixture.RegistrationFixture;
 import slimeknights.tconstruct.library.json.LevelingValue;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
 import slimeknights.tconstruct.library.modifiers.ModifierFixture;
 import slimeknights.tconstruct.library.tools.SlotType;
 import slimeknights.tconstruct.library.tools.definition.module.ToolHooks;
-import slimeknights.tconstruct.library.tools.definition.module.ToolModule;
 import slimeknights.tconstruct.library.tools.definition.module.aoe.AreaOfEffectIterator;
 import slimeknights.tconstruct.library.tools.definition.module.aoe.CircleAOEIterator;
 import slimeknights.tconstruct.library.tools.definition.module.build.MultiplyStatsModule;
@@ -57,15 +54,6 @@ class UpdateToolDefinitionDataPacketTest extends BaseMcTest {
   static void initialize() {
     MaterialItemFixture.init();
     ModifierFixture.init();
-    RegistrationFixture.register(ToolModule.LOADER, "base_stats", SetStatsModule.LOADER);
-    RegistrationFixture.register(ToolModule.LOADER, "multiply_stats", MultiplyStatsModule.LOADER);
-    RegistrationFixture.register(ToolModule.LOADER, "slots", ToolSlotsModule.LOADER);
-    RegistrationFixture.register(ToolModule.LOADER, "parts", PartStatsModule.LOADER);
-    RegistrationFixture.register(ToolModule.LOADER, "is_effective", IsEffectiveModule.LOADER);
-    RegistrationFixture.register(ToolModule.LOADER, "circle", CircleAOEIterator.LOADER);
-    RegistrationFixture.register(ToolModule.LOADER, "sweep", SweepWeaponAttack.LOADER);
-    RegistrationFixture.register(ToolModule.LOADER, "traits", ToolTraitsModule.LOADER);
-    RegistrationFixture.register(ToolModule.LOADER, "actions", ToolActionsModule.LOADER);
   }
 
   @Test
@@ -96,7 +84,7 @@ class UpdateToolDefinitionDataPacketTest extends BaseMcTest {
       .build();
 
     // send a packet over the buffer
-    FriendlyByteBuf buffer = new FriendlyByteBuf(Unpooled.buffer());
+    RegistryFriendlyByteBuf buffer = TestHelper.buffer();
     UpdateToolDefinitionDataPacket packetToEncode = new UpdateToolDefinitionDataPacket(ImmutableMap.of(EMPTY_ID, empty, FILLED_ID, filled));
     packetToEncode.encode(buffer);
     UpdateToolDefinitionDataPacket decoded = new UpdateToolDefinitionDataPacket(buffer);

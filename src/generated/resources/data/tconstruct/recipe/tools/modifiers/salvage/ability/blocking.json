@@ -17,13 +17,16 @@
         }
       ]
     },
-    "subtracted": [
-      {
-        "tag": "tconstruct:modifiable/melee/parry"
-      },
-      {
-        "tag": "tconstruct:modifiable/shields"
-      }
-    ]
+    "subtracted": {
+      "fabric:type": "fabric:any",
+      "ingredients": [
+        {
+          "tag": "tconstruct:modifiable/melee/parry"
+        },
+        {
+          "tag": "tconstruct:modifiable/shields"
+        }
+      ]
+    }
   }
 }

@@ -58,22 +58,13 @@ public enum SlimeType implements StringRepresentable {
     this(color, mapColor, nether, 0);
   }
 
-  private FoliageType foliageType;
-  private DirtType dirtType;
-
   /** Gets the foliage type for this slime type */
   public FoliageType asFoliage() {
-    if (foliageType == null) {
-      foliageType = FoliageType.values()[this.ordinal()];
-    }
-    return foliageType;
+    return FoliageType.values()[this.ordinal()];
   }
 
   /** Gets the dirt type for this slime type */
   public DirtType asDirt() {
-    if (dirtType == null) {
-      dirtType = DirtType.values()[this.ordinal()];
-    }
-    return dirtType;
+    return DirtType.values()[this.ordinal()];
   }
 }

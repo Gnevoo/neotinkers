@@ -28,16 +28,6 @@ public class ToolItemDurabilityTest extends ToolItemTest {
     assertThat(IsTestItemBroken()).isFalse();
   }
 
-  /*
-  @Test
-  void testDealingDamage() {
-    testItemStack.damageItem(10, TestLivingEntity.getTestLivingEntity(), testLivingEntity -> {});
-
-    assertThat(testItemStack.getDamage()).isEqualTo(10);
-    assertThat(isTestitemBroken()).isFalse();
-  }
-  */
-
   @Test
   void testMaxDamageBreaksTool() {
     ToolStack tool = ToolStack.from(testItemStack);
@@ -55,32 +45,11 @@ public class ToolItemDurabilityTest extends ToolItemTest {
     int statDurability = tool.getStats().getInt(ToolStats.DURABILITY);
 
     testItemStack.setDamageValue(99999999);
+    // damage set through the vanilla stack API goes through another tool view, so refresh the cached one
+    tool.refreshFromStack();
 
     assertThat(tool.getDamage()).isEqualTo(statDurability);
     assertThat(tool.isBroken()).isTrue();
   }
 
-  /*
-  @Test
-  void testVanillaBreakCallback() {
-    AtomicBoolean callbackCalled = new AtomicBoolean(false);
-    testItemStack.damageItem(99999, TestLivingEntity.getTestLivingEntity(),
-      testLivingEntity -> callbackCalled.set(true));
-
-    // this works because the callback is called synchronously
-    assertThat(callbackCalled.get()).isTrue();
-    assertThat(isTestitemBroken()).isTrue();
-  }
-  */
-
-  /*
-  @Test
-  void testVanillaBreakDoesNotReduceStacksize() {
-    testItemStack.damageItem(99999, TestLivingEntity.getTestLivingEntity(),
-      testLivingEntity -> {});
-
-    assertThat(isTestitemBroken()).isTrue();
-    assertThat(testItemStack.isEmpty()).isFalse();
-  }
-  */
 }

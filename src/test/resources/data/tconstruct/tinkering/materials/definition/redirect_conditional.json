@@ -3,13 +3,13 @@
     {
       "id": "tconstruct:full",
       "condition": {
-        "type": "forge:false"
+        "condition": "fabric:false"
       }
     },
     {
       "id": "tconstruct:minimal",
       "condition": {
-        "type": "forge:true"
+        "condition": "fabric:true"
       }
     }
   ]

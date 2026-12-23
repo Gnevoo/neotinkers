@@ -192,6 +192,11 @@ public class TinkerBlockStateProvider {
     return BuiltInRegistries.ITEM.getKey(item.asItem());
   }
 
+  /** Gets the location of the item model for an item */
+  private static ResourceLocation itemModel(ItemLike item) {
+    return itemKey(item).withPrefix("item/");
+  }
+
   /** Creates a model for a generated item with 1 layer */
   private void basicItem(ItemLike item, String texturePrefix) {
     basicItem(itemKey(item), texturePrefix);
@@ -204,7 +209,7 @@ public class TinkerBlockStateProvider {
 
   /** Creates a model for a generated item with 1 layer */
   private void generated(ResourceLocation item, ResourceLocation texture) {
-    ModelTemplates.FLAT_ITEM.create(item, TextureMapping.layer0(texture), this.modelOutput);
+    ModelTemplates.FLAT_ITEM.create(item.withPrefix("item/"), TextureMapping.layer0(texture), this.modelOutput);
   }
 
   /**
@@ -237,7 +242,7 @@ public class TinkerBlockStateProvider {
 
   /** Creates an item model with the given parent, typically a block model */
   private void simpleBlockItem(Block block, ResourceLocation model) {
-    this.modelOutput.accept(itemKey(block), () -> new ModelJson().parent(model).build());
+    this.modelOutput.accept(itemModel(block), () -> new ModelJson().parent(model).build());
   }
 
   /**
@@ -316,7 +321,7 @@ public class TinkerBlockStateProvider {
     ResourceLocation post = ModelTemplates.FENCE_POST.create(getResource(prefix + "post"), singleTexture(TextureSlot.TEXTURE, texture), this.modelOutput);
     ResourceLocation side = ModelTemplates.FENCE_SIDE.create(getResource(prefix + "side"), singleTexture(TextureSlot.TEXTURE, texture), this.modelOutput);
     this.blockStateOutput.accept(BlockModelGenerators.createFence(block, post, side));
-    ModelTemplates.FENCE_INVENTORY.create(itemKey(block), singleTexture(TextureSlot.TEXTURE, texture), this.modelOutput);
+    ModelTemplates.FENCE_INVENTORY.create(itemModel(block), singleTexture(TextureSlot.TEXTURE, texture), this.modelOutput);
   }
 
   private void fenceGate(FenceGateBlock block, String baseName, ResourceLocation texture) {
@@ -345,7 +350,8 @@ public class TinkerBlockStateProvider {
     ResourceLocation topLeftOpen    = doorModel(prefix + "door/top_left_open",     "door_top_left_open",    doorRenderType, bottomTexture, topTexture);
     ResourceLocation topRight       = doorModel(prefix + "door/top_right",         "door_top_right",        doorRenderType, bottomTexture, topTexture);
     ResourceLocation topRightOpen   = doorModel(prefix + "door/top_right_open",    "door_top_right_open",   doorRenderType, bottomTexture, topTexture);
-    this.blockStateOutput.accept(BlockModelGenerators.createDoor(block, topLeft, topLeftOpen, topRight, topRightOpen, bottomLeft, bottomLeftOpen, bottomRight, bottomRightOpen));
+    // the parameter names of the vanilla method are swapped, the lower half comes first
+    this.blockStateOutput.accept(BlockModelGenerators.createDoor(block, bottomLeft, bottomLeftOpen, bottomRight, bottomRightOpen, topLeft, topLeftOpen, topRight, topRightOpen));
   }
 
   /** Creates a door model with the given vanilla template parent */
@@ -434,7 +440,7 @@ public class TinkerBlockStateProvider {
       }
     }
     this.blockStateOutput.accept(MultiVariantGenerator.multiVariant(block).with(dispatch));
-    ModelTemplates.BUTTON_INVENTORY.create(itemKey(block), singleTexture(TextureSlot.TEXTURE, texture), this.modelOutput);
+    ModelTemplates.BUTTON_INVENTORY.create(itemModel(block), singleTexture(TextureSlot.TEXTURE, texture), this.modelOutput);
   }
 
   /** Creates a cross model for a bud block */
@@ -469,7 +475,7 @@ public class TinkerBlockStateProvider {
       Block bud = geode.getBud(size);
       ResourceLocation texture = blockTexture("geode/" + type + '/' + modelName);
       bud(bud, "block/geode/" + type + '/' + modelName, texture);
-      this.modelOutput.accept(itemKey(bud), () -> new ModelJson()
+      this.modelOutput.accept(itemModel(bud), () -> new ModelJson()
         .parent(getResource("item/base/geode/" + modelName))
         .texture("layer0", texture)
         .build());
@@ -634,7 +640,7 @@ public class TinkerBlockStateProvider {
     if (renderType != null) {
       item.renderType(renderType);
     }
-    this.modelOutput.accept(itemKey(block), item::build);
+    this.modelOutput.accept(itemModel(block), item::build);
   }
 
   /** Adds models for a glass block with a glass pane */

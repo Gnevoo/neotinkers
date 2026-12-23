@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.smeltery;
 
+import java.util.concurrent.CompletableFuture;
+import net.minecraft.core.HolderLookup;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.minecraft.tags.TagKey;
@@ -465,7 +467,7 @@ public final class TinkerSmeltery extends TinkerModule {
 
   @Override
   protected void generateData(FabricDataGenerator.Pack pack) {
-    pack.addProvider((FabricDataOutput output) -> new SmelteryRecipeProvider(output));
+    pack.addProvider((FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registries) -> new SmelteryRecipeProvider(output, registries));
     pack.addProvider((FabricDataOutput output) -> new FluidContainerTransferProvider(output));
   }
 

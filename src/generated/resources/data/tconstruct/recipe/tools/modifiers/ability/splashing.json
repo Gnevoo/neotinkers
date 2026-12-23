@@ -1,29 +1,26 @@
 {
   "type": "tconstruct:modifier",
   "allow_crystal": true,
-  "inputs": {
-    "fabric:type": "fabric:any",
-    "ingredients": [
-      {
-        "tag": "c:bottles/splash"
-      },
-      {
-        "fabric:type": "tconstruct:no_container",
-        "match": {
-          "tag": "tconstruct:tanks"
-        }
-      },
-      {
-        "tag": "c:bottles/splash"
-      },
-      {
-        "tag": "c:ingots/copper"
-      },
-      {
-        "tag": "c:ingots/copper"
+  "inputs": [
+    {
+      "tag": "c:bottles/splash"
+    },
+    {
+      "fabric:type": "tconstruct:no_container",
+      "match": {
+        "tag": "tconstruct:tanks"
       }
-    ]
-  },
+    },
+    {
+      "tag": "c:bottles/splash"
+    },
+    {
+      "tag": "c:ingots/copper"
+    },
+    {
+      "tag": "c:ingots/copper"
+    }
+  ],
   "result": "tconstruct:splashing",
   "slots": {
     "abilities": 1

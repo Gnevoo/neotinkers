@@ -4,12 +4,15 @@
   "slots": {
     "upgrades": 1
   },
-  "tools": [
-    {
-      "tag": "tconstruct:modifiable/armor/worn"
-    },
-    {
-      "tag": "tconstruct:modifiable/shields"
-    }
-  ]
+  "tools": {
+    "fabric:type": "fabric:any",
+    "ingredients": [
+      {
+        "tag": "tconstruct:modifiable/armor/worn"
+      },
+      {
+        "tag": "tconstruct:modifiable/shields"
+      }
+    ]
+  }
 }

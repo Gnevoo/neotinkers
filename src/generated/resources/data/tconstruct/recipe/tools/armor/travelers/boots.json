@@ -49,54 +49,51 @@
       "tag": "c:strings"
     }
   },
-  "parts": {
-    "fabric:type": "fabric:any",
-    "ingredients": [
-      {
-        "fabric:type": "fabric:any",
-        "ingredients": [
-          {
-            "fabric:type": "tconstruct:material_value",
-            "material": {
-              "type": "mantle:and",
-              "predicates": [
-                {
-                  "type": "mantle:or",
-                  "predicates": [
-                    "tconstruct:castable",
-                    "tconstruct:composite"
-                  ]
-                },
-                {
-                  "type": "tconstruct:stat_type",
-                  "stat_type": "tconstruct:plating_boots"
-                }
-              ]
-            },
-            "value": 1
+  "parts": [
+    {
+      "fabric:type": "fabric:any",
+      "ingredients": [
+        {
+          "fabric:type": "tconstruct:material_value",
+          "material": {
+            "type": "mantle:and",
+            "predicates": [
+              {
+                "type": "mantle:or",
+                "predicates": [
+                  "tconstruct:castable",
+                  "tconstruct:composite"
+                ]
+              },
+              {
+                "type": "tconstruct:stat_type",
+                "stat_type": "tconstruct:plating_boots"
+              }
+            ]
           },
-          {
-            "fabric:type": "tconstruct:material",
-            "match": {
-              "item": "tconstruct:fake_ingot"
-            },
-            "material": {
-              "type": "tconstruct:stat_type",
-              "stat_type": "tconstruct:plating_boots"
-            }
-          }
-        ]
-      },
-      {
-        "fabric:type": "tconstruct:material_value",
-        "material": {
-          "type": "tconstruct:stat_type",
-          "stat_type": "tconstruct:cuirass"
+          "value": 1
         },
-        "value": 1
-      }
-    ]
-  },
+        {
+          "fabric:type": "tconstruct:material",
+          "match": {
+            "item": "tconstruct:fake_ingot"
+          },
+          "material": {
+            "type": "tconstruct:stat_type",
+            "stat_type": "tconstruct:plating_boots"
+          }
+        }
+      ]
+    },
+    {
+      "fabric:type": "tconstruct:material_value",
+      "material": {
+        "type": "tconstruct:stat_type",
+        "stat_type": "tconstruct:cuirass"
+      },
+      "value": 1
+    }
+  ],
   "pattern": [
     "s s",
     "c c",

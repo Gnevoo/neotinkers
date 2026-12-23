@@ -1,23 +1,20 @@
 {
   "type": "tconstruct:modifier",
   "allow_crystal": true,
-  "inputs": {
-    "fabric:type": "fabric:any",
-    "ingredients": [
-      {
-        "fabric:type": "fabric:difference",
-        "base": {
-          "tag": "minecraft:skulls"
-        },
-        "subtracted": {
-          "item": "minecraft:dragon_head"
-        }
+  "inputs": [
+    {
+      "fabric:type": "fabric:difference",
+      "base": {
+        "tag": "minecraft:skulls"
       },
-      {
-        "tag": "c:slimeballs"
+      "subtracted": {
+        "item": "minecraft:dragon_head"
       }
-    ]
-  },
+    },
+    {
+      "tag": "c:slime_balls"
+    }
+  ],
   "level": 1,
   "result": "tconstruct:recapitated",
   "tools": {

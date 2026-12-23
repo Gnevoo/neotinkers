@@ -36,7 +36,7 @@
     {
       "type": "mantle:inverted",
       "condition": {
-        "condition": "mantle:contains_item",
+        "type": "mantle:contains_item",
         "ingredient": {
           "tag": "tconstruct:chrysophilite_ores"
         }

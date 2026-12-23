@@ -46,14 +46,9 @@ public enum DirtType implements StringRepresentable {
     this.blockTag = TagKey.create(Registries.BLOCK, TConstruct.getResource("slimy_soil/" + this.getSerializedName()));
   }
 
-  private SlimeType slimeType;
-
   /** Gets the slime type for this dirt type */
   @Nullable
   public SlimeType asSlime() {
-    if (slimeType == null && this != VANILLA) {
-      slimeType = SlimeType.values()[this.ordinal()];
-    }
-    return slimeType;
+    return this == VANILLA ? null : SlimeType.values()[this.ordinal()];
   }
 }

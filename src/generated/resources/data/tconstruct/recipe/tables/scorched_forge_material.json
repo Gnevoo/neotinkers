@@ -19,21 +19,18 @@
       "item": "tconstruct:tinker_station"
     }
   },
-  "parts": {
-    "fabric:type": "fabric:any",
-    "ingredients": [
-      {
-        "fabric:type": "tconstruct:material",
-        "match": {
-          "item": "tconstruct:fake_storage_block"
-        },
-        "material": {
-          "type": "mantle:tag",
-          "tag": "tconstruct:compatibility_metals/alloys"
-        }
+  "parts": [
+    {
+      "fabric:type": "tconstruct:material",
+      "match": {
+        "item": "tconstruct:fake_storage_block"
+      },
+      "material": {
+        "type": "mantle:tag",
+        "tag": "tconstruct:compatibility_metals/alloys"
       }
-    ]
-  },
+    }
+  ],
   "pattern": [
     "sss",
     "mtm",

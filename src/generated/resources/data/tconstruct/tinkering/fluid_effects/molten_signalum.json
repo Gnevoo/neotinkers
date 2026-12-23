@@ -1,4 +1,19 @@
 {
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:or",
+      "values": [
+        {
+          "condition": "tconstruct:config",
+          "prop": "force_integration_materials"
+        },
+        {
+          "condition": "mantle:tag_filled",
+          "tag": "c:ingots/signalum"
+        }
+      ]
+    }
+  ],
   "block_effects": [
     {
       "type": "tconstruct:explosion",
@@ -14,21 +29,6 @@
         "each_level": 1.0,
         "flat": 1.0
       }
-    }
-  ],
-  "fabric:load_conditions": [
-    {
-      "condition": "fabric:or",
-      "values": [
-        {
-          "condition": "tconstruct:config",
-          "prop": "force_integration_materials"
-        },
-        {
-          "condition": "mantle:tag_filled",
-          "tag": "c:ingots/signalum"
-        }
-      ]
     }
   ],
   "entity_effects": [

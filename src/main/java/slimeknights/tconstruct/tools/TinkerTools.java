@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.tools;
 
+import java.util.concurrent.CompletableFuture;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.fabricmc.fabric.api.particle.v1.FabricParticleTypes;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
@@ -387,8 +389,8 @@ public final class TinkerTools extends TinkerModule {
 
   @Override
   protected void generateData(FabricDataGenerator.Pack pack) {
-    pack.addProvider((FabricDataOutput output) -> new ToolsRecipeProvider(output));
-    pack.addProvider((FabricDataOutput output) -> new MaterialRecipeProvider(output));
+    pack.addProvider((FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registries) -> new ToolsRecipeProvider(output, registries));
+    pack.addProvider((FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registries) -> new MaterialRecipeProvider(output, registries));
     MaterialDataProvider materials = pack.addProvider((FabricDataOutput output) -> new MaterialDataProvider(output));
     pack.addProvider((FabricDataOutput packOutput) -> new MaterialStatsDataProvider(packOutput, materials));
     pack.addProvider((FabricDataOutput packOutput) -> new MaterialTraitsDataProvider(packOutput, materials));

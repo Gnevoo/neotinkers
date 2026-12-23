@@ -57,14 +57,9 @@ public enum FoliageType implements StringRepresentable {
     grassBlockTag = TagKey.create(Registries.BLOCK, TConstruct.getResource((nether ? "slimy_nylium/" : "slimy_grass/") + this.getSerializedName()));
   }
 
-  private SlimeType slimeType;
-
   /** Gets the slime type for this dirt type */
   @Nullable
   public SlimeType asSlime() {
-    if (slimeType == null && this != BLOOD) {
-      slimeType = SlimeType.values()[this.ordinal()];
-    }
-    return slimeType;
+    return this == BLOOD ? null : SlimeType.values()[this.ordinal()];
   }
 }

@@ -25,6 +25,8 @@ loom {
 fabricApi {
     configureDataGeneration {
         client = true
+        // otherwise the generator of Mantle runs as well, and removes our files
+        modId = 'tconstruct'
         outputDirectory = file('src/generated/resources')
     }
     configureTests {

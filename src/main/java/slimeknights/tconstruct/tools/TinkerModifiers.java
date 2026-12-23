@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.tools;
 
+import java.util.concurrent.CompletableFuture;
+import net.minecraft.core.HolderLookup;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.minecraft.world.effect.MobEffect;
 import slimeknights.mantle.loot.LootModifier;
@@ -1108,7 +1110,7 @@ public final class TinkerModifiers extends TinkerModule {
   @Override
   protected void generateData(FabricDataGenerator.Pack pack) {
     pack.addProvider((FabricDataOutput output) -> new ModifierProvider(output));
-    pack.addProvider((FabricDataOutput output) -> new ModifierRecipeProvider(output));
+    pack.addProvider((FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registries) -> new ModifierRecipeProvider(output, registries));
     pack.addProvider((FabricDataOutput output) -> new FluidEffectProvider(output));
     pack.addProvider((FabricDataOutput output) -> new ModifierTagProvider(output));
     pack.addProvider((FabricDataOutput output) -> new EnchantmentToModifierProvider(output));

@@ -1,4 +1,12 @@
 {
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "create"
+      ]
+    }
+  ],
   "block_effects": [
     {
       "type": "tconstruct:potion_cloud",
@@ -20,14 +28,6 @@
         "Bottle": "LINGERING"
       },
       "scale": 0.75
-    }
-  ],
-  "fabric:load_conditions": [
-    {
-      "condition": "fabric:all_mods_loaded",
-      "values": [
-        "create"
-      ]
     }
   ],
   "entity_effects": [

@@ -2,12 +2,12 @@
   "fabric:load_conditions": [
     {
       "condition": "mantle:tag_filled",
-      "registry": "minecraft:fluid",
-      "tag": "c:molten_dawnstone"
+      "tag": "c:nuggets/dawnstone"
     },
     {
       "condition": "mantle:tag_filled",
-      "tag": "c:nuggets/dawnstone"
+      "registry": "minecraft:fluid",
+      "tag": "c:molten_dawnstone"
     }
   ],
   "type": "tconstruct:melting",

@@ -1,16 +1,4 @@
 {
-  "block_effects": [
-    {
-      "type": "tconstruct:mob_effect_cloud",
-      "effects": [
-        {
-          "effect": "minecraft:slowness",
-          "level": 2,
-          "time": 200
-        }
-      ]
-    }
-  ],
   "fabric:load_conditions": [
     {
       "condition": "fabric:or",
@@ -22,6 +10,18 @@
         {
           "condition": "mantle:tag_filled",
           "tag": "c:ingots/tungsten"
+        }
+      ]
+    }
+  ],
+  "block_effects": [
+    {
+      "type": "tconstruct:mob_effect_cloud",
+      "effects": [
+        {
+          "effect": "minecraft:slowness",
+          "level": 2,
+          "time": 200
         }
       ]
     }

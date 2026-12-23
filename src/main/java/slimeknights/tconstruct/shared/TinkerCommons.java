@@ -216,7 +216,7 @@ public final class TinkerCommons extends TinkerModule {
     pack.addProvider((FabricDataOutput output) -> new TinkerModelProvider(output));
     pack.addProvider((FabricDataOutput output) -> new RenderFluidProvider(output));
     pack.addProvider((FabricDataOutput output) -> new RenderItemProvider(output));
-    pack.addProvider((FabricDataOutput output) -> new CommonRecipeProvider(output));
+    pack.addProvider((FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registries) -> new CommonRecipeProvider(output, registries));
   }
 
   /** Adds all relevant items to the creative tab */

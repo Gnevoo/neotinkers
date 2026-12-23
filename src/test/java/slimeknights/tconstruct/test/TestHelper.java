@@ -1,5 +1,9 @@
 package slimeknights.tconstruct.test;
 
+import io.netty.buffer.Unpooled;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Items;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
@@ -25,9 +29,13 @@ public class TestHelper {
   private TestHelper() {}
 
   /** Creates a resource location under {@link #MOD_ID} */
-  @SuppressWarnings("removal")
   public static ResourceLocation id(String name) {
-    return new ResourceLocation(MOD_ID, name);
+    return ResourceLocation.fromNamespaceAndPath(MOD_ID, name);
+  }
+
+  /** Creates a registry aware buffer for packet tests */
+  public static RegistryFriendlyByteBuf buffer() {
+    return new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY));
   }
 
   /** Helper to fetch traits from the trait hook */

@@ -6,23 +6,20 @@
       {
         "tag": "tconstruct:scorched_blocks"
       },
-      {
-        "fabric:type": "fabric:any",
-        "ingredients": [
-          {
-            "item": "tconstruct:scorched_ladder"
-          },
-          {
-            "item": "tconstruct:scorched_lamp"
-          },
-          {
-            "item": "tconstruct:scorched_bricks_stairs"
-          },
-          {
-            "item": "tconstruct:scorched_road_stairs"
-          }
-        ]
-      }
+      [
+        {
+          "item": "tconstruct:scorched_ladder"
+        },
+        {
+          "item": "tconstruct:scorched_lamp"
+        },
+        {
+          "item": "tconstruct:scorched_bricks_stairs"
+        },
+        {
+          "item": "tconstruct:scorched_road_stairs"
+        }
+      ]
     ]
   },
   "result": {

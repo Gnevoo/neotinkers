@@ -1,4 +1,11 @@
 {
+  "fabric:load_conditions": [
+    {
+      "condition": "mantle:tag_filled",
+      "registry": "minecraft:fluid",
+      "tag": "c:glowstone"
+    }
+  ],
   "block_effects": [
     {
       "type": "tconstruct:mob_effect_cloud",
@@ -13,13 +20,6 @@
     {
       "type": "tconstruct:place_block",
       "block": "tconstruct:glow"
-    }
-  ],
-  "fabric:load_conditions": [
-    {
-      "condition": "mantle:tag_filled",
-      "registry": "minecraft:fluid",
-      "tag": "c:glowstone"
     }
   ],
   "entity_effects": [

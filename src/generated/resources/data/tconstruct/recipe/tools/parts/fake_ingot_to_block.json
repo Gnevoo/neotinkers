@@ -13,21 +13,18 @@
       }
     }
   },
-  "parts": {
-    "fabric:type": "fabric:any",
-    "ingredients": [
-      {
-        "fabric:type": "tconstruct:material",
-        "match": {
-          "item": "tconstruct:fake_ingot"
-        },
-        "material": {
-          "type": "tconstruct:has_part",
-          "part": "tconstruct:fake_storage_block"
-        }
+  "parts": [
+    {
+      "fabric:type": "tconstruct:material",
+      "match": {
+        "item": "tconstruct:fake_ingot"
+      },
+      "material": {
+        "type": "tconstruct:has_part",
+        "part": "tconstruct:fake_storage_block"
       }
-    ]
-  },
+    }
+  ],
   "pattern": [
     "###",
     "###",

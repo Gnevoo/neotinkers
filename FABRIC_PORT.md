@@ -77,3 +77,34 @@ componente de datos de Minecraft, o una interfaz propia llamada desde un mixin. 
 - GameTests de Fabric para lo que no necesita pantalla: transferencia de fluidos, colada, montaje, daño, reparación.
 - `docs/IN_GAME_TESTS.md`: pasos manuales dentro del juego, con el resultado esperado.
 - Comparación con la versión de NeoForge: mismos ids registrados y mismas recetas cargadas.
+
+## Diferencias con la versión de NeoForge
+
+Fabric no tiene equivalente para esto, o la solución sería peor que la diferencia:
+
+- **Pestañas del creativo:** Fabric las ordena por id y no permite buscador propio en cada una.
+- **Madera de slime:** el hacha también cuenta como herramienta correcta, además de la pala. Fabric no permite quitar
+  bloques de una etiqueta ajena.
+- **Etiquetas de dureza:** no existen las de madera y oro; esos bloques no exigen ninguna herramienta concreta por nivel.
+- **Eventos sin equivalente:** creación de un objeto por un jugador, colocación de bloques por modificadores y explosiones
+  propias (inicio y detonación). Los mods que dependan de ellos no se enteran.
+- **Enderference:** no bloquea los teletransportes por comando.
+- **Dragón del End:** su experiencia no se multiplica.
+- **Energía de herramientas:** no se expone a otros mods.
+- **Tanques apilados como objeto:** se llenan de uno en uno.
+- **Leche:** el fluido es `tconstruct:milk`.
+- **Condiciones de recetas:** usan los ids de Fabric (`fabric:load_conditions`); un paquete de datos para la versión de
+  NeoForge hay que adaptarlo. `fabric:registry_contains` solo vale en recetas y logros; en materiales, modificadores y
+  transferencias de fluidos siempre da falso, usa ahí `fabric:all_mods_loaded` o `mantle:tag_filled`.
+- **Configuración:** archivos `.json5`.
+- **Efecto de carga (piggyback):** un solo icono para todos los niveles.
+- **Fluidos de otros mods sin textura registrada:** no se dibujan.
+
+## Estado
+
+- [x] Mantle compila y pasa sus tests.
+- [x] Tinkers compila sin código de NeoForge.
+- [x] Tests de juego de Tinkers.
+- [x] Generación de datos igual a la original, salvo las diferencias de arriba.
+- [ ] Repaso visual de `docs/IN_GAME_TESTS.md`.
+- [ ] Integraciones excluidas del proyecto: Dummmmmmy, Immersive Engineering, Json Things, Crafting Tweaks y Diet.
