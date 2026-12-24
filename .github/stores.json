@@ -1,0 +1,14 @@
+{
+  "name": "Neo Tinkers' for Fabric",
+  "modrinth": "AUpzCEO1",
+  "curseforge": 1900144,
+  "channel": "beta",
+  "minecraft": ["1.21.1"],
+  "java": 21,
+  "dependencies": [
+    { "modrinth": "IqiHlIEY", "curseforge": "neo-mantle-for-fabric", "type": "required" },
+    { "modrinth": "P7dR8mSH", "curseforge": "fabric-api", "type": "required" },
+    { "modrinth": "u6dRKJwZ", "curseforge": "jei", "type": "optional" },
+    { "modrinth": "fRiHVvU7", "curseforge": "emi", "type": "optional" }
+  ]
+}
