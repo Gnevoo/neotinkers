@@ -3,6 +3,7 @@
   "modrinth": "AUpzCEO1",
   "curseforge": 1900144,
   "channel": "beta",
+  "environment": "client_and_server",
   "minecraft": ["1.21.1"],
   "java": 21,
   "dependencies": [
