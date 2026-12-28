@@ -10,6 +10,7 @@ import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.block.Block;
+import slimeknights.mantle.util.CustomDataHelper;
 import slimeknights.tconstruct.common.TinkerTags;
 import slimeknights.tconstruct.library.materials.MaterialRegistry;
 import slimeknights.tconstruct.library.materials.definition.MaterialVariantId;
@@ -27,8 +28,7 @@ public class MaterialBlockItem extends BlockItem implements IMaterialItem {
   @Override
   public MaterialVariantId getMaterial(ItemStack stack) {
     // 1.21: read the material string from the CUSTOM_DATA component compound instead of item NBT
-    CustomData data = stack.get(DataComponents.CUSTOM_DATA);
-    return MaterialItem.getMaterialId(data == null ? null : data.copyTag());
+    return MaterialItem.getMaterialId(CustomDataHelper.read(stack));
   }
 
   @Override

@@ -13,6 +13,7 @@ import slimeknights.mantle.data.loadable.primitive.BooleanLoadable;
 import slimeknights.mantle.data.loadable.primitive.IntLoadable;
 import slimeknights.mantle.data.loadable.primitive.StringLoadable;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
+import slimeknights.mantle.util.CustomDataHelper;
 import slimeknights.tconstruct.library.modifiers.Modifier;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
 import slimeknights.tconstruct.library.modifiers.ModifierHooks;
@@ -86,8 +87,7 @@ public record InfinityModule(ItemStack ammo, String variantTag, int durabilityUs
     // for arrows fired by this module, set them to creative only pickup
     // not an issue if you have multiple types of infinity, they all agree on the goal here
     if (arrow != null && arrow.pickup != Pickup.CREATIVE_ONLY) {
-      CustomData data = ammo.get(DataComponents.CUSTOM_DATA);
-      if (data != null && data.copyTag().getBoolean(INFINITY)) {
+      if (CustomDataHelper.read(ammo).getBoolean(INFINITY)) {
         arrow.pickup = Pickup.CREATIVE_ONLY;
       }
     }
