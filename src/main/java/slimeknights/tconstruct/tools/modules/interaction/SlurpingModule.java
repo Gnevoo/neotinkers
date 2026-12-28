@@ -1,6 +1,7 @@
 package slimeknights.tconstruct.tools.modules.interaction;
 
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
@@ -212,25 +213,39 @@ public record SlurpingModule(LevelingValue strength, LevelingInt duration) imple
 
   @Override
   public void onInventoryTick(IToolStackView tool, ModifierEntry modifier, Level world, LivingEntity holder, int itemSlot, boolean isSelected, boolean isCorrectSlot, ItemStack stack) {
-    if (isCorrectSlot && tool.hasTag(TinkerTags.Items.WORN_ARMOR)) {
-      ModDataNBT persistentData = tool.getPersistentData();
-      int finishTime = persistentData.getInt(modifier.getId());
-      if (finishTime > 0) {
-        // how long we have left?
-        int timeLeft = finishTime - holder.tickCount;
-        if (timeLeft < 0) {
-          // particles a bit stronger
-          finishDrinking(tool, modifier, holder, true);
+    if (isCorrectSlot) {
+      tickHelmet(tool, modifier, holder, SoundEvents.GENERIC_DRINK, () -> finishDrinking(tool, modifier, holder, true));
+    }
+  }
 
-          // stop drinking
-          persistentData.remove(modifier.getId());
-        }
-        // sound is only every 4 ticks
-        else if (timeLeft % 4 == 0) {
-          holder.playSound(SoundEvents.GENERIC_DRINK, 0.5F, holder.getRandom().nextFloat() * 0.1f + 0.9f);
-          addFluidParticles(holder, TANK_HELPER.getFluid(tool), 5);
-        }
+  /**
+   * Plays the effects while a helmet is being used, based on the finish time in persistent data
+   * @param sound     Sound to play every 4 ticks
+   * @param onFinish  Runs once the time is over
+   */
+  static void tickHelmet(IToolStackView tool, ModifierEntry modifier, LivingEntity holder, SoundEvent sound, Runnable onFinish) {
+    if (!tool.hasTag(TinkerTags.Items.WORN_ARMOR)) {
+      return;
+    }
+    ModDataNBT persistentData = tool.getPersistentData();
+    int finishTime = persistentData.getInt(modifier.getId());
+    if (finishTime > 0) {
+      // how long we have left?
+      int timeLeft = finishTime - holder.tickCount;
+      if (timeLeft < 0) {
+        onFinish.run();
+        persistentData.remove(modifier.getId());
+      }
+      // sound is only every 4 ticks
+      else if (timeLeft % 4 == 0) {
+        playUseEffects(tool, holder, sound, 5);
       }
     }
+  }
+
+  /** Plays the given sound with particles for the fluid in the tool */
+  static void playUseEffects(IToolStackView tool, LivingEntity holder, SoundEvent sound, int particles) {
+    holder.playSound(sound, 0.5F, holder.getRandom().nextFloat() * 0.1f + 0.9f);
+    addFluidParticles(holder, TANK_HELPER.getFluid(tool), particles);
   }
 }

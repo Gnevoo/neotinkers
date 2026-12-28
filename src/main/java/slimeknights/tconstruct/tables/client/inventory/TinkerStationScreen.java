@@ -579,22 +579,6 @@ public class TinkerStationScreen extends ToolTableScreen<TinkerStationBlockEntit
     this.centerBeam = CENTER_BEAM.shift(0, CENTER_BEAM.h);
   }
 
-  @Override
-  public void error(Component message) {
-    this.tinkerInfo.setCaption(COMPONENT_ERROR);
-    this.tinkerInfo.setText(message);
-    this.modifierInfo.setCaption(Component.empty());
-    this.modifierInfo.setText(Component.empty());
-  }
-
-  @Override
-  public void warning(Component message) {
-    this.tinkerInfo.setCaption(COMPONENT_WARNING);
-    this.tinkerInfo.setText(message);
-    this.modifierInfo.setCaption(Component.empty());
-    this.modifierInfo.setText(Component.empty());
-  }
-
   /**
    * Called when a tool button is pressed
    * @param layout      Data of the slot selected

@@ -73,6 +73,24 @@ public abstract class ToolTableScreen<T extends BlockEntity, C extends TabbedCon
     this.addModule(this.modifierInfo);
   }
 
+  /** Shows a message in place of the tool information */
+  protected void showMessage(Component caption, Component message) {
+    this.tinkerInfo.setCaption(caption);
+    this.tinkerInfo.setText(message);
+    this.modifierInfo.setCaption(Component.empty());
+    this.modifierInfo.setText(Component.empty());
+  }
+
+  @Override
+  public void error(Component message) {
+    showMessage(COMPONENT_ERROR, message);
+  }
+
+  @Override
+  public void warning(Component message) {
+    showMessage(COMPONENT_WARNING, message);
+  }
+
   @Override
   protected void init() {
     super.init();

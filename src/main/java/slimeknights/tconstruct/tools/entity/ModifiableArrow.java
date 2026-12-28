@@ -36,7 +36,7 @@ import slimeknights.tconstruct.tools.TinkerTools;
 import javax.annotation.Nullable;
 
 /** Arrow with material variants */
-public class ModifiableArrow extends AbstractArrow implements ToolProjectile, ReusableProjectile, ProjectileWithKnockback {
+public class ModifiableArrow extends AbstractArrow implements AmmoProjectile, ReusableProjectile, ProjectileWithKnockback {
   /** Key to sync the stack to the client */
   protected static final EntityDataAccessor<ItemStack> STACK = SynchedEntityData.defineId(ModifiableArrow.class, EntityDataSerializers.ITEM_STACK);
   /** Movement speed in water */
@@ -103,10 +103,7 @@ public class ModifiableArrow extends AbstractArrow implements ToolProjectile, Re
     return tool;
   }
 
-  /**
-   * Called when the arrow is created to set initial properties.
-   * @see ThrownShuriken#onCreate(ItemStack, LivingEntity)
-   */
+  @Override
   public IToolStackView onCreate(ItemStack stack, @Nullable LivingEntity shooter) {
     stack = stack.copyWithCount(1);
     setStack(stack);

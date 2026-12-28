@@ -15,6 +15,7 @@ import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.HopperBlockEntity;
@@ -99,6 +100,27 @@ public class TabbedContainerMenu<TILE extends BlockEntity> extends TriggeringMul
 
     // sort the found blocks by priority
     this.stationBlocks.sort(COMPARATOR);
+  }
+
+  /**
+   * Moves a crafted item to the side inventory and the player, after taking it from the result slot
+   * @param player  Player crafting
+   * @param result  Item crafted, modified by the method. If just part of it fits, the rest is dropped.
+   * @return  True if anything was moved
+   */
+  protected boolean moveCraftingResult(Player player, ItemStack result) {
+    boolean nothingDone = true;
+    if (!subContainers.isEmpty()) { // the sub container check does not do well with 0 sub containers
+      nothingDone = this.refillAnyContainer(result, this.subContainers);
+    }
+    nothingDone &= this.moveToPlayerInventory(result);
+    if (!subContainers.isEmpty()) {
+      nothingDone &= this.moveToAnyContainer(result, this.subContainers);
+    }
+    if (!nothingDone && !result.isEmpty()) {
+      player.drop(result, false);
+    }
+    return !nothingDone;
   }
 
   /** Adds a side inventory to this container */

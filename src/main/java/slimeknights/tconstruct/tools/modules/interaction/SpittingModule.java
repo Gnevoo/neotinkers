@@ -17,7 +17,6 @@ import slimeknights.mantle.client.TooltipKey;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
 import slimeknights.mantle.fluid.FluidStack;
 import slimeknights.tconstruct.common.Sounds;
-import slimeknights.tconstruct.common.TinkerTags;
 import slimeknights.tconstruct.library.json.LevelingInt;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
 import slimeknights.tconstruct.library.modifiers.ModifierHooks;
@@ -147,7 +146,6 @@ public record SpittingModule(LevelingInt shots) implements ModifierModule, Gener
     if (!tool.isBroken() && source == InteractionSource.RIGHT_CLICK) {
       // launch if the fluid has effects, cannot simulate as we don't know the target yet
       FluidStack fluid = TANK_HELPER.getFluid(tool);
-      // TODO(neoport): modifier.getLevel() unavailable until ModifierEntry compiles (Lombok @Getter blocked by ModifierEntry errors)
       if (fluid.getAmount() >= modifier.getLevel() && FluidEffectManager.INSTANCE.find(fluid.getFluid()).hasEffects()) {
         GeneralInteractionModifierHook.startUsingWithDrawtime(tool, modifier.getId(), player, hand, 1.5f);
         return InteractionResult.SUCCESS;
@@ -173,7 +171,6 @@ public record SpittingModule(LevelingInt shots) implements ModifierModule, Gener
     if (!tool.isBroken() && keyModifier == TooltipKey.NORMAL) {
       // launch if the fluid has effects, cannot simulate as we don't know the target yet
       FluidStack fluid = TANK_HELPER.getFluid(tool);
-      // TODO(neoport): modifier.getLevel() unavailable until ModifierEntry compiles (Lombok @Getter blocked by ModifierEntry errors)
       if (fluid.getAmount() >= modifier.getLevel() && FluidEffectManager.INSTANCE.find(fluid.getFluid()).hasEffects()) {
         int time = HelmetChargingEffect.startUsingHelmet(tool, player, 1.5f);
         // mark the stack with the end time so we know how long to run particles
@@ -196,25 +193,9 @@ public record SpittingModule(LevelingInt shots) implements ModifierModule, Gener
 
   @Override
   public void onInventoryTick(IToolStackView tool, ModifierEntry modifier, Level world, LivingEntity holder, int itemSlot, boolean isSelected, boolean isCorrectSlot, ItemStack stack) {
-    if (isCorrectSlot && tool.hasTag(TinkerTags.Items.WORN_ARMOR)) {
-      ModDataNBT persistentData = tool.getPersistentData();
-      int finishTime = persistentData.getInt(modifier.getId());
-      if (finishTime > 0) {
-        // how long we have left?
-        int timeLeft = finishTime - holder.tickCount;
-        if (timeLeft < 0) {
-          // particles a bit stronger
-          holder.playSound(SoundEvents.PLAYER_BREATH, 0.5F, holder.getRandom().nextFloat() * 0.1f + 0.9f);
-          SlurpingModule.addFluidParticles(holder, TANK_HELPER.getFluid(tool), 16);
-          // stop animation
-          persistentData.remove(modifier.getId());
-        }
-        // sound is only every 4 ticks
-        else if (timeLeft % 4 == 0) {
-          holder.playSound(SoundEvents.PLAYER_BREATH, 0.5F, holder.getRandom().nextFloat() * 0.1f + 0.9f);
-          SlurpingModule.addFluidParticles(holder, TANK_HELPER.getFluid(tool), 5);
-        }
-      }
+    if (isCorrectSlot) {
+      // particles a bit stronger when finished
+      SlurpingModule.tickHelmet(tool, modifier, holder, SoundEvents.PLAYER_BREATH, () -> SlurpingModule.playUseEffects(tool, holder, SoundEvents.PLAYER_BREATH, 16));
     }
   }
 }

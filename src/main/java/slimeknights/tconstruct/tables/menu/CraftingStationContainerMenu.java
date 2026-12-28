@@ -70,19 +70,8 @@ public class CraftingStationContainerMenu extends TabbedContainerMenu<CraftingSt
         if (!result.isEmpty()) {
           // take the result before we put it in containers; lets events modify the stack
           tile.takeResult(player, result, result.getCount());
-          boolean nothingDone = true;
-          if (!subContainers.isEmpty()) { // the sub container check does not do well with 0 sub containers
-            nothingDone = this.refillAnyContainer(result, this.subContainers);
-          }
-          nothingDone &= this.moveToPlayerInventory(result);
-          if (!subContainers.isEmpty()) {
-            nothingDone &= this.moveToAnyContainer(result, this.subContainers);
-          }
           // if successfully added to an inventory, update
-          if (!nothingDone) {
-            if (!result.isEmpty()) {
-              player.drop(result, false);
-            }
+          if (moveCraftingResult(player, result)) {
             tile.getCraftingResult().clearContent();
             return original;
           }

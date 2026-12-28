@@ -1,8 +1,6 @@
 package slimeknights.tconstruct.plugin.jei.entity;
 
-import mezz.jei.api.constants.VanillaTypes;
 import slimeknights.tconstruct.plugin.jei.util.JeiFluids;
-import mezz.jei.api.gui.builder.IIngredientAcceptor;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.gui.drawable.IDrawableAnimated.StartDirection;
@@ -18,12 +16,9 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.ItemStack;
 import slimeknights.mantle.fluid.FluidStack;
 import slimeknights.mantle.fluid.tooltip.FluidTooltipHandler;
-import slimeknights.mantle.plugin.jei.MantleJEIConstants;
 import slimeknights.mantle.plugin.jei.entity.EntityIngredientRenderer;
-import slimeknights.mantle.recipe.ingredient.EntityIngredient;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.recipe.FluidValues;
 import slimeknights.tconstruct.library.recipe.entitymelting.EntityMeltingRecipe;
@@ -74,15 +69,7 @@ public class EntityMeltingRecipeCategory extends AbstractRecipeCategory<EntityMe
   @Override
   public void setRecipe(IRecipeLayoutBuilder builder, EntityMeltingRecipe recipe, IFocusGroup focuses) {
     // inputs, filtered by spawn egg item
-    EntityIngredient input = recipe.getIngredient();
-    IIngredientAcceptor<?> entities = builder.addInputSlot(19, 11)
-                                             .setCustomRenderer(MantleJEIConstants.ENTITY_TYPE, entityRenderer)
-                                             .addIngredients(MantleJEIConstants.ENTITY_TYPE, input.getDisplay());
-    // add spawn eggs as hidden inputs
-    // currently JEI doesn't accept empty for a focus linked slot, so use null
-    List<ItemStack> eggStacks = input.getEggs().stream().map(stack -> stack.isEmpty() ? null : stack).toList();
-    IIngredientAcceptor<?> eggs = builder.addInvisibleIngredients(RecipeIngredientRole.INPUT).addIngredients(VanillaTypes.ITEM_STACK, eggStacks);
-    builder.createFocusLink(entities, eggs);
+    SeveringCategory.addEntityInput(builder, 19, 11, recipe.getIngredient(), entityRenderer);
 
     // output
     builder.addOutputSlot(115, 11)
