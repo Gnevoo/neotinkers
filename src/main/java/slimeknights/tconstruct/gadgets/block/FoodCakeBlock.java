@@ -33,11 +33,6 @@ public class FoodCakeBlock extends CakeBlock {
     this.combination = combination;
   }
 
-  @Deprecated(forRemoval = true)
-  public FoodCakeBlock(Properties properties, FoodProperties food) {
-    this(properties, food, EffectCombination.BLOCK);
-  }
-
   @Override
   public void appendHoverText(ItemStack pStack, TooltipContext pContext, List<Component> tooltip, TooltipFlag pFlag) {
     ContainerFoodItem.addEffectTooltip(food, tooltip);

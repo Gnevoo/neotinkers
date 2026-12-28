@@ -40,12 +40,6 @@ public class ShapedMaterialRecipe extends ShapedRecipe {
     this(recipe.getGroup(), recipe.category(), recipe.pattern, recipe.result, recipe.showNotification(), extraMaterials);
   }
 
-  /** @deprecated use {@link #ShapedMaterialRecipe(ShapedRecipe,List)} */
-  @Deprecated(forRemoval = true)
-  public ShapedMaterialRecipe(ShapedRecipe recipe) {
-    this(recipe, List.of());
-  }
-
   /** Gets the material to match */
   @Nullable
   public MaterialValueIngredient getMaterial() {

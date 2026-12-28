@@ -42,10 +42,4 @@ public class TagPreferenceLootEntry extends LootPoolSingletonContainer {
   protected void createItemStack(Consumer<ItemStack> consumer, LootContext context) {
     TagPreference.getPreference(tag).ifPresent(item -> consumer.accept(new ItemStack(item)));
   }
-
-  /** @deprecated use {@link slimeknights.mantle.loot.entry.TagPreferenceLootEntry#tagPreference(TagKey)} */
-  @Deprecated(forRemoval = true)
-  public static LootPoolSingletonContainer.Builder<?> tagPreference(TagKey<Item> tag) {
-    return slimeknights.mantle.loot.entry.TagPreferenceLootEntry.tagPreference(tag);
-  }
 }

@@ -2,12 +2,10 @@ package slimeknights.tconstruct.library.tools.item;
 
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.Rarity;
 import net.minecraft.world.level.ItemLike;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.modifiers.modules.build.RarityModule;
 import slimeknights.tconstruct.library.tools.definition.ToolDefinition;
-import slimeknights.tconstruct.library.tools.nbt.ModDataNBT;
 
 /** Base interface for all tools that can receive modifiers */
 public interface IModifiable extends ItemLike {
@@ -34,15 +32,5 @@ public interface IModifiable extends ItemLike {
       return modifiable.getToolDefinition();
     }
     return ToolDefinition.EMPTY;
-  }
-
-  /**
-   * Sets the rarity of the stack
-   * @param volatileData     NBT
-   * @param rarity  Rarity, only supports vanilla values
-   */
-  @Deprecated(forRemoval = true)
-  static void setRarity(ModDataNBT volatileData, Rarity rarity) {
-    RarityModule.setRarity(volatileData, rarity);
   }
 }

@@ -32,12 +32,6 @@ public record ThornsModule(ResourceKey<DamageType> damageType, LevelingValue cha
   @Internal
   public ThornsModule {}
 
-  /** @deprecated use {@link #type(ResourceKey)} */
-  @Deprecated(forRemoval = true)
-  public static CounterModule.Builder<ThornsModule> builder() {
-    return type(DamageTypes.THORNS);
-  }
-
   /** Creates a new builder instance */
   public static CounterModule.Builder<ThornsModule> type(ResourceKey<DamageType> type) {
     return new CounterModule.Builder<>((Function7<LevelingValue,LevelingValue,LevelingValue,Integer,IJsonPredicate<LivingEntity>,IJsonPredicate<LivingEntity>,ModifierCondition<IToolStackView>,ThornsModule>)

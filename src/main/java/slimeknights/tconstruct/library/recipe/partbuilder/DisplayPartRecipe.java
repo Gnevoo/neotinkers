@@ -39,12 +39,6 @@ public class DisplayPartRecipe implements IDisplayPartBuilderRecipe.DisplayOnly 
   /** List of items to display for the result */
   private final List<ItemStack> resultItems;
 
-  /** @deprecated use {@link #id(ResourceLocation)} */
-  @Deprecated(forRemoval = true)
-  public DisplayPartRecipe(ResourceLocation id, MaterialVariant material, Pattern pattern, List<ItemStack> patternItems, int cost, List<ItemStack> materialItems, List<ItemStack> resultItems) {
-    this(id, List.of(material), null, List.of(), List.of(pattern), patternItems, cost, materialItems, resultItems);
-  }
-
   @Override
   public MaterialVariant getMaterial() {
     if (materials.isEmpty()) {

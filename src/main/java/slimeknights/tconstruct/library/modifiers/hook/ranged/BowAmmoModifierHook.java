@@ -53,18 +53,6 @@ public interface BowAmmoModifierHook {
     ammo.shrink(needed);
   }
 
-  /** @deprecated use {@link #getAmmo(IToolStackView, ItemStack, LivingEntity, Predicate)} */
-  @Deprecated(forRemoval = true)
-  static boolean hasAmmo(IToolStackView tool, ItemStack bowStack, Player player, Predicate<ItemStack> predicate) {
-    return !getAmmo(tool, bowStack, player, predicate).isEmpty();
-  }
-
-  /** @deprecated use {@link #getAmmo(IToolStackView, ItemStack, LivingEntity, Predicate)} */
-  @Deprecated(forRemoval = true)
-  static boolean hasAmmo(IToolStackView tool, ItemStack bowStack, LivingEntity living, Predicate<ItemStack> predicate) {
-    return !getAmmo(tool, bowStack, living, predicate).isEmpty();
-  }
-
   /**
    * Replaces the ammo of a ballista with the special ammo it needs
    * @param living  Entity with the bow
@@ -152,12 +140,6 @@ public interface BowAmmoModifierHook {
       }
     }
     return ItemStack.EMPTY;
-  }
-
-  /** @deprecated use {@link #consumeAmmo(IToolStackView, ItemStack, LivingEntity, Player, Predicate)} */
-  @Deprecated(forRemoval = true)
-  static ItemStack findAmmo(IToolStackView tool, ItemStack bow, Player player, Predicate<ItemStack> predicate) {
-    return consumeAmmo(tool, bow, player, player, predicate);
   }
 
   /** Gets the number of projectiles desired for the given tool */

@@ -56,24 +56,6 @@ public class ComposableModifier extends BasicModifier {
     }
   }
 
-  /** @deprecated use {@link #ComposableModifier(ModifierLevelDisplay, ShowInTooltips, int, List, String, ErrorFactory)} */
-  @SuppressWarnings("removal")
-  @Deprecated(forRemoval = true)
-  protected ComposableModifier(ModifierLevelDisplay levelDisplay, TooltipDisplay tooltipDisplay, int priority, List<WithHooks<ModifierModule>> modules, @Nullable String translationKey, ErrorFactory error) {
-    super(ModuleHookMap.createMap(modules, error), levelDisplay, tooltipDisplay, priority);
-    this.modules = modules;
-    if (translationKey != null) {
-      this.translationKey = translationKey;
-    }
-  }
-
-  /** @deprecated use {@link #ComposableModifier(ModifierLevelDisplay, ShowInTooltips, int, List, String, ErrorFactory)} */
-  @SuppressWarnings("removal")
-  @Deprecated(forRemoval = true)
-  protected ComposableModifier(ModifierLevelDisplay levelDisplay, TooltipDisplay tooltipDisplay, int priority, List<WithHooks<ModifierModule>> modules, ErrorFactory error) {
-    this(levelDisplay, tooltipDisplay, priority, modules, "", error);
-  }
-
   /** Creates a builder instance for datagen */
   public static Builder builder() {
     return new Builder();
@@ -168,13 +150,6 @@ public class ComposableModifier extends BasicModifier {
     /** Sets the tooltips this modifier shows in */
     public Builder showInTooltips(ModifierTooltip... tooltips) {
       return showInTooltips(ShowInTooltips.match(tooltips));
-    }
-
-    /** @deprecated use {@link #showInTooltips(ShowInTooltips)} */
-    @SuppressWarnings("removal")
-    @Deprecated(forRemoval = true)
-    public Builder tooltipDisplay(TooltipDisplay display) {
-      return showInTooltips(display.getShowInTooltips());
     }
 
     /** Builds the final instance */

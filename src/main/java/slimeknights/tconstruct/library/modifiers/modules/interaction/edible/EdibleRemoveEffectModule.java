@@ -1,16 +1,15 @@
 package slimeknights.tconstruct.library.modifiers.modules.interaction.edible;
 
 import net.minecraft.core.Holder;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import slimeknights.mantle.data.loadable.Loadables;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
 import slimeknights.mantle.data.predicate.IJsonPredicate;
 import slimeknights.mantle.data.predicate.entity.LivingEntityPredicate;
+import slimeknights.tconstruct.library.json.TinkerLoadables;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
 import slimeknights.tconstruct.library.modifiers.ModifierHooks;
 import slimeknights.tconstruct.library.modifiers.hook.interaction.EdibleEffectHook;
@@ -28,7 +27,7 @@ public record EdibleRemoveEffectModule(Holder<MobEffect> effect, IJsonPredicate<
   private static final List<ModuleHook<?>> DEFAULT_HOOKS = HookProvider.<EdibleRemoveEffectModule>defaultHooks(ModifierHooks.EDIBLE_EFFECT);
   public static final RecordLoadable<EdibleRemoveEffectModule> LOADER = RecordLoadable.create(
     // 1.21: LivingEntity#removeEffect takes Holder<MobEffect>; loadable resolves raw MobEffect then wraps as holder
-    Loadables.MOB_EFFECT.<Holder<MobEffect>>xmap((effect, error) -> BuiltInRegistries.MOB_EFFECT.wrapAsHolder(effect), (holder, error) -> holder.value()).requiredField("effect", EdibleRemoveEffectModule::effect),
+    TinkerLoadables.MOB_EFFECT_HOLDER.requiredField("effect", EdibleRemoveEffectModule::effect),
     LivingEntityPredicate.LOADER.defaultField("holder", EdibleRemoveEffectModule::holder),
     ModifierCondition.TOOL_FIELD, EdibleRemoveEffectModule::new);
 

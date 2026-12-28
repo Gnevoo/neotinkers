@@ -39,12 +39,6 @@ public record ModifierTraitModule(ModifierEntry modifier, boolean fixedLevel, Mo
     this(modifier, fixedLevel, ModifierCondition.ANY_CONTEXT.with(tool));
   }
 
-  /** @deprecated use {@link #ModifierTraitModule(ModifierId, int, boolean, IJsonPredicate)} */
-  @Deprecated(forRemoval = true)
-  public ModifierTraitModule(ModifierId id, int level, boolean fixedLevel, ModifierCondition<IToolContext> condition) {
-    this(new ModifierEntry(id, level), fixedLevel, condition);
-  }
-
   public ModifierTraitModule(ModifierId id, int level, boolean fixedLevel, IJsonPredicate<IToolContext> tool) {
     this(new ModifierEntry(id, level), fixedLevel, tool);
   }
@@ -54,7 +48,7 @@ public record ModifierTraitModule(ModifierEntry modifier, boolean fixedLevel, Mo
   }
 
   public ModifierTraitModule(ModifierId id, int level, boolean fixedLevel) {
-    this(id, level, fixedLevel, ModifierCondition.ANY_CONTEXT);
+    this(new ModifierEntry(id, level), fixedLevel);
   }
 
   /** Common usecase of a modifier only applied to specificly tagged tools */

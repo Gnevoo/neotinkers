@@ -135,12 +135,6 @@ public interface GeneralInteractionModifierHook {
     return drawtime;
   }
 
-  /** @deprecated use {@link #startDrawing(IToolStackView, LivingEntity, float)} */
-  @Deprecated(forRemoval = true)
-  static void startDrawtime(IToolStackView tool, LivingEntity living, float speedFactor) {
-    startDrawing(tool, living, speedFactor);
-  }
-
   /**
    * Combination of {@link #startUsing(IToolStackView, ModifierId, LivingEntity, InteractionHand)} and {@link #startDrawtime(IToolStackView, LivingEntity, float)} ensuring they are added in the proper order.
    * @param tool         Tool being used

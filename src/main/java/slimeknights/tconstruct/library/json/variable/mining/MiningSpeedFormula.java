@@ -37,12 +37,6 @@ public record MiningSpeedFormula(ModifierFormula formula, List<MiningSpeedVariab
     return arguments;
   }
 
-  /** Runs this formula */
-  @Deprecated(forRemoval = true)
-  public float apply(IToolStackView tool, ModifierEntry modifier, @Nullable BreakSpeedContext context, @Nullable Player player, @Nullable Direction sideHit, float baseSpeed, float newSpeed, float multiplier) {
-    return formula.apply(getArguments(tool, modifier, context, player, sideHit, baseSpeed, newSpeed, multiplier));
-  }
-
 
   /** Builds the arguments from the context */
   private float[] getArguments(IToolStackView tool, ModifierEntry modifier, @Nullable BreakSpeedContext context, @Nullable Player player, float baseSpeed, float newSpeed, float multiplier) {

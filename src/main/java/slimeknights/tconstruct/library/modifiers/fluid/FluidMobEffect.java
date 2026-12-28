@@ -2,7 +2,6 @@ package slimeknights.tconstruct.library.modifiers.fluid;
 
 import com.google.common.collect.ImmutableList;
 import net.minecraft.core.Holder;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -14,6 +13,7 @@ import slimeknights.mantle.data.loadable.primitive.IntLoadable;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.fluid.FluidAction;
+import slimeknights.tconstruct.library.json.TinkerLoadables;
 import slimeknights.tconstruct.library.modifiers.fluid.block.MobEffectCloudFluidEffect;
 import slimeknights.tconstruct.library.modifiers.fluid.entity.MobEffectFluidEffect;
 import slimeknights.tconstruct.library.utils.TinkerEffectCures;
@@ -33,7 +33,7 @@ public record FluidMobEffect(Holder<MobEffect> effect, int time, int level, @Nul
   private static final String TRANSLATION_ROOT = TConstruct.makeTranslationKey("fluid_effect", "mob_effect.");
   @SuppressWarnings("deprecation")
   public static final RecordLoadable<FluidMobEffect> LOADABLE = RecordLoadable.create(
-    Loadables.MOB_EFFECT.<Holder<MobEffect>>xmap((effect, error) -> BuiltInRegistries.MOB_EFFECT.wrapAsHolder(effect), (holder, error) -> holder.value()).requiredField("effect", e -> e.effect),
+    TinkerLoadables.MOB_EFFECT_HOLDER.requiredField("effect", e -> e.effect),
     IntLoadable.FROM_ONE.defaultField("time", -1, false, e -> e.time),
     IntLoadable.FROM_ONE.defaultField("level", 1, true, e -> e.level),
     Loadables.ITEM.list(0).nullableField("curative_items", e -> e.curativeItems),

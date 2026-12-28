@@ -88,18 +88,6 @@ public enum SmelteryCompat {
     this(fluid, type, null);
   }
 
-  /** @deprecated use {@link #getType()} */
-  @Deprecated(forRemoval = true)
-  public boolean isOre() {
-    return type == CompatType.ORE;
-  }
-
-  /** @deprecated use {@link #isPresent()} */
-  @Deprecated(forRemoval = true)
-  public String getAltTag() {
-    return "";
-  }
-
   /** Gets teh fluid for this compat */
   public FluidObject<?> getFluid() {
     return fluid;

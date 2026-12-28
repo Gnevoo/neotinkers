@@ -29,7 +29,6 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import slimeknights.mantle.data.listener.ReloadListeners;
 import slimeknights.mantle.data.loadable.field.ContextKey;
 import slimeknights.mantle.util.JsonHelper;
-import slimeknights.mantle.util.typed.TypedMap;
 import slimeknights.mantle.util.typed.TypedMapBuilder;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.common.network.TinkerNetwork;
@@ -306,12 +305,6 @@ public class ModifierManager extends SimpleJsonResourceReloadListener {
   /** Creates context for modifier parsing */
   public static TypedMapBuilder contextBuilder(ResourceLocation modifier) {
     return TypedMapBuilder.builder().put(ContextKey.ID, modifier).put(ContextKey.DEBUG, "Modifier " + modifier);
-  }
-
-  /** @deprecated use {@link #contextBuilder(ResourceLocation)} */
-  @Deprecated(forRemoval = true)
-  public static TypedMap createContext(ResourceLocation modifier) {
-    return contextBuilder(modifier).build();
   }
 
   /** Loads a modifier from JSON */

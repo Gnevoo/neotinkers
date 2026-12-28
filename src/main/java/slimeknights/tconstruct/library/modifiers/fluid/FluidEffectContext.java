@@ -121,30 +121,6 @@ public abstract class FluidEffectContext {
       this.location = Objects.requireNonNullElse(location, target.position());
     }
 
-    /** @deprecated use {@link #builder(Level)} */
-    @Deprecated(forRemoval = true)
-    public Entity(Level level, @Nullable LivingEntity holder, @Nullable Player player, @Nullable Projectile projectile, net.minecraft.world.entity.Entity target, @Nullable LivingEntity livingTarget, @Nullable Vec3 location) {
-      this(level, holder, player, projectile, ItemStack.EMPTY, target, livingTarget, location);
-    }
-
-    /** @deprecated use {@link #builder(Level)} */
-    @Deprecated(forRemoval = true)
-    public Entity(Level level, @Nullable LivingEntity holder, @Nullable Player player, @Nullable Projectile projectile, net.minecraft.world.entity.Entity target, @Nullable LivingEntity livingTarget) {
-      this(level, holder, player, projectile, target, livingTarget, null);
-    }
-
-    /** @deprecated use {@link #builder(Level)} */
-    @Deprecated(forRemoval = true)
-    public Entity(Level level, @Nullable LivingEntity holder, @Nullable Projectile projectile, net.minecraft.world.entity.Entity target, @Nullable Vec3 location) {
-      this(level, holder, asPlayer(holder), projectile, target, ToolAttackUtil.getLivingEntity(target), location);
-    }
-
-    /** @deprecated use {@link #builder(Level)} */
-    @Deprecated(forRemoval = true)
-    public Entity(Level level, Player player, @Nullable Projectile projectile, LivingEntity target) {
-      this(level, player, player, projectile, target, target);
-    }
-
     @Override
     public BlockPos getBlockPos() {
       return target.blockPosition();
@@ -160,24 +136,6 @@ public abstract class FluidEffectContext {
     private Block(Level level, @Nullable LivingEntity holder, @Nullable Player player, @Nullable Projectile projectile, ItemStack stack, BlockHitResult hitResult) {
       super(level, holder, player, projectile, stack);
       this.hitResult = hitResult;
-    }
-
-    /** @deprecated use {@link #builder(Level)} */
-    @Deprecated(forRemoval = true)
-    public Block(Level level, @Nullable LivingEntity holder, @Nullable Player player, @Nullable Projectile projectile, BlockHitResult hitResult) {
-      this(level, holder, player, projectile, ItemStack.EMPTY, hitResult);
-    }
-
-    /** @deprecated use {@link #builder(Level)} */
-    @Deprecated(forRemoval = true)
-    public Block(Level level, @Nullable LivingEntity holder, @Nullable Projectile projectile, BlockHitResult hitResult) {
-      this(level, holder, asPlayer(holder), projectile, hitResult);
-    }
-
-    /** @deprecated use {@link #builder(Level)} */
-    @Deprecated(forRemoval = true)
-    public Block(Level level, @Nullable Player player, @Nullable Projectile projectile, BlockHitResult hitResult) {
-      this(level, player, player, projectile, hitResult);
     }
 
     @Override

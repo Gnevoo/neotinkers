@@ -40,16 +40,6 @@ public class BasicModifier extends Modifier {
     this.priority = priority;
   }
 
-  /** @deprecated use {@link #BasicModifier(ModuleHookMap, ModifierLevelDisplay, ShowInTooltips, int)} */
-  @Deprecated(forRemoval = true)
-  public BasicModifier(ModuleHookMap hookMap, ModifierLevelDisplay levelDisplay, TooltipDisplay tooltipDisplay, int priority) {
-    super(hookMap);
-    this.levelDisplay = levelDisplay;
-    this.tooltipDisplay = tooltipDisplay;
-    this.showInTooltips = tooltipDisplay.showInTooltips;
-    this.priority = priority;
-  }
-
   /**
    * This method is final to prevent overrides as the constructor no longer calls it
    */
@@ -118,12 +108,6 @@ public class BasicModifier extends Modifier {
     /** Sets the tooltips this modifier shows in */
     public Builder showInTooltips(ModifierTooltip... tooltips) {
       return showInTooltips(ShowInTooltips.match(tooltips));
-    }
-
-    /** @deprecated use {@link #showInTooltips(ShowInTooltips)} */
-    @Deprecated(forRemoval = true)
-    public Builder tooltipDisplay(TooltipDisplay display) {
-      return showInTooltips(display.showInTooltips);
     }
 
     /** Builds the final modifier */
