@@ -347,12 +347,7 @@ public enum SmashingModule implements ModifierModule, FluidModifierHook, Project
           );
           // drain the fluid
           if (drained > 0) {
-            int remaining = amount - drained;
-            if (remaining > 0) {
-              persistentData.putInt(KEY_AMOUNT, remaining);
-            } else {
-              clearFluid(persistentData);
-            }
+            setRemaining(persistentData, amount - drained);
             projectile.playSound(SoundEvents.SPLASH_POTION_BREAK);
             // does not need to check if we exceeded our piercing count; the arrow will deal with removing in that case
             if (projectile instanceof Arrow arrow && arrow.getPierceLevel() > 0) {
@@ -373,6 +368,19 @@ public enum SmashingModule implements ModifierModule, FluidModifierHook, Project
 
   @Override
   public void onProjectileHitBlock(ModifierNBT modifiers, ModDataNBT persistentData, ModifierEntry modifier, Projectile projectile, BlockHitResult hit, @Nullable LivingEntity attacker) {
+    applyToBlock(persistentData, modifier, projectile, FluidEffectContext.builder(projectile.level()).user(attacker).projectile(projectile).location(hit.getLocation()).block(hit));
+  }
+
+  @Override
+  public void onProjectileFuseFinish(ModifierNBT modifiers, ModDataNBT persistentData, ModifierEntry modifier, ItemStack ammo, Projectile projectile, @Nullable AbstractArrow arrow) {
+    // apply the effect at the location of the projectile
+    Vec3 position = projectile.position();
+    applyToBlock(persistentData, modifier, projectile, FluidEffectContext.builder(projectile.level()).user(projectile.getOwner()).projectile(projectile).location(position)
+      .block(new BlockHitResult(position, projectile.getDirection(), projectile.blockPosition(), false)));
+  }
+
+  /** Applies the fluid to the block in the context, then discards the projectile if any fluid was used */
+  private static void applyToBlock(ModDataNBT persistentData, ModifierEntry modifier, Projectile projectile, FluidEffectContext.Block context) {
     // find our fluid and ensure it affects blocks
     Fluid fluid = getFluid(persistentData);
     boolean used = false;
@@ -381,74 +389,31 @@ public enum SmashingModule implements ModifierModule, FluidModifierHook, Project
       if (amount > 0) {
         FluidEffects effects = FluidEffectManager.INSTANCE.find(fluid);
         if (effects.hasBlockEffects()) {
-          // apply the effect
-          int drained = effects.applyToBlock(
-            createFluid(fluid, amount, persistentData),
-            modifier.getEffectiveLevel(),
-            FluidEffectContext.builder(projectile.level()).user(attacker).projectile(projectile).location(hit.getLocation()).block(hit),
-            FluidAction.EXECUTE
-          );
-          // drain the fluid
+          int drained = effects.applyToBlock(createFluid(fluid, amount, persistentData), modifier.getEffectiveLevel(), context, FluidAction.EXECUTE);
           if (drained > 0) {
-            int remaining = amount - drained;
+            // TODO: ideally, would like the arrow to live past this point to hit another block if the block is gone
+            // but we don't have hit canceling tech right now due to an API change
             used = true;
-            if (remaining > 0) {
-              // TODO: ideally, would like the arrow to live past this point to hit another block if the block is gone
-              // but we don't have hit canceling tech right now due to an API change
-              persistentData.putInt(KEY_AMOUNT, remaining);
-            } else {
-              clearFluid(persistentData);
-            }
+            setRemaining(persistentData, amount - drained);
           }
         }
       } else {
         clearFluid(persistentData);
       }
     }
-    // if the arrow is stopping, discard it to prevent a fluid dupe
+    // if the arrow is stopping, discard it to prevent a fluid dupe. Smashing overrides reusable
     if (used || persistentData.getBoolean(KEY_USED)) {
       projectile.playSound(SoundEvents.SPLASH_POTION_BREAK);
       projectile.discard();
     }
   }
 
-  @Override
-  public void onProjectileFuseFinish(ModifierNBT modifiers, ModDataNBT persistentData, ModifierEntry modifier, ItemStack ammo, Projectile projectile, @Nullable AbstractArrow arrow) {
-    Fluid fluid = getFluid(persistentData);
-    boolean used = false;
-    if (fluid != Fluids.EMPTY) {
-      int amount = persistentData.getInt(KEY_AMOUNT);
-      if (amount > 0) {
-        FluidEffects effects = FluidEffectManager.INSTANCE.find(fluid);
-        if (effects.hasBlockEffects()) {
-          // apply the effect at the location of the projectile
-          Vec3 position = projectile.position();
-          int drained = effects.applyToBlock(
-            createFluid(fluid, amount, persistentData),
-            modifier.getEffectiveLevel(),
-            FluidEffectContext.builder(projectile.level()).user(projectile.getOwner()).projectile(projectile).location(position)
-              .block(new BlockHitResult(position, projectile.getDirection(), projectile.blockPosition(), false)),
-            FluidAction.EXECUTE
-          );
-          // drain the fluid
-          if (drained > 0) {
-            int remaining = amount - drained;
-            used = true;
-            if (remaining > 0) {
-              persistentData.putInt(KEY_AMOUNT, remaining);
-            } else {
-              clearFluid(persistentData);
-            }
-          }
-        }
-      } else {
-        clearFluid(persistentData);
-      }
-    }
-    // if the arrow is stopping, discard it to prevent a fluid dupe
-    if (used || persistentData.getBoolean(KEY_USED)) {
-      projectile.playSound(SoundEvents.SPLASH_POTION_BREAK);
-      projectile.discard(); // ensure discarded, smashing overrides reusable
+  /** Updates the amount of fluid left, clearing it if none */
+  private static void setRemaining(ModDataNBT persistentData, int remaining) {
+    if (remaining > 0) {
+      persistentData.putInt(KEY_AMOUNT, remaining);
+    } else {
+      clearFluid(persistentData);
     }
   }
 

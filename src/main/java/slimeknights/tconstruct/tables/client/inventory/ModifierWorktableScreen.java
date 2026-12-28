@@ -204,23 +204,7 @@ public class ModifierWorktableScreen extends ToolTableScreen<ModifierWorktableBl
   }
 
 
-  /* Update error logic */
-
-  @Override
-  public void error(Component message) {
-    this.tinkerInfo.setCaption(COMPONENT_ERROR);
-    this.tinkerInfo.setText(message);
-    this.modifierInfo.setCaption(Component.empty());
-    this.modifierInfo.setText(Component.empty());
-  }
-
-  @Override
-  public void warning(Component message) {
-    this.tinkerInfo.setCaption(COMPONENT_WARNING);
-    this.tinkerInfo.setText(message);
-    this.modifierInfo.setCaption(Component.empty());
-    this.modifierInfo.setText(Component.empty());
-  }
+  /* Messages */
 
   private Component getInfoTitle() {
     if (tile != null) {
@@ -234,10 +218,7 @@ public class ModifierWorktableScreen extends ToolTableScreen<ModifierWorktableBl
 
   /** Displays a message with the default title */
   public void message(Component message) {
-    this.tinkerInfo.setCaption(getInfoTitle());
-    this.tinkerInfo.setText(message);
-    this.modifierInfo.setCaption(Component.empty());
-    this.modifierInfo.setText(Component.empty());
+    showMessage(getInfoTitle(), message);
   }
 
   @Override

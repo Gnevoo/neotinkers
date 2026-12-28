@@ -47,7 +47,7 @@ import slimeknights.tconstruct.tools.TinkerTools;
 import javax.annotation.Nullable;
 
 /** Modifiable shuriken entity */
-public class ThrownShuriken extends Projectile implements ToolProjectile, ProjectileWithPower, ProjectileWithKnockback, ReusableProjectile {
+public class ThrownShuriken extends Projectile implements AmmoProjectile, ProjectileWithPower, ProjectileWithKnockback, ReusableProjectile {
   /** Key to sync the stack to the client */
   protected static final EntityDataAccessor<ItemStack> STACK = SynchedEntityData.defineId(ThrownShuriken.class, EntityDataSerializers.ITEM_STACK);
   /** Movement speed in water */
@@ -103,10 +103,7 @@ public class ThrownShuriken extends Projectile implements ToolProjectile, Projec
     return tool;
   }
 
-  /**
-   * Called when the arrow is created to set initial properties.
-   * @see ModifiableArrow#onCreate(ItemStack, LivingEntity)
-   */
+  @Override
   public IToolStackView onCreate(ItemStack stack, @Nullable LivingEntity shooter) {
     stack = stack.copyWithCount(1);
     setStack(stack);

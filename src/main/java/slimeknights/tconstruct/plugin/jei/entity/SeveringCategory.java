@@ -39,14 +39,7 @@ public class SeveringCategory extends AbstractRecipeCategory<SeveringRecipe> {
 
   @Override
   public void setRecipe(IRecipeLayoutBuilder builder, SeveringRecipe recipe, IFocusGroup focuses) {
-    EntityIngredient input = recipe.getIngredient();
-    IIngredientAcceptor<?> entities = builder.addInputSlot(3, 3)
-           .setCustomRenderer(MantleJEIConstants.ENTITY_TYPE, entityRenderer)
-           .addIngredients(MantleJEIConstants.ENTITY_TYPE, input.getDisplay());
-    // currently JEI doesn't accept empty for a focus linked slot, so use null
-    List<ItemStack> eggStacks = input.getEggs().stream().map(stack -> stack.isEmpty() ? null : stack).toList();
-    IIngredientAcceptor<?> eggs = builder.addInvisibleIngredients(RecipeIngredientRole.INPUT).addIngredients(VanillaTypes.ITEM_STACK, eggStacks);
-    builder.createFocusLink(entities, eggs);
+    addEntityInput(builder, 3, 3, recipe.getIngredient(), entityRenderer);
 
     // output
     builder.addOutputSlot(76, 11).addItemStack(recipe.getOutput()).setOutputSlotBackground();
@@ -55,5 +48,16 @@ public class SeveringCategory extends AbstractRecipeCategory<SeveringRecipe> {
   @Override
   public ResourceLocation getRegistryName(SeveringRecipe recipe) {
     return recipe.getId();
+  }
+
+  /** Adds an entity input slot linked with the spawn eggs, so recipes can be looked up from the egg */
+  static void addEntityInput(IRecipeLayoutBuilder builder, int x, int y, EntityIngredient input, EntityIngredientRenderer renderer) {
+    IIngredientAcceptor<?> entities = builder.addInputSlot(x, y)
+      .setCustomRenderer(MantleJEIConstants.ENTITY_TYPE, renderer)
+      .addIngredients(MantleJEIConstants.ENTITY_TYPE, input.getDisplay());
+    // currently JEI doesn't accept empty for a focus linked slot, so use null
+    List<ItemStack> eggStacks = input.getEggs().stream().map(stack -> stack.isEmpty() ? null : stack).toList();
+    IIngredientAcceptor<?> eggs = builder.addInvisibleIngredients(RecipeIngredientRole.INPUT).addIngredients(VanillaTypes.ITEM_STACK, eggStacks);
+    builder.createFocusLink(entities, eggs);
   }
 }

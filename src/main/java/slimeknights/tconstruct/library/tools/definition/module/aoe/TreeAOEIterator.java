@@ -247,31 +247,23 @@ public record TreeAOEIterator(int width, int depth) implements AreaOfEffectItera
           }
           // try each side, we check pos, above, then continuing the side
           Direction rotated = treePos.direction.getClockWise();
-          mutable.set(treePos.pos).move(rotated);
-          if (isBranch(mutable)) {
-            addBranch(rotated);
-          } else if (isBranch(mutable.move(0, 1, 0))) {
-            addBranch(rotated);
-          } else if (isBranch(mutable.move(treePos.direction).move(0, -1, 0))) {
-            addBranch(rotated);
-          } else if (isBranch(mutable.move(0, 1, 0))) {
-            addBranch(rotated);
-          }
-          rotated = rotated.getOpposite();
-          mutable.set(treePos.pos).move(rotated);
-          if (isBranch(mutable)) {
-            addBranch(rotated);
-          } else if (isBranch(mutable.move(0, 1, 0))) {
-            addBranch(rotated);
-          } else if (isBranch(mutable.move(treePos.direction).move(0, -1, 0))) {
-            addBranch(rotated);
-          } else if (isBranch(mutable.move(0, 1, 0))) {
-            addBranch(rotated);
-          }
+          trySide(treePos, rotated);
+          trySide(treePos, rotated.getOpposite());
           return treePos.pos;
         }
       }
       return endOfData();
+    }
+
+    /** Adds a branch to the side of the position: next to it, then above that, then the same continuing in the direction of the branch */
+    private void trySide(TreePos treePos, Direction side) {
+      mutable.set(treePos.pos).move(side);
+      if (isBranch(mutable)
+          || isBranch(mutable.move(0, 1, 0))
+          || isBranch(mutable.move(treePos.direction).move(0, -1, 0))
+          || isBranch(mutable.move(0, 1, 0))) {
+        addBranch(side);
+      }
     }
   }
 
