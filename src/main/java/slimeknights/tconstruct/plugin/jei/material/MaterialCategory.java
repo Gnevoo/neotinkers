@@ -14,31 +14,23 @@ import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.category.AbstractRecipeCategory;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.navigation.ScreenPosition;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 import slimeknights.mantle.fluid.FluidStack;
-import slimeknights.mantle.util.RegistryHelper;
 import slimeknights.tconstruct.TConstruct;
-import slimeknights.tconstruct.common.TinkerTags;
 import slimeknights.tconstruct.library.materials.definition.MaterialVariant;
-import slimeknights.tconstruct.library.materials.definition.MaterialVariantId;
 import slimeknights.tconstruct.library.recipe.material.IDisplayMaterialRecipe;
-import slimeknights.tconstruct.library.tools.helper.ToolBuildHandler;
-import slimeknights.tconstruct.library.tools.item.IModifiable;
-import slimeknights.tconstruct.library.tools.part.IMaterialItem;
-import slimeknights.tconstruct.library.utils.SimpleCache;
 import slimeknights.tconstruct.plugin.jei.TConstructJEIConstants;
 import slimeknights.tconstruct.plugin.jei.melting.AbstractMeltingCategory;
 import slimeknights.tconstruct.plugin.jei.util.CategoryUtil;
+import slimeknights.tconstruct.plugin.viewer.MaterialDisplay;
 import slimeknights.tconstruct.tools.TinkerToolParts;
 import slimeknights.tconstruct.tools.data.material.MaterialIds;
 
@@ -48,31 +40,15 @@ import java.util.List;
 /** Category for displaying generic recipes to create materials. */
 public class MaterialCategory extends AbstractRecipeCategory<IDisplayMaterialRecipe> {
   private static final Component TITLE = TConstruct.makeTranslation("jei", "materials.title");
-  /** Tooltip for materials marked craftable */
-  private static final Component CRAFTABLE = TConstruct.makeTranslation("jei", "materials.craftable");
-  /** Tooltip for materials marked uncraftable */
-  private static final Component UNCRAFTABLE = TConstruct.makeTranslation("jei", "materials.uncraftable");
-  /** Tooltip for the leftover item stack */
-  private static final Component LEFTOVER = TConstruct.makeTranslation("jei", "materials.leftover").withStyle(ChatFormatting.GRAY);
-  /** Tooltip for the composite material icon */
-  private static final Component COMPOSITE = TConstruct.makeTranslation("jei", "materials.composite").withStyle(ChatFormatting.GRAY);
-  /** Key for the item value */
-  private static final String KEY_VALUE = TConstruct.makeTranslationKey("jei", "materials.value");
-  /** Tooltip for the item value */
-  private static final Component VALUE_TOOLTIP = TConstruct.makeTranslation("jei", "materials.value.tooltip");
-  /** Key for the fluid value */
-  private static final String KEY_AMOUNT = TConstruct.makeTranslationKey("jei", "materials.amount");
-  /** Tooltip for the fluid value */
-  private static final Component AMOUNT_TOOLTIP = TConstruct.makeTranslation("jei", "materials.amount.tooltip");
   /** Texture for drawables */
   protected static final ResourceLocation BACKGROUND_LOC = AbstractMeltingCategory.BACKGROUND_LOC;
   /** Name of the fluid slot to find for the amount string */
   private static final String FLUID_SLOT = "fluid";
 
   /** Tooltip for the leftover slot */
-  private static final IRecipeSlotRichTooltipCallback LEFTOVER_TOOLTIP = (slot, tooltip) -> tooltip.add(LEFTOVER);
+  private static final IRecipeSlotRichTooltipCallback LEFTOVER_TOOLTIP = (slot, tooltip) -> tooltip.add(MaterialDisplay.LEFTOVER);
   /** Tooltip for the input material */
-  private static  final IRecipeSlotRichTooltipCallback COMPOSITE_TOOLTIP = (slot, tooltip) -> tooltip.add(COMPOSITE);
+  private static  final IRecipeSlotRichTooltipCallback COMPOSITE_TOOLTIP = (slot, tooltip) -> tooltip.add(MaterialDisplay.COMPOSITE);
 
   /** Renderer for the material name */
   private final MaterialTitleIngredientRenderer materialTitleRenderer = new MaterialTitleIngredientRenderer(95, 10);
@@ -90,28 +66,6 @@ public class MaterialCategory extends AbstractRecipeCategory<IDisplayMaterialRec
     this.castingTable = helper.createDrawable(BACKGROUND_LOC, 198, 0, 16, 16);
     this.font = Minecraft.getInstance().font;
   }
-
-  // display tools
-
-  /** List of all tools for display */
-  private final List<IModifiable> toolItems = RegistryHelper.getTagValueStream(BuiltInRegistries.ITEM, TinkerTags.Items.MULTIPART_TOOL)
-    .filter(item -> item instanceof IModifiable).map(item -> (IModifiable) item).toList();
-  /** List of all tools for display */
-  private final List<IMaterialItem> partItems = RegistryHelper.getTagValueStream(BuiltInRegistries.ITEM, TinkerTags.Items.TOOL_PARTS)
-    .filter(item -> item instanceof IMaterialItem).map(item -> (IMaterialItem) item).toList();
-
-  /** Cache of display tools for each material */
-  private final SimpleCache<MaterialVariant,List<ItemStack>> tools = new SimpleCache<>(material ->
-    toolItems.stream()
-      .map(item -> ToolBuildHandler.createSingleMaterial(item, material))
-      .filter(stack -> !stack.isEmpty())
-      .toList());
-  /** Cache of display parts for each material */
-  private final SimpleCache<MaterialVariantId,List<ItemStack>> toolParts = new SimpleCache<>(material ->
-    partItems.stream()
-      .filter(item -> item.canUseMaterial(material.getId()))
-      .map(item -> item.withMaterialForDisplay(material))
-      .toList());
 
   @Override
   public ResourceLocation getRegistryName(IDisplayMaterialRecipe recipe) {
@@ -171,17 +125,17 @@ public class MaterialCategory extends AbstractRecipeCategory<IDisplayMaterialRec
     }
 
     // display tools and parts
-    builder.addSlot(RecipeIngredientRole.RENDER_ONLY, 116,  0).addItemStacks(toolParts.apply(material.getVariant()));
-    builder.addSlot(RecipeIngredientRole.RENDER_ONLY, 116, 20).addItemStacks(tools.apply(material));
+    builder.addSlot(RecipeIngredientRole.RENDER_ONLY, 116,  0).addItemStacks(MaterialDisplay.getParts(material.getVariant()));
+    builder.addSlot(RecipeIngredientRole.RENDER_ONLY, 116, 20).addItemStacks(MaterialDisplay.getTools(material));
   }
 
   @Override
   public void createRecipeExtras(IRecipeExtrasBuilder builder, IDisplayMaterialRecipe recipe, IFocusGroup focuses) {
     int value = recipe.getValue();
     if (value > 0) {
-      builder.addText(Component.translatable(KEY_VALUE, value), 111, 9)
+      builder.addText(Component.translatable(MaterialDisplay.KEY_VALUE, value), 111, 9)
         .setPosition(21, 11).setColor(Color.GRAY.getRGB())
-        .setTooltip(VALUE_TOOLTIP);
+        .setTooltip(MaterialDisplay.VALUE_TOOLTIP);
     } else {
       IRecipeSlotView fluid = CategoryUtil.findSlot(builder.getRecipeSlots().getSlots(), FLUID_SLOT);
       if (fluid != null) {
@@ -191,9 +145,9 @@ public class MaterialCategory extends AbstractRecipeCategory<IDisplayMaterialRec
     // craftable icon
     if (!recipe.getDisplayItems().isEmpty()) {
       if (recipe.getMaterial().get().isCraftable()) {
-        builder.addDrawableWidget(partBuilder).setPosition(21, 20).setTooltip(CRAFTABLE);
+        builder.addDrawableWidget(partBuilder).setPosition(21, 20).setTooltip(MaterialDisplay.CRAFTABLE);
       } else {
-        builder.addDrawableWidget(castingTable).setPosition(21, 20).setTooltip(UNCRAFTABLE);
+        builder.addDrawableWidget(castingTable).setPosition(21, 20).setTooltip(MaterialDisplay.UNCRAFTABLE);
       }
     }
   }
@@ -214,14 +168,14 @@ public class MaterialCategory extends AbstractRecipeCategory<IDisplayMaterialRec
     public void drawWidget(GuiGraphics graphics, double mouseX, double mouseY) {
       FluidStack fluid = JeiFluids.getDisplayed(fluidSlot);
       if (!fluid.isEmpty()) {
-        Component string = Component.translatable(KEY_AMOUNT, fluid.getAmount());
+        Component string = Component.translatable(MaterialDisplay.KEY_AMOUNT, fluid.getAmount());
         graphics.drawString(font, string, 0, 0, Color.GRAY.getRGB(), false);
       }
     }
 
     @Override
     public void getTooltip(ITooltipBuilder tooltip, double mouseX, double mouseY) {
-      tooltip.add(AMOUNT_TOOLTIP);
+      tooltip.add(MaterialDisplay.AMOUNT_TOOLTIP);
     }
   }
 }

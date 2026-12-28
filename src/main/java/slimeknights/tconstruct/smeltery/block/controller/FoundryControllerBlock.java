@@ -33,13 +33,6 @@ public class FoundryControllerBlock extends HeatingControllerBlock {
 
   @Override
   public void animateTick(BlockState state, Level world, BlockPos pos, RandomSource rand) {
-    if (state.getValue(ACTIVE)) {
-      double x = pos.getX() + 0.5D;
-      double y = (double) pos.getY() + (rand.nextFloat() * 6F + 2F) / 16F;
-      double z = pos.getZ() + 0.5D;
-      double frontOffset = 0.52D;
-      double sideOffset = rand.nextDouble() * 0.6D - 0.3D;
-      spawnFireParticles(world, state, x, y, z, frontOffset, sideOffset, ParticleTypes.SOUL_FIRE_FLAME);
-    }
+    spawnFrontFire(world, state, pos, rand, 2, 8, ParticleTypes.SOUL_FIRE_FLAME);
   }
 }

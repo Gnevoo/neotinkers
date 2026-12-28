@@ -1,20 +1,16 @@
 package slimeknights.tconstruct.tables.client.inventory;
 
-import net.minecraft.network.chat.Style;
-import slimeknights.tconstruct.library.client.GuiUtil;
-import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.PlainTextContents;
 import net.minecraft.network.chat.TextColor;
-import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.player.Inventory;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.tables.client.inventory.module.InfoPanelScreen;
 import slimeknights.tconstruct.tables.menu.PartBuilderContainerMenu;
 
-import java.util.ListIterator;
+import java.util.ArrayList;
+import java.util.List;
 
 public class PartInfoPanelScreen extends InfoPanelScreen<PartBuilderScreen,PartBuilderContainerMenu> {
   private static final String COST_KEY = TConstruct.makeTranslationKey("gui", "part_builder.cost");
@@ -78,114 +74,14 @@ public class PartInfoPanelScreen extends InfoPanelScreen<PartBuilderScreen,PartB
   }
 
   @Override
-  public int calcNeededHeight() {
-    int neededHeight = 0;
-
-    if (!this.hasInitialized()) {
-      return height;
-    }
-
-    int scaledFontHeight = this.getScaledFontHeight();
-    if (this.hasCaption()) {
-      neededHeight += scaledFontHeight + 3;
-    }
-
+  protected List<Component> getHeaderLines() {
+    List<Component> lines = new ArrayList<>(super.getHeaderLines());
     if (this.hasPatternCost()) {
-      neededHeight += scaledFontHeight + 3;
-    }
-
-    if (this.hasMaterialValue()) {
-      neededHeight += scaledFontHeight + 3;
-    }
-
-    neededHeight += (scaledFontHeight + 0.5f) * this.getTotalLines().size();
-
-    return neededHeight;
-  }
-
-  @Override
-  protected float getTooltipStart(float y) {
-    y = super.getTooltipStart(y);
-    int scaledFontHeight = this.getScaledFontHeight();
-    if (this.hasPatternCost()) {
-      y += scaledFontHeight + 3;
+      lines.add(this.patternCost);
     }
     if (this.hasMaterialValue()) {
-      y += scaledFontHeight + 3;
+      lines.add(this.materialValue);
     }
-    return y;
-  }
-
-  @Override
-  protected void renderBg(GuiGraphics graphics, float partialTicks, int mouseX, int mouseY) {
-    this.border.draw(graphics);
-    BACKGROUND.drawScaled(graphics, this.leftPos + 4, this.topPos + 4, this.imageWidth - 8, this.imageHeight - 8);
-
-    float y = 5 + this.topPos;
-    float x = 5 + this.leftPos;
-    int color = 0xfff0f0f0;
-
-    // info ? in the top right corner
-    if (this.hasTooltips()) {
-      GuiUtil.drawString(graphics, this.font, FormattedCharSequence.forward("?", Style.EMPTY), guiRight() - this.border.w - this.font.width("?") / 2f, this.topPos + 5, 0xff5f5f5f, false);
-    }
-
-    int scaledFontHeight = this.getScaledFontHeight();
-    if (this.hasCaption()) {
-      int x2 = this.imageWidth / 2;
-      x2 -= this.font.width(this.caption) / 2;
-
-      GuiUtil.drawString(graphics, this.font, this.caption.getVisualOrderText(), this.leftPos + x2, y, color, true);
-      y += scaledFontHeight + 3;
-    }
-
-    // Draw pattern cost
-    if (this.hasPatternCost()) {
-      int x2 = this.imageWidth / 2;
-      x2 -= this.font.width(this.patternCost) / 2;
-
-      GuiUtil.drawString(graphics, this.font, this.patternCost.getVisualOrderText(), this.leftPos + x2, y, color, true);
-      y += scaledFontHeight + 3;
-    }
-
-    // Draw material value
-    if (this.hasMaterialValue()) {
-      int x2 = this.imageWidth / 2;
-      x2 -= this.font.width(this.materialValue) / 2;
-
-      GuiUtil.drawString(graphics, this.font, this.materialValue.getVisualOrderText(), this.leftPos + x2, y, color, true);
-      y += scaledFontHeight + 3;
-    }
-
-    if (this.text == null || this.text.size() == 0) {
-      // no text to draw
-      return;
-    }
-
-    float textHeight = font.lineHeight + 0.5f;
-    float lowerBound = (this.topPos + this.imageHeight - 5) / this.textScale;
-    //RenderSystem.scalef(this.textScale, this.textScale, 1.0f);
-    PoseStack matrices = graphics.pose();
-    matrices.pushPose();
-    matrices.scale(this.textScale, this.textScale, 1.0f);
-    x /= this.textScale;
-    y /= this.textScale;
-
-    // render shown lines
-    ListIterator<FormattedCharSequence> iter = this.getTotalLines().listIterator(this.slider.getValue());
-    while (iter.hasNext()) {
-      if (y + textHeight - 0.5f > lowerBound) {
-        break;
-      }
-
-      FormattedCharSequence line = iter.next();
-      GuiUtil.drawString(graphics, this.font, line, x, y, color, true);
-      y += textHeight;
-    }
-
-    matrices.popPose();
-    //RenderSystem.scalef(1f / textScale, 1f / textScale, 1.0f);
-    this.slider.update(mouseX, mouseY);
-    this.slider.draw(graphics);
+    return lines;
   }
 }

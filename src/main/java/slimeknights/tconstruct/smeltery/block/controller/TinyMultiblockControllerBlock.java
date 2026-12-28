@@ -7,6 +7,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
@@ -69,6 +70,39 @@ public abstract class TinyMultiblockControllerBlock extends ControllerBlock {
     if (!world.isClientSide && !state.getValue(IN_STRUCTURE)) {
       player.displayClientMessage(NO_FUEL_TANK, true);
     }
+    return true;
+  }
+
+  /**
+   * Updates the active state of the controller and of the heater below
+   * @param level   Level instance
+   * @param pos     Position of the controller
+   * @param state   Current controller state
+   * @param active  New active state
+   */
+  public static void setActiveWithHeater(Level level, BlockPos pos, BlockState state, boolean active) {
+    if (setActive(level, pos, state, active)) {
+      BlockPos down = pos.below();
+      BlockState downState = level.getBlockState(down);
+      if (downState.is(TinkerTags.Blocks.FUEL_TANKS) && downState.hasProperty(ACTIVE)) {
+        setActive(level, down, downState, active);
+      }
+    }
+  }
+
+
+  /*
+   * Display
+   */
+
+  @Deprecated
+  @Override
+  public float getShadeBrightness(BlockState state, BlockGetter worldIn, BlockPos pos) {
+    return 1.0F;
+  }
+
+  @Override
+  public boolean propagatesSkylightDown(BlockState state, BlockGetter reader, BlockPos pos) {
     return true;
   }
 

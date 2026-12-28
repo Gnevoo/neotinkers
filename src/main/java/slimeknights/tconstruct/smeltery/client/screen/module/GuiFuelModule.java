@@ -7,6 +7,7 @@ import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import slimeknights.mantle.client.screen.ElementScreen;
 import slimeknights.mantle.client.screen.ScalableElementScreen;
 import slimeknights.mantle.fluid.FluidStack;
 import slimeknights.mantle.fluid.tooltip.FluidTooltipHandler;
@@ -85,6 +86,20 @@ public class GuiFuelModule implements IScreenWithFluidTank, ClickableTankModule 
     return checkY > (y + height) - getFluidHeight();
   }
 
+  /**
+   * Draws the fuel along with the background for the current fuel type
+   * @param graphics  Graphics instance
+   * @param slot      Background when solid fuel is used
+   * @param tank      Background when liquid fuel is used
+   */
+  public void drawWithBackground(GuiGraphics graphics, ElementScreen slot, ElementScreen tank) {
+    if (hasFuelSlot) {
+      slot.draw(graphics, screen.leftPos + x - 3, screen.topPos + y - 1);
+    } else {
+      tank.draw(graphics, screen.leftPos + x - 1, screen.topPos + y - 1);
+    }
+    draw(graphics);
+  }
 
   /**
    * Draws the fuel at the correct location

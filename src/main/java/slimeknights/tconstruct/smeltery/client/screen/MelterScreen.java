@@ -52,15 +52,7 @@ public class MelterScreen extends AbstractContainerScreen<MelterContainerMenu> i
     GuiUtil.drawBackground(graphics, this, BACKGROUND);
 
     // fuel
-    if (fuel != null) {
-      // draw the correct background for the fuel type
-      if (menu.isHasFuelSlot()) {
-        FUEL_SLOT.draw(graphics, leftPos + 150, topPos + 31);
-      } else {
-        FUEL_TANK.draw(graphics, leftPos + 152, topPos + 31);
-      }
-      fuel.draw(graphics);
-    }
+    if (fuel != null) fuel.drawWithBackground(graphics, FUEL_SLOT, FUEL_TANK);
 
     // fluids
     if (tank != null) tank.draw(graphics);

@@ -46,6 +46,11 @@ public abstract class MaterialIndexSwappingRecipe extends MaterialSwappingRecipe
   /** Gets the amount to repair from this part, assuming its a repairable stat type. */
   protected abstract int getRepairValue();
 
+  /** Gets the number of material items used by the recipe */
+  protected int getMaterialCost() {
+    return 1;
+  }
+
   @Override
   public boolean matches(ITinkerStationContainer inv, Level world) {
     ItemStack tinkerable = inv.getTinkerableStack();
@@ -122,7 +127,7 @@ public abstract class MaterialIndexSwappingRecipe extends MaterialSwappingRecipe
   @Override
   protected boolean shrinkPart(IMutableTinkerStationContainer inv, int index, ItemStack stack) {
     if (isMaterial(stack)) {
-      inv.shrinkInput(index, 1);
+      inv.shrinkInput(index, getMaterialCost());
       return true;
     }
     return false;

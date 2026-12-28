@@ -4,12 +4,9 @@ import com.google.common.collect.Lists;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.InventoryMenu;
 import slimeknights.tconstruct.TConstruct;
@@ -27,6 +24,7 @@ import slimeknights.tconstruct.library.recipe.partbuilder.IPartBuilderRecipe;
 import slimeknights.tconstruct.library.recipe.partbuilder.Pattern;
 import slimeknights.tconstruct.library.utils.Util;
 import slimeknights.tconstruct.tables.block.entity.table.PartBuilderBlockEntity;
+import slimeknights.tconstruct.tables.client.inventory.widget.ButtonGridWidget;
 import slimeknights.tconstruct.tables.menu.PartBuilderContainerMenu;
 import slimeknights.tconstruct.tools.stats.StatlessMaterialStats;
 
@@ -43,51 +41,10 @@ public class PartBuilderScreen extends BaseTabbedScreen<PartBuilderBlockEntity,P
   private static final ResourceLocation BACKGROUND = TConstruct.getResource("textures/gui/part_builder.png");
   /** Comparator to order stats in the part builder display */
   private static final Comparator<IMaterialStats> STATS_COMPARATOR = Comparator.comparing(IMaterialStats::getIdentifier);
-  // locations
-  // slider
-  /** Texture U for the handle texture */
-  private static final int HANDLE_U = 176;
-  /** Texture U for the handle texture when the scrollbar is disabled */
-  private static final int HANDLE_U_DISABLE = 188;
-  /** Width of the slider handle */
-  private static final int SLIDER_WIDTH = 12;
-  /** Height of the slider handle */
-  private static final int HANDLE_HEIGHT = 15;
-  /** Height of the full slider bar */
-  private static final int BAR_HEIGHT = 72;
-  /** Height of the scrollable bar area */
-  private static final int SROLLABLE_AREA = BAR_HEIGHT + 2 - HANDLE_HEIGHT;
-  /** Furthest left position of slider */
-  private static final int SLIDER_LEFT = 126;
-  /** Furthest top position of the slider */
-  private static final int SLIDER_TOP = 15;
-  // patterns
-  /** Furthest left position of the patterns */
-  private static final int PATTERN_LEFT = 51;
-  /** Furthest top position of the patterns */
-  private static final int PATTERN_TOP = 15;
-  /** Largest pattern index to display */
-  private static final int MAX_PATTERN = 16;
-  /** Width and height of a pattern button */
-  private static final int PATTERN_SIZE = 18;
-  /** U coordinate of the pattern textures */
-  private static final int PATTERN_U = 176;
-  /** V coordinate of the first pattern texture */
-  private static final int PATTERN_V_START = 15;
-
   /** Part builder side panel */
   protected PartInfoPanelScreen infoPanelScreen;
-  /** Current scrollbar position */
-  private float sliderProgress = 0.0F;
-  /** Is {@code true} if the player clicked on the scroll wheel in the GUI */
-  private boolean clickedOnScrollBar;
-
-  /**
-   * The index of the first recipe to display.
-   * The number of recipes displayed at any time is 16 (4 recipes per row, and 4 rows). If the player scrolled down one
-   * row, this value would be 4 (representing the index of the first slot on the second row).
-   */
-  private int recipeIndexOffset = 0;
+  /** Buttons to choose a pattern */
+  private final ButtonGridWidget buttons = new ButtonGridWidget(BACKGROUND, 51, 15, this::getPartRecipeCount);
 
   public PartBuilderScreen(PartBuilderContainerMenu container, Inventory playerInventory, Component title) {
     super(container, playerInventory, title);
@@ -105,110 +62,35 @@ public class PartBuilderScreen extends BaseTabbedScreen<PartBuilderBlockEntity,P
   protected void renderBg(GuiGraphics graphics, float partialTicks, int mouseX, int mouseY) {
     this.drawBackground(graphics, BACKGROUND);
 
-    // draw scrollbar
-    graphics.blit(BACKGROUND, this.cornerX + SLIDER_LEFT, this.cornerY + SLIDER_TOP + (int) (SROLLABLE_AREA * this.sliderProgress), canScroll() ? HANDLE_U : HANDLE_U_DISABLE, 0, SLIDER_WIDTH, HANDLE_HEIGHT);
-    this.drawRecipesBackground(graphics, mouseX, mouseY, this.cornerX + PATTERN_LEFT, this.cornerY + PATTERN_TOP);
+    this.buttons.drawBackground(graphics, this.cornerX, this.cornerY, mouseX - this.cornerX, mouseY - this.cornerY, tile == null ? -1 : tile.getSelectedIndex());
 
     // draw slot icons
     this.drawIconEmpty(graphics, this.getMenu().getPatternSlot(), Icons.PATTERN);
     this.drawIconEmpty(graphics, this.getMenu().getInputSlot(), Icons.INGOT);
-    this.drawRecipesItems(graphics, this.cornerX + PATTERN_LEFT, this.cornerY + PATTERN_TOP);
+    if (tile != null) {
+      assert this.minecraft != null;
+      Function<ResourceLocation, TextureAtlasSprite> spriteGetter = this.minecraft.getTextureAtlas(InventoryMenu.BLOCK_ATLAS);
+      List<Pattern> patterns = tile.getSortedButtons();
+      this.buttons.drawButtons(this.cornerX, this.cornerY, (index, x, y) -> graphics.blit(x, y, 100, 16, 16, spriteGetter.apply(patterns.get(index).getTexture())));
+    }
 
     super.renderBg(graphics, partialTicks, mouseX, mouseY);
-  }
-
-  /**
-   * Gets the button at the given mouse location
-   * @param mouseX  X position of button
-   * @param mouseY  Y position of button
-   * @return  Button index, or -1 if none
-   */
-  private int getButtonAt(int mouseX, int mouseY) {
-    if (tile != null) {
-      List<Pattern> buttons = tile.getSortedButtons();
-      if (!buttons.isEmpty()) {
-        int x = this.cornerX + PATTERN_LEFT;
-        int y = this.cornerY + PATTERN_TOP;
-        int maxIndex = Math.min((this.recipeIndexOffset + MAX_PATTERN), buttons.size());
-        for (int i = this.recipeIndexOffset; i < maxIndex; ++i) {
-          int relative = i - this.recipeIndexOffset;
-          double buttonX = mouseX - (double)(x + relative % 4 * PATTERN_SIZE);
-          double buttonY = mouseY - (double)(y + relative / 4 * PATTERN_SIZE);
-          if (buttonX >= 0 && buttonY >= 0 && buttonX < PATTERN_SIZE && buttonY < PATTERN_SIZE) {
-            return i;
-          }
-        }
-      }
-    }
-    return -1;
   }
 
   @Override
   protected void renderTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
     super.renderTooltip(graphics, mouseX, mouseY);
 
-    // determime which button we are hovering
-    if (tile != null) {
-      List<Pattern> buttons = tile.getSortedButtons();
-      if (!buttons.isEmpty()) {
-        int index = getButtonAt(mouseX, mouseY);
-        if (index >= 0) {
-          graphics.renderTooltip(this.font, buttons.get(index).getDisplayName(), mouseX, mouseY);
-        }
-      }
-    }
-  }
-
-  /** Draw backgrounds for all patterns */
-  private void drawRecipesBackground(GuiGraphics graphics, int mouseX, int mouseY, int left, int top) {
-    if (tile == null) {
-      return;
-    }
-    int max = Math.min(this.recipeIndexOffset + MAX_PATTERN, this.getPartRecipeCount());
-    for (int i = this.recipeIndexOffset; i < max; i++) {
-      int relative = i - this.recipeIndexOffset;
-      int x = left + relative % 4 * PATTERN_SIZE;
-      int y = top + (relative / 4) * PATTERN_SIZE;
-      int v = PATTERN_V_START;
-      if (i == this.tile.getSelectedIndex()) {
-        v += PATTERN_SIZE;
-      } else if (mouseX >= x && mouseY >= y && mouseX < x + PATTERN_SIZE && mouseY < y + PATTERN_SIZE) {
-        v += 2 * PATTERN_SIZE;
-      }
-      graphics.blit(BACKGROUND, x, y, PATTERN_U, v, PATTERN_SIZE, PATTERN_SIZE);
-    }
-  }
-
-  /** Draw slot icons for all patterns */
-  private void drawRecipesItems(GuiGraphics graphics, int left, int top) {
-    // use block texture list
-    assert this.minecraft != null;
-    assert this.tile != null;
-    Function<ResourceLocation, TextureAtlasSprite> spriteGetter = this.minecraft.getTextureAtlas(InventoryMenu.BLOCK_ATLAS);
-    // iterate all recipes
-    List<Pattern> list = this.tile.getSortedButtons();
-    int max = Math.min(this.recipeIndexOffset + MAX_PATTERN, this.getPartRecipeCount());
-    for (int i = this.recipeIndexOffset; i < max; ++i) {
-      int relative = i - this.recipeIndexOffset;
-      int x = left + relative % 4 * PATTERN_SIZE + 1;
-      int y = top + (relative / 4) * PATTERN_SIZE + 1;
-      // get the sprite for the pattern and draw
-      Pattern pattern = list.get(i);
-      graphics.blit(x, y, 100, 16, 16, spriteGetter.apply(pattern.getTexture()));
+    // determine which button we are hovering
+    int index = this.buttons.getButtonAt(mouseX - this.cornerX, mouseY - this.cornerY);
+    if (tile != null && index >= 0) {
+      graphics.renderTooltip(this.font, tile.getSortedButtons().get(index).getDisplayName(), mouseX, mouseY);
     }
   }
 
   @Override
   public void updateDisplay() {
-    if (canScroll()) {
-      // if we can still scroll, make sure the scroll bar is in a valid position
-      this.recipeIndexOffset = Math.min(this.recipeIndexOffset, getPartRecipeCount() - MAX_PATTERN);
-      this.sliderProgress = this.recipeIndexOffset / 4f / this.getHiddenRows();
-    } else {
-      // if we can no longer scroll, reset scrollbar progress
-      this.sliderProgress = 0;
-      this.recipeIndexOffset = 0;
-    }
+    this.buttons.updateButtons();
 
     assert this.tile != null;
 
@@ -329,30 +211,14 @@ public class PartBuilderScreen extends BaseTabbedScreen<PartBuilderBlockEntity,P
 
   @Override
   public boolean mouseClicked(double mouseX, double mouseY, int mouseButton) {
-    this.clickedOnScrollBar = false;
+    this.buttons.stopDragging();
 
     if (this.infoPanelScreen.handleMouseClicked(mouseX, mouseY, mouseButton) || this.tile == null) {
       return false;
     }
 
-    List<Pattern> buttons = tile.getSortedButtons();
-    if (!buttons.isEmpty()) {
-      // handle button click
-      int index = getButtonAt((int)mouseX, (int)mouseY);
-      assert this.minecraft != null && this.minecraft.player != null;
-      if (index >= 0 && this.getMenu().clickMenuButton(this.minecraft.player, index)) {
-        this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_STONECUTTER_SELECT_RECIPE, 1.0F));
-        assert this.minecraft.gameMode != null;
-        this.minecraft.gameMode.handleInventoryButtonClick(this.getMenu().containerId, index);
-        return true;
-      }
-
-      // scrollbar position
-      int x = this.cornerX + SLIDER_LEFT;
-      int y = this.cornerY + SLIDER_TOP;
-      if (mouseX >= x && mouseX < (x + SLIDER_WIDTH) && mouseY >= y && mouseY < (y + BAR_HEIGHT)) {
-        this.clickedOnScrollBar = true;
-      }
+    if (this.buttons.mouseClicked(this.getMenu(), (int)mouseX - this.cornerX, (int)mouseY - this.cornerY)) {
+      return true;
     }
 
     return super.mouseClicked(mouseX, mouseY, mouseButton);
@@ -364,15 +230,8 @@ public class PartBuilderScreen extends BaseTabbedScreen<PartBuilderBlockEntity,P
       return false;
     }
 
-    if (this.clickedOnScrollBar && this.canScroll()) {
-      int barStart = this.cornerY + SLIDER_TOP;
-      int barEnd = barStart + BAR_HEIGHT;
-      this.sliderProgress = Mth.clamp(((float) mouseY - barStart - 7.5f) / (barEnd - barStart - SLIDER_TOP), 0, 1);
-      this.recipeIndexOffset = Math.round(this.sliderProgress * this.getHiddenRows()) * 4;
-      return true;
-    } else {
-      return super.mouseDragged(mouseX, mouseY, clickedMouseButton, timeSinceLastClick, unknown);
-    }
+    return this.buttons.mouseDragged(mouseY - this.cornerY)
+      || super.mouseDragged(mouseX, mouseY, clickedMouseButton, timeSinceLastClick, unknown);
   }
 
   @Override
@@ -384,13 +243,7 @@ public class PartBuilderScreen extends BaseTabbedScreen<PartBuilderBlockEntity,P
       return true;
     }
 
-    if (this.canScroll()) {
-      int hidden = this.getHiddenRows();
-      this.sliderProgress = Mth.clamp((float) (this.sliderProgress - scrollY / hidden), 0, 1);
-      this.recipeIndexOffset = Math.round(this.sliderProgress * hidden) * 4;
-      return true;
-    }
-    return false;
+    return this.buttons.mouseScrolled(scrollY);
   }
 
   @Override
@@ -423,15 +276,5 @@ public class PartBuilderScreen extends BaseTabbedScreen<PartBuilderBlockEntity,P
   /** Gets the number of part recipes */
   private int getPartRecipeCount() {
     return tile == null ? 0 : tile.getSortedButtons().size();
-  }
-
-  /** If true, we can scroll */
-  private boolean canScroll() {
-    return this.getPartRecipeCount() > MAX_PATTERN;
-  }
-
-  /** Gets the number of hidden part recipe rows */
-  private int getHiddenRows() {
-    return (this.getPartRecipeCount() + 3) / 4 - 4;
   }
 }

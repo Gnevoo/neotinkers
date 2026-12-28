@@ -2,11 +2,8 @@ package slimeknights.tconstruct.tables.client.inventory;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.Slot;
@@ -22,6 +19,7 @@ import slimeknights.tconstruct.library.recipe.worktable.IModifierWorktableRecipe
 import slimeknights.tconstruct.library.tools.nbt.LazyToolStack;
 import slimeknights.tconstruct.library.tools.nbt.ToolStack;
 import slimeknights.tconstruct.tables.block.entity.table.ModifierWorktableBlockEntity;
+import slimeknights.tconstruct.tables.client.inventory.widget.ButtonGridWidget;
 import slimeknights.tconstruct.tables.menu.ModifierWorktableContainerMenu;
 import slimeknights.tconstruct.tools.item.ModifierCrystalItem;
 
@@ -39,49 +37,8 @@ public class ModifierWorktableScreen extends ToolTableScreen<ModifierWorktableBl
     new Pattern(TConstruct.MOD_ID, "quartz")
   };
 
-  // locations
-  // slider
-  /** Texture U for the handle texture */
-  private static final int HANDLE_U = 176;
-  /** Texture U for the handle texture when the scrollbar is disabled */
-  private static final int HANDLE_U_DISABLE = 188;
-  /** Width of the slider handle */
-  private static final int SLIDER_WIDTH = 12;
-  /** Height of the slider handle */
-  private static final int HANDLE_HEIGHT = 15;
-  /** Height of the full slider bar */
-  private static final int BAR_HEIGHT = 72;
-  /** Height of the scrollable bar area */
-  private static final int SROLLABLE_AREA = BAR_HEIGHT + 2 - HANDLE_HEIGHT;
-  /** Furthest left position of slider */
-  private static final int SLIDER_LEFT = 103;
-  /** Furthest top position of the slider */
-  private static final int SLIDER_TOP = 15;
-  // modifiers
-  /** Furthest left position of the modifiers */
-  private static final int MODIFIER_LEFT = 28;
-  /** Furthest top position of the modifiers */
-  private static final int MODIFIER_TOP = 15;
-  /** Largest modifiers index to display */
-  private static final int MAX_MODIFIER = 16;
-  /** Width and height of a modifiers button */
-  private static final int MODIFIER_SIZE = 18;
-  /** U coordinate of the modifiers button texture */
-  private static final int MODIFIER_U = 176;
-  /** V coordinate of the first modifiers button texture */
-  private static final int MODIFIER_V_START = 15;
-
-  /** Current scrollbar position */
-  private float sliderProgress = 0.0F;
-  /** Is {@code true} if the player clicked on the scroll wheel in the GUI */
-  private boolean clickedOnScrollBar;
-
-  /**
-   * The index of the first recipe to display.
-   * The number of recipes displayed at any time is 16 (4 recipes per row, and 4 rows). If the player scrolled down one
-   * row, this value would be 4 (representing the index of the first slot on the second row).
-   */
-  private int modifierIndexOffset = 0;
+  /** Buttons to choose a modifier */
+  private final ButtonGridWidget buttons = new ButtonGridWidget(BACKGROUND, 28, 15, this::getModifierCount);
 
   public ModifierWorktableScreen(ModifierWorktableContainerMenu container, Inventory playerInventory, Component title) {
     super(container, playerInventory, title);
@@ -115,9 +72,7 @@ public class ModifierWorktableScreen extends ToolTableScreen<ModifierWorktableBl
   protected void renderBg(GuiGraphics graphics, float partialTicks, int mouseX, int mouseY) {
     this.drawBackground(graphics, BACKGROUND);
 
-    // draw scrollbar
-    graphics.blit(BACKGROUND, this.cornerX + SLIDER_LEFT, this.cornerY + SLIDER_TOP + (int) (SROLLABLE_AREA * this.sliderProgress), canScroll() ? HANDLE_U : HANDLE_U_DISABLE, 0, SLIDER_WIDTH, HANDLE_HEIGHT);
-    this.drawModifierBackgrounds(graphics, mouseX, mouseY, this.cornerX + MODIFIER_LEFT, this.cornerY + MODIFIER_TOP);
+    this.buttons.drawBackground(graphics, this.cornerX, this.cornerY, mouseX - this.cornerX, mouseY - this.cornerY, tile == null ? -1 : tile.getSelectedIndex());
 
     // draw slot icons
     List<Slot> slots = this.getMenu().getInputSlots();
@@ -126,104 +81,30 @@ public class ModifierWorktableScreen extends ToolTableScreen<ModifierWorktableBl
     for (int i = 0; i < max; i++) {
       this.drawIconEmpty(graphics, slots.get(i), INPUT_PATTERNS[i]);
     }
-    this.drawModifierIcons(graphics, this.cornerX + MODIFIER_LEFT, this.cornerY + MODIFIER_TOP);
+    if (tile != null) {
+      List<ModifierEntry> modifiers = tile.getCurrentButtons();
+      this.buttons.drawButtons(this.cornerX, this.cornerY, (index, x, y) -> ModifierIconManager.renderIcon(graphics, modifiers.get(index).getModifier(), x, y, 100, 16));
+    }
 
     super.renderBg(graphics, partialTicks, mouseX, mouseY);
 
     renderArmorStand(graphics);
   }
 
-  /**
-   * Gets the button at the given mouse location
-   * @param mouseX  X position of button
-   * @param mouseY  Y position of button
-   * @return  Button index, or -1 if none
-   */
-  private int getButtonAt(int mouseX, int mouseY) {
-    if (tile != null) {
-      List<ModifierEntry> buttons = tile.getCurrentButtons();
-      if (!buttons.isEmpty()) {
-        int x = this.cornerX + MODIFIER_LEFT;
-        int y = this.cornerY + MODIFIER_TOP;
-        int maxIndex = Math.min((this.modifierIndexOffset + MAX_MODIFIER), buttons.size());
-        for (int i = this.modifierIndexOffset; i < maxIndex; ++i) {
-          int relative = i - this.modifierIndexOffset;
-          double buttonX = mouseX - (double)(x + relative % 4 * MODIFIER_SIZE);
-          double buttonY = mouseY - (double)(y + relative / 4 * MODIFIER_SIZE);
-          if (buttonX >= 0 && buttonY >= 0 && buttonX < MODIFIER_SIZE && buttonY < MODIFIER_SIZE) {
-            return i;
-          }
-        }
-      }
-    }
-    return -1;
-  }
-
   @Override
   protected void renderTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
     super.renderTooltip(graphics, mouseX, mouseY);
 
-    // determime which button we are hovering
-    if (tile != null) {
-      List<ModifierEntry> buttons = tile.getCurrentButtons();
-      if (!buttons.isEmpty()) {
-        int index = getButtonAt(mouseX, mouseY);
-        if (index >= 0) {
-          graphics.renderTooltip(this.font, buttons.get(index).getDisplayName(), mouseX, mouseY);
-        }
-      }
-    }
-  }
-
-  /** Draw backgrounds for all modifiers */
-  private void drawModifierBackgrounds(GuiGraphics graphics, int mouseX, int mouseY, int left, int top) {
-    if (tile != null) {
-      int selectedIndex = this.tile.getSelectedIndex();
-      int max = Math.min(this.modifierIndexOffset + MAX_MODIFIER, this.getModifierCount());
-      for (int i = this.modifierIndexOffset; i < max; i++) {
-        int relative = i - this.modifierIndexOffset;
-        int x = left + relative % 4 * MODIFIER_SIZE;
-        int y = top + (relative / 4) * MODIFIER_SIZE;
-        int v = MODIFIER_V_START;
-        if (i == selectedIndex) {
-          v += MODIFIER_SIZE;
-        } else if (mouseX >= x && mouseY >= y && mouseX < x + MODIFIER_SIZE && mouseY < y + MODIFIER_SIZE) {
-          v += 2 * MODIFIER_SIZE;
-        }
-        graphics.blit(BACKGROUND, x, y, MODIFIER_U, v, MODIFIER_SIZE, MODIFIER_SIZE);
-      }
-    }
-  }
-
-  /** Draw slot icons for all patterns */
-  private void drawModifierIcons(GuiGraphics graphics, int left, int top) {
-    // use block texture list
-    if (tile != null) {
-      assert this.minecraft != null;
-      RenderSystem.setShaderTexture(0, InventoryMenu.BLOCK_ATLAS);
-      // iterate all recipes
-      List<ModifierEntry> list = this.tile.getCurrentButtons();
-      int max = Math.min(this.modifierIndexOffset + MAX_MODIFIER, this.getModifierCount());
-      for (int i = this.modifierIndexOffset; i < max; ++i) {
-        int relative = i - this.modifierIndexOffset;
-        int x = left + relative % 4 * MODIFIER_SIZE + 1;
-        int y = top + (relative / 4) * MODIFIER_SIZE + 1;
-        ModifierIconManager.renderIcon(graphics, list.get(i).getModifier(), x, y, 100, 16);
-      }
+    // determine which button we are hovering
+    int index = this.buttons.getButtonAt(mouseX - this.cornerX, mouseY - this.cornerY);
+    if (tile != null && index >= 0) {
+      graphics.renderTooltip(this.font, tile.getCurrentButtons().get(index).getDisplayName(), mouseX, mouseY);
     }
   }
 
   @Override
   public void updateDisplay() {
-    if (canScroll()) {
-      // if we can still scroll, make sure the scroll bar is in a valid position
-      this.modifierIndexOffset = Math.min(this.modifierIndexOffset, getModifierCount() - MAX_MODIFIER);
-      this.sliderProgress = this.modifierIndexOffset / 4f / this.getHiddenRows();
-    } else {
-      // if we can no longer scroll, reset scrollbar progress
-      this.sliderProgress = 0;
-      this.modifierIndexOffset = 0;
-    }
+    this.buttons.updateButtons();
 
     if (tile != null) {
       LazyToolStack lazyResult = tile.getResult();
@@ -272,30 +153,15 @@ public class ModifierWorktableScreen extends ToolTableScreen<ModifierWorktableBl
 
   @Override
   public boolean mouseClicked(double mouseX, double mouseY, int mouseButton) {
-    this.clickedOnScrollBar = false;
+    this.buttons.stopDragging();
 
     if (this.tinkerInfo.handleMouseClicked(mouseX, mouseY, mouseButton)
         || this.modifierInfo.handleMouseClicked(mouseX, mouseY, mouseButton)) {
       return false;
     }
 
-    if (tile != null && !tile.getCurrentButtons().isEmpty()) {
-      // handle button click
-      int index = getButtonAt((int)mouseX, (int)mouseY);
-      assert this.minecraft != null && this.minecraft.player != null;
-      if (index >= 0 && this.getMenu().clickMenuButton(this.minecraft.player, index)) {
-        this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_STONECUTTER_SELECT_RECIPE, 1.0F));
-        assert this.minecraft.gameMode != null;
-        this.minecraft.gameMode.handleInventoryButtonClick(this.getMenu().containerId, index);
-        return true;
-      }
-
-      // scrollbar position
-      int x = this.cornerX + SLIDER_LEFT;
-      int y = this.cornerY + SLIDER_TOP;
-      if (mouseX >= x && mouseX < (x + SLIDER_WIDTH) && mouseY >= y && mouseY < (y + BAR_HEIGHT)) {
-        this.clickedOnScrollBar = true;
-      }
+    if (this.buttons.mouseClicked(this.getMenu(), (int)mouseX - this.cornerX, (int)mouseY - this.cornerY)) {
+      return true;
     }
 
     return super.mouseClicked(mouseX, mouseY, mouseButton);
@@ -308,12 +174,7 @@ public class ModifierWorktableScreen extends ToolTableScreen<ModifierWorktableBl
       return false;
     }
 
-    if (this.clickedOnScrollBar && this.canScroll()) {
-      int barStart = this.cornerY + SLIDER_TOP;
-      int barEnd = barStart + BAR_HEIGHT;
-      this.sliderProgress = ((float) mouseY - barStart - 7.5F) / (barEnd - barStart - SLIDER_TOP);
-      this.sliderProgress = Mth.clamp(this.sliderProgress, 0.0F, 1.0F);
-      this.modifierIndexOffset = Math.round(this.sliderProgress * this.getHiddenRows()) * 4;
+    if (this.buttons.mouseDragged(mouseY - this.cornerY)) {
       return true;
     }
 
@@ -330,13 +191,7 @@ public class ModifierWorktableScreen extends ToolTableScreen<ModifierWorktableBl
       return true;
     }
 
-    if (this.canScroll()) {
-      int hidden = this.getHiddenRows();
-      this.sliderProgress = Mth.clamp((float) (this.sliderProgress - scrollY / hidden), 0, 1);
-      this.modifierIndexOffset = Math.round(this.sliderProgress * hidden) * 4;
-      return true;
-    }
-    return false;
+    return this.buttons.mouseScrolled(scrollY);
   }
 
   @Override
@@ -407,15 +262,5 @@ public class ModifierWorktableScreen extends ToolTableScreen<ModifierWorktableBl
   /** Gets the number of modifiers */
   private int getModifierCount() {
     return tile == null ? 0 : tile.getCurrentButtons().size();
-  }
-
-  /** If true, we can scroll */
-  private boolean canScroll() {
-    return this.getModifierCount() > MAX_MODIFIER;
-  }
-
-  /** Gets the number of hidden modifier button rows */
-  private int getHiddenRows() {
-    return (this.getModifierCount() + 3) / 4 - 4;
   }
 }

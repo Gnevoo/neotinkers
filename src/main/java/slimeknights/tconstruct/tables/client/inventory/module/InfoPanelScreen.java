@@ -63,7 +63,13 @@ public class InfoPanelScreen<P extends MultiModuleScreen<?>, C extends AbstractC
   protected List<Component> text;
   protected List<Component> tooltips;
 
-  protected List<Integer> tooltipLines = Lists.newLinkedList();
+  /** Index in the total lines where each text component starts */
+  protected List<Integer> tooltipLines = new ArrayList<>();
+  /** Cached result of splitting the text, null if the text changed */
+  @Nullable
+  private List<FormattedCharSequence> totalLines;
+  /** Width used to split the cached lines */
+  private int totalLinesWidth;
 
   @Setter
   protected float textScale = 1.0f;
@@ -120,6 +126,7 @@ public class InfoPanelScreen<P extends MultiModuleScreen<?>, C extends AbstractC
 
   public void setText(List<Component> text, @Nullable List<Component> tooltips) {
     this.text = text;
+    this.totalLines = null;
     this.updateSliderParameters();
 
     this.setTooltips(tooltips);
@@ -142,19 +149,18 @@ public class InfoPanelScreen<P extends MultiModuleScreen<?>, C extends AbstractC
     return this.font != null;
   }
 
-  public int calcNeededHeight() {
-    int neededHeight = 0;
+  /** Gets the centered lines to draw above the text, all of them stay visible while scrolling */
+  protected List<Component> getHeaderLines() {
+    return hasCaption() ? List.of(this.caption) : List.of();
+  }
 
+  public int calcNeededHeight() {
     if (!this.hasInitialized()) {
       return height;
     }
 
     int scaledFontHeight = this.getScaledFontHeight();
-    if (this.hasCaption()) {
-      neededHeight += scaledFontHeight;
-      neededHeight += 3;
-    }
-
+    int neededHeight = (scaledFontHeight + 3) * this.getHeaderLines().size();
     neededHeight += (scaledFontHeight + 0.5f) * this.getTotalLines().size();
 
     return neededHeight;
@@ -187,6 +193,7 @@ public class InfoPanelScreen<P extends MultiModuleScreen<?>, C extends AbstractC
     this.slider.setSliderParameters(0, hiddenRows, 1);
   }
 
+  /** Gets the text split to the width of the panel. Only splits again if the text or the width changed, as this is called several times each frame. */
   protected List<FormattedCharSequence> getTotalLines() {
     int w = this.imageWidth - this.border.w * 2 + 2;
 
@@ -195,8 +202,11 @@ public class InfoPanelScreen<P extends MultiModuleScreen<?>, C extends AbstractC
     }
 
     w = (int) ((float) w / this.textScale);
+    if (this.totalLines != null && this.totalLinesWidth == w) {
+      return this.totalLines;
+    }
 
-    List<FormattedCharSequence> lines = Lists.newLinkedList();
+    List<FormattedCharSequence> lines = new ArrayList<>();
     this.tooltipLines.clear();
 
     for (Component textComponent : this.text) {
@@ -210,6 +220,8 @@ public class InfoPanelScreen<P extends MultiModuleScreen<?>, C extends AbstractC
       lines.addAll(this.font.split(textComponent, w));
     }
 
+    this.totalLines = lines;
+    this.totalLinesWidth = w;
     return lines;
   }
 
@@ -320,10 +332,7 @@ public class InfoPanelScreen<P extends MultiModuleScreen<?>, C extends AbstractC
    * Gets the location of the first tooltip for info tooltips
    */
   protected float getTooltipStart(float y) {
-    if (this.hasCaption()) {
-      y += this.getScaledFontHeight() + 3;
-    }
-    return y;
+    return y + (this.getScaledFontHeight() + 3) * this.getHeaderLines().size();
   }
 
   @Override
@@ -340,13 +349,11 @@ public class InfoPanelScreen<P extends MultiModuleScreen<?>, C extends AbstractC
       GuiUtil.drawString(graphics, this.font, FormattedCharSequence.forward("?", Style.EMPTY), guiRight() - this.border.w - this.font.width("?") / 2f, this.topPos + 5, 0xff5f5f5f, false);
     }
 
-    // draw caption
+    // draw caption and any other header
     int scaledFontHeight = this.getScaledFontHeight();
-    if (this.hasCaption()) {
-      int x2 = this.imageWidth / 2;
-      x2 -= this.font.width(this.caption) / 2;
-
-      GuiUtil.drawString(graphics, this.font, this.caption.getVisualOrderText(), this.leftPos + x2, y, color, true);
+    for (Component header : this.getHeaderLines()) {
+      int x2 = this.imageWidth / 2 - this.font.width(header) / 2;
+      GuiUtil.drawString(graphics, this.font, header.getVisualOrderText(), this.leftPos + x2, y, color, true);
       y += scaledFontHeight + 3;
     }
 
