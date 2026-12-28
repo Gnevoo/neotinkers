@@ -2,7 +2,7 @@
   "type": "mantle:add_entry",
   "conditions": [
     {
-      "condition": "tconstruct:has_context_set",
+      "condition": "mantle:has_context_set",
       "set": "minecraft:entity"
     },
     {
