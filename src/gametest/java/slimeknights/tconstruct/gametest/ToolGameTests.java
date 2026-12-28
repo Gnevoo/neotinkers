@@ -11,13 +11,20 @@ import net.minecraft.world.entity.animal.Cow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
+import slimeknights.tconstruct.common.TinkerEffect;
 import slimeknights.tconstruct.library.materials.definition.MaterialVariant;
+import slimeknights.tconstruct.library.modifiers.ModifierEntry;
+import slimeknights.tconstruct.library.modifiers.ModifierHooks;
 import slimeknights.tconstruct.library.tools.helper.ToolBuildHandler;
 import slimeknights.tconstruct.library.tools.helper.ToolDamageUtil;
 import slimeknights.tconstruct.library.tools.item.IModifiable;
 import slimeknights.tconstruct.library.tools.nbt.ToolStack;
+import slimeknights.tconstruct.shared.TinkerEffects;
 import slimeknights.tconstruct.tools.TinkerTools;
+import slimeknights.tconstruct.tools.data.ModifierIds;
 import slimeknights.tconstruct.tools.data.material.MaterialIds;
+
+import java.util.List;
 
 /** Tests using tools the way a player does */
 public class ToolGameTests implements FabricGameTest {
@@ -102,6 +109,17 @@ public class ToolGameTests implements FabricGameTest {
     helper.setBlock(TARGET, Blocks.DIRT);
     TestPlayers.useOn(helper, player, TARGET);
     helper.assertBlockPresent(Blocks.FARMLAND, TARGET);
+    TestPlayers.remove(player);
+    helper.succeed();
+  }
+
+  @GameTest(template = EMPTY_STRUCTURE)
+  public void eatingAppliesModifierEffect(GameTestHelper helper) {
+    ItemStack tool = makeTool(TinkerTools.pickaxe.get());
+    ServerPlayer player = TestPlayers.create(helper, TARGET, tool);
+    ModifierEntry venom = new ModifierEntry(ModifierIds.venom, 1);
+    venom.getHook(ModifierHooks.EDIBLE_EFFECT).onToolEaten(ToolStack.from(tool), venom, player, EquipmentSlot.MAINHAND, 1, 1, List.of());
+    helper.assertTrue(TinkerEffect.getLevel(player, TinkerEffects.venom) == 1, "Eating a venom tool did not apply venom");
     TestPlayers.remove(player);
     helper.succeed();
   }

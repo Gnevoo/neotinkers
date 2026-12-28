@@ -13,6 +13,7 @@
     "EnchantmentHelperMixin",
     "EnderManMixin",
     "GrindstoneMenuMixin",
+    "IngredientTagValueMixin",
     "InventoryMixin",
     "ItemDisplayContextMixin",
     "ItemEntityMixin",
