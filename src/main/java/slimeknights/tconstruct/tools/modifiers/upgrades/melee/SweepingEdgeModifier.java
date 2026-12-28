@@ -27,20 +27,6 @@ public class SweepingEdgeModifier extends Modifier implements TooltipModifierHoo
     hookBuilder.addHook(this, ModifierHooks.TOOLTIP);
   }
 
-  /** @deprecated use {@link slimeknights.tconstruct.library.tools.definition.module.weapon.SweepWeaponAttack#getSweepingDamage(IToolStackView, float)} */
-  @Deprecated(forRemoval = true)
-  public float getSweepingDamage(IToolStackView toolStack, float baseDamage) {
-    float level = toolStack.getModifier(this).getEffectiveLevel();
-    float sweepingDamage = 1;
-    if (level > 4) {
-      sweepingDamage = baseDamage;
-    } else if (level > 0) {
-      // gives 25% per level, cap at base damage
-      sweepingDamage = Math.min(baseDamage, level * 0.25f * baseDamage + 1);
-    }
-    return sweepingDamage;
-  }
-
   @Override
   public void addTooltip(IToolStackView tool, ModifierEntry modifier, @Nullable Player player, List<Component> tooltip, TooltipKey tooltipKey, TooltipFlag tooltipFlag) {
     float amount = modifier.getEffectiveLevel() * 0.25f;

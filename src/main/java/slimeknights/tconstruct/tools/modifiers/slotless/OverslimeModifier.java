@@ -119,16 +119,4 @@ public class OverslimeModifier extends DurabilityShieldModifier implements ToolS
     // grants +100% restoring per level
     super.addAmount(tool, modifier, amount * getOverworkedBonus(tool));
   }
-
-  /** @deprecated use {@link OverslimeModule#addAmount(IToolStackView, int)} */
-  @Deprecated(forRemoval = true)
-  public void addOverslime(IToolStackView tool, ModifierEntry entry, int amount) {
-    addAmount(tool, entry, amount);
-  }
-
-  /** @deprecated use {@link OverslimeModule#removeAmount(IToolStackView, int)} */
-  @Deprecated(forRemoval = true)
-  public void removeOverslime(IToolStackView tool, ModifierEntry entry, int amount) {
-    removeAmount(tool, entry, amount);
-  }
 }

@@ -72,12 +72,6 @@ public class PartRecipe implements IPartBuilderRecipe, IMultiRecipe<IDisplayPart
   /** Count for the recipe output */
   protected final int outputCount;
 
-  /** @deprecated use {@link #PartRecipe(ResourceLocation, String, Pattern, Ingredient, int, boolean, IMaterialItem, int)} */
-  @Deprecated(forRemoval = true)
-  public PartRecipe(ResourceLocation id, String group, Pattern pattern, Ingredient patternItem, int cost, IMaterialItem output, int outputCount) {
-    this(id, group, pattern, patternItem, cost, false, output, outputCount);
-  }
-
   @Override
   public RecipeSerializer<?> getSerializer() {
     return TinkerTables.partRecipeSerializer.get();
@@ -143,12 +137,6 @@ public class PartRecipe implements IPartBuilderRecipe, IMultiRecipe<IDisplayPart
     ItemStack stack = output.withMaterial(material);
     stack.setCount(count);
     return stack;
-  }
-
-  /** @deprecated use {@link #getRecipeOutput(MaterialVariantId, int)} */
-  @Deprecated(forRemoval = true)
-  public ItemStack getRecipeOutput(MaterialVariantId material) {
-    return getRecipeOutput(material, outputCount);
   }
 
   @Override

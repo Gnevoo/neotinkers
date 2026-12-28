@@ -82,12 +82,6 @@ public class ItemPartRecipe implements IDisplayPartBuilderRecipe {
     }
   }
 
-  /** @deprecated use {@link ItemPartRecipeBuilder} */
-  @Deprecated(forRemoval = true)
-  public ItemPartRecipe(ResourceLocation id, MaterialVariantId material, Pattern pattern, Ingredient patternItem, int cost, ItemOutput result) {
-    this(id, material, pattern, patternItem, cost, result, null);
-  }
-
   @Override
   public boolean allowUncraftable() {
     // if we have a recipe, we craft it

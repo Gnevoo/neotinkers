@@ -49,12 +49,6 @@ public class MaterialIngredient extends NestedIngredient {
     this.material = material;
   }
 
-  /** @deprecated use {@link #MaterialIngredient(Ingredient, IJsonPredicate)} */
-  @Deprecated(forRemoval = true)
-  protected MaterialIngredient(Ingredient nested, MaterialVariantId material, @Nullable TagKey<IMaterial> tag) {
-    this(nested, makePredicate(material, tag));
-  }
-
   /** Converts the legacy material and tag into a predicate */
   private static IJsonPredicate<MaterialVariantId> makePredicate(MaterialVariantId material, @Nullable TagKey<IMaterial> tag) {
     // UNKNOWN is the legacy way to express any material

@@ -37,13 +37,6 @@ public interface ProtectionModifierHook {
   float getProtectionModifier(IToolStackView tool, ModifierEntry modifier, EquipmentContext context, EquipmentSlot slotType, DamageSource source, float modifierValue);
 
   /** Gets the maximum protection amount on the given entity */
-  @Deprecated(forRemoval = true)
-  static float getProtectionCap(@Nullable TinkerDataCapability.Holder capability) {
-    float bonus = capability != null ? capability.get(TinkerDataKeys.PROTECTION_CAP, 0f) : 0f;
-    return Math.min(20 + bonus, 25 * 0.95f);
-  }
-
-  /** Gets the maximum protection amount on the given entity */
   static double getProtectionCap(LivingEntity living, @Nullable TinkerDataCapability.Holder capability) {
     float bonus = capability != null ? capability.get(TinkerDataKeys.PROTECTION_CAP, 0f) : 0f;
     return Math.min(living.getAttributeValue(TinkerAttributes.PROTECTION_CAP.holder()) * 25f + bonus, 25 * 0.95f);

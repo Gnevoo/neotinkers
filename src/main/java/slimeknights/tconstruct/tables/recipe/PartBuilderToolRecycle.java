@@ -85,12 +85,6 @@ public class PartBuilderToolRecycle implements IPartBuilderRecipe, IMultiRecipe<
   private final Ingredient pattern;
   private final List<IMaterialItem> parts;
 
-  /** @deprecated use {@link slimeknights.tconstruct.library.recipe.partbuilder.recycle.PartBuilderToolRecycleBuilder} */
-  @Deprecated(forRemoval = true)
-  public PartBuilderToolRecycle(ResourceLocation id, SizedIngredient toolRequirement, Ingredient pattern) {
-    this(id, toolRequirement, pattern, List.of());
-  }
-
   @Override
   public Pattern getPattern() {
     return MISSING;

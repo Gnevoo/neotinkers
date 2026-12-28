@@ -47,24 +47,6 @@ public class DisplayModifierRecipe implements IDisplayModifierRecipe {
   @Getter @Accessors(fluent = true)
   private final boolean checkTraitLevel;
 
-  /** @deprecated use {@link #builder()} */
-  @Deprecated(forRemoval = true)
-  public DisplayModifierRecipe(@Nullable ResourceLocation id, List<SizedIngredient> inputs, List<ItemStack> toolWithoutModifier, List<ItemStack> toolWithModifier, ModifierEntry displayResult, IntRange level, @Nullable SlotCount slots, List<SlotCount> resultSlots) {
-    this(id, resolve(inputs), toolWithoutModifier, toolWithModifier, ITinkerStationRecipe.DEFAULT_TOOL_STACK_SIZE, null, displayResult, level, slots, resultSlots, false, false);
-  }
-
-  /** @deprecated use {@link #builder()} */
-  @Deprecated(forRemoval = true)
-  public DisplayModifierRecipe(List<SizedIngredient> inputs, List<ItemStack> toolWithoutModifier, List<ItemStack> toolWithModifier, ModifierEntry displayResult, IntRange level, @Nullable SlotCount slots, List<SlotCount> resultSlots) {
-    this(null, inputs, toolWithoutModifier, toolWithModifier, displayResult, level, slots, resultSlots);
-  }
-
-  /** @deprecated use {@link #builder()} */
-  @Deprecated(forRemoval = true)
-  public DisplayModifierRecipe(List<SizedIngredient> inputs, List<ItemStack> toolWithoutModifier, List<ItemStack> toolWithModifier, ModifierEntry displayResult, IntRange level, @Nullable SlotCount slots) {
-    this(inputs, toolWithoutModifier, toolWithModifier, displayResult, level, slots, List.of());
-  }
-
   @Override
   public int getInputCount() {
     return inputs.size();

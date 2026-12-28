@@ -174,10 +174,4 @@ public class TinkerEffect extends MobEffect {
   public static int getAmplifier(LivingEntity entity, MobEffect effect) {
     return getAmplifier(entity, BuiltInRegistries.MOB_EFFECT.wrapAsHolder(effect));
   }
-
-  /** @deprecated use {@link #getAmplifier(LivingEntity, MobEffect)} which is better named or {@link #getLevel(LivingEntity, MobEffect)} which gives a more useful return */
-  @Deprecated(forRemoval = true)
-  public int getLevel(LivingEntity entity) {
-    return getAmplifier(entity, this);
-  }
 }
