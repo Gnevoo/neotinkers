@@ -15,7 +15,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import org.apache.commons.lang3.StringUtils;
 import slimeknights.mantle.util.RetexturedHelper;
@@ -32,7 +31,6 @@ import slimeknights.tconstruct.library.recipe.TinkerRecipeTypes;
 import slimeknights.tconstruct.library.recipe.tinkerstation.ITinkerStationRecipe;
 import slimeknights.tconstruct.library.tools.helper.TooltipUtil;
 import slimeknights.tconstruct.library.tools.nbt.LazyToolStack;
-import slimeknights.tconstruct.library.tools.nbt.ToolStack;
 import slimeknights.tconstruct.tables.TinkerTables;
 import slimeknights.tconstruct.tables.block.TinkerStationBlock;
 import slimeknights.tconstruct.tables.block.entity.inventory.LazyResultContainer;
@@ -312,7 +310,7 @@ public class TinkerStationBlockEntity extends RetexturedTableBlockEntity impleme
   @Override
   public TypedMap getRenderData() {
     // include material and texture, practically only one of the two should do anything
-    return RetexturedHelper.getRenderDataBuilder(texture).put(ModelProperties.MATERIAL, material).build();
+    return RetexturedHelper.getRenderDataBuilder(getTexture()).put(ModelProperties.MATERIAL, material).build();
   }
 
   @Override
@@ -330,7 +328,7 @@ public class TinkerStationBlockEntity extends RetexturedTableBlockEntity impleme
     // TODO: resolve redirects?
     this.material = material;
     // reset other texture
-    this.texture = Blocks.AIR;
+    this.texture.clear();
     if (!oldMaterial.equals(material)) {
       setChangedFast();
       RetexturedHelper.onTextureUpdated(this);

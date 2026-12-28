@@ -1,6 +1,7 @@
 package slimeknights.tconstruct.smeltery.block.entity.controller;
 
 import net.minecraft.world.Container;
+import slimeknights.mantle.block.entity.BlockTexture;
 import slimeknights.tconstruct.common.network.InventorySlotSyncPacket;
 import slimeknights.tconstruct.smeltery.block.entity.ServerLoadListener;
 import lombok.Getter;
@@ -18,7 +19,6 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -59,8 +59,6 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Consumer;
-
-import static slimeknights.mantle.util.RetexturedHelper.TAG_TEXTURE;
 
 public abstract class HeatingStructureBlockEntity extends NameableBlockEntity implements IMasterLogic, ISmelteryTankHandler, IRetexturedBlockEntity, ServerLoadListener, InventorySlotSyncPacket.Target {
   private static final String TAG_STRUCTURE = "multiblock";
@@ -119,9 +117,7 @@ public abstract class HeatingStructureBlockEntity extends NameableBlockEntity im
   private boolean structureUpdateQueued = false;
   /** If true, fluids have changed since the last update and should be synced to the client, synced at most once every 4 ticks */
   private boolean fluidUpdateQueued = false;
-  @Nonnull
-  @Getter
-  private Block texture = Blocks.AIR;
+  private final BlockTexture texture = new BlockTexture(this);
 
   /* Client display */
   private final List<WeakReference<IDisplayFluidListener>> fluidDisplayListeners = new ArrayList<>();
@@ -567,19 +563,20 @@ public abstract class HeatingStructureBlockEntity extends NameableBlockEntity im
 
   /* Retexturing */
 
+  @Nonnull
+  @Override
+  public Block getTexture() {
+    return texture.getBlock();
+  }
+
   @Override
   public String getTextureName() {
-    return RetexturedHelper.getTextureName(texture);
+    return texture.getName();
   }
 
   @Override
   public void updateTexture(String name) {
-    Block oldTexture = texture;
-    texture = RetexturedHelper.getBlock(name);
-    if (oldTexture != texture) {
-      setChangedFast();
-      RetexturedHelper.onTextureUpdated(this);
-    }
+    texture.update(name);
   }
 
 
@@ -617,10 +614,7 @@ public abstract class HeatingStructureBlockEntity extends NameableBlockEntity im
       this.errorPos = error.offset(this.worldPosition);
     }
     fuelModule.readFromTag(nbt);
-    if (nbt.contains(TAG_TEXTURE, Tag.TAG_STRING)) {
-      texture = RetexturedHelper.getBlock(nbt.getString(TAG_TEXTURE));
-      RetexturedHelper.onTextureUpdated(this);
-    }
+    texture.load(nbt);
   }
 
   @Override
@@ -639,9 +633,7 @@ public abstract class HeatingStructureBlockEntity extends NameableBlockEntity im
     super.saveSynced(compound, registries);
     compound.put(TAG_TANK, tank.write(registries, new CompoundTag()));
     compound.put(TAG_INVENTORY, meltingInventory.writeToTag(registries));
-    if (texture != Blocks.AIR) {
-      compound.putString(TAG_TEXTURE, getTextureName());
-    }
+    texture.save(compound);
   }
 
   @Override

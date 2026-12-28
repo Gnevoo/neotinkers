@@ -121,7 +121,6 @@ public class TConstructEMIPlugin implements EmiPlugin {
   @Override
   public void register(EmiRegistry registry) {
     EmiSlotRenderer.clearCache();
-    EmiEntityRenderer.clearCache();
     MaterialEmiRecipe.clearCache();
     MaterialEmiStack.clearCache();
     AbstractTinkerStationEmiRecipe.clearLookupCache();

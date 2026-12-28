@@ -22,6 +22,7 @@ import net.minecraft.world.item.ItemStack;
 import slimeknights.mantle.fluid.FluidStack;
 import slimeknights.mantle.fluid.tooltip.FluidTooltipHandler;
 import slimeknights.mantle.plugin.jei.MantleJEIConstants;
+import slimeknights.mantle.plugin.jei.entity.EntityIngredientRenderer;
 import slimeknights.mantle.recipe.ingredient.EntityIngredient;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.recipe.FluidValues;
@@ -43,7 +44,7 @@ public class EntityMeltingRecipeCategory extends AbstractRecipeCategory<EntityMe
   private static final Component TOOLTIP_PER_HEART = Component.translatable(TConstruct.makeTranslationKey("jei", "entity_melting.per_heart")).withStyle(ChatFormatting.GRAY);
 
   /** Renderer instance to use in this category */
-  private final EntityRecipeIngredientRenderer entityRenderer = new EntityRecipeIngredientRenderer(32);
+  private final EntityIngredientRenderer entityRenderer = new EntityIngredientRenderer(32);
 
   private final IDrawable background;
   private final IDrawable arrow;

@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.smeltery.block.entity.component;
 
-import lombok.Getter;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
@@ -9,12 +8,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import slimeknights.mantle.block.entity.BlockTexture;
 import slimeknights.mantle.block.entity.IRetexturedBlockEntity;
 import slimeknights.mantle.util.RetexturedHelper;
 import slimeknights.mantle.util.typed.TypedMap;
@@ -27,7 +25,6 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.util.Objects;
 
-import static slimeknights.mantle.util.RetexturedHelper.TAG_TEXTURE;
 
 /**
  * Shared logic between drains, ducts and chutes
@@ -43,9 +40,7 @@ public abstract class SmelteryInputOutputBlockEntity<T> extends SmelteryComponen
   private boolean handlerFetched = false;
 
   /* Retexturing */
-  @Nonnull
-  @Getter
-  private Block texture = Blocks.AIR;
+  private final BlockTexture texture = new BlockTexture(this);
 
   protected SmelteryInputOutputBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
     super(type, pos, state);
@@ -130,19 +125,20 @@ public abstract class SmelteryInputOutputBlockEntity<T> extends SmelteryComponen
     return RetexturedHelper.getRenderData(getTexture());
   }
 
+  @Nonnull
+  @Override
+  public Block getTexture() {
+    return texture.getBlock();
+  }
+
   @Override
   public String getTextureName() {
-    return RetexturedHelper.getTextureName(texture);
+    return texture.getName();
   }
 
   @Override
   public void updateTexture(String name) {
-    Block oldTexture = texture;
-    texture = RetexturedHelper.getBlock(name);
-    if (oldTexture != texture) {
-      setChangedFast();
-      RetexturedHelper.onTextureUpdated(this);
-    }
+    texture.update(name);
   }
 
 
@@ -156,18 +152,13 @@ public abstract class SmelteryInputOutputBlockEntity<T> extends SmelteryComponen
   @Override
   protected void saveSynced(CompoundTag tags, HolderLookup.Provider registries) {
     super.saveSynced(tags, registries);
-    if (texture != Blocks.AIR) {
-      tags.putString(TAG_TEXTURE, getTextureName());
-    }
+    texture.save(tags);
   }
 
   @Override
   public void loadAdditional(CompoundTag tags, HolderLookup.Provider registries) {
     super.loadAdditional(tags, registries);
-    if (tags.contains(TAG_TEXTURE, Tag.TAG_STRING)) {
-      texture = RetexturedHelper.getBlock(tags.getString(TAG_TEXTURE));
-      RetexturedHelper.onTextureUpdated(this);
-    }
+    texture.load(tags);
   }
 
 
