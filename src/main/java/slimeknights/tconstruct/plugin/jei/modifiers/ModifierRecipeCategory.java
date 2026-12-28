@@ -11,13 +11,14 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import slimeknights.tconstruct.TConstruct;
-import slimeknights.tconstruct.library.json.IntRange;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
 import slimeknights.tconstruct.library.modifiers.ModifierHooks;
 import slimeknights.tconstruct.library.recipe.modifiers.adding.IDisplayModifierRecipe;
 import slimeknights.tconstruct.library.tools.SlotType;
 import slimeknights.tconstruct.library.tools.SlotType.SlotCount;
 import slimeknights.tconstruct.plugin.jei.TConstructJEIConstants;
+import slimeknights.tconstruct.plugin.viewer.ModifierDisplay;
+import slimeknights.tconstruct.plugin.viewer.SlotDisplay;
 import slimeknights.tconstruct.tools.TinkerModifiers;
 import slimeknights.tconstruct.tools.item.CreativeSlotItem;
 
@@ -27,13 +28,6 @@ import javax.annotation.Nullable;
 public class ModifierRecipeCategory extends AbstractTinkerStationCategory<IDisplayModifierRecipe> {
   protected static final ResourceLocation BACKGROUND_LOC = AbstractTinkerStationCategory.BACKGROUND_LOC;
   private static final Component TITLE = TConstruct.makeTranslation("jei", "modifiers.title");
-
-  // translation
-  private static final Component TEXT_INCREMENTAL = TConstruct.makeTranslation("jei", "modifiers.incremental");
-  private static final String KEY_MIN = TConstruct.makeTranslationKey("jei", "modifiers.level.min");
-  private static final String KEY_MAX = TConstruct.makeTranslationKey("jei", "modifiers.level.max");
-  private static final String KEY_RANGE = TConstruct.makeTranslationKey("jei", "modifiers.level.range");
-  private static final String KEY_EXACT = TConstruct.makeTranslationKey("jei", "modifiers.level.exact");
 
   /** Draws the slotless input icon. */
   private static final IDrawable SLOTLESS = new IDrawable() {
@@ -66,26 +60,7 @@ public class ModifierRecipeCategory extends AbstractTinkerStationCategory<IDispl
   @Override
   @Nullable
   protected Component getVariantText(IDisplayModifierRecipe recipe) {
-    Component variant = recipe.getVariant();
-    if (variant != null) {
-      return variant;
-    }
-    IntRange level = recipe.getLevel();
-    int min = level.min();
-    int max = level.max();
-    // min being 1 means we only have a max level, we check this first as Max Level is better than exact typically
-    if (min == 1) {
-      if (max < ModifierEntry.VALID_LEVEL.max()) {
-        return Component.translatable(KEY_MAX, max);
-      }
-    } else if (min == max) {
-      return Component.translatable(KEY_EXACT, min);
-    } else if (max == ModifierEntry.VALID_LEVEL.max()) {
-      return Component.translatable(KEY_MIN, min);
-    } else {
-      return Component.translatable(KEY_RANGE, min, max);
-    }
-    return null;
+    return ModifierDisplay.getVariantText(recipe);
   }
 
   @Override
@@ -98,12 +73,12 @@ public class ModifierRecipeCategory extends AbstractTinkerStationCategory<IDispl
       builder.addDrawableWidget(requirements).setPosition(66, 58).setTooltip(requirementsError);
     }
     if (recipe.isIncremental()) {
-      builder.addDrawableWidget(incremental).setPosition(83, 59).setTooltip(TEXT_INCREMENTAL);
+      builder.addDrawableWidget(incremental).setPosition(83, 59).setTooltip(ModifierDisplay.TEXT_INCREMENTAL);
     }
     if (recipe.getSlots() == null) {
       builder.addDrawableWidget(SLOTLESS)
         .setPosition(102, 58)
-        .setTooltip(SlotIngredientRenderer.TEXT_FREE);
+        .setTooltip(SlotDisplay.TEXT_FREE);
     }
   }
 

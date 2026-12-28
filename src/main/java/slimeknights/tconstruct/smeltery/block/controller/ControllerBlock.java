@@ -4,6 +4,7 @@ import slimeknights.tconstruct.library.utils.PathTypeBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
@@ -66,6 +67,22 @@ public abstract class ControllerBlock extends InventoryBlock implements PathType
     return state.setValue(FACING, mirror.mirror(state.getValue(FACING)));
   }
 
+  /**
+   * Updates the active state of the given block
+   * @param level   Level instance
+   * @param pos     Position of the block
+   * @param state   Current state, must have the active property
+   * @param active  New active state
+   * @return  True if the state changed
+   */
+  public static boolean setActive(Level level, BlockPos pos, BlockState state, boolean active) {
+    if (state.getValue(ACTIVE) == active) {
+      return false;
+    }
+    level.setBlockAndUpdate(pos, state.setValue(ACTIVE, active));
+    return true;
+  }
+
 
   /*
    * Tile Entity interaction
@@ -100,17 +117,21 @@ public abstract class ControllerBlock extends InventoryBlock implements PathType
    */
 
   /**
-   * Spawns fire particles at the given location
-   * @param world  World instance
-   * @param state  Block state
-   * @param x      Block X position
-   * @param y      Block Y position
-   * @param z      Block Z position
-   * @param front  Block front
-   * @param side   Block side offset
+   * Spawns fire particles at a random spot on the front of the block if its active
+   * @param world      World instance
+   * @param state      Block state
+   * @param pos        Block position
+   * @param rand       Random instance
+   * @param minHeight  Lowest spot for the particle, in pixels
+   * @param maxHeight  Highest spot for the particle, in pixels
+   * @param particle   Particle to draw
    */
-  protected void spawnFireParticles(LevelAccessor world, BlockState state, double x, double y, double z, double front, double side) {
-    spawnFireParticles(world, state, x, y, z, front, side, ParticleTypes.FLAME);
+  protected void spawnFrontFire(Level world, BlockState state, BlockPos pos, RandomSource rand, float minHeight, float maxHeight, ParticleOptions particle) {
+    if (state.getValue(ACTIVE)) {
+      double y = pos.getY() + (minHeight + rand.nextFloat() * (maxHeight - minHeight)) / 16F;
+      double side = rand.nextDouble() * 0.6D - 0.3D;
+      spawnFireParticles(world, state, pos.getX() + 0.5D, y, pos.getZ() + 0.5D, 0.52D, side, particle);
+    }
   }
 
   /**

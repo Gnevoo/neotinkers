@@ -140,8 +140,60 @@ public abstract class HeatingStructureBlockEntity extends NameableBlockEntity im
   /** Creates the melting inventory for this structure  */
   protected abstract MeltingModuleInventory createMeltingInventory();
 
+  /**
+   * Checks if there is anything to do at the given temperature, which means we need fuel.
+   * @param temperature  Temperature of the fuel that would be used
+   */
+  protected boolean needsFuel(int temperature) {
+    return meltingInventory.canHeat(temperature);
+  }
+
+  /** Called every 4 ticks while we have fuel to combine the fluids in the tank */
+  protected void alloy() {}
+
   /** Called while active to heat the contained items */
-  protected abstract void heat();
+  protected void heat() {
+    if (structure == null || level == null) {
+      return;
+    }
+    // the next set of behaviors all require fuel, skip if no tanks
+    if (!structure.hasTanks()) {
+      cool();
+      return;
+    }
+
+    // every second, interact with entities, will consume fuel if needed
+    boolean entityMelted = tick == 12 && entityModule.interactWithEntities();
+
+    // run in four phases alternating each tick, so each thing runs once every 4 ticks
+    switch (tick % 4) {
+      // first tick: find fuel if needed. If we melted something already, we need fuel
+      case 0 -> {
+        if (!fuelModule.hasFuel() && (entityMelted || needsFuel(fuelModule.findFuel(false)))) {
+          fuelModule.findFuel(true);
+        }
+      }
+      // second tick: melt items
+      case 1 -> {
+        if (fuelModule.hasFuel()) {
+          meltingInventory.heatItems(fuelModule.getTemperature(), fuelModule.getRate());
+        } else {
+          meltingInventory.coolItems();
+        }
+      }
+      // third tick: alloy alloys
+      case 2 -> {
+        if (fuelModule.hasFuel()) {
+          alloy();
+        }
+      }
+      // fourth tick: update the active state and consume fuel
+      case 3 -> {
+        ControllerBlock.setActive(level, worldPosition, getBlockState(), fuelModule.hasFuel());
+        fuelModule.decreaseFuel(fuelRate);
+      }
+    }
+  }
 
   /** Called while inactive or we lack a fuel tank to cool contained items */
   protected void cool() {

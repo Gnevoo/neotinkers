@@ -9,7 +9,6 @@ import slimeknights.tconstruct.common.TinkerTags.Items;
 import slimeknights.tconstruct.common.config.Config;
 import slimeknights.tconstruct.library.recipe.FluidValues;
 import slimeknights.tconstruct.smeltery.TinkerSmeltery;
-import slimeknights.tconstruct.smeltery.block.controller.ControllerBlock;
 import slimeknights.tconstruct.smeltery.block.entity.module.ByproductMeltingModuleInventory;
 import slimeknights.tconstruct.smeltery.block.entity.module.MeltingModuleInventory;
 import slimeknights.tconstruct.smeltery.block.entity.multiblock.FoundryMultiblock;
@@ -45,61 +44,6 @@ public class FoundryBlockEntity extends HeatingStructureBlockEntity {
   @Override
   protected boolean isDebugItem(ItemStack stack) {
     return stack.is(Items.FOUNDRY_DEBUG);
-  }
-
-  @Override
-  protected void heat() {
-    if (structure == null || level == null) {
-      return;
-    }
-
-    // the next set of behaviors all require fuel, skip if no tanks
-    if (structure.hasTanks()) {
-      // every second, interact with entities, will consume fuel if needed
-      boolean entityMelted = false;
-      if (tick == 12) {
-        entityMelted = entityModule.interactWithEntities();
-      }
-
-      // run in four phases alternating each tick, so each thing runs once every 4 ticks
-      switch (tick % 4) {
-        // first tick, find fuel if needed
-        case 0:
-          if (!fuelModule.hasFuel()) {
-            // if we melted something already, we need fuel
-            if (entityMelted) {
-              fuelModule.findFuel(true);
-            } else {
-              // both alloying and melting need to know the temperature
-              if (meltingInventory.canHeat(fuelModule.findFuel(false))) {
-                fuelModule.findFuel(true);
-              }
-            }
-          }
-          break;
-        // second tick: melt items
-        case 1:
-          if (fuelModule.hasFuel()) {
-            meltingInventory.heatItems(fuelModule.getTemperature(), fuelModule.getRate());
-          } else {
-            meltingInventory.coolItems();
-          }
-          break;
-        // fourth tick: consume fuel, update fluids
-        case 3: {
-          // update the active state
-          boolean hasFuel = fuelModule.hasFuel();
-          BlockState state = getBlockState();
-          if (state.getValue(ControllerBlock.ACTIVE) != hasFuel) {
-            level.setBlockAndUpdate(worldPosition, state.setValue(ControllerBlock.ACTIVE, hasFuel));
-          }
-          fuelModule.decreaseFuel(fuelRate);
-          break;
-        }
-      }
-    } else {
-      cool();
-    }
   }
 
   @Override

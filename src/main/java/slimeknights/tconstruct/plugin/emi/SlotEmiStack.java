@@ -13,6 +13,7 @@ import net.minecraft.world.item.TooltipFlag;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.tools.SlotType;
 import slimeknights.tconstruct.library.tools.SlotType.SlotCount;
+import slimeknights.tconstruct.plugin.viewer.SlotDisplay;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -70,7 +71,7 @@ public class SlotEmiStack extends EmiStack {
 
   @Override
   public List<Component> getTooltipText() {
-    return EmiSlotRenderer.getIngredientTooltip(type, Minecraft.getInstance().options.advancedItemTooltips ? TooltipFlag.ADVANCED : TooltipFlag.NORMAL);
+    return SlotDisplay.getIngredientTooltip(type, Minecraft.getInstance().options.advancedItemTooltips ? TooltipFlag.ADVANCED : TooltipFlag.NORMAL);
   }
 
   @Override
@@ -84,7 +85,7 @@ public class SlotEmiStack extends EmiStack {
   @Override
   public void render(GuiGraphics graphics, int x, int y, float delta, int flags) {
     if ((flags & RENDER_ICON) != 0) {
-      EmiSlotRenderer.renderSprite(graphics, type, x, y);
+      SlotDisplay.renderIcon(graphics, type, x, y);
     }
   }
 

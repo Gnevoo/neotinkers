@@ -3,50 +3,25 @@ package slimeknights.tconstruct.plugin.emi;
 import dev.emi.emi.api.recipe.BasicEmiRecipe;
 import dev.emi.emi.api.stack.EmiStack;
 import dev.emi.emi.api.widget.WidgetHolder;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import slimeknights.mantle.fluid.FluidStack;
-import slimeknights.mantle.util.RegistryHelper;
-import slimeknights.tconstruct.TConstruct;
-import slimeknights.tconstruct.common.TinkerTags;
-import slimeknights.tconstruct.library.client.materials.MaterialTooltipCache;
 import slimeknights.tconstruct.library.materials.definition.MaterialVariant;
-import slimeknights.tconstruct.library.materials.definition.MaterialVariantId;
 import slimeknights.tconstruct.library.recipe.material.IDisplayMaterialRecipe;
-import slimeknights.tconstruct.library.tools.helper.ToolBuildHandler;
-import slimeknights.tconstruct.library.tools.item.IModifiable;
-import slimeknights.tconstruct.library.tools.part.IMaterialItem;
-import slimeknights.tconstruct.tools.TinkerToolParts;
+import slimeknights.tconstruct.plugin.viewer.MaterialDisplay;
 
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * EMI recipe for the materials category, same as {@link slimeknights.tconstruct.plugin.jei.material.MaterialCategory}:
  * how to get a material (items, fluid, or composite from another material) with its parts and tools.
  */
 public class MaterialEmiRecipe extends BasicEmiRecipe {
-  private static final Component CRAFTABLE = TConstruct.makeTranslation("jei", "materials.craftable");
-  private static final Component UNCRAFTABLE = TConstruct.makeTranslation("jei", "materials.uncraftable");
-  private static final Component LEFTOVER = TConstruct.makeTranslation("jei", "materials.leftover").withStyle(ChatFormatting.GRAY);
-  private static final Component COMPOSITE = TConstruct.makeTranslation("jei", "materials.composite").withStyle(ChatFormatting.GRAY);
-  private static final String KEY_VALUE = TConstruct.makeTranslationKey("jei", "materials.value");
-  private static final Component VALUE_TOOLTIP = TConstruct.makeTranslation("jei", "materials.value.tooltip");
-  private static final String KEY_AMOUNT = TConstruct.makeTranslationKey("jei", "materials.amount");
-  private static final Component AMOUNT_TOOLTIP = TConstruct.makeTranslation("jei", "materials.amount.tooltip");
-
-  /** Display tools and parts for each material, cleared on reload */
-  private static final Map<MaterialVariant,List<ItemStack>> TOOLS = new ConcurrentHashMap<>();
-  private static final Map<MaterialVariantId,List<ItemStack>> PARTS = new ConcurrentHashMap<>();
-
   private final IDisplayMaterialRecipe recipe;
   private final List<ItemStack> items;
   private final List<FluidStack> fluids;
@@ -74,27 +49,6 @@ public class MaterialEmiRecipe extends BasicEmiRecipe {
     this.outputs.add(new MaterialEmiStack(recipe.getMaterial()));
   }
 
-  /** Clears the tool and part caches on reload */
-  static void clearCache() {
-    TOOLS.clear();
-    PARTS.clear();
-  }
-
-  private static List<ItemStack> tools(MaterialVariant material) {
-    return TOOLS.computeIfAbsent(material, mat -> RegistryHelper.getTagValueStream(BuiltInRegistries.ITEM, TinkerTags.Items.MULTIPART_TOOL)
-      .filter(item -> item instanceof IModifiable)
-      .map(item -> ToolBuildHandler.createSingleMaterial((IModifiable) item, mat))
-      .filter(stack -> !stack.isEmpty())
-      .toList());
-  }
-
-  private static List<ItemStack> parts(MaterialVariantId material) {
-    return PARTS.computeIfAbsent(material, mat -> RegistryHelper.getTagValueStream(BuiltInRegistries.ITEM, TinkerTags.Items.TOOL_PARTS)
-      .filter(item -> item instanceof IMaterialItem part && part.canUseMaterial(mat.getId()))
-      .map(item -> ((IMaterialItem) item).withMaterialForDisplay(mat))
-      .toList());
-  }
-
   @Override
   public void addWidgets(WidgetHolder widgets) {
     Font font = Minecraft.getInstance().font;
@@ -109,12 +63,12 @@ public class MaterialEmiRecipe extends BasicEmiRecipe {
       }
       ItemStack leftover = recipe.getLeftover();
       if (!leftover.isEmpty()) {
-        widgets.addSlot(EmiStack.of(leftover), 38, 19).drawBack(false).appendTooltip(LEFTOVER).recipeContext(this);
+        widgets.addSlot(EmiStack.of(leftover), 38, 19).drawBack(false).appendTooltip(MaterialDisplay.LEFTOVER).recipeContext(this);
       }
       // craftable at the part builder, or only by casting
       boolean craftable = recipe.getMaterial().get().isCraftable();
       widgets.addTexture(AbstractMeltingEmiRecipe.BACKGROUND_LOC, 21, 20, 16, 16, craftable ? 182 : 198, 0);
-      widgets.addTooltipText(List.of(craftable ? CRAFTABLE : UNCRAFTABLE), 21, 20, 16, 16);
+      widgets.addTooltipText(List.of(craftable ? MaterialDisplay.CRAFTABLE : MaterialDisplay.UNCRAFTABLE), 21, 20, 16, 16);
     }
     if (!fluids.isEmpty()) {
       widgets.addTexture(AbstractMeltingEmiRecipe.BACKGROUND_LOC, 3, 1, 14, 34, 3, 3);
@@ -129,16 +83,16 @@ public class MaterialEmiRecipe extends BasicEmiRecipe {
     // value for items, or the amount for fluids
     int value = recipe.getValue();
     if (value > 0) {
-      widgets.addText(Component.translatable(KEY_VALUE, value), 21, 11, Color.GRAY.getRGB(), false);
-      widgets.addTooltipText(List.of(VALUE_TOOLTIP), 21, 11, 111, 9);
+      widgets.addText(Component.translatable(MaterialDisplay.KEY_VALUE, value), 21, 11, Color.GRAY.getRGB(), false);
+      widgets.addTooltipText(List.of(MaterialDisplay.VALUE_TOOLTIP), 21, 11, 111, 9);
     } else if (!fluids.isEmpty()) {
       widgets.addDrawable(21, 11, 111, 9, (graphics, mouseX, mouseY, delta) -> {
         FluidStack fluid = TConstructEmiHelper.current(fluids, FluidStack.EMPTY);
         if (!fluid.isEmpty()) {
-          graphics.drawString(font, Component.translatable(KEY_AMOUNT, fluid.getAmount()), 0, 0, Color.GRAY.getRGB(), false);
+          graphics.drawString(font, Component.translatable(MaterialDisplay.KEY_AMOUNT, fluid.getAmount()), 0, 0, Color.GRAY.getRGB(), false);
         }
       });
-      widgets.addTooltipText(List.of(AMOUNT_TOOLTIP), 21, 11, 111, 9);
+      widgets.addTooltipText(List.of(MaterialDisplay.AMOUNT_TOOLTIP), 21, 11, 111, 9);
     }
 
     // composite base material
@@ -150,13 +104,13 @@ public class MaterialEmiRecipe extends BasicEmiRecipe {
       }
       widgets.add(TConstructEmiHelper.customSlot(List.of(new MaterialEmiStack(input)), x, 20, 16, 16, (graphics, stack) -> stack.render(graphics, 0, 0, 0), stack -> {
         List<Component> tooltip = new ArrayList<>(stack.getTooltipText());
-        tooltip.add(COMPOSITE);
+        tooltip.add(MaterialDisplay.COMPOSITE);
         return tooltip;
       }));
     }
 
     // parts and tools made from it
-    widgets.add(TConstructEmiHelper.slot(parts(material.getVariant()), 115, -1)).drawBack(false);
-    widgets.add(TConstructEmiHelper.slot(tools(material), 115, 19)).drawBack(false);
+    widgets.add(TConstructEmiHelper.slot(MaterialDisplay.getParts(material.getVariant()), 115, -1)).drawBack(false);
+    widgets.add(TConstructEmiHelper.slot(MaterialDisplay.getTools(material), 115, 19)).drawBack(false);
   }
 }

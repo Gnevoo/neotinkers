@@ -1,40 +1,30 @@
 package slimeknights.tconstruct.smeltery.menu;
 
-import lombok.Getter;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
 import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import slimeknights.mantle.fluid.FluidTransferHelper;
 import slimeknights.mantle.fluid.transfer.IFluidContainerTransfer.TransferDirection;
 import slimeknights.mantle.fluid.transfer.IFluidContainerTransfer.TransferResult;
-import slimeknights.mantle.inventory.SmartContainerSlot;
 import slimeknights.mantle.util.sync.ValidZeroDataSlot;
 import slimeknights.tconstruct.TConstruct;
-import slimeknights.tconstruct.common.TinkerTags;
-import slimeknights.tconstruct.shared.inventory.TriggeringBaseContainerMenu;
 import slimeknights.tconstruct.smeltery.TinkerSmeltery;
-import slimeknights.tconstruct.smeltery.block.entity.HeaterBlockEntity;
 import slimeknights.tconstruct.smeltery.block.entity.controller.AlloyerBlockEntity;
 import slimeknights.tconstruct.smeltery.block.entity.module.alloying.MixerAlloyTank;
 
 import javax.annotation.Nullable;
 import java.util.function.Consumer;
 
-public class AlloyerContainerMenu extends TriggeringBaseContainerMenu<AlloyerBlockEntity> {
+public class AlloyerContainerMenu extends TinyMultiblockContainerMenu<AlloyerBlockEntity> {
   public static final ResourceLocation TOOLTIP_FORMAT = TConstruct.getResource("alloyer");
 
-  @Getter
-  private boolean hasFuelSlot = false;
   public AlloyerContainerMenu(int id, @Nullable Inventory inv, @Nullable AlloyerBlockEntity alloyer) {
     super(TinkerSmeltery.alloyerContainer.get(), id, inv, alloyer);
 
@@ -52,15 +42,7 @@ public class AlloyerContainerMenu extends TriggeringBaseContainerMenu<AlloyerBlo
       }
 
       // add fuel slot if present
-      BlockPos down = alloyer.getBlockPos().below();
-      if (world != null && world.getBlockState(down).is(TinkerTags.Blocks.FUEL_TANKS)) {
-        BlockEntity te = world.getBlockEntity(down);
-        Container handler = te instanceof HeaterBlockEntity heater ? heater.getItemHandler() : HopperBlockEntity.getContainerAt(world, down);
-        if (handler != null && handler.getContainerSize() > 0) {
-          this.addSlot(new SmartContainerSlot(handler, 0, 151, 32));
-          hasFuelSlot = true;
-        }
-      }
+      addFuelSlot(alloyer);
 
       this.addInventorySlots();
 

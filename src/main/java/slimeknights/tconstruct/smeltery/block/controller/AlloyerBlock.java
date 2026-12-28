@@ -4,7 +4,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -43,30 +42,8 @@ public class AlloyerBlock extends TinyMultiblockControllerBlock {
     }
   }
 
-  /*
-   * Display
-   */
-
-  @Deprecated
-  @Override
-  public float getShadeBrightness(BlockState state, BlockGetter worldIn, BlockPos pos) {
-    return 1.0F;
-  }
-
-  @Override
-  public boolean propagatesSkylightDown(BlockState state, BlockGetter reader, BlockPos pos) {
-    return true;
-  }
-
   @Override
   public void animateTick(BlockState state, Level world, BlockPos pos, RandomSource rand) {
-    if (state.getValue(ACTIVE)) {
-      double x = pos.getX() + 0.5D;
-      double y = (double) pos.getY() + (rand.nextFloat() * 4F) / 16F;
-      double z = pos.getZ() + 0.5D;
-      double frontOffset = 0.52D;
-      double sideOffset = rand.nextDouble() * 0.6D - 0.3D;
-      spawnFireParticles(world, state, x, y, z, frontOffset, sideOffset, ParticleTypes.SOUL_FIRE_FLAME);
-    }
+    spawnFrontFire(world, state, pos, rand, 0, 4, ParticleTypes.SOUL_FIRE_FLAME);
   }
 }

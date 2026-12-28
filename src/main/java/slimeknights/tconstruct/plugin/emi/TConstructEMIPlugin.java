@@ -83,6 +83,8 @@ import slimeknights.tconstruct.library.tools.nbt.ModifierNBT;
 import slimeknights.tconstruct.library.tools.part.IMaterialItem;
 import slimeknights.tconstruct.plugin.emi.TConstructEmiHelper.Display;
 import slimeknights.tconstruct.plugin.jei.entity.DefaultEntityMeltingRecipe;
+import slimeknights.tconstruct.plugin.viewer.MaterialDisplay;
+import slimeknights.tconstruct.plugin.viewer.SlotDisplay;
 import slimeknights.tconstruct.smeltery.TinkerSmeltery;
 import slimeknights.tconstruct.smeltery.data.SmelteryCompat;
 import slimeknights.tconstruct.smeltery.item.CopperCanItem;
@@ -120,8 +122,8 @@ public class TConstructEMIPlugin implements EmiPlugin {
 
   @Override
   public void register(EmiRegistry registry) {
-    EmiSlotRenderer.clearCache();
-    MaterialEmiRecipe.clearCache();
+    SlotDisplay.clearCache();
+    MaterialDisplay.clearCache();
     MaterialEmiStack.clearCache();
     AbstractTinkerStationEmiRecipe.clearLookupCache();
     RecipeManager manager = registry.getRecipeManager();

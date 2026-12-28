@@ -5,39 +5,30 @@ import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
 import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import slimeknights.mantle.fluid.FluidTransferHelper;
 import slimeknights.mantle.fluid.transfer.IFluidContainerTransfer.TransferDirection;
 import slimeknights.mantle.fluid.transfer.IFluidContainerTransfer.TransferResult;
 import slimeknights.mantle.inventory.SmartContainerSlot;
 import slimeknights.mantle.util.sync.ValidZeroDataSlot;
 import slimeknights.tconstruct.TConstruct;
-import slimeknights.tconstruct.common.TinkerTags;
-import slimeknights.tconstruct.shared.inventory.TriggeringBaseContainerMenu;
 import slimeknights.tconstruct.smeltery.TinkerSmeltery;
-import slimeknights.tconstruct.smeltery.block.entity.HeaterBlockEntity;
 import slimeknights.tconstruct.smeltery.block.entity.controller.MelterBlockEntity;
 import slimeknights.tconstruct.smeltery.block.entity.module.MeltingModuleInventory;
 
 import javax.annotation.Nullable;
 import java.util.function.Consumer;
 
-public class MelterContainerMenu extends TriggeringBaseContainerMenu<MelterBlockEntity> {
+public class MelterContainerMenu extends TinyMultiblockContainerMenu<MelterBlockEntity> {
   public static final ResourceLocation TOOLTIP_FORMAT = TConstruct.getResource("melter");
 
   @SuppressWarnings("MismatchedReadAndWriteOfArray")
   @Getter
   private final Slot[] inputs;
-  @Getter
-  private boolean hasFuelSlot = false;
   public MelterContainerMenu(int id, @Nullable Inventory inv, @Nullable MelterBlockEntity melter) {
     super(TinkerSmeltery.melterContainer.get(), id, inv, melter);
 
@@ -49,17 +40,8 @@ public class MelterContainerMenu extends TriggeringBaseContainerMenu<MelterBlock
         inputs[i] = this.addSlot(new SmartContainerSlot(inventory, i, 22, 16 + (i * 18)));
       }
 
-      // add fuel slot if present, we only add for the melter though
-      Level world = melter.getLevel();
-      BlockPos down = melter.getBlockPos().below();
-      if (world != null && world.getBlockState(down).is(TinkerTags.Blocks.FUEL_TANKS)) {
-        BlockEntity te = world.getBlockEntity(down);
-        Container handler = te instanceof HeaterBlockEntity heater ? heater.getItemHandler() : HopperBlockEntity.getContainerAt(world, down);
-        if (handler != null && handler.getContainerSize() > 0) {
-          this.addSlot(new SmartContainerSlot(handler, 0, 151, 32));
-          hasFuelSlot = true;
-        }
-      }
+      // add fuel slot if present
+      addFuelSlot(melter);
 
       this.addInventorySlots();
 
