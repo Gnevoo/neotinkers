@@ -7,6 +7,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.fabricmc.fabric.impl.networking.RegistrationPayload;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -16,7 +17,10 @@ import net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.materials.definition.UpdateMaterialsPacket;
@@ -124,6 +128,17 @@ public class NetworkGameTests implements FabricGameTest {
     TestPlayers.remove(player);
     helper.assertTrue(missing.isEmpty(), "Not sent: " + missing);
     assertEmpty(helper, errors);
+    helper.succeed();
+  }
+
+  /** Mods adding a block without an item to an item tag leave air in the tag */
+  @GameTest(template = EMPTY_STRUCTURE)
+  public void ingredientsSkipAirInTags(GameTestHelper helper) {
+    Ingredient ingredient = Ingredient.of(TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("tconstruct-gametest", "with_air")));
+    helper.assertTrue(ingredient.getItems().length == 1 && ingredient.test(new ItemStack(Items.STONE)), "The ingredient has " + Arrays.toString(ingredient.getItems()));
+    List<String> errors = new ArrayList<>();
+    roundTrip(helper, errors, "ingredient", Ingredient.CONTENTS_STREAM_CODEC, ingredient);
+    helper.assertTrue(errors.isEmpty(), String.join("\n", errors));
     helper.succeed();
   }
 }
