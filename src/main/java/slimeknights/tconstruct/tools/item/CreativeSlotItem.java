@@ -16,6 +16,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.CustomData;
 import slimeknights.mantle.command.MantleCommand;
 import slimeknights.mantle.fluid.FluidTransferHelper;
+import slimeknights.mantle.util.CustomDataHelper;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.common.TinkerTags;
 import slimeknights.tconstruct.common.config.Config;
@@ -45,14 +46,8 @@ public class CreativeSlotItem extends Item {
   /** Gets the value of the slot tag from the given stack */
   @Nullable
   public static SlotType getSlot(ItemStack stack) {
-    CustomData data = stack.get(DataComponents.CUSTOM_DATA);
-    if (data != null) {
-      CompoundTag nbt = data.copyTag();
-      if (nbt.contains(NBT_KEY, Tag.TAG_STRING)) {
-        return SlotType.getIfPresent(nbt.getString(NBT_KEY));
-      }
-    }
-    return null;
+    CompoundTag nbt = CustomDataHelper.read(stack);
+    return nbt.contains(NBT_KEY, Tag.TAG_STRING) ? SlotType.getIfPresent(nbt.getString(NBT_KEY)) : null;
   }
 
   /** Makes an item stack with the given slot type */

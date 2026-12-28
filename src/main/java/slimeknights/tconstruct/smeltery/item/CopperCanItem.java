@@ -19,6 +19,7 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import slimeknights.mantle.data.loadable.Loadables;
 import slimeknights.mantle.fluid.FluidStack;
+import slimeknights.mantle.util.CustomDataHelper;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.common.TinkerTags;
 import slimeknights.tconstruct.library.recipe.FluidValues;
@@ -153,17 +154,12 @@ public class CopperCanItem extends Item {
 
   /** Gets the fluid from the given stack */
   public static Fluid getFluid(ItemStack stack) {
-    CustomData data = stack.get(DataComponents.CUSTOM_DATA);
-    if (data != null) {
-      CompoundTag nbt = data.copyTag();
-      if (nbt.contains(TAG_FLUID, Tag.TAG_STRING)) {
-        ResourceLocation location = ResourceLocation.tryParse(nbt.getString(TAG_FLUID));
-        if (location != null && BuiltInRegistries.FLUID.containsKey(location)) {
-          Fluid fluid = BuiltInRegistries.FLUID.get(location);
-          if (fluid != null) {
-            return fluid;
-          }
-        }
+    CompoundTag nbt = CustomDataHelper.read(stack);
+    if (nbt.contains(TAG_FLUID, Tag.TAG_STRING)) {
+      ResourceLocation location = ResourceLocation.tryParse(nbt.getString(TAG_FLUID));
+      if (location != null) {
+        // the registry defaults to empty
+        return BuiltInRegistries.FLUID.get(location);
       }
     }
     return Fluids.EMPTY;
@@ -183,14 +179,8 @@ public class CopperCanItem extends Item {
   /** Gets the fluid NBT from the given stack */
   @Nullable
   public static CompoundTag getFluidTag(ItemStack stack) {
-    CustomData data = stack.get(DataComponents.CUSTOM_DATA);
-    if (data != null) {
-      CompoundTag nbt = data.copyTag();
-      if (nbt.contains(TAG_FLUID_TAG, Tag.TAG_COMPOUND)) {
-        return nbt.getCompound(TAG_FLUID_TAG);
-      }
-    }
-    return null;
+    CompoundTag nbt = CustomDataHelper.read(stack);
+    return nbt.contains(TAG_FLUID_TAG, Tag.TAG_COMPOUND) ? nbt.getCompound(TAG_FLUID_TAG).copy() : null;
   }
 
   /**
@@ -199,10 +189,6 @@ public class CopperCanItem extends Item {
    * @return  String variant name
    */
   public static String getSubtype(ItemStack stack) {
-    CustomData data = stack.get(DataComponents.CUSTOM_DATA);
-    if (data != null) {
-      return data.copyTag().getString(TAG_FLUID);
-    }
-    return "";
+    return CustomDataHelper.read(stack).getString(TAG_FLUID);
   }
 }

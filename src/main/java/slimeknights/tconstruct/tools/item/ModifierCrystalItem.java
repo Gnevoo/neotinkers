@@ -3,6 +3,7 @@ package slimeknights.tconstruct.tools.item;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.SlotAccess;
@@ -15,6 +16,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.CustomData;
 import slimeknights.mantle.command.MantleCommand;
 import slimeknights.mantle.fluid.FluidTransferHelper;
+import slimeknights.mantle.util.CustomDataHelper;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.common.TinkerTags;
 import slimeknights.tconstruct.common.TinkerTags.Modifiers;
@@ -194,11 +196,8 @@ public class ModifierCrystalItem extends Item {
   /** Gets the modifier stored on this stack */
   @Nullable
   public static ModifierId getModifier(ItemStack stack) {
-    CustomData data = stack.get(DataComponents.CUSTOM_DATA);
-    if (data != null) {
-      return ModifierId.tryParse(data.copyTag().getString(TAG_MODIFIER));
-    }
-    return null;
+    CompoundTag nbt = CustomDataHelper.read(stack);
+    return nbt.contains(TAG_MODIFIER, Tag.TAG_STRING) ? ModifierId.tryParse(nbt.getString(TAG_MODIFIER)) : null;
   }
 
   /** Gets all variants of this item */

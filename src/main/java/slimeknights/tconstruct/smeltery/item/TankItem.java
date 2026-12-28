@@ -30,6 +30,7 @@ import slimeknights.mantle.fluid.transfer.IFluidContainerTransfer.TransferDirect
 import slimeknights.mantle.fluid.transfer.IFluidContainerTransfer.TransferResult;
 import slimeknights.mantle.item.BlockTooltipItem;
 import slimeknights.mantle.registration.object.EnumObject;
+import slimeknights.mantle.util.CustomDataHelper;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.common.TinkerTags;
 import slimeknights.tconstruct.library.fluid.FluidTank;
@@ -58,8 +59,7 @@ public class TankItem extends BlockTooltipItem {
   /** Checks if the tank item is filled */
   private static boolean isFilled(ItemStack stack) {
     // has a container if not empty
-    CustomData data = stack.get(DataComponents.CUSTOM_DATA);
-    return data != null && data.copyTag().contains(NBTTags.TANK, Tag.TAG_COMPOUND);
+    return CustomDataHelper.read(stack).contains(NBTTags.TANK, Tag.TAG_COMPOUND);
   }
 
   /** Updates the max stack size component when a stack-limited tank is filled or emptied */
@@ -271,9 +271,9 @@ public class TankItem extends BlockTooltipItem {
    */
   public static FluidTank getTank(ItemStack stack) {
     FluidTank tank = new FluidTank(TankBlockEntity.getCapacity(stack.getItem()));
-    CustomData data = stack.get(DataComponents.CUSTOM_DATA);
-    if (data != null) {
-      tank.readFromNBT(TagUtil.registryAccess(), data.copyTag().getCompound(NBTTags.TANK));
+    CompoundTag nbt = CustomDataHelper.read(stack);
+    if (nbt.contains(NBTTags.TANK, Tag.TAG_COMPOUND)) {
+      tank.readFromNBT(TagUtil.registryAccess(), nbt.getCompound(NBTTags.TANK));
     }
     return tank;
   }
@@ -284,15 +284,8 @@ public class TankItem extends BlockTooltipItem {
    * @return  String variant name
    */
   public static String getSubtype(ItemStack stack) {
-    CustomData data = stack.get(DataComponents.CUSTOM_DATA);
-    if (data != null) {
-      CompoundTag nbt = data.copyTag();
-      if (nbt.contains(NBTTags.TANK, Tag.TAG_COMPOUND)) {
-        // fluid is stored under the "Fluid" sub-key with the fluid ID in "id" (FluidStack codec format)
-        return nbt.getCompound(NBTTags.TANK).getCompound(TAG_FLUID).getString("id");
-      }
-    }
-    return "";
+    // fluid is stored under the "Fluid" sub-key with the fluid ID in "id" (FluidStack codec format)
+    return CustomDataHelper.read(stack).getCompound(NBTTags.TANK).getCompound(TAG_FLUID).getString("id");
   }
 
   /** Adds filled variants of all standard tank items to the given consumer */
