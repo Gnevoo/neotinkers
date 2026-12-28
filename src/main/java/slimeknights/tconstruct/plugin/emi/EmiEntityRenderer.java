@@ -6,22 +6,18 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EntityType;
+import slimeknights.mantle.client.render.EntityIconRenderer;
 import slimeknights.mantle.recipe.ingredient.EntityIngredient.EntityInput;
-import slimeknights.tconstruct.plugin.EntityRecipeRenderer;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
  * Draws entities in EMI recipes. EMI has no entity ingredient, so recipes keep spawn eggs for lookup and draw the entity
- * with {@link EntityRecipeRenderer}.
+ * with {@link EntityIconRenderer}.
  */
 final class EmiEntityRenderer {
   private EmiEntityRenderer() {}
-
-  static void clearCache() {
-    EntityRecipeRenderer.clearCache();
-  }
 
   /** Tooltip for an entity type */
   static List<Component> tooltip(EntityType<?> type) {
@@ -38,7 +34,7 @@ final class EmiEntityRenderer {
     if (entities.isEmpty()) {
       return;
     }
-    widgets.addDrawable(x, y, size, size, (graphics, mouseX, mouseY, delta) -> EntityRecipeRenderer.render(graphics, TConstructEmiHelper.current(entities, entities.get(0)).type(), size));
+    widgets.addDrawable(x, y, size, size, (graphics, mouseX, mouseY, delta) -> EntityIconRenderer.render(graphics, TConstructEmiHelper.current(entities, entities.get(0)).type(), size));
     widgets.addTooltip((mouseX, mouseY) -> TConstructEmiHelper.lines(tooltip(TConstructEmiHelper.current(entities, entities.get(0)).type())), x, y, size, size);
   }
 }
