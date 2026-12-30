@@ -42,7 +42,7 @@ public class SmelteryGameTests implements FabricGameTest {
   @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 400)
   public void tableCastsIngots(GameTestHelper helper) {
     helper.setBlock(TARGET, TinkerSmeltery.searedTable.get());
-    CastingBlockEntity table = (CastingBlockEntity) helper.getBlockEntity(TARGET);
+    CastingBlockEntity table = (CastingBlockEntity) helper.getBlockEntity(TARGET/*? if >=1.21.5 {*//*, CastingBlockEntity.class*//*?}*/);
     table.setItem(CastingBlockEntity.INPUT, new ItemStack(TinkerSmeltery.ingotCast.get()));
     int inserted = insert(helper, TARGET, TinkerFluids.moltenIron.get(), 1000);
     helper.assertTrue(inserted == FluidValues.INGOT, "The table took " + inserted + " mB");
@@ -60,10 +60,10 @@ public class SmelteryGameTests implements FabricGameTest {
     helper.setBlock(faucet, TinkerSmeltery.searedFaucet.get().defaultBlockState().setValue(FaucetBlock.FACING, Direction.SOUTH));
     insert(helper, faucet.north(), TinkerFluids.moltenIron.get(), 1000);
     helper.useBlock(faucet);
-    CastingBlockEntity basin = (CastingBlockEntity) helper.getBlockEntity(TARGET);
+    CastingBlockEntity basin = (CastingBlockEntity) helper.getBlockEntity(TARGET/*? if >=1.21.5 {*//*, CastingBlockEntity.class*//*?}*/);
     helper.succeedWhen(() -> {
       helper.assertTrue(basin.getItem(CastingBlockEntity.OUTPUT).is(Items.IRON_BLOCK), "The basin has no iron block");
-      TankBlockEntity tank = (TankBlockEntity) helper.getBlockEntity(faucet.north());
+      TankBlockEntity tank = (TankBlockEntity) helper.getBlockEntity(faucet.north()/*? if >=1.21.5 {*//*, TankBlockEntity.class*//*?}*/);
       int left = tank.getTank().getFluidAmount();
       helper.assertTrue(left == 1000 - FluidValues.METAL_BLOCK, "The tank has " + left + " mB left");
     });
@@ -93,7 +93,7 @@ public class SmelteryGameTests implements FabricGameTest {
       helper.assertTrue(heater.insert(ItemVariant.of(Items.COAL), 4, transaction) == 4, "The heater does not take coal");
       transaction.commit();
     }
-    MelterBlockEntity melter = (MelterBlockEntity) helper.getBlockEntity(TARGET.above());
+    MelterBlockEntity melter = (MelterBlockEntity) helper.getBlockEntity(TARGET.above()/*? if >=1.21.5 {*//*, MelterBlockEntity.class*//*?}*/);
     melter.getItemHandler().setItem(0, new ItemStack(Items.COPPER_INGOT));
     helper.succeedWhen(() -> {
       FluidStack fluid = melter.getTank().getFluid();

@@ -35,7 +35,7 @@ final class TestPlayers {
     channel.pipeline().fireChannelActive();
     helper.getLevel().getServer().getPlayerList().placeNewPlayer(connection, player, cookie);
     player.setGameMode(GameType.SURVIVAL);
-    player.moveTo(helper.absoluteVec(target.west().getCenter()));
+    player./*? if >=1.21.5 {*//*snapTo*//*?} else {*/moveTo/*?}*/(helper.absoluteVec(target.west().getCenter()));
     player.setItemInHand(InteractionHand.MAIN_HAND, held);
     return player;
   }

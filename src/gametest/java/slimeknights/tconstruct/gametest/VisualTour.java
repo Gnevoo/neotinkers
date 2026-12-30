@@ -206,7 +206,7 @@ public class VisualTour implements ClientModInitializer {
 
   /** Logs every item and block state of ours which draws the missing model or texture */
   private void logMissingModels() {
-    BakedModel missing = client.getModelManager().getMissingModel();
+    BakedModel missing = /*? if >=1.21.5 {*//*BakedModel.missing()*//*?} else {*/client.getModelManager().getMissingModel()/*?}*/;
     for (Item item : BuiltInRegistries.ITEM) {
       ItemStack stack = new ItemStack(item);
       if (isOurs(BuiltInRegistries.ITEM.getKey(item).getNamespace())) {
@@ -219,7 +219,7 @@ public class VisualTour implements ClientModInitializer {
     for (Block block : BuiltInRegistries.BLOCK) {
       if (isOurs(BuiltInRegistries.BLOCK.getKey(block).getNamespace())) {
         for (BlockState state : block.getStateDefinition().getPossibleStates()) {
-          BakedModel model = client.getBlockRenderer().getBlockModel(state);
+          BakedModel model = /*? if >=1.21.5 {*//*BakedModel.wrap(client.getBlockRenderer().getBlockModel(state))*//*?} else {*/client.getBlockRenderer().getBlockModel(state)/*?}*/;
           if (model == missing || model.getParticleIcon() == missing.getParticleIcon()) {
             LOG.error("VISUAL TOUR: missing block model {}", state);
             break;
@@ -411,7 +411,7 @@ public class VisualTour implements ClientModInitializer {
       server.execute(() -> {
         for (int i = 0; i < sets.length; i++) {
           ArmorStand stand = EntityType.ARMOR_STAND.create(server.overworld()/*? if >=1.21.2 {*//*, net.minecraft.world.entity.EntitySpawnReason.COMMAND*//*?}*/);
-          stand.moveTo(start.getX() + 2 + i * 3, start.getY(), start.getZ(), 0, 0);
+          stand./*? if >=1.21.5 {*//*snapTo*//*?} else {*/moveTo/*?}*/(start.getX() + 2 + i * 3, start.getY(), start.getZ(), 0, 0);
           String[] items = sets[i].split(" ");
           for (int j = 0; j < slots.length; j++) {
             Item item = BuiltInRegistries.ITEM.get(TConstruct.getResource(items[j]));

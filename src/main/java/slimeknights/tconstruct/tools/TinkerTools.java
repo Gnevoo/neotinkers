@@ -285,6 +285,9 @@ public final class TinkerTools extends TinkerModule {
   public static final RegistryEntry<? super EntityType<ThrownTool>, EntityType<ThrownTool>> thrownTool = ENTITIES.register("thrown_tool", () -> EntityType.Builder.<ThrownTool>of(ThrownTool::new, MobCategory.MISC).sized(0.5f, 0.5f).clientTrackingRange(4).updateInterval(20));
   static {
     // used for the fishing bobber
+    //? if >=1.21.5 {
+    /*net.fabricmc.fabric.api.object.builder.v1.entity.FabricTrackedDataRegistry.register(TConstruct.getResource("material_variant"), MaterialVariantId.DATA_ACCESSOR);
+    *///?} else
     EntityDataSerializers.registerSerializer(MaterialVariantId.DATA_ACCESSOR);
   }
 
@@ -306,7 +309,7 @@ public final class TinkerTools extends TinkerModule {
       //? if >=1.21.5 {
       /*if (entity instanceof Player player && player.isBlocking()) {
         ItemStack shield = player.getUseItem();
-        net.minecraft.world.item.component.BlocksAttacks blocksAttacks = shield.get(DataComponents.BLOCKS_ATTACKS);
+        net.minecraft.world.item.component.BlocksAttacks blocksAttacks = slimeknights.tconstruct.tools.logic.InteractionHandler.getBlocksAttacks(shield);
         if (blocksAttacks != null && player.level() instanceof net.minecraft.server.level.ServerLevel serverLevel) {
           blocksAttacks.disable(serverLevel, player, 5.0F, shield);
         }

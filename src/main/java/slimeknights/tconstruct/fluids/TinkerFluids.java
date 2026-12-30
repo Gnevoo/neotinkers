@@ -214,6 +214,9 @@ public final class TinkerFluids extends TinkerModule {
   // fluid data serializer
   public static final FluidDataSerializer FLUID_DATA_SERIALIZER = new FluidDataSerializer();
   static {
+    //? if >=1.21.5 {
+    /*net.fabricmc.fabric.api.object.builder.v1.entity.FabricTrackedDataRegistry.register(TConstruct.getResource("fluid"), FLUID_DATA_SERIALIZER);
+    *///?} else
     EntityDataSerializers.registerSerializer(FLUID_DATA_SERIALIZER);
   }
 

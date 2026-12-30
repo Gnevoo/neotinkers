@@ -24,7 +24,7 @@ import slimeknights.tconstruct.library.tools.item.ranged.ModifiableLauncherItem;
 @Mixin(ItemInHandRenderer.class)
 public abstract class ItemInHandRendererMixin {
   @Shadow
-  public abstract void renderItem(LivingEntity entity, ItemStack stack, ItemDisplayContext display, boolean leftHand, PoseStack poseStack, MultiBufferSource buffer, int light);
+  public abstract void renderItem(LivingEntity entity, ItemStack stack, ItemDisplayContext display, /*? if <1.21.5 {*/boolean leftHand, /*?}*/PoseStack poseStack, MultiBufferSource buffer, int light);
 
   @Inject(method = "renderArmWithItem", at = @At("HEAD"), cancellable = true)
   private void tconstruct$renderTool(AbstractClientPlayer player, float partialTicks, float pitch, InteractionHand hand, float swingProgress, ItemStack stack, float equipProgress, PoseStack poseStack, MultiBufferSource buffer, int light, CallbackInfo ci) {
@@ -37,7 +37,7 @@ public abstract class ItemInHandRendererMixin {
       boolean right = arm == HumanoidArm.RIGHT;
       poseStack.pushPose();
       ToolHandTransform.apply(poseStack, localPlayer, hand, arm, stack, partialTicks, equipProgress, swingProgress);
-      renderItem(player, stack, right ? ItemDisplayContext.FIRST_PERSON_RIGHT_HAND : ItemDisplayContext.FIRST_PERSON_LEFT_HAND, !right, poseStack, buffer, light);
+      renderItem(player, stack, right ? ItemDisplayContext.FIRST_PERSON_RIGHT_HAND : ItemDisplayContext.FIRST_PERSON_LEFT_HAND, /*? if <1.21.5 {*/!right, /*?}*/poseStack, buffer, light);
       poseStack.popPose();
       ci.cancel();
     }

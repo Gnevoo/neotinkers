@@ -92,7 +92,7 @@ public class NetworkGameTests implements FabricGameTest {
 
   private static void assertEmpty(GameTestHelper helper, List<String> errors) {
     errors.forEach(error -> TConstruct.LOG.error("Network test: {}", error));
-    helper.assertTrue(errors.isEmpty(), errors.size() + " errors, first: " + (errors.isEmpty() ? "" : errors.getFirst()));
+    helper.assertTrue(errors.isEmpty(), "" + errors.size() + " errors, first: " + (errors.isEmpty() ? "" : errors.getFirst()));
   }
 
   @GameTest(template = EMPTY_STRUCTURE)
@@ -158,10 +158,11 @@ public class NetworkGameTests implements FabricGameTest {
   @GameTest(template = EMPTY_STRUCTURE)
   public void ingredientsSkipAirInTags(GameTestHelper helper) {
     Ingredient ingredient = Ingredient.of(TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("tconstruct-gametest", "with_air")));
-    helper.assertTrue(ingredient.getItems().length == 1 && ingredient.test(new ItemStack(Items.STONE)), "The ingredient has " + Arrays.toString(ingredient.getItems()));
+    ItemStack[] items = ingredient.getItems();
+    helper.assertTrue(items.length == 1 && ingredient.test(new ItemStack(Items.STONE)), "The ingredient has " + Arrays.toString(items));
     List<String> errors = new ArrayList<>();
     roundTrip(helper, errors, "ingredient", Ingredient.CONTENTS_STREAM_CODEC, ingredient);
-    helper.assertTrue(errors.isEmpty(), String.join("\n", errors));
+    helper.assertTrue(errors.isEmpty(), "" + String.join("\n", errors));
     helper.succeed();
   }
 }

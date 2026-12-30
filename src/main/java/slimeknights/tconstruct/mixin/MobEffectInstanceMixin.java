@@ -55,6 +55,12 @@ public abstract class MobEffectInstanceMixin implements TinkerEffectCures.Curabl
     }
   }
 
+  //? if >=1.21.5 {
+  /*@com.llamalad7.mixinextras.injector.ModifyExpressionValue(method = "<clinit>", at = @At(value = "INVOKE", target = "Lcom/mojang/serialization/codecs/RecordCodecBuilder;create(Ljava/util/function/Function;)Lcom/mojang/serialization/Codec;", remap = false))
+  private static com.mojang.serialization.Codec<MobEffectInstance> tconstruct$saveCures(com.mojang.serialization.Codec<MobEffectInstance> original) {
+    return TinkerEffectCures.withCures(original, CURES_KEY);
+  }
+  *///?} else {
   @ModifyReturnValue(method = "save", at = @At("RETURN"))
   private Tag tconstruct$saveCures(Tag original) {
     if (this.tconstruct$cures != null && original instanceof CompoundTag tag) {
@@ -82,4 +88,5 @@ public abstract class MobEffectInstanceMixin implements TinkerEffectCures.Curabl
     }
     return original;
   }
+  //?}
 }

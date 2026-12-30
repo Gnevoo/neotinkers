@@ -460,6 +460,28 @@ public class InteractionHandler {
     return blockAngle >= angle;
   }
 
+  //? if >=1.21.5 {
+  /*/^* Checks if a shield can block the attack, like the vanilla ones before they were a component ^/
+  public static boolean canShieldBlockSource(LivingEntity entity, DamageSource source) {
+    if (source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_SHIELD) || source.getDirectEntity() instanceof net.minecraft.world.entity.projectile.AbstractArrow arrow && arrow.getPierceLevel() > 0) {
+      return false;
+    }
+    net.minecraft.world.phys.Vec3 position = source.getSourcePosition();
+    if (position == null) {
+      return false;
+    }
+    net.minecraft.world.phys.Vec3 view = entity.calculateViewVector(0, entity.getYHeadRot());
+    net.minecraft.world.phys.Vec3 direction = position.vectorTo(entity.position());
+    return new net.minecraft.world.phys.Vec3(direction.x, 0, direction.z).normalize().dot(view) < 0;
+  }
+
+  /^* Gets the sounds and cooldown of the shield in use, those of the vanilla shield for our tools ^/
+  @Nullable
+  public static net.minecraft.world.item.component.BlocksAttacks getBlocksAttacks(ItemStack stack) {
+    return (stack.is(TinkerTags.Items.MODIFIABLE) ? net.minecraft.world.item.Items.SHIELD.getDefaultInstance() : stack).get(net.minecraft.core.component.DataComponents.BLOCKS_ATTACKS);
+  }
+  *///?}
+
   /** Checks if the item the entity is blocking with covers the angle of the attack. Always true for other shields, vanilla checked these. */
   public static boolean canShieldBlock(LivingEntity entity, DamageSource source) {
     ItemStack shield = entity.getUseItem();

@@ -66,7 +66,7 @@ public class PlacementGameTests implements FabricGameTest {
     errors.forEach(error -> TConstruct.LOG.error("Placement test: {}", error));
     TConstruct.LOG.info("Placement test: placed {} blocks", placed);
     helper.assertTrue(placed > 250, "Only " + placed + " blocks could be placed");
-    helper.assertTrue(errors.isEmpty(), errors.size() + " errors, first: " + (errors.isEmpty() ? "" : errors.getFirst()));
+    helper.assertTrue(errors.isEmpty(), "" + errors.size() + " errors, first: " + (errors.isEmpty() ? "" : errors.getFirst()));
     helper.succeed();
   }
 
