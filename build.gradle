@@ -92,7 +92,7 @@ sourceSets.main {
             exclude 'slimeknights/tconstruct/fluids/data/**', 'slimeknights/tconstruct/gadgets/data/**',
                 'slimeknights/tconstruct/shared/data/**', 'slimeknights/tconstruct/tables/data/**', 'slimeknights/tconstruct/world/data/**'
             // ConventionalTags holds tag keys needed in older versions without Fabric conventional tags v2
-            exclude { it.path ==~ $/slimeknights/tconstruct/common/data/(?!tags/ConventionalTags\.java).*$/ }
+            exclude { it.path ==~ $/slimeknights/tconstruct/common/data/(?!tags/ConventionalTags\.java).*/$ }
             exclude { it.path ==~ $/slimeknights/tconstruct/(smeltery|tools)/data/(?!sprite/TinkerPartSpriteProvider).*(Provider|Generator|Byproduct)\.java/$ }
         }
     }
