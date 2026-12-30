@@ -24,7 +24,7 @@ import slimeknights.tconstruct.world.worldgen.trees.config.SlimeFungusConfig;
 import slimeknights.tconstruct.world.worldgen.trees.config.SlimeTreeConfig;
 import slimeknights.tconstruct.world.worldgen.trees.feature.SlimeFungusFeature;
 import slimeknights.tconstruct.world.worldgen.trees.feature.SlimeTreeFeature;
-//? if <1.21.2 {
+//? if >=1.20.5 && <1.21.2 {
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataGenerator;
 import slimeknights.tconstruct.world.data.StructureRepalleter;
@@ -97,7 +97,7 @@ public final class TinkerStructures extends TinkerModule {
   public static final ResourceKey<StructureSet> endSkyIsland = key(Registries.STRUCTURE_SET, "end_sky_island");
 
 
-  //? if <1.21.2 {
+  //? if >=1.20.5 && <1.21.2 {
   @Override
   protected void generateData(FabricDataGenerator.Pack pack) {
     pack.addProvider((FabricDataOutput output) -> new StructureRepalleter(output));

@@ -127,8 +127,8 @@ public class TinkerEffects extends TinkerModule {
   //?}
 
   /** Gets the enderference effect as a {@link Holder} of {@link net.minecraft.world.effect.MobEffect} for the 1.21 effect API */
-  private static Holder<net.minecraft.world.effect.MobEffect> enderferenceHolder() {
-    return BuiltInRegistries.MOB_EFFECT.wrapAsHolder(enderference.get());
+  private static /*? if >=1.20.5 {*/Holder<net.minecraft.world.effect.MobEffect>/*?} else {*//*net.minecraft.world.effect.MobEffect*//*?}*/ enderferenceHolder() {
+    return /*? if >=1.20.5 {*/BuiltInRegistries.MOB_EFFECT.wrapAsHolder(enderference.get())/*?} else {*//*enderference.get()*//*?}*/;
   }
 
   /** Checks if the given entity can be hit considering enderman enderference */

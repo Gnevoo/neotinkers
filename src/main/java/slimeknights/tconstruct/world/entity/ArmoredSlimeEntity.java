@@ -92,7 +92,7 @@ public abstract class ArmoredSlimeEntity extends Slime {
   }
 
   /** Adds an attribute if possible */
-  private void tryAddAttribute(Holder<Attribute> attribute, AttributeModifier modifier) {
+  private void tryAddAttribute(/*? if >=1.20.5 {*/Holder<Attribute>/*?} else {*//*Attribute*//*?}*/ attribute, AttributeModifier modifier) {
     AttributeInstance instance = getAttribute(attribute);
     if (instance != null) {
       instance.addTransientModifier(modifier);

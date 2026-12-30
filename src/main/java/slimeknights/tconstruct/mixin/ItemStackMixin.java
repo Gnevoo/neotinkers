@@ -38,6 +38,11 @@ public abstract class ItemStackMixin {
     if (getItem() instanceof DurableToolItem tool) {
       cir.setReturnValue(tool.getMaxStackSize(tconstruct$self()));
     }
+    //? if <1.20.5 {
+    /*else if (getItem() instanceof slimeknights.tconstruct.smeltery.item.TankItem tank) {
+      cir.setReturnValue(tank.getMaxStackSize(tconstruct$self()));
+    }
+    *///?}
   }
 
   @Inject(method = "getMaxDamage", at = @At("HEAD"), cancellable = true)

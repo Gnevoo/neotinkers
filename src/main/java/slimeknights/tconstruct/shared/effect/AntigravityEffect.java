@@ -37,8 +37,8 @@ public class AntigravityEffect extends TinkerEffect {
   }
 
   /** Holder for this effect, used for self-checks */
-  private Holder<MobEffect> selfHolder() {
-    return BuiltInRegistries.MOB_EFFECT.wrapAsHolder(this);
+  private /*? if >=1.20.5 {*/Holder<MobEffect>/*?} else {*//*MobEffect*//*?}*/ selfHolder() {
+    return /*? if >=1.20.5 {*/BuiltInRegistries.MOB_EFFECT.wrapAsHolder(this)/*?} else {*//*this*//*?}*/;
   }
 
   @Override

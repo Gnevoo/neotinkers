@@ -162,9 +162,11 @@ stonecutter.parameters {
                 replace('\\b(modifier|existing|attributeModifier)\\.operation\\(\\)', '$1.getOperation()', '', '')
                 replace('\\b(modifier|existing|attributeModifier)\\.amount\\(\\)', '$1.getAmount()', '', '')
                 replace('\\b(modifier|existing|attributeModifier)\\.id\\(\\)', '$1.getId()', '', '')
+                // Minecraft has no attribute for it yet
+                replace('(?<![\\w.])Attributes\\.GRAVITY\\b', 'TinkerAttributes.GRAVITY.holder()', '', '')
                 replace('\\boperation\\.id\\(\\)', 'operation.toValue()', '', '')
                 replace('\\b(public|default) ItemStack getResultItem\\(HolderLookup\\.Provider ', '$1 ItemStack getResultItem(net.minecraft.core.RegistryAccess ', '', '')
-                replace('\\b(public|default) ItemStack assemble\\(([^,]+), HolderLookup\\.Provider ', '$1 ItemStack assemble($2, net.minecraft.core.RegistryAccess ', '', '')
+                replace('(?<=ItemStack assemble\\([^,)]{1,60}), HolderLookup\\.Provider ', ', net.minecraft.core.RegistryAccess ', '', '')
                 replace('([\\w.]+(?:\\(\\))?)\\.createSerializationContext\\(', 'slimeknights.mantle.compat.CompatUtil.createSerializationContext($1, ', '', '')
             }
         }

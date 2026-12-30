@@ -180,10 +180,18 @@ public class SlimeArmorLayer<T extends Slime, M extends HierarchicalModel<T>, A 
           renderer.render(matrices, buffer, helmet, entity, EquipmentSlot.HEAD, packedLight, cast(armorModel));
         } else {
           boolean enchanted = helmet.hasFoil();
-          int dye = /*? if >=1.20.5 {*/helmet.is(ItemTags.DYEABLE)/*?} else {*//*helmet.getItem() instanceof net.minecraft.world.item.DyeableLeatherItem*//*?}*/ ? FastColor.ARGB32.opaque(DyedItemColor.getOrDefault(helmet, DyedItemColor.LEATHER_COLOR)) : -1;
+          int dye = /*? if >=1.20.5 {*/helmet.is(ItemTags.DYEABLE) ? FastColor.ARGB32.opaque(/*?} else {*//*helmet.getItem() instanceof net.minecraft.world.item.DyeableLeatherItem ? 0xFF000000 | (*//*?}*/DyedItemColor.getOrDefault(helmet, DyedItemColor.LEATHER_COLOR)) : -1;
+          //? if >=1.20.5 {
           for (ArmorMaterial.Layer layer : armor.getMaterial().value().layers()) {
             renderModel(matrices, buffer, packedLight, enchanted, armorModel, layer.dyeable() ? dye : -1, layer.texture(false));
           }
+          //?} else {
+          /*ResourceLocation material = new ResourceLocation(armor.getMaterial().getName());
+          renderModel(matrices, buffer, packedLight, enchanted, armorModel, dye, material.withPath(path -> "textures/models/armor/" + path + "_layer_1.png"));
+          if (helmet.getItem() instanceof net.minecraft.world.item.DyeableLeatherItem) {
+            renderModel(matrices, buffer, packedLight, enchanted, armorModel, -1, material.withPath(path -> "textures/models/armor/" + path + "_layer_1_overlay.png"));
+          }
+          *///?}
         }
       } else {
         // block model renderer, based on custom head layer

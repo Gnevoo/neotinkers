@@ -19,6 +19,7 @@
     "ItemEntityMixin",
     "ItemStackMixin",
     "LivingEntityEffectMixin",
+    "LivingEntityGravityMixin",
     "LivingEntityMixin",
     "LivingEntitySwimMixin",
     "MatchToolMixin",

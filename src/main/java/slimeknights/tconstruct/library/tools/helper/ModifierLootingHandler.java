@@ -159,7 +159,7 @@ public class ModifierLootingHandler {
       return null;
     }
     // holder must come from the registry, the enchantment hooks key their maps on registry holder identity
-    Holder<Enchantment> looting = attacker.level().registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(Enchantments.LOOTING);
+    Holder<Enchantment> looting = /*? if >=1.20.5 {*/attacker.level().registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(Enchantments.LOOTING)/*?} else {*//*net.minecraft.core.registries.BuiltInRegistries.ENCHANTMENT.wrapAsHolder(net.minecraft.world.item.enchantment.Enchantments.MOB_LOOTING)*//*?}*/;
     // base is whatever vanilla would have used without us, the hooks may raise or cancel it
     //? if >=1.21 {
     int base = EnchantmentHelper.getItemEnchantmentLevel(looting, mainHand);

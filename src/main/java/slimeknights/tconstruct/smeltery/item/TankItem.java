@@ -64,10 +64,19 @@ public class TankItem extends BlockTooltipItem {
 
   /** Updates the max stack size component when a stack-limited tank is filled or emptied */
   private static void updateMaxStackSize(ItemStack stack, boolean filled) {
+    //? if >=1.20.5 {
     if (stack.getItem() instanceof TankItem tankItem && tankItem.limitStackSize) {
-      stack.set(DataComponents.MAX_STACK_SIZE, filled ? 16 : /*? if >=1.20.5 {*/tankItem.getDefaultMaxStackSize()/*?} else {*//*tankItem.getMaxStackSize()*//*?}*/);
+      stack.set(DataComponents.MAX_STACK_SIZE, filled ? 16 : tankItem.getDefaultMaxStackSize());
     }
+    //?}
   }
+
+  //? if <1.20.5 {
+  /*/^* Gets the stack size, which the stack asks its item for as there are no components to save it in ^/
+  public int getMaxStackSize(ItemStack stack) {
+    return limitStackSize && isFilled(stack) ? Math.min(16, getMaxStackSize()) : getMaxStackSize();
+  }
+  *///?}
 
   //? if >=1.20.5 {
   @Override

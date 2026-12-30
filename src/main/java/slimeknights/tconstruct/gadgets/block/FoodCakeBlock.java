@@ -119,10 +119,12 @@ public class FoodCakeBlock extends CakeBlock {
     // apply food stats
     //? if >=1.21 {
     player.getFoodData().eat(food);
-    //?} else {
+    //?} elif >=1.20.5 {
     /*player.getFoodData().eat(food.nutrition(), food.nutrition() == 0 ? 0 : food.saturation() / (food.nutrition() * 2f));
+    *///?} else {
+    /*player.getFoodData().eat(food.getNutrition(), food.getSaturationModifier());
     *///?}
-    for (PossibleEffect pair : /*? if >=1.21.2 {*//*effects(food)*//*?} else {*/food.effects()/*?}*/) {
+    for (PossibleEffect pair : /*? if >=1.21.2 || <1.20.5 {*//*effects(food)*//*?} else {*/food.effects()/*?}*/) {
       if (!world.isClientSide() && pair.effect() != null && world.getRandom().nextFloat() < pair.probability()) {
         MobEffectInstance effect = new MobEffectInstance(pair.effect());
         // if adding, increase duration by current duration, provided its an exact level match

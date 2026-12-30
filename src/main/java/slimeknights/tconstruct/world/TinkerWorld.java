@@ -100,7 +100,7 @@ import java.util.EnumMap;
 import java.util.Map;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
-//? if <1.21.2 {
+//? if >=1.20.5 && <1.21.2 {
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.core.HolderLookup;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
@@ -385,7 +385,7 @@ public final class TinkerWorld extends TinkerModule {
     fireblock.setFlammable(enderSlimeVine.get(), 15, 100);
   }
 
-  //? if <1.21.2 {
+  //? if >=1.20.5 && <1.21.2 {
   @Override
   protected void generateData(FabricDataGenerator.Pack pack) {
     pack.addProvider((FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registries) -> new WorldRecipeProvider(output, registries));

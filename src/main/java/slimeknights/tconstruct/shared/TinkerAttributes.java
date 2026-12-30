@@ -62,6 +62,10 @@ public final class TinkerAttributes extends TinkerModule {
   public static final RegistryEntry<Attribute, Attribute> CROUCH_DAMAGE_MULTIPLIER = registerMultiplier("generic.crouch_damage_multiplier", false);
   /** Multiplier for the speed in water */
   public static final RegistryEntry<Attribute, Attribute> SWIM_SPEED = registerMultiplier("generic.swim_speed", true);
+  //? if <1.20.5 {
+  /*/^* Acceleration of falling, which Minecraft has as an attribute since 1.20.5 ^/
+  public static final RegistryEntry<Attribute, Attribute> GRAVITY = register("generic.gravity", 0.08, -1, 1, true);
+  *///?}
   // effect durations
   /** Percentage boost to positive potion effects */
   public static final RegistryEntry<Attribute, Attribute> GOOD_EFFECT_DURATION = registerMultiplier("generic.good_effect_duration_multiplier", false);

@@ -73,7 +73,7 @@ import slimeknights.tconstruct.smeltery.item.TankItem;
 import slimeknights.tconstruct.tools.data.material.MaterialIds;
 import slimeknights.tconstruct.tools.network.FluidDataSerializer;
 import slimeknights.tconstruct.world.TinkerWorld;
-//? if <1.21.2 {
+//? if >=1.20.5 && <1.21.2 {
 import net.minecraft.server.packs.PackType;
 import slimeknights.tconstruct.library.data.DataGenResources;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
@@ -259,10 +259,10 @@ public final class TinkerFluids extends TinkerModule {
    * the field declarations just use a wildcard for the concrete effect class.
    */
   private static MobEffectInstance effect(RegistryEntry<MobEffect,?> effect, int duration) {
-    return new MobEffectInstance(effect.holder(), duration);
+    return new MobEffectInstance(/*? if >=1.20.5 {*/effect.holder()/*?} else {*//*effect.get()*//*?}*/, duration);
   }
 
-  //? if <1.21.2 {
+  //? if >=1.20.5 && <1.21.2 {
   @Override
   protected void generateData(FabricDataGenerator.Pack pack) {
     pack.addProvider((FabricDataOutput output) -> new FluidTooltipProvider(output));

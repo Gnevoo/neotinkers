@@ -93,7 +93,14 @@ public abstract class AbstractChestItemHandler implements IChestItemHandler {
     if (slot < 0 || slot >= items.size()) {
       return;
     }
-    stack.limitSize(/*? if >=1.20.5 {*/getMaxStackSize(stack)/*?} else {*//*Math.min(getMaxStackSize(), stack.getMaxStackSize())*//*?}*/);
+    //? if >=1.20.5 {
+    stack.limitSize(getMaxStackSize(stack));
+    //?} else {
+    /*int limit = Math.min(getMaxStackSize(), stack.getMaxStackSize());
+    if (stack.getCount() > limit) {
+      stack.setCount(limit);
+    }
+    *///?}
     items.set(slot, stack);
     setChanged();
   }
