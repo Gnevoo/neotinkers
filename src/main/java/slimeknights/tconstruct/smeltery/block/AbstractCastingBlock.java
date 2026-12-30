@@ -70,7 +70,7 @@ public abstract class AbstractCastingBlock extends TableBlock {
     //? if >=1.20.5 {
     return super.useWithoutItem(state, world, pos, player, rayTraceResult);
     //?} else {
-    /*return InteractionResult.PASS;
+    /*return super.use(state, world, pos, player, InteractionHand.MAIN_HAND, rayTraceResult);
     *///?}
   }
 

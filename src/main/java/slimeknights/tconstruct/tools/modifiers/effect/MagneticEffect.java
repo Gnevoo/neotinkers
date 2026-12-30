@@ -22,11 +22,18 @@ public class MagneticEffect extends TinkerEffect {
     return (duration & 1) == 0;
   }
 
+  //? if >=1.20.5 {
   @Override
   public boolean applyEffectTick(LivingEntity entity, int amplifier) {
     applyMagnet(entity, amplifier);
     return true;
   }
+  //?} else {
+  /*@Override
+  public void applyEffectTick(LivingEntity entity, int amplifier) {
+    applyMagnet(entity, amplifier);
+  }
+  *///?}
 
   /** Performs the magnetic effect. */
   public static <T extends Entity> void applyVelocity(LivingEntity entity, int amplifier, Class<T> targetClass, int minRange, float speed, int maxPush) {

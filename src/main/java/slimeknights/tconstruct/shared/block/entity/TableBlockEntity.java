@@ -61,9 +61,16 @@ public abstract class TableBlockEntity extends InventoryBlockEntity {
     return true;
   }
 
+  //? if >=1.20.5 {
   @Override
   public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
     CompoundTag nbt = super.getUpdateTag(registries);
+  //?} else {
+  /*@Override
+  public CompoundTag getUpdateTag() {
+    HolderLookup.Provider registries = level != null ? level.registryAccess() : slimeknights.mantle.compat.network.RegistryFriendlyByteBuf.defaultRegistryAccess();
+    CompoundTag nbt = super.getUpdateTag();
+  *///?}
     // inventory is already in main NBT, include it in update tag
     writeInventoryToNBT(nbt, registries);
     return nbt;

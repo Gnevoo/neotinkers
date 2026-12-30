@@ -162,8 +162,13 @@ public class PiggyBackPackItem extends TooltipItem {
       return true; // check every tick
     }
 
+    //? if >=1.20.5 {
     @Override
     public boolean applyEffectTick(@Nonnull LivingEntity livingEntityIn, int p_76394_2_) {
+    //?} else {
+    /*@Override
+    public void applyEffectTick(@Nonnull LivingEntity livingEntityIn, int p_76394_2_) {
+    *///?}
       ItemStack chestArmor = livingEntityIn.getItemBySlot(EquipmentSlot.CHEST);
       if (chestArmor.isEmpty() || chestArmor.getItem() != TinkerGadgets.piggyBackpack.get()) {
         TinkerGadgets.piggyBackpack.get().matchCarriedEntitiesToCount(livingEntityIn, 0);
@@ -173,7 +178,9 @@ public class PiggyBackPackItem extends TooltipItem {
           PiggybackCapability.get(player).updatePassengers(player);
         }
       }
+      //? if >=1.20.5 {
       return true;
+      //?}
     }
 
   }

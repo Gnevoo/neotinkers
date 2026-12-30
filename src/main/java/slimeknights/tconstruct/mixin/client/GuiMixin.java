@@ -31,20 +31,30 @@ public class GuiMixin {
   @Inject(method = "renderEffects", at = @At(value = "INVOKE", target = "Ljava/util/List;add(Ljava/lang/Object;)Z", shift = At.Shift.AFTER))
   //? if >=1.21 {
   private void tconstruct$renderHelmetCharge(GuiGraphics graphics, DeltaTracker delta, CallbackInfo ci, @Local MobEffectInstance effect, @Local List<Runnable> icons, @Local(ordinal = 2) int x, @Local(ordinal = 3) int y) {
-  //?} else {
+  //?} elif >=1.20.5 {
   /*private void tconstruct$renderHelmetCharge(GuiGraphics graphics, float delta, CallbackInfo ci, @Local MobEffectInstance effect, @Local List<Runnable> icons, @Local(ordinal = 2) int x, @Local(ordinal = 3) int y) {
+  *///?} else {
+  /*private void tconstruct$renderHelmetCharge(GuiGraphics graphics, CallbackInfo ci, @Local MobEffectInstance effect, @Local List<Runnable> icons, @Local(ordinal = 2) int x, @Local(ordinal = 3) int y) {
   *///?}
     if (effect.getEffect().value() instanceof HelmetChargingEffect) {
       icons.add(() -> HelmetChargingOverlay.render(graphics, effect.getDuration(), x + 3, y + 3));
     }
   }
 
-  @Inject(method = "renderItemHotbar", at = @At("TAIL"))
   //? if >=1.21 {
+  @Inject(method = "renderItemHotbar", at = @At("TAIL"))
   private void tconstruct$renderHotbar(GuiGraphics graphics, DeltaTracker delta, CallbackInfo ci) {
-  //?} else {
-  /*private void tconstruct$renderHotbar(GuiGraphics graphics, float delta, CallbackInfo ci) {
-  *///?}
     ModifierClientEvents.renderHotbar(graphics, delta);
   }
+  //?} elif >=1.20.5 {
+  /*@Inject(method = "renderItemHotbar", at = @At("TAIL"))
+  private void tconstruct$renderHotbar(GuiGraphics graphics, float delta, CallbackInfo ci) {
+    ModifierClientEvents.renderHotbar(graphics, delta);
+  }
+  *///?} else {
+  /*@Inject(method = "renderHotbar", at = @At("TAIL"))
+  private void tconstruct$renderHotbar(float delta, GuiGraphics graphics, CallbackInfo ci) {
+    ModifierClientEvents.renderHotbar(graphics, delta);
+  }
+  *///?}
 }

@@ -66,7 +66,12 @@ public enum BrushModule implements ModifierModule, GeneralInteractionModifierHoo
 
   /** Runs an entity raytrace for brushing. See same method on {@link BrushItem} */
   private static HitResult calculateHitResult(LivingEntity living) {
-    return ProjectileUtil.getHitResultOnViewVector(living, entity -> !entity.isSpectator() && entity.isPickable(), living.getAttributeValue(Attributes.BLOCK_INTERACTION_RANGE));
+    //? if >=1.20.5 {
+    double reach = living.getAttributeValue(Attributes.BLOCK_INTERACTION_RANGE);
+    //?} else {
+    /*double reach = living instanceof Player player ? Player.getPickRange(player.isCreative()) : 4.5;
+    *///?}
+    return ProjectileUtil.getHitResultOnViewVector(living, entity -> !entity.isSpectator() && entity.isPickable(), reach);
   }
 
   @Override

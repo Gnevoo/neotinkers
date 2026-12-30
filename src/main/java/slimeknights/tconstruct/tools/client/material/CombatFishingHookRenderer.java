@@ -193,13 +193,21 @@ public class CombatFishingHookRenderer extends /*? if >=1.21.2 {*//*slimeknights
         .setOverlay(OverlayTexture.NO_OVERLAY)
         .setLight(lightmap)
         .setNormal(pose, 0.0F, 1.0F, 0.0F);
-      //?} else {
+      //?} elif >=1.20.5 {
       /*consumer.vertex(pose, pX - 0.5f, pY - 0.5f, 0f)
         .color(red, green, blue, alpha)
         .uv(pU, pV)
         .overlayCoords(OverlayTexture.NO_OVERLAY)
         .uv2(lightmap)
         .normal(pose, 0.0F, 1.0F, 0.0F)
+        .endVertex();
+      *///?} else {
+      /*consumer.vertex(pose.pose(), pX - 0.5f, pY - 0.5f, 0f)
+        .color(red, green, blue, alpha)
+        .uv(pU, pV)
+        .overlayCoords(OverlayTexture.NO_OVERLAY)
+        .uv2(lightmap)
+        .normal(pose.normal(), 0.0F, 1.0F, 0.0F)
         .endVertex();
       *///?}
     }

@@ -508,7 +508,7 @@ public final class TinkerFluids extends TinkerModule {
     acceptCompat(output, fieryLiquid, "fiery", MaterialIds.fiery);
     // potion buckets
     BuiltInRegistries.POTION.holders()
-      .filter(holder -> holder != Potions.WATER)
+      .filter(holder -> /*? if >=1.20.5 {*/holder != Potions.WATER/*?} else {*//*holder.value() != Potions.WATER*//*?}*/)
       .forEachOrdered(holder -> output.accept(PotionFluidType.potionBucket(holder.key())));
   }
 

@@ -55,7 +55,7 @@ public class StrongBonesModifier extends SingleLevelModifier {
     level = ArmorLevelModule.getLevel(living, CALCIFIABLE);
     if (level > 0) {
       // calcifiedEffect is a DeferredHolder with a wildcard registry type, so wrap the effect as a Holder<MobEffect>
-      MobEffectInstance effect = new MobEffectInstance(TinkerModifiers.calcifiedEffect.holder(), flat + eachLevel * level, 0);
+      MobEffectInstance effect = new MobEffectInstance(TinkerModifiers.calcifiedEffect/*? if >=1.20.5 {*/.holder()/*?} else {*//*.get()*//*?}*/, flat + eachLevel * level, 0);
       didSomething |= action.execute() ? living.addEffect(effect) : living.canBeAffected(effect);
     }
     return didSomething;

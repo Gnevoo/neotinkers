@@ -13,17 +13,17 @@ import slimeknights.tconstruct.fluids.util.BottleBrewingRecipe;
 @Mixin(PotionBrewing.class)
 public class PotionBrewingMixin {
   @ModifyReturnValue(method = "isIngredient", at = @At("RETURN"))
-  private boolean tconstruct$isIngredient(boolean original, ItemStack stack) {
+  private /*? if <1.20.5 {*//*static *//*?}*/boolean tconstruct$isIngredient(boolean original, ItemStack stack) {
     return original || BottleBrewingRecipe.isAnyIngredient(stack);
   }
 
   @ModifyReturnValue(method = "hasMix", at = @At("RETURN"))
-  private boolean tconstruct$hasMix(boolean original, ItemStack input, ItemStack ingredient) {
+  private /*? if <1.20.5 {*//*static *//*?}*/boolean tconstruct$hasMix(boolean original, ItemStack input, ItemStack ingredient) {
     return original || !BottleBrewingRecipe.getResult(input, ingredient).isEmpty();
   }
 
   @Inject(method = "mix", at = @At("HEAD"), cancellable = true)
-  private void tconstruct$mix(ItemStack ingredient, ItemStack input, CallbackInfoReturnable<ItemStack> cir) {
+  private /*? if <1.20.5 {*//*static *//*?}*/void tconstruct$mix(ItemStack ingredient, ItemStack input, CallbackInfoReturnable<ItemStack> cir) {
     ItemStack result = BottleBrewingRecipe.getResult(input, ingredient);
     if (!result.isEmpty()) {
       cir.setReturnValue(result);

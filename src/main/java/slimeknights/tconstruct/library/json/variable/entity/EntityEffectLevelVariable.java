@@ -13,7 +13,7 @@ public record EntityEffectLevelVariable(MobEffect effect) implements EntityVaria
 
   @Override
   public float getValue(LivingEntity entity) {
-    MobEffectInstance instance = entity.getEffect(BuiltInRegistries.MOB_EFFECT.wrapAsHolder(effect));
+    MobEffectInstance instance = entity.getEffect(/*? if >=1.20.5 {*/BuiltInRegistries.MOB_EFFECT.wrapAsHolder(effect)/*?} else {*//*effect*//*?}*/);
     if (instance != null) {
       return instance.getAmplifier() + 1;
     }

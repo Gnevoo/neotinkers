@@ -54,11 +54,19 @@ public abstract class ArmoredSlimeEntity extends Slime {
     return (EntityType<? extends ArmoredSlimeEntity>)super.getType();
   }
 
+  //? if >=1.20.5 {
   @Override
   protected void defineSynchedData(SynchedEntityData.Builder builder) {
     super.defineSynchedData(builder);
     builder.define(METAL, false);
   }
+  //?} else {
+  /*@Override
+  protected void defineSynchedData() {
+    super.defineSynchedData();
+    this.entityData.define(METAL, false);
+  }
+  *///?}
 
   @Override
   public void setSize(int size, boolean health) {
@@ -93,8 +101,13 @@ public abstract class ArmoredSlimeEntity extends Slime {
 
   @Nullable
   @Override
+  //? if >=1.20.5 {
   public SpawnGroupData finalizeSpawn(ServerLevelAccessor pLevel, DifficultyInstance difficulty, MobSpawnType pReason, @Nullable SpawnGroupData pSpawnData) {
     SpawnGroupData spawnData = super.finalizeSpawn(pLevel, difficulty, pReason, pSpawnData);
+  //?} else {
+  /*public SpawnGroupData finalizeSpawn(ServerLevelAccessor pLevel, DifficultyInstance difficulty, MobSpawnType pReason, @Nullable SpawnGroupData pSpawnData, @Nullable CompoundTag dataTag) {
+    SpawnGroupData spawnData = super.finalizeSpawn(pLevel, difficulty, pReason, pSpawnData, dataTag);
+  *///?}
     this.setCanPickUpLoot(this.random.nextFloat() < (0.55f * difficulty.getSpecialMultiplier()));
 
     this.populateDefaultEquipmentSlots(random, difficulty);
@@ -214,7 +227,7 @@ public abstract class ArmoredSlimeEntity extends Slime {
     if (reason == Entity.RemovalReason.KILLED || reason == Entity.RemovalReason.DISCARDED) {
       //? if >=1.21 {
       this.triggerOnDeathMobEffects(/*? if >=1.21.2 {*//*(net.minecraft.server.level.ServerLevel) level(), reason*//*?} else {*/reason/*?}*/);
-      //?} else {
+      //?} else if >=1.20.5 {
       /*this.getActiveEffects().forEach(effect -> effect.onMobRemoved(this, reason));
       *///?}
     }

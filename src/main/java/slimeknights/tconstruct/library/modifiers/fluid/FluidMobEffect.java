@@ -55,7 +55,7 @@ public record FluidMobEffect(Holder<MobEffect> effect, int time, int level, @Nul
 
   /** Creates the final effect */
   public MobEffectInstance effectWithTime(int time) {
-    MobEffectInstance instance = new MobEffectInstance(effect, time, this.level - 1);
+    MobEffectInstance instance = new MobEffectInstance(effect/*? if <1.20.5 {*//*.value()*//*?}*/, time, this.level - 1);
     TinkerEffectCures.setCures(instance, curativeItems);
     return instance;
   }
@@ -84,7 +84,7 @@ public record FluidMobEffect(Holder<MobEffect> effect, int time, int level, @Nul
       used = 1;
     } else {
       // add and set both have distinct behavior under an existing effect, same otherwise
-      MobEffectInstance existingInstance = target.getEffect(effect);
+      MobEffectInstance existingInstance = target.getEffect(effect/*? if <1.20.5 {*//*.value()*//*?}*/);
       int amplifier = amplifier();
       if (existingInstance != null && existingInstance.getAmplifier() >= amplifier) {
         // if the existing level is larger, just skip, would be a cheese to increase said level

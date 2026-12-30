@@ -268,3 +268,9 @@ accessible method net/minecraft/world/level/block/TntBlock explode (Lnet/minecra
 #?}
 #? if >=1.21.2
 #accessible field net/minecraft/client/gui/GuiGraphics bufferSource Lnet/minecraft/client/renderer/MultiBufferSource$BufferSource;
+#? if <1.20.5 {
+#accessible field net/minecraft/world/item/Item BASE_ATTACK_DAMAGE_UUID Ljava/util/UUID;
+#accessible field net/minecraft/world/item/Item BASE_ATTACK_SPEED_UUID Ljava/util/UUID;
+#accessible field net/minecraft/world/entity/projectile/AbstractArrow pickupItemStack Lnet/minecraft/world/item/ItemStack;
+#accessible method net/minecraft/world/entity/ai/attributes/AttributeInstance removeModifier (Lnet/minecraft/world/entity/ai/attributes/AttributeModifier;)V
+#?}

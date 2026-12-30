@@ -63,7 +63,11 @@ public record TeleportDodgeModule(IJsonPredicate<LivingEntity> defender, IJsonPr
     LivingEntity entity = context.getEntity();
     // entity must not have enderference, and conditions must match
     // Wrap TinkerEffect value to Holder<MobEffect> via BuiltInRegistries
+    //? if >=1.20.5 {
     Holder<MobEffect> enderferenceHolder = TinkerEffects.enderference.holder();
+    //?} else {
+    /*MobEffect enderferenceHolder = TinkerEffects.enderference.get();
+    *///?}
     if (!entity.hasEffect(enderferenceHolder) && this.defender.matches(entity) && damageSource.matches(source)) {
       // chance of applying is boosted when blocking with a shield
       float level = CounterModule.getLevel(tool, modifier, slotType, entity);

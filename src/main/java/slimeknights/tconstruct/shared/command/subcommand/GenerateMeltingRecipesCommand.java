@@ -141,7 +141,7 @@ public class GenerateMeltingRecipesCommand {
       public void accept(ResourceLocation id, Recipe<?> recipe, @Nullable AdvancementHolder advancement) {
         Path path = data.resolve(/*? if >=1.21.2 {*//*id.location().getNamespace() + "/recipe/" + id.location().getPath()*//*?} else {*/id.getNamespace() + "/recipes/" + id.getPath()/*?}*/ + ".json");
         // serialize the recipe via its codec to a generated datapack JSON
-        if (GeneratePackHelper.saveJson(Recipe.CODEC.encodeStart(access.createSerializationContext(JsonOps.INSTANCE), recipe).getOrThrow(JsonParseException::new), path)) {
+        if (GeneratePackHelper.saveJson(Recipe.CODEC.encodeStart(/*? if >=1.20.5 {*/access.createSerializationContext(JsonOps.INSTANCE)/*?} else {*//*net.minecraft.resources.RegistryOps.create(JsonOps.INSTANCE, access)*//*?}*/, recipe).getOrThrow(JsonParseException::new), path)) {
           successes.increment();
         }
       }

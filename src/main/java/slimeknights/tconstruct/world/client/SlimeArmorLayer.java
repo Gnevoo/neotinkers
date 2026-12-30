@@ -180,7 +180,7 @@ public class SlimeArmorLayer<T extends Slime, M extends HierarchicalModel<T>, A 
           renderer.render(matrices, buffer, helmet, entity, EquipmentSlot.HEAD, packedLight, cast(armorModel));
         } else {
           boolean enchanted = helmet.hasFoil();
-          int dye = helmet.is(ItemTags.DYEABLE) ? FastColor.ARGB32.opaque(DyedItemColor.getOrDefault(helmet, DyedItemColor.LEATHER_COLOR)) : -1;
+          int dye = /*? if >=1.20.5 {*/helmet.is(ItemTags.DYEABLE)/*?} else {*//*helmet.getItem() instanceof net.minecraft.world.item.DyeableLeatherItem*//*?}*/ ? FastColor.ARGB32.opaque(DyedItemColor.getOrDefault(helmet, DyedItemColor.LEATHER_COLOR)) : -1;
           for (ArmorMaterial.Layer layer : armor.getMaterial().value().layers()) {
             renderModel(matrices, buffer, packedLight, enchanted, armorModel, layer.dyeable() ? dye : -1, layer.texture(false));
           }
@@ -195,7 +195,7 @@ public class SlimeArmorLayer<T extends Slime, M extends HierarchicalModel<T>, A 
           matrices.translate(-0.5, 0.0, -0.5);
           SkullBlock.Type type = skullBlock.getType();
           SkullModelBase skullModel = this.skullModels.get(type);
-          RenderType renderType = SkullBlockRenderer.getRenderType(type, profile);
+          RenderType renderType = SkullBlockRenderer.getRenderType(type, /*? if >=1.20.5 {*/profile/*?} else {*//*profile != null ? profile.gameProfile() : null*//*?}*/);
           SkullBlockRenderer.renderSkull(null, 180.0F, pLimbSwing, matrices, buffer, packedLight, skullModel, renderType);
         } else {
           // standard rendering

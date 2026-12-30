@@ -5,7 +5,9 @@ import com.google.gson.JsonObject;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DynamicOps;
 import lombok.RequiredArgsConstructor;
+//? if >=1.20.5 {
 import net.minecraft.advancements.critereon.ItemSubPredicate;
+//?}
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import slimeknights.mantle.data.JsonCodec;
@@ -24,7 +26,7 @@ import slimeknights.tconstruct.library.tools.nbt.ToolStack;
  * {@link ItemSubPredicate}s, so we implement {@link ItemSubPredicate} instead.
  */
 @RequiredArgsConstructor(staticName = "ofTool")
-public class ToolStackItemPredicate implements ItemSubPredicate {
+public class ToolStackItemPredicate /*? if >=1.20.5 {*/implements ItemSubPredicate /*?}*/{
   public static final ResourceLocation ID = TConstruct.getResource("tool_stack");
 
   /**
@@ -51,8 +53,10 @@ public class ToolStackItemPredicate implements ItemSubPredicate {
     }
   };
 
+  //? if >=1.20.5 {
   /** Registered sub-predicate type; the instance here must be the one put into {@code BuiltInRegistries.ITEM_SUB_PREDICATE_TYPE} (see TinkerTools). */
   public static final ItemSubPredicate.Type<ToolStackItemPredicate> TYPE = new ItemSubPredicate.Type<>(CODEC);
+  //?}
 
   private final IJsonPredicate<IToolStackView> predicate;
 
@@ -65,7 +69,9 @@ public class ToolStackItemPredicate implements ItemSubPredicate {
     return new ToolStackItemPredicate(ToolStackPredicate.context(predicate));
   }
 
+  //? if >=1.20.5 {
   @Override
+  //?}
   public boolean matches(ItemStack stack) {
     // tag check is important to prevent accidentally modifying the NBT of non-tools
     return stack.is(Items.MODIFIABLE) && predicate.matches(ToolStack.from(stack));

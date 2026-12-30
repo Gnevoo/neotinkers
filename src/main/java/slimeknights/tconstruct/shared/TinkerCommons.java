@@ -150,12 +150,12 @@ public final class TinkerCommons extends TinkerModule {
   public static final RegistryEntry<ParticleType<?>, ParticleType<FluidParticleData>> fluidParticle = PARTICLE_TYPES.register("fluid", FluidParticleData.Type::new);
 
   /* Loot conditions */
-  public static final RegistryEntry<LootItemConditionType, LootItemConditionType> lootConfig = LOOT_CONDITIONS.register(ConfigEnabledCondition.ID.getPath(), () -> new LootItemConditionType(ConfigEnabledCondition.Loot.CODEC));
-  public static final RegistryEntry<LootItemConditionType, LootItemConditionType> lootBlockOrEntity = LOOT_CONDITIONS.register("block_or_entity", () -> new LootItemConditionType(BlockOrEntityCondition.CODEC));
+  public static final RegistryEntry<LootItemConditionType, LootItemConditionType> lootConfig = LOOT_CONDITIONS.register(ConfigEnabledCondition.ID.getPath(), () -> new LootItemConditionType(ConfigEnabledCondition.Loot.CODEC/*? if <1.20.5 {*//*.codec()*//*?}*/));
+  public static final RegistryEntry<LootItemConditionType, LootItemConditionType> lootBlockOrEntity = LOOT_CONDITIONS.register("block_or_entity", () -> new LootItemConditionType(BlockOrEntityCondition.CODEC/*? if <1.20.5 {*//*.codec()*//*?}*/));
   /** Old id of {@link slimeknights.mantle.loot.MantleLoot#HAS_CONTEXT_SET}, kept for data packs */
-  public static final RegistryEntry<LootItemConditionType, LootItemConditionType> hasLootContextSet = LOOT_CONDITIONS.register("has_context_set", () -> new LootItemConditionType(HasLootContextSetCondition.CODEC));
+  public static final RegistryEntry<LootItemConditionType, LootItemConditionType> hasLootContextSet = LOOT_CONDITIONS.register("has_context_set", () -> new LootItemConditionType(HasLootContextSetCondition.CODEC/*? if <1.20.5 {*//*.codec()*//*?}*/));
   /** Old id of {@link slimeknights.mantle.loot.MantleLoot#TAG_PREFERENCE}, kept for data packs */
-  public static final RegistryEntry<LootPoolEntryType, LootPoolEntryType> lootTagPreference = LOOT_ENTRIES.register("tag_preference", () -> new LootPoolEntryType(TagPreferenceLootEntry.CODEC));
+  public static final RegistryEntry<LootPoolEntryType, LootPoolEntryType> lootTagPreference = LOOT_ENTRIES.register("tag_preference", () -> new LootPoolEntryType(TagPreferenceLootEntry.CODEC/*? if <1.20.5 {*//*.codec()*//*?}*/));
 
   /* Slime Balls are edible, believe it or not */
   public static final EnumObject<SlimeType, Item> slimeball = new EnumObject.Builder<SlimeType, Item>(SlimeType.class)

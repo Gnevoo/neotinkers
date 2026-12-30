@@ -138,13 +138,21 @@ public class StationSlotLayoutLoader extends SimpleJsonResourceReloadListener {
     @Override
     public Ingredient deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext context) throws JsonParseException {
       // 1.21: Ingredient#fromJson is gone, parse via the vanilla codec
+      //? if >=1.20.5 {
       return Ingredient.CODEC.parse(JsonOps.INSTANCE, /*? if >=1.21.2 {*//*slimeknights.mantle.recipe.helper.IngredientHelper.fixJson(json)*//*?} else {*/json/*?}*/).getOrThrow(JsonParseException::new);
+      //?} else {
+      /*return net.minecraft.Util.getOrThrow(Ingredient.CODEC.parse(JsonOps.INSTANCE, json), JsonParseException::new);
+      *///?}
     }
 
     @Override
     public JsonElement serialize(Ingredient ingredient, Type typeOfSrc, JsonSerializationContext context) {
       // 1.21: Ingredient#toJson is gone, encode via the vanilla codec
+      //? if >=1.20.5 {
       return Ingredient.CODEC.encodeStart(JsonOps.INSTANCE, ingredient).getOrThrow(JsonParseException::new);
+      //?} else {
+      /*return net.minecraft.Util.getOrThrow(Ingredient.CODEC.encodeStart(JsonOps.INSTANCE, ingredient), JsonParseException::new);
+      *///?}
     }
   }
 }

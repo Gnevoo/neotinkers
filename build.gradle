@@ -89,8 +89,10 @@ sourceSets.main {
         }
         // our own data generators, the ones addons can use are in library
         if (convertsResources) {
-            exclude 'slimeknights/tconstruct/common/data/**', 'slimeknights/tconstruct/fluids/data/**', 'slimeknights/tconstruct/gadgets/data/**',
+            exclude 'slimeknights/tconstruct/fluids/data/**', 'slimeknights/tconstruct/gadgets/data/**',
                 'slimeknights/tconstruct/shared/data/**', 'slimeknights/tconstruct/tables/data/**', 'slimeknights/tconstruct/world/data/**'
+            // ConventionalTags holds tag keys needed in older versions without Fabric conventional tags v2
+            exclude { it.path ==~ $/slimeknights/tconstruct/common/data/(?!tags/ConventionalTags\.java).*$/ }
             exclude { it.path ==~ $/slimeknights/tconstruct/(smeltery|tools)/data/(?!sprite/TinkerPartSpriteProvider).*(Provider|Generator|Byproduct)\.java/$ }
         }
     }
@@ -213,6 +215,9 @@ processResources {
         def folder = config.package.replace('.', '/')
         ['mixins', 'client'].each { side ->
             config[side] = config[side].findAll { classes.file("$folder/${it.replace('.', '/')}.class").get().asFile.exists() }
+        }
+        if (isLegacy) {
+            config.compatibilityLevel = 'JAVA_17'
         }
         file.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(config))
     }

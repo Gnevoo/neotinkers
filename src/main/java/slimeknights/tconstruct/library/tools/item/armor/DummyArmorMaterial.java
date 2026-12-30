@@ -22,8 +22,8 @@ import java.util.Map;
  * {@link #getArmorMaterial()} for the {@link ArmorItem} super constructor.
  */
 @Getter
-public class DummyArmorMaterial implements IdAwareObject {
-  //? if <1.21.2 {
+public class DummyArmorMaterial implements IdAwareObject/*? if <1.20.5 {*//*, ArmorMaterial*//*?}*/ {
+  //? if >=1.20.5 <1.21.2 {
   /** Map of zeroed defense values, used by the dummy material */
   private static final Map<ArmorItem.Type,Integer> NO_DEFENSE;
   static {
@@ -36,7 +36,7 @@ public class DummyArmorMaterial implements IdAwareObject {
 
   private final ResourceLocation id;
   private final SoundEvent equipSound;
-  //? if <1.21.2 {
+  //? if >=1.20.5 <1.21.2 {
   /** Holder wrapping a zeroed armor material, lazily passed to the {@link ArmorItem} super constructor */
   private final Holder<ArmorMaterial> armorMaterial;
   //?}
@@ -44,7 +44,7 @@ public class DummyArmorMaterial implements IdAwareObject {
   public DummyArmorMaterial(ResourceLocation id, SoundEvent equipSound) {
     this.id = id;
     this.equipSound = equipSound;
-    //? if <1.21.2 {
+    //? if >=1.20.5 <1.21.2 {
     // 1.21: NeoForge only invokes the custom armor model (getGenericArmorModel) INSIDE the per-layer
     // loop in HumanoidArmorLayer.renderArmorPiece. With an empty layer list the loop never runs and
     // all Tinkers armor renders invisible, so declare a single dummy layer. Its texture is never
@@ -52,6 +52,42 @@ public class DummyArmorMaterial implements IdAwareObject {
     this.armorMaterial = Holder.direct(new ArmorMaterial(NO_DEFENSE, 0, Holder.direct(equipSound), () -> Ingredient.EMPTY, List.of(new ArmorMaterial.Layer(id)), 0, 0));
     //?}
   }
+
+  //? if <1.20.5 {
+  /*public ArmorMaterial getArmorMaterial() {
+    return this;
+  }
+
+  @Override
+  public int getDurabilityForType(ArmorItem.Type type) {
+    return 0;
+  }
+
+  @Override
+  public int getDefenseForType(ArmorItem.Type type) {
+    return 0;
+  }
+
+  @Override
+  public int getEnchantmentValue() {
+    return 0;
+  }
+
+  @Override
+  public Ingredient getRepairIngredient() {
+    return Ingredient.EMPTY;
+  }
+
+  @Override
+  public float getToughness() {
+    return 0;
+  }
+
+  @Override
+  public float getKnockbackResistance() {
+    return 0;
+  }
+  *///?}
 
   /** Gets the name of this material, matching the ID. Used as the registry key by Tinkers' display logic. */
   public String getName() {

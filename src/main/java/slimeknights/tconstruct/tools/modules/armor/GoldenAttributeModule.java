@@ -95,7 +95,7 @@ public record GoldenAttributeModule(String unique, TinkerDataKey<TotalGold> data
   /** Updates the attribute on the given entity */
   private void updateAttribute(LivingEntity living, int totalGold) {
     // update attribute
-    AttributeInstance instance = living.getAttribute(BuiltInRegistries.ATTRIBUTE.wrapAsHolder(attribute));
+    AttributeInstance instance = living.getAttribute(/*? if >=1.20.5 {*/BuiltInRegistries.ATTRIBUTE.wrapAsHolder(attribute)/*?} else {*//*attribute*//*?}*/);
     if (instance != null) {
       if (instance.getModifier(id) != null) {
         instance.removeModifier(id);
@@ -137,7 +137,7 @@ public record GoldenAttributeModule(String unique, TinkerDataKey<TotalGold> data
           data.remove(dataKey);
         }
         LivingEntity living = context.getEntity();
-        AttributeInstance instance = living.getAttribute(BuiltInRegistries.ATTRIBUTE.wrapAsHolder(attribute));
+        AttributeInstance instance = living.getAttribute(/*? if >=1.20.5 {*/BuiltInRegistries.ATTRIBUTE.wrapAsHolder(attribute)/*?} else {*//*attribute*//*?}*/);
         if (instance != null) {
           instance.removeModifier(id);
           checkHealth(living, instance);
@@ -165,7 +165,7 @@ public record GoldenAttributeModule(String unique, TinkerDataKey<TotalGold> data
   public void addTooltip(IToolStackView tool, ModifierEntry entry, @Nullable Player player, List<Component> tooltip, TooltipKey tooltipKey, TooltipFlag tooltipFlag) {
     double amount = this.amount.compute(tool.getVolatileData().getBoolean(ModifiableArmorItem.PIGLIN_NEUTRAL) ? 1 : 0);
     if (player != null && tooltipKey == TooltipKey.SHIFT) {
-      AttributeInstance instance = player.getAttribute(BuiltInRegistries.ATTRIBUTE.wrapAsHolder(attribute));
+      AttributeInstance instance = player.getAttribute(/*? if >=1.20.5 {*/BuiltInRegistries.ATTRIBUTE.wrapAsHolder(attribute)/*?} else {*//*attribute*//*?}*/);
       if (instance != null) {
         AttributeModifier modifier = instance.getModifier(id);
         if (modifier != null) {

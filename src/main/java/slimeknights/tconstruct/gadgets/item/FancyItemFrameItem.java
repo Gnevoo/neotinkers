@@ -50,7 +50,7 @@ public class FancyItemFrameItem extends Item {
     // 1.21: the 1.20 EntityTag compound is the ENTITY_DATA component, matching vanilla HangingEntityItem
     CustomData customData = stack.get(DataComponents.ENTITY_DATA);
     if (customData != null) {
-      EntityType.updateCustomEntityTag(world, player, frame, customData);
+      EntityType.updateCustomEntityTag(world, player, frame, /*? if >=1.20.5 {*/customData/*?} else {*//*customData.copyTag()*//*?}*/);
     }
 
     if (frame.survives()) {

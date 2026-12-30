@@ -91,7 +91,7 @@ public record LightspeedAttributeModule(String unique, ResourceLocation id, Attr
       return;
     }
     // must have speed
-    AttributeInstance attrInst = living.getAttribute(BuiltInRegistries.ATTRIBUTE.wrapAsHolder(this.attribute));
+    AttributeInstance attrInst = living.getAttribute(/*? if >=1.20.5 {*/BuiltInRegistries.ATTRIBUTE.wrapAsHolder(this.attribute)/*?} else {*//*this.attribute*//*?}*/);
     if (attrInst == null) {
       return;
     }
@@ -123,7 +123,7 @@ public record LightspeedAttributeModule(String unique, ResourceLocation id, Attr
       IToolStackView newTool = context.getReplacementTool();
       // damaging the tool will trigger this hook, so ensure the new tool has the same level
       if (newTool == null || newTool.isBroken() || newTool.getModifier(modifier.getId()).getEffectiveLevel() != modifier.getEffectiveLevel()) {
-        AttributeInstance attrInst = livingEntity.getAttribute(BuiltInRegistries.ATTRIBUTE.wrapAsHolder(this.attribute));
+        AttributeInstance attrInst = livingEntity.getAttribute(/*? if >=1.20.5 {*/BuiltInRegistries.ATTRIBUTE.wrapAsHolder(this.attribute)/*?} else {*//*this.attribute*//*?}*/);
         if (attrInst != null && attrInst.getModifier(id) != null) {
           attrInst.removeModifier(id);
         }

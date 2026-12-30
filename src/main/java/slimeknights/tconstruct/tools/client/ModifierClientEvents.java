@@ -61,7 +61,11 @@ public class ModifierClientEvents {
   /** Registers the client event listeners */
   public static void init() {
     ToolEquipmentChangeCallback.EVENT.register(ModifierClientEvents::equipmentChange);
+    //? if >=1.20.5 {
     ItemTooltipCallback.EVENT.register((stack, context, flag, tooltip) -> removeDurability(stack, tooltip));
+    //?} else {
+    /*ItemTooltipCallback.EVENT.register((stack, flag, tooltip) -> removeDurability(stack, tooltip));
+    *///?}
     ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(ModifierClientEvents::clearItems));
   }
 
@@ -332,7 +336,7 @@ public class ModifierClientEvents {
           Minecraft.getInstance().getMapRenderer().extractRenderState(index, data, mapState);
           Minecraft.getInstance().getMapRenderer().render(mapState, poseStack, buffer, false, light);
           *///?} else
-          Minecraft.getInstance().gameRenderer.getMapRenderer().render(poseStack, buffer, index, data, false, light);
+          Minecraft.getInstance().gameRenderer.getMapRenderer().render(poseStack, buffer, index/*? if <1.20.5 {*//*.id()*//*?}*/, data, false, light);
         }
         poseStack.popPose();
       }

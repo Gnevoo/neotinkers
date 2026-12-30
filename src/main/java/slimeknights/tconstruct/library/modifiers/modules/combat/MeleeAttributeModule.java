@@ -74,7 +74,7 @@ public record MeleeAttributeModule(String unique, Attribute attribute, ResourceL
     if (condition.matches(tool, modifier)) {
       LivingEntity target = context.getLivingTarget();
       if (target != null && this.target.matches(target)) {
-        AttributeInstance instance = target.getAttribute(BuiltInRegistries.ATTRIBUTE.wrapAsHolder(attribute));
+        AttributeInstance instance = target.getAttribute(/*? if >=1.20.5 {*/BuiltInRegistries.ATTRIBUTE.wrapAsHolder(attribute)/*?} else {*//*attribute*//*?}*/);
         if (instance != null) {
           // ensure we don't already have the modifier from someone misusing melee hooks or simultaneous attacks
           instance.removeModifier(id);
@@ -87,7 +87,7 @@ public record MeleeAttributeModule(String unique, Attribute attribute, ResourceL
 
   private void removeAttribute(@Nullable LivingEntity target) {
     if (target != null) {
-      AttributeInstance instance = target.getAttribute(BuiltInRegistries.ATTRIBUTE.wrapAsHolder(attribute));
+      AttributeInstance instance = target.getAttribute(/*? if >=1.20.5 {*/BuiltInRegistries.ATTRIBUTE.wrapAsHolder(attribute)/*?} else {*//*attribute*//*?}*/);
       if (instance != null) {
         instance.removeModifier(id);
       }

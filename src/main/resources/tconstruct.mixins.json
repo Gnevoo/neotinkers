@@ -18,6 +18,7 @@
     "ItemDisplayContextMixin",
     "ItemEntityMixin",
     "ItemStackMixin",
+    "LivingEntityEffectMixin",
     "LivingEntityMixin",
     "LivingEntitySwimMixin",
     "MatchToolMixin",

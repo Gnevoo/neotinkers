@@ -66,7 +66,11 @@ public abstract class HeatingControllerBlock extends ControllerBlock {
   }
 
   @Override
+  //? if >=1.20.5 {
   public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+  //?} else {
+  /*public void appendHoverText(ItemStack stack, @javax.annotation.Nullable net.minecraft.world.level.BlockGetter context, List<Component> tooltip, TooltipFlag flag) {
+  *///?}
     RetexturedHelper.addTooltip(stack, tooltip, flag);
   }
 

@@ -23,7 +23,7 @@ public class WeatheringPlatformBlock extends PlatformBlock implements Weathering
   }
 
   @Override
-  protected void randomTick(BlockState pState, ServerLevel pLevel, BlockPos pPos, RandomSource pRandom) {
+  /*? if >=1.20.5 {*/protected/*?} else {*//*public*//*?}*/ void randomTick(BlockState pState, ServerLevel pLevel, BlockPos pPos, RandomSource pRandom) {
     this.changeOverTime(pState, pLevel, pPos, pRandom);
   }
 

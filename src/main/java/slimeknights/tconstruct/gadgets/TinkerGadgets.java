@@ -112,7 +112,7 @@ public final class TinkerGadgets extends TinkerModule {
       .updateInterval(Integer.MAX_VALUE)
   );
   public static final RegistryEntry<? super EntityType<FancyArmorStandEntity>, EntityType<FancyArmorStandEntity>> armorStandEntity = ENTITIES.register("armor_stand", () ->
-    EntityType.Builder.<FancyArmorStandEntity>of(FancyArmorStandEntity::new, MobCategory.MISC).sized(0.5F, 1.975F).eyeHeight(1.7775F).clientTrackingRange(10));
+    EntityType.Builder.<FancyArmorStandEntity>of(FancyArmorStandEntity::new, MobCategory.MISC).sized(0.5F, 1.975F)/*? if >=1.20.5 {*/.eyeHeight(1.7775F)/*?}*/.clientTrackingRange(10));
 
   @Deprecated
   public static final RegistryEntry<? super EntityType<GlowballEntity>, EntityType<GlowballEntity>> glowBallEntity = ENTITIES.register("glow_ball", () ->
@@ -153,7 +153,7 @@ public final class TinkerGadgets extends TinkerModule {
   @Override
   protected void setup() {
     // 1.21 armor stands also set step height to 0, use the vanilla attributes so fancy stands match
-    FabricDefaultAttributeRegistry.register(armorStandEntity.get(), ArmorStand.createAttributes());
+    FabricDefaultAttributeRegistry.register(armorStandEntity.get(), /*? if >=1.20.5 {*/ArmorStand.createAttributes()/*?} else {*//*ArmorStand.createLivingAttributes()*//*?}*/);
 
     cake.forEach(block -> ComposterBlock.add(1.0f, block));
     ComposterBlock.add(1.0f, magmaCake.get());

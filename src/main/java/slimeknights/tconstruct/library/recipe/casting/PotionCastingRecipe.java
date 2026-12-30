@@ -178,7 +178,7 @@ public class PotionCastingRecipe implements ICastingRecipe, IMultiRecipe<IDispla
   /** Gets a list of all potions to display. 1.21 has no empty potion, so water is skipped as the default potion instead. */
   public static List<Holder.Reference<Potion>> getPotions() {
     return BuiltInRegistries.POTION.holders()
-      .filter(holder -> !holder.is(Potions.WATER))
+      .filter(holder -> /*? if >=1.20.5 {*/!holder.is(Potions.WATER)/*?} else {*//*holder.value() != Potions.WATER*//*?}*/)
       .toList();
   }
 

@@ -26,11 +26,18 @@ public enum TinkerTier implements Tier {
     return 0;
   }
 
+  //? if >=1.20.5 {
   @Override
   public TagKey<Block> getIncorrectBlocksForDrops() {
     // we override isCorrectToolForDrops on the item, so this is unused; return the vanilla "needs nothing" set
     return BlockTags.INCORRECT_FOR_WOODEN_TOOL;
   }
+  //?} else {
+  /*@Override
+  public int getLevel() {
+    return 0;
+  }
+  *///?}
 
   @Override
   public int getEnchantmentValue() {

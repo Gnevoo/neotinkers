@@ -91,7 +91,7 @@ public class FancyItemFrameRenderer<T extends FancyItemFrameEntity> extends Item
     }
     *///?} else {
     if (this.shouldShowName(frame)) {
-      this.renderNameTag(frame, frame.getDisplayName(), matrices, bufferIn, packedLight, partialTicks);
+      this.renderNameTag(frame, frame.getDisplayName(), matrices, bufferIn, packedLight/*? if >=1.20.5 {*/, partialTicks/*?}*/);
     }
     //?}
 

@@ -94,7 +94,11 @@ public class ThrownTool extends ThrownTrident implements ToolProjectile {
       this.pickup = AbstractArrow.Pickup.ALLOWED;
     }
     // trident - stack constructor
+    //? if >=1.20.5 {
     this.setPickupItemStack(stack.copyWithCount(1));
+    //?} else {
+    /*this.pickupItemStack = stack.copyWithCount(1);
+    *///?}
     this.charge = charge;
     this.multiplier = multiplier;
     this.entityData.set(WATER_INERTIA, waterInertia);
@@ -375,12 +379,21 @@ public class ThrownTool extends ThrownTrident implements ToolProjectile {
 
   /* Client */
 
+  //? if >=1.20.5 {
   @Override
   protected void defineSynchedData(SynchedEntityData.Builder builder) {
     super.defineSynchedData(builder);
     builder.define(STACK, ItemStack.EMPTY);
     builder.define(WATER_INERTIA, 0.6f);
   }
+  //?} else {
+  /*@Override
+  protected void defineSynchedData() {
+    super.defineSynchedData();
+    this.entityData.define(STACK, ItemStack.EMPTY);
+    this.entityData.define(WATER_INERTIA, 0.6f);
+  }
+  *///?}
 
   @Override
   public ItemStack getDisplayTool() {

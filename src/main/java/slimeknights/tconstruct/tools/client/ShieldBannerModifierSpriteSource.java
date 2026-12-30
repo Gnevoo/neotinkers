@@ -33,6 +33,7 @@ import java.util.Optional;
 public record ShieldBannerModifierSpriteSource(int cropX, int cropY, int cropWidth, int cropHeight, ResourceLocation destinationPrefix, int offsetX, int offsetY, int outSize) implements SpriteSource {
   private static final Codec<Integer> NON_NEGATIVE = ExtraCodecs.intRange(0, Integer.MAX_VALUE);
   private static final Codec<Integer> SHIELD_SIZE = ExtraCodecs.intRange(0, 64);
+  //? if >=1.20.5 {
   public static final MapCodec<ShieldBannerModifierSpriteSource> CODEC = RecordCodecBuilder.<ShieldBannerModifierSpriteSource>mapCodec(inst -> inst.group(
     SHIELD_SIZE.fieldOf("crop_x").forGetter(ShieldBannerModifierSpriteSource::cropX),
     SHIELD_SIZE.fieldOf("crop_y").forGetter(ShieldBannerModifierSpriteSource::cropY),
@@ -42,15 +43,30 @@ public record ShieldBannerModifierSpriteSource(int cropX, int cropY, int cropWid
     NON_NEGATIVE.fieldOf("offset_x").forGetter(ShieldBannerModifierSpriteSource::offsetX),
     NON_NEGATIVE.fieldOf("offset_y").forGetter(ShieldBannerModifierSpriteSource::offsetY),
     NON_NEGATIVE.fieldOf("output_size").forGetter(ShieldBannerModifierSpriteSource::outSize)
-  ).apply(inst, ShieldBannerModifierSpriteSource::new)).validate(source -> {
+  ).apply(inst, ShieldBannerModifierSpriteSource::new)).validate(ShieldBannerModifierSpriteSource::validate);
+  private static final SpriteSourceType TYPE = new SpriteSourceType(CODEC);
+  //?} else {
+  /*public static final MapCodec<ShieldBannerModifierSpriteSource> CODEC = ExtraCodecs.validate(RecordCodecBuilder.<ShieldBannerModifierSpriteSource>mapCodec(inst -> inst.group(
+    SHIELD_SIZE.fieldOf("crop_x").forGetter(ShieldBannerModifierSpriteSource::cropX),
+    SHIELD_SIZE.fieldOf("crop_y").forGetter(ShieldBannerModifierSpriteSource::cropY),
+    SHIELD_SIZE.fieldOf("crop_width").forGetter(ShieldBannerModifierSpriteSource::cropWidth),
+    SHIELD_SIZE.fieldOf("crop_height").forGetter(ShieldBannerModifierSpriteSource::cropHeight),
+    ResourceLocation.CODEC.fieldOf("destination_prefix").forGetter(ShieldBannerModifierSpriteSource::destinationPrefix),
+    NON_NEGATIVE.fieldOf("offset_x").forGetter(ShieldBannerModifierSpriteSource::offsetX),
+    NON_NEGATIVE.fieldOf("offset_y").forGetter(ShieldBannerModifierSpriteSource::offsetY),
+    NON_NEGATIVE.fieldOf("output_size").forGetter(ShieldBannerModifierSpriteSource::outSize)
+  ).apply(inst, ShieldBannerModifierSpriteSource::new)), ShieldBannerModifierSpriteSource::validate);
+  private static final SpriteSourceType TYPE = new SpriteSourceType(CODEC.codec());
+  *///?}
+
+  private static DataResult<ShieldBannerModifierSpriteSource> validate(ShieldBannerModifierSpriteSource source) {
     if (source.cropX + source.cropWidth >= 64 || source.cropY + source.cropHeight >= 64) {
       return DataResult.error(() -> "Invalid banner shield modifier sprite source: crop region must be within 64 by 64");
     } else if (source.offsetX + source.cropWidth >= source.outSize || source.offsetY + source.cropHeight >= source.outSize) {
       return DataResult.error(() -> "Invalid banner shield modifier sprite source: crop result must be placed within output size " + source.outSize);
     }
     return DataResult.success(source);
-  });
-  private static final SpriteSourceType TYPE = new SpriteSourceType(CODEC);
+  }
 
   /** Registers this sprite source, must be called before resources load */
   @Internal
@@ -61,14 +77,20 @@ public record ShieldBannerModifierSpriteSource(int cropX, int cropY, int cropWid
   @Override
   public void run(ResourceManager manager, Output output) {
     // TODO 1.21: will have to copy textures over using a folder search since these are datapack controlled
+    //? if >=1.20.5 {
     for (Entry<ResourceLocation, Material> entry : Sheets.SHIELD_MATERIALS.entrySet()) {
+      ResourceLocation patternId = entry.getKey();
+    //?} else {
+    /*for (Entry<net.minecraft.resources.ResourceKey<net.minecraft.world.level.block.entity.BannerPattern>, Material> entry : Sheets.SHIELD_MATERIALS.entrySet()) {
+      ResourceLocation patternId = entry.getKey().location();
+    *///?}
       ResourceLocation input = TEXTURE_ID_CONVERTER.idToFile(entry.getValue().texture());
       Optional<Resource> resource = manager.getResource(input);
       if (resource.isEmpty()) {
         TConstruct.LOG.warn("Unable to find shield texture {} to create modifier sprite", input);
       } else {
         LazyLoadedImage image = new LazyLoadedImage(input, resource.get(), 1);
-        ResourceLocation destination = destinationPrefix.withSuffix(MaterialRenderInfo.getSuffix(entry.getKey()));
+        ResourceLocation destination = destinationPrefix.withSuffix(MaterialRenderInfo.getSuffix(patternId));
         output.add(destination, new BannerModifierSpriteSupplier(image, input, destination));
       }
     }

@@ -14,7 +14,7 @@ public final class RegistryCompat {
 
   /^* Runs the consumer for the entries in the registry, and for the ones that are added later ^/
   public static <T> void allEntries(Registry<T> registry, Consumer<Holder.Reference<T>> consumer) {
-    RegistryEntryAddedCallback.event(registry).register((rawId, id, value) -> registry./^? if >=1.21.2 {^//^get^//^?} else {^/getHolder/^?}^/(id).ifPresent(consumer));
+    RegistryEntryAddedCallback.event(registry).register((rawId, id, value) -> /^? if >=1.21.2 {^//^registry.get(id)^//^?} elif >=1.20.5 {^/registry.getHolder(id)/^?} else {^//^slimeknights.mantle.compat.CompatUtil.getHolder(registry, id)^//^?}^/.ifPresent(consumer));
     List.copyOf(registry./^? if >=1.21.2 {^//^listElements^//^?} else {^/holders/^?}^/().toList()).forEach(consumer);
   }
 }

@@ -15,9 +15,16 @@ public class RepulsiveEffect extends TinkerEffect {
     return (duration & 1) == 0;
   }
 
+  //? if >=1.20.5 {
   @Override
   public boolean applyEffectTick(LivingEntity entity, int amplifier) {
     MagneticEffect.applyVelocity(entity, amplifier, LivingEntity.class, 2, -0.1f, 10);
     return true;
   }
+  //?} else {
+  /*@Override
+  public void applyEffectTick(LivingEntity entity, int amplifier) {
+    MagneticEffect.applyVelocity(entity, amplifier, LivingEntity.class, 2, -0.1f, 10);
+  }
+  *///?}
 }

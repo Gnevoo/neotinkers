@@ -40,7 +40,11 @@ public interface DurableToolItem extends IModifiableDisplay, ToolActionItem, Fab
   }
 
   @Override
+  //? if >=1.20.5 {
   default boolean allowComponentsUpdateAnimation(Player player, InteractionHand hand, ItemStack oldStack, ItemStack newStack) {
+  //?} else {
+  /*default boolean allowNbtUpdateAnimation(Player player, InteractionHand hand, ItemStack oldStack, ItemStack newStack) {
+  *///?}
     return isVisiblyChanged(oldStack, newStack);
   }
 
@@ -83,6 +87,13 @@ public interface DurableToolItem extends IModifiableDisplay, ToolActionItem, Fab
 
   /** Gets the attributes for the stack in all relevant slots */
   ItemAttributeModifiers getDefaultAttributeModifiers(ItemStack stack);
+
+  //? if <1.20.5 {
+  /*@Override
+  default com.google.common.collect.Multimap<net.minecraft.world.entity.ai.attributes.Attribute, net.minecraft.world.entity.ai.attributes.AttributeModifier> getAttributeModifiers(ItemStack stack, net.minecraft.world.entity.EquipmentSlot slot) {
+    return getAttributeModifiers(ToolStack.from(stack), slot);
+  }
+  *///?}
 
   /** Checks if attacking with the tool disables shields */
   default boolean canDisableShield(ItemStack stack) {

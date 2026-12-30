@@ -361,7 +361,12 @@ public final class LegacyData {
     }
     CompoundTag nbt = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
     putPotion(nbt, patched.get());
+    //? if >=1.20.5 {
     ItemStack copy = new ItemStack(stack.getItemHolder(), stack.getCount(), stack.getComponentsPatch().forget(type -> type == DataComponents.POTION_CONTENTS));
+    //?} else {
+    /*ItemStack copy = stack.copy();
+    copy.remove(DataComponents.POTION_CONTENTS);
+    *///?}
     copy.set(DataComponents.CUSTOM_DATA, CustomData.of(nbt));
     return copy;
   }

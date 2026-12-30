@@ -111,7 +111,7 @@ public enum MinimapModule implements ModifierModule, EquipmentChangeModifierHook
             MapItemSavedData mapData = MapItem.getSavedData(map, world);
             MapId id = map.get(DataComponents.MAP_ID);
             if (mapData != null && id != null) {
-              Packet<?> packet = mapData.getUpdatePacket(id, player);
+              Packet<?> packet = mapData.getUpdatePacket(id/*? if <1.20.5 {*//*.id()*//*?}*/, player);
               if (packet != null) {
                 player.connection.send(packet);
               }

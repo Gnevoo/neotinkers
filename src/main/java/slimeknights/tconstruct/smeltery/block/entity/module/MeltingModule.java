@@ -219,7 +219,7 @@ public class MeltingModule implements IMeltingContainer, ContainerData {
       nbt.putInt(TAG_CURRENT_TIME, currentTime);
       nbt.putInt(TAG_REQUIRED_TIME, requiredTime);
       nbt.putInt(TAG_REQUIRED_TEMP, requiredTemp);
-      return (CompoundTag) stack.save(registries, nbt);
+      return (CompoundTag) stack.save(/*? if >=1.20.5 {*/registries, /*?}*/nbt);
     }
     return nbt;
   }

@@ -40,7 +40,11 @@ stonecutter.parameters {
                 replace('EnchantedCountIncreaseFunction.lootingMultiplier(registries, ', 'LootingEnchantFunction.lootingMultiplier(')
                 replace('functions.EnchantedCountIncreaseFunction', 'functions.LootingEnchantFunction')
                 replace('Type.HUMANOID_ARMOR', 'Type.ARMOR')
-                replace('case HUMANOID_ARMOR, ANIMAL_ARMOR', 'case ARMOR, BODY')
+                if (current.parsed.matches('<1.20.5')) {
+                    replace('case HUMANOID_ARMOR, ANIMAL_ARMOR', 'case ARMOR')
+                } else {
+                    replace('case HUMANOID_ARMOR, ANIMAL_ARMOR', 'case ARMOR, BODY')
+                }
                 if (!current.parsed.matches('<1.20.5')) {
                     replace('LootItemCondition.DIRECT_CODEC', 'net.minecraft.world.level.storage.loot.predicates.LootItemConditions.DIRECT_CODEC')
                 }
@@ -83,6 +87,30 @@ stonecutter.parameters {
                 replace('net.minecraft.world.item.component.ResolvableProfile', 'slimeknights.mantle.compat.component.ResolvableProfile')
                 replace('net.minecraft.world.item.alchemy.PotionContents', 'slimeknights.mantle.compat.component.PotionContents')
                 replace('net.minecraft.world.item.enchantment.ItemEnchantments', 'slimeknights.mantle.compat.component.ItemEnchantments')
+                replace('net.minecraft.world.level.saveddata.maps.MapId', 'slimeknights.mantle.compat.component.MapId')
+                replace('net.minecraft.world.level.block.entity.BannerPatternLayers', 'slimeknights.mantle.compat.component.BannerPatternLayers')
+                replace('net.minecraft.world.item.component.ItemContainerContents', 'slimeknights.mantle.compat.component.ItemContainerContents')
+                replace('net.minecraft.world.item.component.BundleContents', 'slimeknights.mantle.compat.component.BundleContents')
+                replace('net.minecraft.world.entity.EquipmentSlotGroup', 'slimeknights.mantle.compat.component.ItemAttributeModifiers.EquipmentSlotGroup')
+                replace('net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags', 'net.fabricmc.fabric.api.tag.convention.v1.ConventionalItemTags')
+                replace('net.fabricmc.fabric.api.tag.convention.v2.ConventionalBlockTags', 'net.fabricmc.fabric.api.tag.convention.v1.ConventionalBlockTags')
+                replace('net.fabricmc.fabric.api.tag.convention.v2.ConventionalFluidTags', 'net.fabricmc.fabric.api.tag.convention.v1.ConventionalFluidTags')
+                replace('ItemStack.STRICT_CODEC', 'ItemStack.ITEM_WITH_COUNT_CODEC')
+                replace('ItemStackLinkedSet.createTypeAndComponentsSet()', 'ItemStackLinkedSet.createTypeAndTagSet()')
+                replace('Potion.getName(', 'slimeknights.mantle.compat.CompatUtil.potionName(')
+                replace('NbtUtils.readBlockPos(', 'slimeknights.mantle.compat.CompatUtil.readBlockPos(')
+                replace('ItemStack.parseOptional(', 'slimeknights.mantle.compat.CompatUtil.parseOptionalItem(')
+                replace('ItemStack.parse(', 'slimeknights.mantle.compat.CompatUtil.parseItem(')
+                replace('LivingEntity.getSlotForHand(', 'slimeknights.mantle.compat.CompatUtil.getSlotForHand(')
+                replace('EntityDataSerializer.forValueType(', 'slimeknights.mantle.compat.CompatUtil.dataSerializer(')
+                replace('Enchantments.LOOTING', 'Enchantments.MOB_LOOTING')
+                replace('BuiltInRegistries.POTION.getHolder(id)', 'slimeknights.mantle.compat.CompatUtil.getHolder(BuiltInRegistries.POTION, id)')
+                replace('new LootItemFunctionType<>(', 'new LootItemFunctionType(')
+                replace('.saturationModifier(', '.saturationMod(')
+                replace('.alwaysEdible()', '.alwaysEat()')
+                replace('dimensions.height()', 'dimensions.height')
+                replace('dimensions.width()', 'dimensions.width')
+                replace('rarity.color()', 'rarity.color')
                 replace('net.minecraft.network.codec.', 'slimeknights.mantle.compat.network.')
                 replace('net.minecraft.network.RegistryFriendlyByteBuf', 'slimeknights.mantle.compat.network.RegistryFriendlyByteBuf')
                 replace('net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type', 'slimeknights.mantle.network.packet.ISimplePacket.Type')
@@ -125,6 +153,19 @@ stonecutter.parameters {
                 // blocks took the path type with a getter and position, and the method was public, before 1.20.5
                 replace('\\bprotected boolean isPathfindable\\(BlockState (\\w+), PathComputationType (\\w+)\\)', 'public boolean isPathfindable(BlockState $1, BlockGetter blockGetter, BlockPos blockPos, PathComputationType $2)', '', '')
                 replace('\\bpublic boolean isPathfindable\\(BlockState (\\w+), PathComputationType (\\w+)\\)', 'public boolean isPathfindable(BlockState $1, BlockGetter blockGetter, BlockPos blockPos, PathComputationType $2)', '', '')
+                replace('(?:net\\.minecraft\\.util\\.)?FastColor\\.ARGB32\\.colorFromFloat\\(', 'slimeknights.mantle.compat.CompatUtil.colorFromFloat(', '', '')
+                replace('LootItemFunctionType<[^>]+>', 'LootItemFunctionType', '', '')
+                replace('\\bAttributes\\.(ATTACK_DAMAGE|ATTACK_SPEED|ATTACK_KNOCKBACK|ARMOR|ARMOR_TOUGHNESS|KNOCKBACK_RESISTANCE|MAX_HEALTH|MOVEMENT_SPEED|FLYING_SPEED|FOLLOW_RANGE|LUCK|SPAWN_REINFORCEMENTS_CHANCE|JUMP_STRENGTH)\\.value\\(\\)', 'Attributes.$1', '', '')
+                replace('\\bMobEffects\\.([A-Z_]+)\\.value\\(\\)', 'MobEffects.$1', '', '')
+                replace('\\bSoundEvents\\.ARMOR_EQUIP_GENERIC\\.value\\(\\)', 'SoundEvents.ARMOR_EQUIP_GENERIC', '', '')
+                replace('\\.getEffect\\(\\)\\.value\\(\\)', '.getEffect()', '', '')
+                replace('\\b(modifier|existing|attributeModifier)\\.operation\\(\\)', '$1.getOperation()', '', '')
+                replace('\\b(modifier|existing|attributeModifier)\\.amount\\(\\)', '$1.getAmount()', '', '')
+                replace('\\b(modifier|existing|attributeModifier)\\.id\\(\\)', '$1.getId()', '', '')
+                replace('\\boperation\\.id\\(\\)', 'operation.toValue()', '', '')
+                replace('\\b(public|default) ItemStack getResultItem\\(HolderLookup\\.Provider ', '$1 ItemStack getResultItem(net.minecraft.core.RegistryAccess ', '', '')
+                replace('\\b(public|default) ItemStack assemble\\(([^,]+), HolderLookup\\.Provider ', '$1 ItemStack assemble($2, net.minecraft.core.RegistryAccess ', '', '')
+                replace('([\\w.]+(?:\\(\\))?)\\.createSerializationContext\\(', 'slimeknights.mantle.compat.CompatUtil.createSerializationContext($1, ', '', '')
             }
         }
     }

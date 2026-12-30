@@ -23,7 +23,7 @@ import java.util.function.Supplier;
 
 public record EmptyBottleIntoWater(Supplier<Item> empty, CauldronInteraction fallback) implements CauldronInteraction {
   @Override
-  public ItemInteractionResult interact(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, ItemStack stack) {
+  public /*? if >=1.20.5 {*/ItemInteractionResult/*?} else {*//*net.minecraft.world.InteractionResult*//*?}*/ interact(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, ItemStack stack) {
     PotionContents contents = stack.get(DataComponents.POTION_CONTENTS);
     if (state.getValue(LayeredCauldronBlock.LEVEL) == 3 || contents == null || !contents.is(Potions.WATER)) {
       return fallback.interact(state, level, pos, player, hand, stack);
@@ -36,6 +36,6 @@ public record EmptyBottleIntoWater(Supplier<Item> empty, CauldronInteraction fal
       level.playSound(null, pos, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
       level.gameEvent(null, GameEvent.FLUID_PLACE, pos);
     }
-    return ItemInteractionResult.sidedSuccess(level.isClientSide);
+    return /*? if >=1.20.5 {*/ItemInteractionResult/*?} else {*//*net.minecraft.world.InteractionResult*//*?}*/.sidedSuccess(level.isClientSide);
   }
 }

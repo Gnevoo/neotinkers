@@ -89,9 +89,11 @@ public abstract class AbstractChestBlockEntity extends NameableBlockEntity imple
     return itemHandler.getMaxStackSize();
   }
 
+  //? if >=1.20.5 {
   @Override
+  //?}
   public int getMaxStackSize(ItemStack stack) {
-    return itemHandler.getMaxStackSize(stack);
+    return /*? if >=1.20.5 {*/itemHandler.getMaxStackSize(stack)/*?} else {*//*Math.min(itemHandler.getMaxStackSize(), stack.getMaxStackSize())*//*?}*/;
   }
 
   @Override
@@ -147,11 +149,19 @@ public abstract class AbstractChestBlockEntity extends NameableBlockEntity imple
         continue;
       }
       try {
+        //? if >=1.20.5 {
         ItemStack.parse(registries, LegacyData.upgradeItem(itemTags)).ifPresent(stack -> {
           itemHandler.setItem(slot, stack);
           // tools in chests never tick, so rebuild tools saved by an older version as they load
           ToolStack.updateDataVersion(stack);
         });
+        //?} else {
+        /*ItemStack parsed = ItemStack.of(LegacyData.upgradeItem(itemTags));
+        if (!parsed.isEmpty()) {
+          itemHandler.setItem(slot, parsed);
+          ToolStack.updateDataVersion(parsed);
+        }
+        *///?}
       } catch (Exception e) {
         TConstruct.LOG.error("Skipping unloadable item in Tinkers' chest at {} slot {}: {}", getBlockPos(), slot, e.toString());
       }
