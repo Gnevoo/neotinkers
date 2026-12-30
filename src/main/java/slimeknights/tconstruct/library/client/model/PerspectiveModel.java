@@ -4,7 +4,7 @@ import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.world.item.ItemDisplayContext;
 
 /** Item model that is drawn as a different model in some displays, such as a flat one in menus */
-public interface PerspectiveModel {
+public interface PerspectiveModel/*? if >=1.21.4 {*//* extends slimeknights.mantle.client.model.item.OverridesItemModel.DisplayModel*//*?} else {*//*?}*/ {
   /**
    * Gets the model to draw, which also gives the transforms
    * @param display  Where the item is drawn

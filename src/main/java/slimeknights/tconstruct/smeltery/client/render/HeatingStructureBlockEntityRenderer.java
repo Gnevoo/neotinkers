@@ -103,14 +103,18 @@ public class HeatingStructureBlockEntityRenderer implements BlockEntityRenderer<
           matrices.translate(offsetX + 0.5f, height + 0.5f, offsetZ + 0.5f);
           matrices.mulPose(itemRotation);
           matrices.scale(ITEM_SCALE, ITEM_SCALE, ITEM_SCALE);
+          //? if >=1.21.4 {
+          /*BakedModel model = slimeknights.mantle.client.model.item.OverridesItemModel.render(stack, TinkerItemDisplays.MELTER, world, matrices, buffer, LevelRenderer.getLightColor(world, itemPos), OverlayTexture.NO_OVERLAY);
+          *///?} else {
           BakedModel model = itemRenderer.getModel(stack, world, null, 0);
           itemRenderer.render(stack, TinkerItemDisplays.MELTER, false, matrices, buffer, LevelRenderer.getLightColor(world, itemPos), OverlayTexture.NO_OVERLAY, model);
+          //?}
           matrices.popPose();
 
           // done as quads rather than items as its not that expensive to draw blocks, items are the problem
           if (max != -1) {
             // builtin has no quads, lets pretend its 100 as they are more expensive
-            if (model.isCustomRenderer()) {
+            if (/*? if >=1.21.4 {*//*model == null*//*?} else {*/model.isCustomRenderer()/*?}*/) {
               quadsRendered += 100;
             } else {
               RandomSource random = smeltery.getLevel().getRandom();

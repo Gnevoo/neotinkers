@@ -9,6 +9,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import slimeknights.tconstruct.library.client.model.PerspectiveModel;
 
+//? if <1.21.4 {
 /** Draws the model of a {@link PerspectiveModel} for the current display */
 @Mixin(ItemRenderer.class)
 public class ItemRendererMixin {
@@ -17,3 +18,4 @@ public class ItemRendererMixin {
     return PerspectiveModel.resolve(model, display);
   }
 }
+//?}

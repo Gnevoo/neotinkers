@@ -73,6 +73,38 @@ stonecutter.parameters {
             string(true) {
                 // only in Fabric API for 1.21.3
                 replace('RegistryEntryAddedCallback.allEntries(', 'slimeknights.tconstruct.library.utils.RegistryCompat.allEntries(')
+                replace('net.minecraft.client.renderer.block.model.ItemOverrides', 'net.minecraft.client.renderer.block.model.BakedOverrides')
+                replace('getOverrides()', 'overrides()')
+                replace('Function<ResourceLocation,UnbakedModel>', 'UnbakedModel.Resolver')
+                replace('Function<ResourceLocation, UnbakedModel>', 'UnbakedModel.Resolver')
+            }
+        }
+    }
+    if (current.parsed.matches('>=1.21.4')) {
+        replacements {
+            string(true) {
+                // Mantle keeps the overrides, vanilla removed them
+                replace('net.minecraft.client.renderer.block.model.ItemOverrides', 'slimeknights.mantle.client.model.item.BakedOverrides')
+                replace('ItemOverrides getOverrides()', 'BakedOverrides overrides()')
+                replace('net.minecraft.client.renderer.item.ItemProperties;', 'slimeknights.mantle.client.model.item.ItemProperties;')
+                replace('net.minecraft.client.renderer.item.ItemPropertyFunction;', 'slimeknights.mantle.client.model.item.ItemPropertyFunction;')
+                replace('net.minecraft.client.color.item.ItemColor;', 'slimeknights.mantle.client.model.item.ItemColor;')
+                replace('ColorProviderRegistry.ITEM.', 'slimeknights.mantle.client.model.item.ItemColorRegistry.')
+                replace('Function<ResourceLocation,UnbakedModel>', 'UnbakedModel.Resolver')
+                replace('Function<ResourceLocation, UnbakedModel>', 'UnbakedModel.Resolver')
+                replace('context.getItemRenderer()', 'net.minecraft.client.Minecraft.getInstance().getItemRenderer()')
+                replace('ItemTags.TRIM_TEMPLATES', 'net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, net.minecraft.resources.ResourceLocation.withDefaultNamespace("trim_templates"))')
+                replace('getWrappedModel().getOverrides()', 'slimeknights.mantle.client.model.item.BakedOverrides.of(getWrappedModel())')
+                replace('InventoryMenu.BLOCK_ATLAS', 'net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS')
+                replace('BlockModel.FACE_BAKERY.', 'net.minecraft.client.renderer.block.model.FaceBakery.')
+                replace(' BlockModel.bakeFace(', ' SimpleBakedModel.bakeFace(')
+                replace('import net.fabricmc.fabric.api.renderer.v1.model.ForwardingBakedModel;', 'import slimeknights.mantle.client.model.baked.ForwardingBakedModel;')
+                replace('import net.fabricmc.fabric.api.renderer.v1.RendererAccess;', 'import net.fabricmc.fabric.api.renderer.v1.Renderer;')
+                replace('RendererAccess.INSTANCE.getRenderer()', 'Renderer.get()')
+            }
+            regex(true) {
+                replace('\\bPotionContents\\.getColor\\((\\w+)\\)', 'new PotionContents($1).getColor()', '', '')
+                replace('\\b(\\w+)\\.getOverrides\\(\\)', 'slimeknights.mantle.client.model.item.BakedOverrides.of($1)', '', '')
             }
         }
     }
@@ -116,13 +148,10 @@ stonecutter.parameters {
                 replace('::getCookingTime', '::cookingTime')
                 replace('::getExperience', '::experience')
                 replace('.getNormal()', '.getUnitVec3i()')
-                replace('Function<ResourceLocation,UnbakedModel>', 'UnbakedModel.Resolver')
-                replace('Function<ResourceLocation, UnbakedModel>', 'UnbakedModel.Resolver')
                 replace(', preparationsProfiler, reloadProfiler, backgroundExecutor', ', backgroundExecutor')
                 replace('modelGetter.apply(', 'modelGetter.resolve(')
                 replace('.resolveParents(modelGetter)', '.resolveDependencies(modelGetter)')
                 replace('extends ItemOverrides {', 'extends slimeknights.mantle.client.model.DynamicOverrides {')
-                replace('getOverrides()', 'overrides()')
                 replace('new SimpleBakedModel.Builder(', 'new slimeknights.mantle.client.model.util.BakedModelBuilder(')
                 replace('RenderType.entityTranslucentCull(', 'RenderType.itemEntityTranslucentCull(')
                 replace(' entityTranslucentCull(', ' itemEntityTranslucentCull(')
@@ -228,7 +257,7 @@ stonecutter.parameters {
                 replace('(\\w+)\\.getMaxBuildHeight\\(\\)', '($1.getMaxY() + 1)', '', '')
                 replace('BuiltInRegistries\\.(\\w+)\\.getTag\\(', 'BuiltInRegistries.$1.get(', '', '')
                 replace('\\.accept\\((id|\\w+Id), (?=new |recipe,|wrapped,|constructor|makeSalvage)', '.accept(slimeknights.mantle.util.RegistryCompat.recipe($1), ', '', '')
-                replace('\\bItemOverrides\\b', 'BakedOverrides', '', '')
+                replace('(?<!block\\.model\\.)\\bItemOverrides\\b', 'BakedOverrides', '', '')
                 replace('\\bLootContextParamSet\\b', 'ContextKeySet', '', '')
                 replace('\\bLootContextParam\\b', 'ContextKey', '', '')
                 replace('(?<!/)\\bRecipeManager (manager|recipes)\\b', 'RecipeMap $1', '', '')

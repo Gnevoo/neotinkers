@@ -117,7 +117,7 @@ public class ToolModel implements UnbakedGeometry {
     // TODO: reconsider material item colors, is there a usecase for dynamic colors as opposed to just an animated texture?
     if (index >= 0) {
       // for modifiers, we need the overrides instance to properly process
-      BakedModel itemModel = /*? if >=1.21.2 {*//*Minecraft.getInstance().getModelManager().getModel(net.minecraft.client.resources.model.ModelResourceLocation.inventory(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem())))*//*?} else {*/Minecraft.getInstance().getItemRenderer().getItemModelShaper().getItemModel(stack.getItem())/*?}*/;
+      BakedModel itemModel = /*? if >=1.21.4 {*//*slimeknights.mantle.client.model.item.OverridesItemModel.getDefaultModel(stack)*//*?} elif >=1.21.2 {*//*Minecraft.getInstance().getModelManager().getModel(net.minecraft.client.resources.model.ModelResourceLocation.inventory(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem())))*//*?} else {*/Minecraft.getInstance().getItemRenderer().getItemModelShaper().getItemModel(stack.getItem())/*?}*/;
       if (itemModel != null && itemModel.getOverrides() instanceof MaterialOverrideHandler overrides) {
         ToolStack tool = ToolStack.from(stack);
         // modifier model indexes start at the last part
@@ -751,7 +751,7 @@ public class ToolModel implements UnbakedGeometry {
       List<BakedQuad> leftAmmoQuads = List.of();
       if (!ammo.isEmpty()) {
         // find ammo model, this automatically resolves ammo overrides
-        BakedModel ammoModel = Minecraft.getInstance().getItemRenderer().getModel(ammo, null, null, seed);
+        BakedModel ammoModel = /*? if >=1.21.4 {*//*slimeknights.mantle.client.model.item.OverridesItemModel.getModel(ammo, null, null, seed)*//*?} else {*/Minecraft.getInstance().getItemRenderer().getModel(ammo, null, null, seed)/*?}*/;
         if (ammoModel != Minecraft.getInstance().getModelManager().getMissingModel()) {
           // get all the quads for the ammo model
           List<BakedQuad> ammoQuads = new ArrayList<>();

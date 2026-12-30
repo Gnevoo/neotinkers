@@ -160,6 +160,9 @@ public class VisualTour implements ClientModInitializer {
   }
 
   private void look(double x, double y, double z, float yaw, float pitch) {
+    // do not fall before the screenshot
+    client.player.getAbilities().flying = true;
+    client.player.onUpdateAbilities();
     commands("tp @a %s %s %s %s %s".formatted(x, y, z, yaw, pitch));
   }
 
@@ -207,8 +210,8 @@ public class VisualTour implements ClientModInitializer {
     for (Item item : BuiltInRegistries.ITEM) {
       ItemStack stack = new ItemStack(item);
       if (isOurs(BuiltInRegistries.ITEM.getKey(item).getNamespace())) {
-        BakedModel model = client.getItemRenderer().getModel(stack, client.level, client.player, 0);
-        if (model == missing || !model.isCustomRenderer() && model.getParticleIcon() == missing.getParticleIcon()) {
+        BakedModel model = /*? if >=1.21.4 {*//*slimeknights.mantle.client.model.item.OverridesItemModel.getModel(stack, client.level, client.player, 0)*//*?} else {*/client.getItemRenderer().getModel(stack, client.level, client.player, 0)/*?}*/;
+        if (model == missing || /*? if >=1.21.4 {*//*!(stack.is(net.minecraft.tags.ItemTags.SKULLS))*//*?} else {*/!model.isCustomRenderer()/*?}*/ && model.getParticleIcon() == missing.getParticleIcon()) {
           LOG.error("VISUAL TOUR: missing item model {}", item);
         }
       }

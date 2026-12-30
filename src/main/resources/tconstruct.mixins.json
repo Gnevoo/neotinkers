@@ -47,11 +47,14 @@
     "client.ItemRendererMixin",
     "client.ItemTransformsDeserializerMixin",
     "client.ItemTransformsMixin",
+    "client.LivingEntityRendererMixin",
     "client.LocalPlayerMixin",
     "client.MinecraftMixin",
     "client.PlayerRendererMixin",
     "client.ScreenEffectRendererMixin",
-    "client.SkullBlockRendererMixin"
+    "client.SkullBlockRendererMixin",
+    "client.SlimeRenderStateMixin",
+    "client.UnbakedModelMixin"
   ],
   "injectors": {
     "defaultRequire": 1

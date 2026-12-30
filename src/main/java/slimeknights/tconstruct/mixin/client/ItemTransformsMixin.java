@@ -20,15 +20,17 @@ import java.util.Map;
 /** Transforms items for our displays */
 @Mixin(ItemTransforms.class)
 abstract class ItemTransformsMixin implements CustomItemTransforms {
-  @Shadow @Final public ItemTransform fixed;
+  @Shadow @Final /*? if >=1.21.4 {*//*private*//*?} else {*/public/*?}*/ ItemTransform fixed;
 
   @Unique
   private Map<ItemDisplayContext, ItemTransform> tconstruct$custom = Map.of();
 
+  //? if <1.21.4 {
   @Inject(method = "<init>(Lnet/minecraft/client/renderer/block/model/ItemTransforms;)V", at = @At("RETURN"))
   private void tconstruct$copyCustom(ItemTransforms original, CallbackInfo info) {
-    tconstruct$custom = ((CustomItemTransforms) original).tconstruct$getCustomTransforms();
+    tconstruct$custom = ((CustomItemTransforms) (Object) original).tconstruct$getCustomTransforms();
   }
+  //?}
 
   @ModifyReturnValue(method = "getTransform", at = @At("RETURN"))
   private ItemTransform tconstruct$getCustom(ItemTransform original, ItemDisplayContext context) {

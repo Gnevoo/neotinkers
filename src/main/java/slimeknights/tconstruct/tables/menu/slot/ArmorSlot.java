@@ -30,8 +30,8 @@ public class ArmorSlot extends Slot {
   }
 
   @Override
-  public Pair<ResourceLocation,ResourceLocation> getNoItemIcon() {
-    return Pair.of(InventoryMenu.BLOCK_ATLAS, ARMOR_SLOT_BACKGROUNDS[slotType.getIndex()]);
+  public /*? if >=1.21.4 {*//*ResourceLocation*//*?} else {*/Pair<ResourceLocation,ResourceLocation>/*?}*/ getNoItemIcon() {
+    return /*? if >=1.21.4 {*//**//*?} else {*/Pair.of(InventoryMenu.BLOCK_ATLAS, /*?}*/ARMOR_SLOT_BACKGROUNDS[slotType.getIndex()]/*? if >=1.21.4 {*//**//*?} else {*/)/*?}*/;
   }
 
   @Override
