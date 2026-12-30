@@ -146,7 +146,7 @@ public class DataGameTests implements FabricGameTest {
   //? if <1.20.3 {
   /*// advancements had no codec yet
   private static Codec<net.minecraft.advancements.Advancement/^? if <1.20.2 {^//^.Builder^//^?}^/> advancementCodec(GameTestHelper helper) {
-    var context = new net.minecraft.advancements.critereon.DeserializationContext(TConstruct.getResource("test"), helper.getLevel().getServer().getLootData());
+    var context = new net.minecraft.advancements.critereon.DeserializationContext(TConstruct.getResource("test"), helper.getLevel().getServer()./^? if >=1.20 {^/getLootData/^?} else {^//^getPredicateManager^//^?}^/());
     return net.minecraft.util.ExtraCodecs.JSON.comapFlatMap(json -> {
       try {
         return com.mojang.serialization.DataResult.success(net.minecraft.advancements.Advancement/^? if <1.20.2 {^//^.Builder^//^?}^/.fromJson(json.getAsJsonObject(), context));
@@ -263,8 +263,14 @@ public class DataGameTests implements FabricGameTest {
   @GameTest(template = EMPTY_STRUCTURE)
   public void creativeTabsBuild(GameTestHelper helper) {
     var parameters = new CreativeModeTab.ItemDisplayParameters(helper.getLevel().enabledFeatures(), true, helper.getLevel().registryAccess());
+    //? if >=1.20 {
     for (CreativeModeTab tab : BuiltInRegistries.CREATIVE_MODE_TAB) {
-      if (BuiltInRegistries.CREATIVE_MODE_TAB.getKey(tab).getNamespace().equals(TConstruct.MOD_ID)) {
+      ResourceLocation id = BuiltInRegistries.CREATIVE_MODE_TAB.getKey(tab);
+    //?} else {
+    /*for (CreativeModeTab tab : net.minecraft.world.item.CreativeModeTabs.allTabs()) {
+      ResourceLocation id = ((net.fabricmc.fabric.api.itemgroup.v1.IdentifiableItemGroup)tab).getId();
+    *///?}
+      if (id.getNamespace().equals(TConstruct.MOD_ID)) {
         tab.buildContents(parameters);
         helper.assertFalse(tab.getDisplayItems().isEmpty(), "Empty tab " + tab.getDisplayName().getString());
       }

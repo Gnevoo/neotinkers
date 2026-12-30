@@ -33,8 +33,11 @@ public class GuiMixin {
   private void tconstruct$renderHelmetCharge(GuiGraphics graphics, DeltaTracker delta, CallbackInfo ci, @Local MobEffectInstance effect, @Local List<Runnable> icons, @Local(ordinal = 2) int x, @Local(ordinal = 3) int y) {
   //?} elif >=1.20.5 {
   /*private void tconstruct$renderHelmetCharge(GuiGraphics graphics, float delta, CallbackInfo ci, @Local MobEffectInstance effect, @Local List<Runnable> icons, @Local(ordinal = 2) int x, @Local(ordinal = 3) int y) {
-  *///?} else {
+  *///?} elif >=1.20 {
   /*private void tconstruct$renderHelmetCharge(GuiGraphics graphics, CallbackInfo ci, @Local MobEffectInstance effect, @Local List<Runnable> icons, @Local(ordinal = 2) int x, @Local(ordinal = 3) int y) {
+  *///?} else {
+  /*private void tconstruct$renderHelmetCharge(com.mojang.blaze3d.vertex.PoseStack poseStack, CallbackInfo ci, @Local MobEffectInstance effect, @Local List<Runnable> icons, @Local(ordinal = 2) int x, @Local(ordinal = 3) int y) {
+    GuiGraphics graphics = new GuiGraphics(poseStack);
   *///?}
     if (effect.getEffect().value() instanceof HelmetChargingEffect) {
       icons.add(() -> HelmetChargingOverlay.render(graphics, effect.getDuration(), x + 3, y + 3));
@@ -51,10 +54,15 @@ public class GuiMixin {
   private void tconstruct$renderHotbar(GuiGraphics graphics, float delta, CallbackInfo ci) {
     ModifierClientEvents.renderHotbar(graphics, delta);
   }
-  *///?} else {
+  *///?} elif >=1.20 {
   /*@Inject(method = "renderHotbar", at = @At("TAIL"))
   private void tconstruct$renderHotbar(float delta, GuiGraphics graphics, CallbackInfo ci) {
     ModifierClientEvents.renderHotbar(graphics, delta);
+  }
+  *///?} else {
+  /*@Inject(method = "renderHotbar", at = @At("TAIL"))
+  private void tconstruct$renderHotbar(float delta, com.mojang.blaze3d.vertex.PoseStack poseStack, CallbackInfo ci) {
+    ModifierClientEvents.renderHotbar(new GuiGraphics(poseStack), delta);
   }
   *///?}
 }

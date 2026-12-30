@@ -244,8 +244,13 @@ public class VisualTour implements ClientModInitializer {
   private void items() {
     expand(0, () -> {
       CreativeModeTabs.tryRebuildTabContents(client.level.enabledFeatures(), true, client.level.registryAccess());
+      //? if >=1.20 {
       for (CreativeModeTab tab : BuiltInRegistries.CREATIVE_MODE_TAB) {
         ResourceLocation id = BuiltInRegistries.CREATIVE_MODE_TAB.getKey(tab);
+      //?} else {
+      /*for (CreativeModeTab tab : CreativeModeTabs.allTabs()) {
+        ResourceLocation id = ((net.fabricmc.fabric.api.itemgroup.v1.IdentifiableItemGroup)tab).getId();
+      *///?}
         if (isOurs(id.getNamespace())) {
           List<ItemStack> stacks = List.copyOf(tab.getDisplayItems());
           LOG.info("VISUAL TOUR: tab {} has {} items", id, stacks.size());
@@ -475,7 +480,12 @@ public class VisualTour implements ClientModInitializer {
     }
 
     @Override
+    //? if >=1.20 {
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    //?} else {
+    /*public void render(com.mojang.blaze3d.vertex.PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+      GuiGraphics graphics = new GuiGraphics(poseStack);
+    *///?}
       graphics.fill(0, 0, width, height, 0xFF8B8B8B);
       graphics.drawString(font, title, 10, 8, -1);
       float scale = Math.min((width - 20) / (COLUMNS * 18f), (height - 30) / (ROWS * 18f));
