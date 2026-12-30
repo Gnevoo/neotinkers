@@ -652,8 +652,8 @@ public class TinkerStationScreen extends ToolTableScreen<TinkerStationBlockEntit
   }
 
   @Override
-  protected boolean hasClickedOutside(double mouseX, double mouseY, int guiLeft, int guiTop, int mouseButton) {
-    return super.hasClickedOutside(mouseX, mouseY, guiLeft, guiTop, mouseButton)
+  protected boolean hasClickedOutside(double mouseX, double mouseY, int guiLeft, int guiTop/*? if <1.21.9 {*/, int mouseButton/*?}*/) {
+    return super.hasClickedOutside(mouseX, mouseY, guiLeft, guiTop/*? if <1.21.9 {*/, mouseButton/*?}*/)
       && !this.buttonsScreen.isMouseOver(mouseX, mouseY);
   }
 
