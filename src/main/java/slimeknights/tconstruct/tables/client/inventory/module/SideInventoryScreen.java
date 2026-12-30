@@ -245,14 +245,28 @@ public class SideInventoryScreen<P extends MultiModuleScreen<?>, C extends Abstr
     }
   }
 
+  //? if <1.20 {
+  /*@Override
+  public void renderLabels(com.mojang.blaze3d.vertex.PoseStack poseStack, int mouseX, int mouseY) {
+    this.renderLabels(new GuiGraphics(poseStack), mouseX, mouseY);
+  }
+  *///?} else {
   @Override
+  //?}
   public void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
     if (this.shouldDrawName()) {
       graphics.drawString(this.font, this.getTitle().getString(), this.border.w, this.border.h - 1, 0x404040, false);
     }
   }
 
+  //? if <1.20 {
+  /*@Override
+  protected void renderBg(com.mojang.blaze3d.vertex.PoseStack poseStack, float partialTicks, int mouseX, int mouseY) {
+    this.renderBg(new GuiGraphics(poseStack), partialTicks, mouseX, mouseY);
+  }
+  *///?} else {
   @Override
+  //?}
   protected void renderBg(GuiGraphics graphics, float partialTicks, int mouseX, int mouseY) {
     this.leftPos += this.border.w;
     this.topPos += this.border.h;

@@ -253,14 +253,26 @@ public class InfoPanelScreen<P extends MultiModuleScreen<?>, C extends AbstractC
     this.slider = new SliderWidget(SLIDER_NORMAL.shift(xd, yd), SLIDER_HOVER.shift(xd, yd), SLIDER_HOVER.shift(xd, yd), SLIDER_TOP.shift(xd, yd), SLIDER_BOTTOM.shift(xd, yd), SLIDER_BAR.shift(xd, yd));
   }
 
+  //? if <1.20 {
+  /*@Override
+  protected void renderLabels(com.mojang.blaze3d.vertex.PoseStack poseStack, int x, int y) {
+    // no-op
+  }
+
+  @Override
+  protected void renderTooltip(com.mojang.blaze3d.vertex.PoseStack poseStack, int mouseX, int mouseY) {
+    this.renderTooltip(new GuiGraphics(poseStack), mouseX, mouseY);
+  }
+  *///?} else {
   @Override
   protected void renderLabels(GuiGraphics graphics, int x, int y) {
    // no-op
   }
 
   @Override
+  //?}
   protected void renderTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
-    super.renderTooltip(graphics, mouseX, mouseY);
+    super.renderTooltip(/*? if <1.20 {*//*graphics.pose()*//*?} else {*/graphics/*?}*/, mouseX, mouseY);
 
     if (this.tooltips == null) {
       return;
@@ -335,7 +347,14 @@ public class InfoPanelScreen<P extends MultiModuleScreen<?>, C extends AbstractC
     return y + (this.getScaledFontHeight() + 3) * this.getHeaderLines().size();
   }
 
+  //? if <1.20 {
+  /*@Override
+  protected void renderBg(com.mojang.blaze3d.vertex.PoseStack poseStack, float partialTicks, int mouseX, int mouseY) {
+    this.renderBg(new GuiGraphics(poseStack), partialTicks, mouseX, mouseY);
+  }
+  *///?} else {
   @Override
+  //?}
   protected void renderBg(GuiGraphics graphics, float partialTicks, int mouseX, int mouseY) {
     this.border.draw(graphics);
     BACKGROUND.drawScaled(graphics, this.leftPos + 4, this.topPos + 4, this.imageWidth - 8, this.imageHeight - 8);

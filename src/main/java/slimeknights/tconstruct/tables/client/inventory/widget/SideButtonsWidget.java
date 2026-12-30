@@ -89,10 +89,17 @@ public class SideButtonsWidget<T extends Button> implements Renderable, GuiEvent
     return false;
   }
 
+  //? if <1.20 {
+  /*@Override
+  public void render(com.mojang.blaze3d.vertex.PoseStack poseStack, int mouseX, int mouseY, float partialTicks) {
+    this.render(new GuiGraphics(poseStack), mouseX, mouseY, partialTicks);
+  }
+  *///?} else {
   @Override
+  //?}
   public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
     for (T button : this.buttons) {
-      button.render(graphics, mouseX, mouseY, partialTicks);
+      button.render(/*? if <1.20 {*//*graphics.pose()*//*?} else {*/graphics/*?}*/, mouseX, mouseY, partialTicks);
     }
   }
 

@@ -65,15 +65,29 @@ public class AlloyerScreen extends AbstractContainerScreen<AlloyerContainerMenu>
     }
   }
 
+  //? if <1.20 {
+  /*@Override
+  public void render(com.mojang.blaze3d.vertex.PoseStack poseStack, int x, int y, float partialTicks) {
+    this.render(new GuiGraphics(poseStack), x, y, partialTicks);
+  }
+  *///?} else {
   @Override
+  //?}
   public void render(GuiGraphics graphics, int x, int y, float partialTicks) {
     // 1.21: super.render() already calls renderBackground (dim overlay + renderBg/our tank fluids).
     // Calling it manually too double-rendered both (dark background panel + duplicated fluid band).
-    super.render(graphics, x, y, partialTicks);
+    super.render(/*? if <1.20 {*//*graphics.pose()*//*?} else {*/graphics/*?}*/, x, y, partialTicks);
     this.renderTooltip(graphics, x, y);
   }
 
+  //? if <1.20 {
+  /*@Override
+  protected void renderBg(com.mojang.blaze3d.vertex.PoseStack poseStack, float partialTicks, int mouseX, int mouseY) {
+    this.renderBg(new GuiGraphics(poseStack), partialTicks, mouseX, mouseY);
+  }
+  *///?} else {
   @Override
+  //?}
   protected void renderBg(GuiGraphics graphics, float partialTicks, int mouseX, int mouseY) {
     GuiUtil.drawBackground(graphics, this, BACKGROUND);
 
@@ -94,9 +108,16 @@ public class AlloyerScreen extends AbstractContainerScreen<AlloyerContainerMenu>
     }
   }
 
+  //? if <1.20 {
+  /*@Override
+  protected void renderLabels(com.mojang.blaze3d.vertex.PoseStack poseStack, int mouseX, int mouseY) {
+    this.renderLabels(new GuiGraphics(poseStack), mouseX, mouseY);
+  }
+  *///?} else {
   @Override
+  //?}
   protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-    super.renderLabels(graphics, mouseX, mouseY);
+    super.renderLabels(/*? if <1.20 {*//*graphics.pose()*//*?} else {*/graphics/*?}*/, mouseX, mouseY);
     int checkX = mouseX - this.leftPos;
     int checkY = mouseY - this.topPos;
 
@@ -113,9 +134,16 @@ public class AlloyerScreen extends AbstractContainerScreen<AlloyerContainerMenu>
     SCALA.draw(graphics, 114, 16, 100);
   }
 
+  //? if <1.20 {
+  /*@Override
+  protected void renderTooltip(com.mojang.blaze3d.vertex.PoseStack poseStack, int mouseX, int mouseY) {
+    this.renderTooltip(new GuiGraphics(poseStack), mouseX, mouseY);
+  }
+  *///?} else {
   @Override
+  //?}
   protected void renderTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
-    super.renderTooltip(graphics, mouseX, mouseY);
+    super.renderTooltip(/*? if <1.20 {*//*graphics.pose()*//*?} else {*/graphics/*?}*/, mouseX, mouseY);
 
     // tank tooltip
     if (outputTank != null) outputTank.renderTooltip(graphics, mouseX, mouseY);

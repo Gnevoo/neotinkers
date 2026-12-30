@@ -101,11 +101,34 @@ public class MaterialRenderInfoLoader implements IEarlySafeManagerReloadListener
     return TypedMapBuilder.builder().put(MaterialVariantId.CONTEXT_KEY, id).put(ContextKey.DEBUG, "Material Render Info " + id).build();
   }
 
+  //? if <1.20 {
+  /*public static void scanDirectory(ResourceManager manager, String directory, com.google.gson.Gson gson, Map<ResourceLocation, JsonElement> map) {
+    net.minecraft.resources.FileToIdConverter converter = net.minecraft.resources.FileToIdConverter.json(directory);
+    for (Entry<ResourceLocation, net.minecraft.server.packs.resources.Resource> entry : converter.listMatchingResources(manager).entrySet()) {
+      ResourceLocation resourceLocation = entry.getKey();
+      ResourceLocation id = converter.fileToId(resourceLocation);
+      try (java.io.Reader reader = entry.getValue().openAsReader()) {
+        JsonElement json = GsonHelper.fromJson(gson, reader, JsonElement.class);
+        JsonElement previous = map.put(id, json);
+        if (previous != null) {
+          throw new IllegalStateException("Duplicate data file ignored with ID " + id);
+        }
+      } catch (JsonParseException | IllegalArgumentException | java.io.IOException ex) {
+        log.error("Couldn't parse data file {} from {}", id, resourceLocation, ex);
+      }
+    }
+  }
+  *///?}
+
   @Override
   public void onReloadSafe(ResourceManager manager) {
     // first, we need to fetch all relevant JSON files
     Map<ResourceLocation,JsonElement> jsons = new HashMap<>();
+    //? if <1.20 {
+    /*scanDirectory(manager, FOLDER, JsonHelper.DEFAULT_GSON, jsons);
+    *///?} else {
     SimpleJsonResourceReloadListener.scanDirectory(manager, FOLDER, JsonHelper.DEFAULT_GSON, jsons);
+    //?}
     // final result map
     Map<MaterialVariantId,MaterialRenderInfo> map = new HashMap<>();
 

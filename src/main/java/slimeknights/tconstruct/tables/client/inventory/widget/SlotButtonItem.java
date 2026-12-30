@@ -39,7 +39,14 @@ public class SlotButtonItem extends Button {
     return this;
   }
 
+  //? if <1.20 {
+  /*@Override
+  public void renderWidget(com.mojang.blaze3d.vertex.PoseStack poseStack, int mouseX, int mouseY, float partialTicks) {
+    this.renderWidget(new GuiGraphics(poseStack), mouseX, mouseY, partialTicks);
+  }
+  *///?} else {
   @Override
+  //?}
   public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
       int x = getX();
       int y = getY();

@@ -431,7 +431,7 @@ public class TinkerStationScreen extends ToolTableScreen<TinkerStationBlockEntit
     // text field
     if (textField != null && textField.visible) {
       TEXT_BOX.draw(graphics, this.cornerX + 79, this.cornerY + 5);
-      this.textField.render(graphics, mouseX, mouseY, partialTicks);
+      this.textField.render(/*? if <1.20 {*//*graphics.pose()*//*?} else {*/graphics/*?}*/, mouseX, mouseY, partialTicks);
     }
 
     renderArmorStand(graphics);

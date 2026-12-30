@@ -279,7 +279,11 @@ public class ClientGeneratePartTexturesCommand {
   private static List<MaterialSpriteInfo> loadMaterialRenderInfoGenerators(ResourceManager manager, Predicate<MaterialVariantId> validMaterialId) {
     // first, we need to fetch all relevant JSON files
     Map<ResourceLocation,JsonElement> jsons = new HashMap<>();
+    //? if <1.20 {
+    /*MaterialRenderInfoLoader.scanDirectory(manager, MaterialRenderInfoLoader.FOLDER, JsonHelper.DEFAULT_GSON, jsons);
+    *///?} else {
     SimpleJsonResourceReloadListener.scanDirectory(manager, MaterialRenderInfoLoader.FOLDER, JsonHelper.DEFAULT_GSON, jsons);
+    //?}
     // final results map from texture name to sprite info
     Map<ResourceLocation,MaterialSpriteInfo> builder = new HashMap<>();
 

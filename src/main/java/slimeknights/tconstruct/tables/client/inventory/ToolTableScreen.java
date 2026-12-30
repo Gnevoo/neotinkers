@@ -119,7 +119,7 @@ public abstract class ToolTableScreen<T extends BlockEntity, C extends TabbedCon
   protected void renderArmorStand(GuiGraphics graphics) {
     if (this.armorStandPreview != null) {
       Quaternionf pose = new Quaternionf(ARMOR_STAND_ANGLE).rotateY(this.armorStandAngle);
-      InventoryScreen.renderEntityInInventory(graphics, this.armorStandX, this.armorStandY, this.armorStandScale, /*? if >=1.20.2 {*/ARMOR_STAND_TRANSLATION, /*?}*/pose, null, this.armorStandPreview);
+      InventoryScreen.renderEntityInInventory(/*? if <1.20 {*//*graphics.pose()*//*?} else {*/graphics/*?}*/, this.armorStandX, this.armorStandY, this.armorStandScale, /*? if >=1.20.2 {*/ARMOR_STAND_TRANSLATION, /*?}*/pose, null, this.armorStandPreview);
 
       graphics.blit(ICON_TEXTURE, armorStandX - 16, armorStandY - 16, 0, 184, 32, 32);
     }
