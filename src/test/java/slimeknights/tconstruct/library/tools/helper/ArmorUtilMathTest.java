@@ -19,8 +19,10 @@ public class ArmorUtilMathTest {
     Holder<DamageType> type = mock(Holder.class);
     //? if >=1.21 {
     return CombatRules.getDamageAfterAbsorb(null, damage, new DamageSource(type), armor, toughness);
-    //?} else {
+    //?} elif >=1.20.5 {
     /*return CombatRules.getDamageAfterAbsorb(damage, new DamageSource(type), armor, toughness);
+    *///?} else {
+    /*return CombatRules.getDamageAfterAbsorb(damage, armor, toughness);
     *///?}
   }
 

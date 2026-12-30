@@ -72,7 +72,7 @@ public abstract class ModifiableLauncherItem extends ProjectileWeaponItem implem
   private ItemStack toolForRendering;
 
   public ModifiableLauncherItem(Properties properties, ToolDefinition toolDefinition) {
-    super(properties);
+    super(properties/*? if <1.20.5 {*//*.durability(-1)*//*?}*/);
     this.toolDefinition = toolDefinition;
   }
 

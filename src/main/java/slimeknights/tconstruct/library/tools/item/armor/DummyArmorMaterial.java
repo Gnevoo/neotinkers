@@ -60,7 +60,7 @@ public class DummyArmorMaterial implements IdAwareObject/*? if <1.20.5 {*//*, Ar
 
   @Override
   public int getDurabilityForType(ArmorItem.Type type) {
-    return 0;
+    return -1; // damageable, the real durability comes from the tool
   }
 
   @Override

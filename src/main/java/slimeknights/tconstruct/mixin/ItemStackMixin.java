@@ -114,7 +114,7 @@ public abstract class ItemStackMixin {
     if (getItem() instanceof DurableToolItem tool) {
       ItemStack self = tconstruct$self();
       net.minecraft.nbt.CompoundTag tag = self.getTag();
-      cir.setReturnValue(!self.isEmpty() && tool.getMaxDamage(self) > 0 && (tag == null || !tag.getBoolean("Unbreakable")));
+      cir.setReturnValue(!self.isEmpty() && (tag == null || !tag.getBoolean("Unbreakable")));
     }
   }
 
@@ -157,9 +157,11 @@ public abstract class ItemStackMixin {
   }
   //?}
 
+  //? if >=1.20.5 {
   /** Makes dropped dragon scales survive explosions */
   @ModifyReturnValue(method = "canBeHurtBy", at = @At("RETURN"))
   private boolean tconstruct$explosionImmune(boolean original, DamageSource source) {
     return original && !(getItem() instanceof DragonScaleItem && source.is(DamageTypeTags.IS_EXPLOSION));
   }
+  //?}
 }

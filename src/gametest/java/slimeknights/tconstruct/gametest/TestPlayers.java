@@ -28,9 +28,13 @@ final class TestPlayers {
 
   /** Same as above, with a channel to read what the server sends to the player */
   static ServerPlayer create(GameTestHelper helper, BlockPos target, ItemStack held, EmbeddedChannel channel) {
-    CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "test-player"), false);
+    CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "test-player")/*? if >=1.20.5 {*/, false/*?}*/);
     ServerPlayer player = new ServerPlayer(helper.getLevel().getServer(), helper.getLevel(), cookie.gameProfile(), cookie.clientInformation());
     Connection connection = new Connection(PacketFlow.SERVERBOUND);
+    //? if <1.20.5 {
+    /*channel.attr(Connection.ATTRIBUTE_SERVERBOUND_PROTOCOL).set(net.minecraft.network.ConnectionProtocol.PLAY.codec(PacketFlow.SERVERBOUND));
+    channel.attr(Connection.ATTRIBUTE_CLIENTBOUND_PROTOCOL).set(net.minecraft.network.ConnectionProtocol.PLAY.codec(PacketFlow.CLIENTBOUND));
+    *///?}
     channel.pipeline().addLast(connection);
     channel.pipeline().fireChannelActive();
     helper.getLevel().getServer().getPlayerList().placeNewPlayer(connection, player, cookie);

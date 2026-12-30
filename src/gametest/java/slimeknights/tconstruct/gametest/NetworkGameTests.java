@@ -5,6 +5,7 @@ import io.netty.buffer.Unpooled;
 import io.netty.channel.embedded.EmbeddedChannel;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+//? if >=1.20.5
 import net.fabricmc.fabric.impl.networking.RegistrationPayload;
 //? if >=1.21.2 {
 /*import net.fabricmc.fabric.api.recipe.v1.ingredient.DefaultCustomIngredients;
@@ -46,6 +47,35 @@ import java.util.stream.Stream;
 public class NetworkGameTests implements FabricGameTest {
   /** Packets over this size are rejected by the client */
   private static final int MAX_SIZE = 1048576;
+
+  //? if <1.20.5 {
+  /*/^* The way Minecraft sends each recipe ^/
+  private static final StreamCodec<RegistryFriendlyByteBuf,RecipeHolder<?>> RECIPE_CODEC = StreamCodec.of(net.minecraft.network.protocol.game.ClientboundUpdateRecipesPacket::toNetwork, buffer -> {
+    // the packet only reads a list, so give it a list of one recipe
+    net.minecraft.network.FriendlyByteBuf list = new net.minecraft.network.FriendlyByteBuf(Unpooled.wrappedBuffer(Unpooled.wrappedBuffer(new byte[] {1}), buffer.slice()));
+    RecipeHolder<?> recipe = new net.minecraft.network.protocol.game.ClientboundUpdateRecipesPacket(list).getRecipes().get(0);
+    buffer.skipBytes(list.readerIndex() - 1);
+    return recipe;
+  });
+
+  /^* Encodes and decodes a packet that the player received ^/
+  private static <T extends slimeknights.mantle.network.packet.ISimplePacket> void roundTrip(GameTestHelper helper, List<String> errors, CustomPacketPayload payload, java.util.function.Function<net.minecraft.network.FriendlyByteBuf,T> decoder) {
+    RegistryFriendlyByteBuf buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), helper.getLevel().registryAccess());
+    try {
+      payload.write(buffer);
+      T packet = decoder.apply(buffer);
+      if (buffer.isReadable()) {
+        errors.add(payload.id() + " leaves " + buffer.readableBytes() + " bytes");
+      }
+      roundTrip(helper, errors, payload.id().toString(), slimeknights.mantle.network.packet.ISimplePacket.codec(decoder), packet);
+    } catch (RuntimeException e) {
+      TConstruct.LOG.error("Failed to read {}", payload.id(), e);
+      errors.add(payload.id() + ": " + e);
+    } finally {
+      buffer.release();
+    }
+  }
+  *///?}
 
   /** Encodes and decodes the object, adding an error if something is lost */
   private static <T> void roundTrip(GameTestHelper helper, List<String> errors, String name, StreamCodec<? super RegistryFriendlyByteBuf,T> codec, T object) {
@@ -101,7 +131,7 @@ public class NetworkGameTests implements FabricGameTest {
     int count = 0;
     for (RecipeHolder<?> recipe : helper.getLevel()./*? if >=1.21.2 {*//*getServer().getRecipeManager().getRecipes()*//*?} else {*/getRecipeManager().getRecipes()/*?}*/) {
       if (recipe.id()/*? if >=1.21.2 {*//*.location()*//*?}*/.getNamespace().equals(TConstruct.MOD_ID)) {
-        roundTrip(helper, errors, recipe.id().toString(), RecipeHolder.STREAM_CODEC, recipe);
+        roundTrip(helper, errors, recipe.id().toString(), /*? if >=1.20.5 {*/RecipeHolder.STREAM_CODEC/*?} else {*//*RECIPE_CODEC*//*?}*/, recipe);
         count++;
       }
     }
@@ -113,11 +143,17 @@ public class NetworkGameTests implements FabricGameTest {
   @GameTest(template = EMPTY_STRUCTURE)
   public void dataPackContentsAreSent(GameTestHelper helper) {
     List<ResourceLocation> expected = Stream.of(UpdateMaterialsPacket.TYPE, UpdateMaterialStatsPacket.TYPE, UpdateMaterialTraitsPacket.TYPE, UpdateModifiersPacket.TYPE,
-      UpdateFluidEffectsPacket.TYPE, UpdateToolDefinitionDataPacket.TYPE, UpdateTinkerSlotLayoutsPacket.TYPE).map(CustomPacketPayload.Type::id).toList();
+      UpdateFluidEffectsPacket.TYPE, UpdateToolDefinitionDataPacket.TYPE, UpdateTinkerSlotLayoutsPacket.TYPE).map(/*? if >=1.20.5 {*/CustomPacketPayload.Type::id/*?} else {*//*slimeknights.mantle.network.packet.ISimplePacket.Type::id*//*?}*/).toList();
     EmbeddedChannel channel = new EmbeddedChannel();
     ServerPlayer player = TestPlayers.create(helper, BlockPos.ZERO, ItemStack.EMPTY, channel);
     // tell the server which packets the client knows, as a client with the mod does
+    //? if >=1.20.5 {
     player.connection.handleCustomPayload(new ServerboundCustomPayloadPacket(new RegistrationPayload(RegistrationPayload.REGISTER, expected)));
+    //?} else {
+    /*byte[] channels = String.join("\0", expected.stream().map(ResourceLocation::toString).toList()).getBytes(StandardCharsets.US_ASCII);
+    player.connection.handleCustomPayload(new ServerboundCustomPayloadPacket(new net.fabricmc.fabric.impl.networking.payload.UntypedPayload(
+      net.fabricmc.fabric.impl.networking.NetworkingImpl.REGISTER_CHANNEL, new net.minecraft.network.FriendlyByteBuf(Unpooled.wrappedBuffer(channels)))));
+    *///?}
     channel.runPendingTasks();
     channel.releaseOutbound();
     ServerLifecycleEvents.SYNC_DATA_PACK_CONTENTS.invoker().onSyncDataPackContents(player, true);
@@ -126,9 +162,15 @@ public class NetworkGameTests implements FabricGameTest {
     List<String> errors = new ArrayList<>();
     List<ResourceLocation> missing = new ArrayList<>(expected);
     for (Object message = channel.readOutbound(); message != null; message = channel.readOutbound()) {
+      //? if >=1.20.5 {
       if (message instanceof ClientboundCustomPayloadPacket packet && missing.remove(packet.payload().type().id())) {
         roundTrip(helper, errors, packet.payload().type().id().toString(), ClientboundCustomPayloadPacket.GAMEPLAY_STREAM_CODEC, packet);
       }
+      //?} else {
+      /*if (message instanceof ClientboundCustomPayloadPacket packet && missing.remove(packet.payload().id())) {
+        roundTrip(helper, errors, packet.payload(), slimeknights.tconstruct.common.network.TinkerNetwork.getInstance().getClientboundDecoders().get(packet.payload().id()));
+      }
+      *///?}
     }
     TestPlayers.remove(player);
     helper.assertTrue(missing.isEmpty(), "Not sent: " + missing);

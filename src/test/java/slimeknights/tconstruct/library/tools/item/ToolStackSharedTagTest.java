@@ -29,6 +29,7 @@ class ToolStackSharedTagTest extends ToolItemTest {
   @Test
   void damage_onlyChangesOwnStack() {
     ItemStack copy = testItemStack.copy();
+    //? if >=1.20.5
     assertThat(ToolDataComponents.getTag(copy)).isSameAs(ToolDataComponents.getTag(testItemStack));
 
     ToolStack.from(testItemStack).setDamage(1);

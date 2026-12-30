@@ -97,7 +97,8 @@ public class ModifiableItem extends /*? if >=1.21.2 {*//*Item*//*?} else {*/Tier
   /*private static Properties withEquipmentSlot(Properties properties) {
     net.fabricmc.fabric.impl.item.FabricItemInternals.computeExtraData(properties)
       .equipmentSlot(stack -> stack.is(TinkerTags.Items.HELD_ARMOR) ? EquipmentSlot.OFFHAND : EquipmentSlot.MAINHAND);
-    return properties;
+    // vanilla keeps a zero as not damageable, the real durability comes from the tool
+    return properties.durability(-1);
   }
   *///?}
 
