@@ -2,7 +2,7 @@ package slimeknights.tconstruct.smeltery.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import slimeknights.mantle.client.render.DirectBlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.world.level.block.state.BlockState;
 import slimeknights.mantle.client.render.FluidCuboid;
@@ -19,7 +19,7 @@ import java.util.List;
 import static net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING;
 
 /** Renderer for {@link ProxyTankBlockEntity}. Unlike {@link TankInventoryBlockEntityRenderer}, does not use a {@link slimeknights.tconstruct.library.fluid.FluidTankAnimated} */
-public class ProxyTankBlockEntityRenderer implements BlockEntityRenderer<ProxyTankBlockEntity> {
+public class ProxyTankBlockEntityRenderer implements DirectBlockEntityRenderer<ProxyTankBlockEntity> {
   @SuppressWarnings("unused")  // nicer lambda
   public ProxyTankBlockEntityRenderer(BlockEntityRendererProvider.Context context) {}
 

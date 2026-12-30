@@ -95,7 +95,11 @@ public record TrimArmorTextureSupplier(ModifierId modifier, ResourceLocation pat
     /** Gets the texture atlas for trim */
     private static TextureAtlas getTrimAtlas() {
       if (armorTrimAtlas == null) {
+        //? if >=1.21.9 {
+        /*armorTrimAtlas = slimeknights.mantle.client.AtlasCompat.manager().getAtlasOrThrow(net.minecraft.data.AtlasIds.ARMOR_TRIMS);
+        *///?} else {
         armorTrimAtlas = Minecraft.getInstance().getModelManager().getAtlas(Sheets.ARMOR_TRIMS_SHEET);
+        //?}
       }
       return armorTrimAtlas;
     }

@@ -39,19 +39,66 @@ public class SlimeArmorLayer<M extends EntityModel<? super SlimeRenderState>> ex
   private final EquipmentLayerRenderer equipmentRenderer;
   private final ItemRenderer itemRenderer;
   private final boolean lavaSlime;
+  /^? if >=1.21.9 {^/
+  /^private final net.minecraft.client.renderer.PlayerSkinRenderCache playerSkinRenderCache;
+  ^//^?}^/
   /^? if >=1.21.4 {^//^private final net.minecraft.client.model.geom.EntityModelSet modelSet;^//^?}^/
   /^* State for the renderers of our armor ^/
   private final HumanoidRenderState armorState = new HumanoidRenderState();
 
   public SlimeArmorLayer(RenderLayerParent<SlimeRenderState,M> parent, EntityRendererProvider.Context context, boolean lavaSlime) {
     super(parent);
-    this.armorModel = new HumanoidModel<>(context.bakeLayer(ModelLayers.PLAYER_OUTER_ARMOR));
+    this.armorModel = new HumanoidModel<>(context.bakeLayer(/^? if >=1.21.9 {^//^ModelLayers.PLAYER_ARMOR.head()^//^?} else {^/ModelLayers.PLAYER_OUTER_ARMOR/^?}^/));
     /^? if >=1.21.4 {^//^this.modelSet = context.getModelSet();^//^?} else {^/this.skullModels = SkullBlockRenderer.createSkullRenderers(context.getModelSet());/^?}^/
     this.equipmentRenderer = context.getEquipmentRenderer();
     this.itemRenderer = context.getItemRenderer();
     this.lavaSlime = lavaSlime;
+    /^? if >=1.21.9 {^/
+    /^this.playerSkinRenderCache = context.getPlayerSkinRenderCache();
+    ^//^?}^/
   }
 
+  /^? if >=1.21.9 {^/
+  /^@Override
+  public void submit(PoseStack matrices, net.minecraft.client.renderer.SubmitNodeCollector collector, int packedLight, SlimeRenderState state, float headYaw, float headPitch) {
+    ItemStack helmet = ((HelmetHolder) state).tconstruct$getHelmet();
+    if (!helmet.isEmpty()) {
+      matrices.pushPose();
+      matrices.translate(0, lavaSlime ? 1.5 - 0.425 * Math.max(0, state.squish) : 1.5, 0);
+      matrices.scale(0.9f, 0.9f, 0.9f);
+
+      Item item = helmet.getItem();
+      ArmorRenderer renderer = MultilayerArmorRenderer.getRenderer(item);
+      if (renderer != null || HumanoidArmorLayer.shouldRender(helmet, EquipmentSlot.HEAD)) {
+        armorModel.setAllVisible(false);
+        armorModel.head.visible = true;
+        armorModel.hat.visible = true;
+        if (renderer != null) {
+          armorState.wornHeadAnimationPos = state.wornHeadAnimationPos;
+          renderer.render(matrices, collector, helmet, armorState, EquipmentSlot.HEAD, packedLight, armorModel);
+        } else {
+          helmet.get(DataComponents.EQUIPPABLE).assetId().ifPresent(model ->
+            equipmentRenderer.renderLayers(EquipmentClientInfo.LayerType.HUMANOID, model, armorModel, armorState, helmet, matrices, collector, packedLight, state.outlineColor));
+        }
+      } else if (item instanceof BlockItem block && block.getBlock() instanceof AbstractSkullBlock skullBlock) {
+        matrices.scale(1.1875F, -1.1875F, -1.1875F);
+        matrices.translate(-0.5, 0.0, -0.5);
+        Type type = skullBlock.getType();
+        net.minecraft.client.renderer.RenderType renderType;
+        if (type == net.minecraft.world.level.block.SkullBlock.Types.PLAYER && helmet.get(DataComponents.PROFILE) != null) {
+          renderType = this.playerSkinRenderCache.getOrDefault(helmet.get(DataComponents.PROFILE)).renderType();
+        } else {
+          renderType = SkullBlockRenderer.getSkullRenderType(type, null);
+        }
+        SkullBlockRenderer.submitSkull(null, 180.0F, state.wornHeadAnimationPos, matrices, collector, packedLight, this.skullModels.computeIfAbsent(type, key -> SkullBlockRenderer.createModel(modelSet, key)), renderType, state.outlineColor, null);
+      } else if (!state.headItem.isEmpty()) {
+        CustomHeadLayer.translateToHead(matrices, CustomHeadLayer.Transforms.DEFAULT);
+        state.headItem.submit(matrices, collector, packedLight, OverlayTexture.NO_OVERLAY, state.outlineColor);
+      }
+      matrices.popPose();
+    }
+  }
+  ^//^?} else {^/
   @Override
   public void render(PoseStack matrices, MultiBufferSource buffer, int packedLight, SlimeRenderState state, float headYaw, float headPitch) {
     ItemStack helmet = /^? if >=1.21.4 {^//^((HelmetHolder) state).tconstruct$getHelmet()^//^?} else {^/state.headItem/^?}^/;
@@ -88,6 +135,7 @@ public class SlimeArmorLayer<M extends EntityModel<? super SlimeRenderState>> ex
       matrices.popPose();
     }
   }
+  /^?}^/
 
   /^? if >=1.21.4 {^//^
   /^¹* State that keeps the helmet, vanilla only keeps its model ¹^/

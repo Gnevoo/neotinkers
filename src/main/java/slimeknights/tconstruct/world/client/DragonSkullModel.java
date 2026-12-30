@@ -19,12 +19,21 @@ public class DragonSkullModel extends SkullModelBase/*? if >=1.21.2 {*//* implem
     this.jaw = this.head.getChild("jaw");
   }
 
+  //? if >=1.21.9 {
+  /*@Override
+  public void setupAnim(State state) {
+    this.jaw.xRot = (float)(Math.sin(state.animationPos * Math.PI * 0.2f) + 1) * 0.2f;
+    this.head.yRot = state.yRot * ((float)Math.PI / 180);
+    this.head.xRot = state.xRot * ((float)Math.PI / 180);
+  }
+  *///?} else {
   @Override
   public void setupAnim(float pMouthAnimation, float yRot, float xRot) {
     this.jaw.xRot = (float)(Math.sin(pMouthAnimation * Math.PI * 0.2f) + 1) * 0.2f;
     this.head.yRot = yRot * ((float)Math.PI / 180);
     this.head.xRot = xRot * ((float)Math.PI / 180);
   }
+  //?}
 
   @Override
   //? if >=1.21 {

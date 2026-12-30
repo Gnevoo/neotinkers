@@ -58,6 +58,22 @@ public class FancyItemFrameRenderer<T extends FancyItemFrameEntity> extends Item
     return frame.getFrameType() == FrameType.MANYULLYN ? Math.max(7, baseLight) : baseLight;
   }
 
+  //? if >=1.21.9 {
+  /*private net.minecraft.client.renderer.SubmitNodeCollector currentCollector;
+  private net.minecraft.client.renderer.state.CameraRenderState currentCamera;
+
+  @Override
+  public void submit(net.minecraft.client.renderer.entity.state.ItemFrameRenderState state, PoseStack matrices, net.minecraft.client.renderer.SubmitNodeCollector collector, net.minecraft.client.renderer.state.CameraRenderState camera) {
+    currentCollector = collector;
+    currentCamera = camera;
+    slimeknights.mantle.client.render.SubmitBufferSource bufferIn = new slimeknights.mantle.client.render.SubmitBufferSource(collector);
+    renderFrame(state, matrices, bufferIn, state.lightCoords);
+    bufferIn.submit();
+    currentCollector = null;
+    currentCamera = null;
+  }
+  *///?}
+
   //? if >=1.21.2 {
   /*/^* State that keeps the frame ^/
   private static class State extends net.minecraft.client.renderer.entity.state.ItemFrameRenderState {
@@ -74,8 +90,13 @@ public class FancyItemFrameRenderer<T extends FancyItemFrameEntity> extends Item
     super.extractRenderState(frame, state, partialTicks);
     ((State) state).frame = frame;
   }
+  *///?}
 
-  @Override
+  //? if >=1.21.9 {
+  /*private void renderFrame(net.minecraft.client.renderer.entity.state.ItemFrameRenderState state, PoseStack matrices, MultiBufferSource bufferIn, int packedLight) {
+    FancyItemFrameEntity frame = ((State) state).frame;
+  *///?} elif >=1.21.2 {
+  /*@Override
   public void render(net.minecraft.client.renderer.entity.state.ItemFrameRenderState state, PoseStack matrices, MultiBufferSource bufferIn, int packedLight) {
     FancyItemFrameEntity frame = ((State) state).frame;
   *///?} else {
@@ -85,7 +106,11 @@ public class FancyItemFrameRenderer<T extends FancyItemFrameEntity> extends Item
     FrameType frameType = frame.getFrameType();
 
     // base entity rendering logic, since calling super gives us the item frame renderer that we are replacing
-    //? if >=1.21.2 {
+    //? if >=1.21.9 {
+    /*if (state.nameTag != null) {
+      this.submitNameTag(state, matrices, currentCollector, currentCamera);
+    }
+    *///?} elif >=1.21.2 {
     /*if (state.nameTag != null) {
       this.renderNameTag(state, state.nameTag, matrices, bufferIn, packedLight);
     }
@@ -150,7 +175,9 @@ public class FancyItemFrameRenderer<T extends FancyItemFrameEntity> extends Item
         int light = frameType == FrameType.MANYULLYN ? 0x00F000F0 : packedLight;
         MapId mapId = stack.get(DataComponents.MAP_ID);
         assert mapId != null;
-        //? if >=1.21.2 {
+        //? if >=1.21.9 {
+        /*Minecraft.getInstance().getMapRenderer().render(state.mapRenderState, matrices, currentCollector, true, light);
+        *///?} elif >=1.21.2 {
         /*Minecraft.getInstance().getMapRenderer().render(state.mapRenderState, matrices, bufferIn, true, light);
         *///?} else if >=1.20.5 {
         Minecraft.getInstance().gameRenderer.getMapRenderer().render(matrices, bufferIn, mapId, mapdata, true, light);
@@ -161,7 +188,11 @@ public class FancyItemFrameRenderer<T extends FancyItemFrameEntity> extends Item
         float scale = frameType == FrameType.CLEAR ? 0.75f : 0.5f;
         matrices.scale(scale, scale, scale);
         int light = frameType == FrameType.MANYULLYN ? 0x00F000F0 : packedLight;
+        //? if >=1.21.9 {
+        /*slimeknights.mantle.client.render.SubmitBufferSource.renderItem(stack, ItemDisplayContext.FIXED, light, OverlayTexture.NO_OVERLAY, matrices, bufferIn, frame.level(), frame.getId());
+        *///?} else {
         /*? if >=1.21.4 {*//*Minecraft.getInstance().getItemRenderer()*//*?} else {*/this.itemRenderer/*?}*/.renderStatic(stack, ItemDisplayContext.FIXED, light, OverlayTexture.NO_OVERLAY, matrices, bufferIn, frame.level(), frame.getId());
+        //?}
       }
     }
 

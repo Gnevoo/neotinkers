@@ -57,8 +57,19 @@ public class SlimeskullArmorRenderer extends MultilayerArmorRenderer {
     super(name);
   }
 
+  //? if >=1.21.9 {
+  /*@Override
+  public void render(PoseStack matrices, net.minecraft.client.renderer.SubmitNodeCollector collector, ItemStack stack, net.minecraft.client.renderer.entity.state.HumanoidRenderState entity, EquipmentSlot slot, int light, HumanoidModel<net.minecraft.client.renderer.entity.state.HumanoidRenderState> contextModel) {
+    slimeknights.mantle.client.render.SubmitBufferSource buffers = new slimeknights.mantle.client.render.SubmitBufferSource(collector);
+    renderDirect(matrices, buffers, stack, entity, slot, light, contextModel);
+    buffers.submit();
+  }
+
+  private void renderDirect(PoseStack matrices, MultiBufferSource buffers, ItemStack stack, net.minecraft.client.renderer.entity.state.HumanoidRenderState entity, EquipmentSlot slot, int light, HumanoidModel<net.minecraft.client.renderer.entity.state.HumanoidRenderState> contextModel) {
+  *///?} else {
   @Override
   public void render(PoseStack matrices, MultiBufferSource buffers, ItemStack stack, /*? if >=1.21.2 {*//*net.minecraft.client.renderer.entity.state.HumanoidRenderState*//*?} else {*/LivingEntity/*?}*/ entity, EquipmentSlot slot, int light, HumanoidModel</*? if >=1.21.2 {*//*net.minecraft.client.renderer.entity.state.HumanoidRenderState*//*?} else {*/LivingEntity/*?}*/> contextModel) {
+  //?}
     HumanoidModel</*? if >=1.21.2 {*//*net.minecraft.client.renderer.entity.state.HumanoidRenderState*//*?} else {*/LivingEntity/*?}*/> armorModel = getArmorModel(slot, contextModel/*? if >=1.21.2 {*//*, entity.isBaby*//*?}*/);
     MaterialId head = MaterialIdNBT.getMaterial(stack, 0).getId();
     if (!head.equals(MaterialId.UNKNOWN)) {
@@ -78,7 +89,12 @@ public class SlimeskullArmorRenderer extends MultilayerArmorRenderer {
 
   /** Draws the skull inside the helmet */
   private static void renderSkull(PoseStack matrices, MultiBufferSource buffers, ItemStack stack, /*? if >=1.21.2 {*//*net.minecraft.client.renderer.entity.state.HumanoidRenderState*//*?} else {*/LivingEntity/*?}*/ entity, int light, HumanoidModel</*? if >=1.21.2 {*//*net.minecraft.client.renderer.entity.state.HumanoidRenderState*//*?} else {*/LivingEntity/*?}*/> armorModel, SkullModelBase skull, ResourceLocation texture) {
+    //? if >=1.21.9 {
+    /*RenderType skullType = RenderType.entityCutoutNoCullZOffset(texture);
+    VertexConsumer buffer = stack.hasFoil() ? com.mojang.blaze3d.vertex.VertexMultiConsumer.create(buffers.getBuffer(RenderType.armorEntityGlint()), buffers.getBuffer(skullType)) : buffers.getBuffer(skullType);
+    *///?} else {
     VertexConsumer buffer = ItemRenderer.getArmorFoilBuffer(buffers, RenderType.entityCutoutNoCullZOffset(texture), stack.hasFoil());
+    //?}
     matrices.pushPose();
     if (/*? if >=1.21.2 {*//*entity.isCrouching*//*?} else {*/armorModel.crouching/*?}*/) {
       matrices.translate(0, armorModel.head.y / 16.0F, 0);
@@ -92,9 +108,15 @@ public class SlimeskullArmorRenderer extends MultilayerArmorRenderer {
     // handle head rotation directly as it fixes issues with dragon heads
     // could fix it directly, but saves us some math to handle here
     matrices.mulPose((new Quaternionf()).rotationZYX(0, armorModel.head.yRot, armorModel.head.xRot));
+    //? if >=1.21.9 {
+    /*SkullModelBase.State skullState = new SkullModelBase.State();
+    skullState.animationPos = entity.wornHeadAnimationPos;
+    skull.setupAnim(skullState);
+    *///?} else {
     //? if <1.21.2
     WalkAnimationState walkState = entity.getVehicle() instanceof LivingEntity vehicle ? vehicle.walkAnimation : entity.walkAnimation;
     skull.setupAnim(/*? if >=1.21.2 {*//*entity.wornHeadAnimationPos*//*?} else {*/walkState.position()/*?}*/, 0, 0);
+    //?}
     //? if >=1.21.2 {
     /*if (skull instanceof slimeknights.tconstruct.world.client.CustomSkullModel custom) {
       custom.renderSkull(matrices, buffer, light, OverlayTexture.NO_OVERLAY, getHeadColor(stack));

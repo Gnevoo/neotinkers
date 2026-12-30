@@ -53,6 +53,15 @@ public class FancyArmorStandRenderer extends ArmorStandRenderer {
     return TEXTURES.get(/*? if >=1.21.2 {*//*((State) entity).type*//*?} else {*/((FancyArmorStandEntity)entity).getStandType()/*?}*/);
   }
 
+  //? if >=1.21.9 {
+  /*@Override
+  public void submit(net.minecraft.client.renderer.entity.state.ArmorStandRenderState entity, PoseStack poses, net.minecraft.client.renderer.SubmitNodeCollector collector, net.minecraft.client.renderer.state.CameraRenderState camera) {
+    if (((State) entity).type.isFullbright()) {
+      entity.lightCoords = 0x00F000F0;
+    }
+    super.submit(entity, poses, collector, camera);
+  }
+  *///?} else {
   @Override
   public void render(/*? if >=1.21.2 {*//*net.minecraft.client.renderer.entity.state.ArmorStandRenderState entity, *//*?} else {*/ArmorStand entity, float yaw, float partialTicks, /*?}*/PoseStack poses, MultiBufferSource buffer, int packedLight) {
     if (/*? if >=1.21.2 {*//*((State) entity).type*//*?} else {*/((FancyArmorStandEntity)entity).getStandType()/*?}*/.isFullbright()) {
@@ -60,6 +69,7 @@ public class FancyArmorStandRenderer extends ArmorStandRenderer {
     }
     super.render(/*? if >=1.21.2 {*//*entity, *//*?} else {*/entity, yaw, partialTicks, /*?}*/poses, buffer, packedLight);
   }
+  //?}
 
   @Override
   protected boolean isBodyVisible(/*? if >=1.21.2 {*//*net.minecraft.client.renderer.entity.state.ArmorStandRenderState*//*?} else {*/ArmorStand/*?}*/ stand) {

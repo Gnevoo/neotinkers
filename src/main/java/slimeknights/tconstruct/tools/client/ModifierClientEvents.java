@@ -106,7 +106,13 @@ public class ModifierClientEvents {
       if (hand == InteractionHand.OFF_HAND) {
         side = side.getOpposite();
       }
+      //? if >=1.21.9 {
+      /*net.minecraft.client.renderer.feature.FeatureRenderDispatcher featureDispatcher = Minecraft.getInstance().gameRenderer.getFeatureRenderDispatcher();
+      Minecraft.getInstance().getEntityRenderDispatcher().getItemInHandRenderer().renderPlayerArm(matrices, featureDispatcher.getSubmitNodeStorage(), light, equipProgress, swingProgress, side);
+      featureDispatcher.renderAllFeatures();
+      *///?} else {
       Minecraft.getInstance().getEntityRenderDispatcher().getItemInHandRenderer().renderPlayerArm(matrices, buffer, light, equipProgress, swingProgress, side);
+      //?}
       matrices.popPose();
       return held.isEmpty();
     }

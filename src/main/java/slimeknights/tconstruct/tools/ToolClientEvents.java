@@ -85,10 +85,14 @@ import static slimeknights.tconstruct.TConstruct.getResource;
 
 @SuppressWarnings("unused")
 public class ToolClientEvents {
+  //? if >=1.21.9 {
+  /*/^* Category for Tinkers' keybindings ^/
+  private static final KeyMapping.Category KEY_CATEGORY = KeyMapping.Category.register(TConstruct.getResource("tconstruct"));
+  *///?}
   /** Keybinding for interacting using a helmet */
-  private static final KeyMapping HELMET_INTERACT = new KeyMapping(TConstruct.makeTranslationKey("key", "helmet_interact"), InputConstants.KEY_Z, "key.categories.tconstruct");
+  private static final KeyMapping HELMET_INTERACT = new KeyMapping(TConstruct.makeTranslationKey("key", "helmet_interact"), InputConstants.KEY_Z, /*? if >=1.21.9 {*//*KEY_CATEGORY*//*?} else {*/"key.categories.tconstruct"/*?}*/);
   /** Keybinding for interacting using leggings */
-  private static final KeyMapping LEGGINGS_INTERACT = new KeyMapping(TConstruct.makeTranslationKey("key", "leggings_interact"), InputConstants.KEY_I, "key.categories.tconstruct");
+  private static final KeyMapping LEGGINGS_INTERACT = new KeyMapping(TConstruct.makeTranslationKey("key", "leggings_interact"), InputConstants.KEY_I, /*? if >=1.21.9 {*//*KEY_CATEGORY*//*?} else {*/"key.categories.tconstruct"/*?}*/);
   /** Listener to clear modifier cache */
   private static final ResourceManagerReloadListener MODIFIER_RELOAD_LISTENER = manager -> ModifierManager.INSTANCE.getAllValues().forEach(modifier -> modifier.clearCache(PackType.CLIENT_RESOURCES));
 

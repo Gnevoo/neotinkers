@@ -1,7 +1,12 @@
 package slimeknights.tconstruct.tools.client;
 
+//? if >=1.21.9 {
+/*import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
+*///?} else {
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
+//?}
 import java.util.Objects;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.SheetedDecalTextureGenerator;
@@ -45,7 +50,7 @@ public class ToolRenderEvents {
 
   /** Registers the event listeners */
   public static void init() {
-    WorldRenderEvents.BLOCK_OUTLINE.register((context, outline) -> {
+    WorldRenderEvents./*? if >=1.21.9 {*//*BEFORE_BLOCK_OUTLINE*//*?} else {*/BLOCK_OUTLINE/*?}*/.register((context, outline) -> {
       renderBlockHighlights(context);
       return true;
     });
@@ -97,7 +102,7 @@ public class ToolRenderEvents {
 
     // set up renderer
     LevelRenderer worldRender = renderContext.worldRenderer();
-    PoseStack matrices = Objects.requireNonNull(renderContext.matrixStack());
+    PoseStack matrices = Objects.requireNonNull(renderContext./*? if >=1.21.9 {*//*matrices*//*?} else {*/matrixStack/*?}*/());
     MultiBufferSource.BufferSource buffers = worldRender.renderBuffers.bufferSource();
     VertexConsumer vertexBuilder = buffers.getBuffer(RenderType.lines());
     matrices.pushPose();
@@ -114,7 +119,11 @@ public class ToolRenderEvents {
       BlockPos pos = extraBlocks.next();
       if (world.getWorldBorder().isWithinBounds(pos)) {
         rendered++;
+        //? if >=1.21.9 {
+        /*net.minecraft.client.renderer.ShapeRenderer.renderShape(matrices, vertexBuilder, world.getBlockState(pos).getShape(world, pos, net.minecraft.world.phys.shapes.CollisionContext.of(viewEntity)), pos.getX() - x, pos.getY() - y, pos.getZ() - z, net.minecraft.util.ARGB.color(102, 0xFF000000));
+        *///?} else {
         worldRender.renderHitOutline(matrices, vertexBuilder, viewEntity, x, y, z, pos, world.getBlockState(pos)/*? if >=1.21.2 {*//*, net.minecraft.util.ARGB.color(102, 0xFF000000)*//*?}*/);
+        //?}
       }
     } while(rendered < MAX_BLOCKS && extraBlocks.hasNext());
     matrices.popPose();
@@ -175,7 +184,7 @@ public class ToolRenderEvents {
     }
 
     // set up buffers
-    PoseStack matrices = Objects.requireNonNull(renderContext.matrixStack());
+    PoseStack matrices = Objects.requireNonNull(renderContext./*? if >=1.21.9 {*//*matrices*//*?} else {*/matrixStack/*?}*/());
     matrices.pushPose();
     MultiBufferSource.BufferSource vertices = renderContext.worldRenderer().renderBuffers.crumblingBufferSource();
     VertexConsumer vertexBuilder = vertices.getBuffer(ModelBakery.DESTROY_TYPES.get(progress.getProgress()));

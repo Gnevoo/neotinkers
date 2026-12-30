@@ -14,6 +14,10 @@ import net.minecraft.world.entity.Entity;
 public abstract class EntityRendererCompat<T extends Entity> extends EntityRenderer<T,EntityRendererCompat.State<T>> {
   /^* State being rendered, used for the name tag ^/
   private State<T> current;
+  /^? if >=1.21.9 {^/
+  /^private net.minecraft.client.renderer.SubmitNodeCollector currentCollector;
+  private net.minecraft.client.renderer.state.CameraRenderState currentCamera;
+  ^//^?}^/
 
   protected EntityRendererCompat(EntityRendererProvider.Context context) {
     super(context);
@@ -37,16 +41,40 @@ public abstract class EntityRendererCompat<T extends Entity> extends EntityRende
     state.partialTicks = partialTicks;
   }
 
+  /^? if >=1.21.9 {^/
+  /^@Override
+  public void submit(State<T> state, PoseStack matrices, net.minecraft.client.renderer.SubmitNodeCollector collector, net.minecraft.client.renderer.state.CameraRenderState camera) {
+    current = state;
+    currentCollector = collector;
+    currentCamera = camera;
+    slimeknights.mantle.client.render.SubmitBufferSource buffer = new slimeknights.mantle.client.render.SubmitBufferSource(collector);
+    render(state.entity, Mth.rotLerp(state.partialTicks, state.entity.yRotO, state.entity.getYRot()), state.partialTicks, matrices, buffer, state.lightCoords);
+    buffer.submit();
+    current = null;
+    currentCollector = null;
+    currentCamera = null;
+  }
+
+  /^^ Camera state of the frame being rendered ^^/
+  protected net.minecraft.client.renderer.state.CameraRenderState cameraState() {
+    return currentCamera;
+  }
+  ^//^?} else {^/
   @Override
   public void render(State<T> state, PoseStack matrices, MultiBufferSource buffer, int light) {
     current = state;
     render(state.entity, Mth.rotLerp(state.partialTicks, state.entity.yRotO, state.entity.getYRot()), state.partialTicks, matrices, buffer, light);
     current = null;
   }
+  /^?}^/
 
   /^* Renders the entity. The super method draws the name tag ^/
   public void render(T entity, float yaw, float partialTicks, PoseStack matrices, MultiBufferSource buffer, int light) {
+    /^? if >=1.21.9 {^/
+    /^super.submit(current, matrices, currentCollector, currentCamera);
+    ^//^?} else {^/
     super.render(current, matrices, buffer, light);
+    /^?}^/
   }
 
   /^* Gets the texture of the entity ^/
