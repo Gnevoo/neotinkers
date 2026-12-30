@@ -85,6 +85,8 @@ public class VisualTour implements ClientModInitializer {
   private final Minecraft client = Minecraft.getInstance();
   private final Queue<Step> steps = new ArrayDeque<>();
   private int waited = 0;
+  /** If true, the player is kept in the air */
+  private boolean floating;
   /** Frames drawn since the last step, a slow machine may draw none between two steps and repeat the last screenshot */
   private int frames = 0;
   private boolean creating = false;
@@ -108,6 +110,10 @@ public class VisualTour implements ClientModInitializer {
     }
     if (client.player == null || client.level == null) {
       return;
+    }
+    if (floating) {
+      // touching the ground before the server moves the player stops flying
+      client.player.getAbilities().flying = true;
     }
     Step step = steps.peek();
     if (step != null && waited++ >= step.delay && frames > 2) {
@@ -161,6 +167,7 @@ public class VisualTour implements ClientModInitializer {
 
   private void look(double x, double y, double z, float yaw, float pitch) {
     // do not fall before the screenshot
+    floating = true;
     client.player.getAbilities().flying = true;
     client.player.onUpdateAbilities();
     commands("tp @a %s %s %s %s %s".formatted(x, y, z, yaw, pitch));
