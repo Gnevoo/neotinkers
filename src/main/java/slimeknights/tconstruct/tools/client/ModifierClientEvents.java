@@ -335,8 +335,11 @@ public class ModifierClientEvents {
           /*net.minecraft.client.renderer.state.MapRenderState mapState = new net.minecraft.client.renderer.state.MapRenderState();
           Minecraft.getInstance().getMapRenderer().extractRenderState(index, data, mapState);
           Minecraft.getInstance().getMapRenderer().render(mapState, poseStack, buffer, false, light);
-          *///?} else
-          Minecraft.getInstance().gameRenderer.getMapRenderer().render(poseStack, buffer, index/*? if <1.20.5 {*//*.id()*//*?}*/, data, false, light);
+          *///?} else if >=1.20.5 {
+          Minecraft.getInstance().gameRenderer.getMapRenderer().render(poseStack, buffer, index, data, false, light);
+          //?} else {
+          /*Minecraft.getInstance().gameRenderer.getMapRenderer().render(poseStack, buffer, index.id(), data, false, light);
+          *///?}
         }
         poseStack.popPose();
       }
