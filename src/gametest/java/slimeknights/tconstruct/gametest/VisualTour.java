@@ -2,7 +2,7 @@ package slimeknights.tconstruct.gametest;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
+import net.fabricmc.fabric.api.client.rendering.v1./*? if >=1.21.9 {*//*world.*//*?}*/WorldRenderEvents;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
 import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
@@ -95,7 +95,7 @@ public class VisualTour implements ClientModInitializer {
   public void onInitializeClient() {
     if (System.getProperty(PROPERTY) != null) {
       ClientTickEvents.END_CLIENT_TICK.register(c -> tick());
-      WorldRenderEvents.START.register(context -> frames++);
+      WorldRenderEvents.START/*? if >=1.21.9 {*//*_MAIN*//*?}*/.register(context -> frames++);
     }
   }
 
