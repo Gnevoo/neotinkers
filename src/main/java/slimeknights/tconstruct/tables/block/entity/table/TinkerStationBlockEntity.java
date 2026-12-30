@@ -152,7 +152,7 @@ public class TinkerStationBlockEntity extends RetexturedTableBlockEntity impleme
       ResourceLocation recipeId = lastRecipeId;
       // if it does not match, find a new recipe
       if (recipe == null || !recipe.matches(this.inventoryWrapper, this.level)) {
-        RecipeHolder<ITinkerStationRecipe> holder = manager.getRecipeFor(TinkerRecipeTypes.TINKER_STATION.get(), this.inventoryWrapper, this.level).orElse(null);
+        RecipeHolder<ITinkerStationRecipe> holder = manager.getRecipeFor(TinkerRecipeTypes.TINKER_STATION.get(), this.inventoryWrapper, this.level)/*? if <1.20.2 {*//*.map(RecipeHolder::of)*//*?}*/.orElse(null);
         recipe = holder == null ? null : holder.value();
         recipeId = holder == null ? null : holder.id();
       }

@@ -32,10 +32,22 @@ abstract class ItemPredicateMixin implements ToolItemPredicate {
     this.tconstruct$tool = predicate;
   }
 
+  //? if >=1.20.2 {
   @ModifyExpressionValue(method = "<clinit>", at = @At(value = "INVOKE", target = "Lcom/mojang/serialization/codecs/RecordCodecBuilder;create(Ljava/util/function/Function;)Lcom/mojang/serialization/Codec;", remap = false))
   private static Codec<ItemPredicate> tconstruct$readTool(Codec<ItemPredicate> original) {
     return ToolItemPredicate.wrap(original);
   }
+  //?} else {
+  /^@ModifyReturnValue(method = "fromJson", at = @At("RETURN"))
+  private static ItemPredicate tconstruct$readTool(ItemPredicate original, @Nullable com.google.gson.JsonElement json) {
+    return ToolItemPredicate.read(original, json);
+  }
+
+  @ModifyReturnValue(method = "serializeToJson", at = @At("RETURN"))
+  private com.google.gson.JsonElement tconstruct$writeTool(com.google.gson.JsonElement original) {
+    return ToolItemPredicate.write(this.tconstruct$tool, original);
+  }
+  ^///?}
 
   @ModifyReturnValue(method = "matches", at = @At("RETURN"))
   private boolean tconstruct$matchTool(boolean original, ItemStack stack) {

@@ -345,7 +345,7 @@ public abstract class CastingBlockEntity extends TableBlockEntity implements Wor
     if (this.lastCastingRecipe != null && this.lastCastingRecipe.value().matches(inventory, level)) {
       return this.lastCastingRecipe;
     }
-    RecipeHolder<ICastingRecipe> holder = level.getRecipeManager().getRecipeFor(this.castingType, inventory, level).orElse(null);
+    RecipeHolder<ICastingRecipe> holder = level.getRecipeManager().getRecipeFor(this.castingType, inventory, level)/*? if <1.20.2 {*//*.map(RecipeHolder::of)*//*?}*/.orElse(null);
     if (holder != null) {
       this.lastCastingRecipe = holder;
       return holder;

@@ -76,7 +76,7 @@ public class PartBuilderBlockEntity extends RetexturedTableBlockEntity implement
       } else {
         record PatternRecipe(Pattern pattern, IPartBuilderRecipe recipe) {}
         // fetch all recipes that can match these inputs, the map ensures the patterns are unique
-        recipes = level.getRecipeManager().getAllRecipesFor(TinkerRecipeTypes.PART_BUILDER.get()).stream()
+        recipes = level.getRecipeManager().getAllRecipesFor(TinkerRecipeTypes.PART_BUILDER.get()).stream()/*? if <1.20.2 {*//*.map(RecipeHolder::of)*//*?}*/
                        .filter(r -> r.value().partialMatch(inventoryWrapper))
                        .sorted(Comparator.comparing(/*? if >=1.21.2 {*//*(RecipeHolder<?> r) -> r.id().location()*//*?} else {*/RecipeHolder::id/*?}*/))
                        .flatMap(r -> r.value().getPatterns(inventoryWrapper).map(p -> new PatternRecipe(p, r.value())))

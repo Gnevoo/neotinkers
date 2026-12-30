@@ -74,7 +74,7 @@ public class CrystalshotItem extends ArrowItem {
     private static final EntityDataAccessor<String> SYNC_VARIANT = SynchedEntityData.defineId(CrystalshotEntity.class, EntityDataSerializers.STRING);
 
     public CrystalshotEntity(EntityType<? extends CrystalshotEntity> type, Level level) {
-      //? if >=1.20.5 {
+      //? if >=1.20.5 || <1.20.3 {
       super(type, level);
       //?} else {
       /*super(type, level, new ItemStack(TinkerTools.crystalshotItem));
@@ -85,8 +85,10 @@ public class CrystalshotItem extends ArrowItem {
     public CrystalshotEntity(Level level, LivingEntity shooter) {
       //? if >=1.21 {
       super(TinkerTools.crystalshotEntity.get(), shooter, level, ItemStack.EMPTY, null);
-      //?} else {
+      //?} elif >=1.20.3 {
       /*super(TinkerTools.crystalshotEntity.get(), shooter, level, ItemStack.EMPTY);
+      *///?} else {
+      /*super(TinkerTools.crystalshotEntity.get(), shooter, level);
       *///?}
       soundEvent = Sounds.CRYSTALSHOT.getSound();
     }

@@ -26,7 +26,29 @@ import java.util.Set;
 /** Loot modifier to boost drops based on teh chrysophilite amount */
 public class ChrysophiliteBonusFunction extends LootItemConditionalFunction {
   /** Codec for the {@link Formula} dispatch, reuses the package-private codec in {@link ApplyBonusCount} (widened via access transformer) */
+  //? if >=1.20.2 {
   static final MapCodec<Formula> FORMULA_CODEC = ApplyBonusCount.FORMULA_CODEC;
+  //?} else {
+  /*static final MapCodec<Formula> FORMULA_CODEC = RecordCodecBuilder.<com.mojang.datafixers.util.Pair<net.minecraft.resources.ResourceLocation,com.google.gson.JsonElement>>mapCodec(inst -> inst.group(
+    net.minecraft.resources.ResourceLocation.CODEC.fieldOf("formula").forGetter(com.mojang.datafixers.util.Pair::getFirst),
+    net.minecraft.util.ExtraCodecs.JSON.optionalFieldOf("parameters", new com.google.gson.JsonObject()).forGetter(com.mojang.datafixers.util.Pair::getSecond)
+  ).apply(inst, com.mojang.datafixers.util.Pair::of)).flatXmap(pair -> {
+    ApplyBonusCount.FormulaDeserializer deserializer = ApplyBonusCount.FORMULAS.get(pair.getFirst());
+    if (deserializer == null) {
+      return com.mojang.serialization.DataResult.error(() -> "Invalid formula id: " + pair.getFirst());
+    }
+    try {
+      // vanilla does not use the context in any formula
+      return com.mojang.serialization.DataResult.success(deserializer.deserialize(pair.getSecond().getAsJsonObject(), null));
+    } catch (RuntimeException e) {
+      return com.mojang.serialization.DataResult.error(e::getMessage);
+    }
+  }, formula -> {
+    com.google.gson.JsonObject parameters = new com.google.gson.JsonObject();
+    formula.serializeParams(parameters, null);
+    return com.mojang.serialization.DataResult.success(com.mojang.datafixers.util.Pair.of(formula.getType(), parameters));
+  });
+  *///?}
 
   /** Codec for this function */
   public static final MapCodec<ChrysophiliteBonusFunction> CODEC = RecordCodecBuilder.mapCodec(inst -> commonFields(inst).and(inst.group(
@@ -39,14 +61,14 @@ public class ChrysophiliteBonusFunction extends LootItemConditionalFunction {
   /** If true, the includes the helmet in the level, if false level is just gold pieces */
   private final boolean includeBase;
   protected ChrysophiliteBonusFunction(List<LootItemCondition> conditions, Formula formula, boolean includeBase) {
-    super(conditions);
+    super(conditions/*? if <1.20.2 {*//*.toArray(new LootItemCondition[0])*//*?}*/);
     this.formula = formula;
     this.includeBase = includeBase;
   }
 
   /** Creates a generic builder */
   public static Builder<?> builder(Formula formula, boolean includeBase) {
-    return simpleBuilder(conditions -> new ChrysophiliteBonusFunction(conditions, formula, includeBase));
+    return simpleBuilder(conditions -> new ChrysophiliteBonusFunction(/*? if >=1.20.2 {*/conditions/*?} else {*//*List.of(conditions)*//*?}*/, formula, includeBase));
   }
 
   /** Creates a builder for the binomial with bonus formula */

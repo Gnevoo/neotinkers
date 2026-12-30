@@ -45,6 +45,8 @@ public class PersistentDataCapability {
 
   /** Registers the events that sync the data to the client */
   public static void init() {
+    //? if <1.20.3
+    //slimeknights.tconstruct.library.utils.attachment.EntityAttachments.init();
     ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> sync(newPlayer));
     ServerEntityWorldChangeEvents.AFTER_PLAYER_CHANGE_WORLD.register((player, origin, destination) -> sync(player));
     ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> sync(handler.player));

@@ -67,7 +67,11 @@ stonecutter.parameters {
                 replace('\\.startAutoSpinAttack\\(20, .*\\);', '.startAutoSpinAttack(20);', '', '')
                 replace('@Override\\s+public String getCreatorNamespace', 'public String getCreatorNamespace', '', '')
                 // enchantments are in a fixed registry
-                replace('(?<!enchantment\\.)\\bEnchantments\\.([A-Z_]+)\\b', 'Enchantments.$1.builtInRegistryHolder().key()', '', '')
+                if (current.parsed.matches('<1.20.2')) {
+                    replace('(?<!enchantment\\.)\\bEnchantments\\.([A-Z_]+)\\b', 'net.minecraft.core.registries.BuiltInRegistries.ENCHANTMENT.getResourceKey(Enchantments.$1).orElseThrow()', '', '')
+                } else {
+                    replace('(?<!enchantment\\.)\\bEnchantments\\.([A-Z_]+)\\b', 'Enchantments.$1.builtInRegistryHolder().key()', '', '')
+                }
                 // tags that this Fabric API does not have
                 replace('\\bConventionalItemTags\\.(BONES|BOW_TOOLS|CARROT_CROPS|COLORLESS_SANDS|CROSSBOW_TOOLS|DIAMOND_ORES|EMERALD_ORES|ENDER_PEARLS|END_STONES|FEATHERS|FISHING_ROD_TOOLS|GLASS_BLOCKS_COLORLESS|GLASS_BLOCKS_TINTED|GLASS_PANES_COLORLESS|GOLD_NUGGETS|GRAVELS|GUNPOWDERS|IRON_NUGGETS|LEATHERS|MUSHROOMS|MUSIC_DISCS|OBSIDIANS|ORES_IN_GROUND_NETHERRACK|ORE_RATES_DENSE|ORE_RATES_SINGULAR|ORE_RATES_SPARSE|RED_SANDS|SEEDS|SHEAR_TOOLS|SHIELD_TOOLS|SLIME_BALLS|SPEAR_TOOLS|WOODEN_FENCES|WOODEN_FENCE_GATES)\\b', 'slimeknights.tconstruct.common.data.tags.ConventionalTags.Items.$1', '', '')
                 replace('\\bConventionalBlockTags\\.(FENCES|GLASS_BLOCKS_CHEAP|GLASS_PANES_COLORLESS|GOLD_ORES|ORES_IN_GROUND_NETHERRACK|ORE_RATES_SINGULAR|WOODEN_FENCES|WOODEN_FENCE_GATES)\\b', 'slimeknights.tconstruct.common.data.tags.ConventionalTags.Blocks.$1', '', '')
@@ -191,6 +195,13 @@ stonecutter.parameters {
                 replace('TextColor.parseColor(text).result().orElse(null)', 'TextColor.parseColor(text)')
                 replace('net.minecraft.world.item.crafting.ShapedRecipePattern', 'slimeknights.mantle.compat.recipe.ShapedRecipePattern')
                 replace('import net.minecraft.data.recipes.RecipeOutput;', 'import slimeknights.mantle.compat.recipe.RecipeOutput;')
+                // Fabric API has the data attachments since 1.20.3, or in its newest files for 1.20.1
+                replace('net.fabricmc.fabric.api.attachment.v1.', 'slimeknights.tconstruct.library.utils.attachment.')
+            }
+            regex(true) {
+                replace('\\b(\\w+)\\.(getAttachedOrCreate|getAttached|hasAttached|removeAttached)\\((?=[A-Z])', 'slimeknights.tconstruct.library.utils.attachment.EntityAttachments.$2($1, ', '', '')
+                // the item of a trident was its own
+                replace('\\bgetPickupItemStackOrigin\\(\\)', 'this.tridentItem', '', '')
             }
         }
     }
@@ -206,6 +217,21 @@ stonecutter.parameters {
                 replace('LootPoolEntries.CODEC', 'slimeknights.mantle.compat.loot.LootCompat.LOOT_ENTRY_CODEC')
                 replace('StatePropertiesPredicate.CODEC', 'slimeknights.mantle.compat.loot.LootCompat.STATE_PROPERTIES_CODEC')
                 replace('LootContextParamSets.CODEC', 'slimeknights.mantle.compat.loot.LootCompat.PARAM_SET_CODEC')
+                // recipes had their own id, so there were no holders to unwrap
+                replace('.map(RecipeHolder::value)', '')
+                replace('net.minecraft.core.dispenser.BlockSource', 'net.minecraft.core.BlockSource')
+                replace('shouldApplyEffectTickThisTick(', 'isDurationEffectTick(')
+                replace('Sheets.armorTrimsSheet(false)', 'Sheets.armorTrimsSheet()')
+            }
+            regex(true) {
+                replace('\\bmanager\\.getAllRecipesFor\\(RecipeType\\.CRAFTING\\)', 'RecipeHolder.getAllRecipesFor(manager, RecipeType.CRAFTING)', '', '')
+                replace('\\b(source|pSource)\\.state\\(\\)', '$1.getBlockState()', '', '')
+                replace('\\b(source|pSource)\\.pos\\(\\)', '$1.getPos()', '', '')
+                replace('\\b(source|pSource)\\.level\\(\\)', '$1.getLevel()', '', '')
+                replace('\\bmouseScrolled\\(double mouseX, double mouseY, double scrollX, ', 'mouseScrolled(double mouseX, double mouseY, ', '', '')
+                replace('\\bmouseScrolled\\(mouseX, mouseY, scrollX, ', 'mouseScrolled(mouseX, mouseY, ', '', '')
+                // conditions of loot functions were in an array
+                replace('\\bcommonFields\\(inst\\)', 'inst.group(slimeknights.mantle.compat.loot.LootCompat.LOOT_CONDITION_CODEC.listOf().optionalFieldOf("conditions", List.of()).forGetter(f -> List.of(f.predicates)))', '', '')
             }
         }
     }

@@ -50,6 +50,10 @@ accessible field net/minecraft/world/entity/projectile/Projectile leftOwner Z
 accessible field net/minecraft/world/entity/projectile/ThrownTrident ID_FOIL Lnet/minecraft/network/syncher/EntityDataAccessor;
 accessible field net/minecraft/world/entity/projectile/ThrownTrident ID_LOYALTY Lnet/minecraft/network/syncher/EntityDataAccessor;
 accessible field net/minecraft/world/entity/projectile/ThrownTrident dealtDamage Z
+#? if <1.20.3 {
+#accessible field net/minecraft/world/entity/projectile/ThrownTrident tridentItem Lnet/minecraft/world/item/ItemStack;
+#accessible method net/minecraft/world/entity/projectile/ThrownTrident getPickupItem ()Lnet/minecraft/world/item/ItemStack;
+#?}
 accessible field net/minecraft/world/inventory/AbstractContainerMenu menuType Lnet/minecraft/world/inventory/MenuType;
 accessible field net/minecraft/world/inventory/ResultSlot craftSlots Lnet/minecraft/world/inventory/CraftingContainer;
 accessible field net/minecraft/world/inventory/ResultSlot player Lnet/minecraft/world/entity/player/Player;
@@ -98,6 +102,9 @@ accessible field net/minecraft/world/level/storage/loot/LootPool entries Ljava/u
 #?}
 #? if >=1.20.2 {
 accessible field net/minecraft/world/level/storage/loot/functions/ApplyBonusCount FORMULA_CODEC Lcom/mojang/serialization/MapCodec;
+#?} else {
+#accessible field net/minecraft/world/level/storage/loot/functions/ApplyBonusCount FORMULAS Ljava/util/Map;
+#accessible class net/minecraft/world/level/storage/loot/functions/ApplyBonusCount$FormulaDeserializer
 #?}
 #? if >=1.21 {
 accessible method net/minecraft/client/gui/Gui renderSlot (Lnet/minecraft/client/gui/GuiGraphics;IILnet/minecraft/client/DeltaTracker;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/ItemStack;I)V
