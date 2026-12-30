@@ -266,8 +266,9 @@ public class ContentTool extends PageContent {
     TinkerItemElement toolItem = new TinkerItemElement(imgX + (imgWidth - 16) / 2, imgY - 24, 1f, demo);
     //toolItem.noTooltip = true;
 
-    list.add(toolItem);
+    // the slot goes first, as the screens draw in this order since 1.21.6
     list.add(new ImageElement(imgX + (imgWidth - 22) / 2, imgY - 27, -1, -1, IMG_SLOT_1x1, 0xffffff));
+    list.add(toolItem);
 
     for (int i = 0; i < partsSize; i++) {
       SlotPos pos = slotPos[i];
