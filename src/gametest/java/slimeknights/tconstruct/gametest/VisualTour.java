@@ -95,7 +95,7 @@ public class VisualTour implements ClientModInitializer {
   public void onInitializeClient() {
     if (System.getProperty(PROPERTY) != null) {
       ClientTickEvents.END_CLIENT_TICK.register(c -> tick());
-      WorldRenderEvents.START/*? if >=1.21.9 {*//*_MAIN*//*?}*/.register(context -> frames++);
+      WorldRenderEvents./*? if >=1.21.9 {*//*START_MAIN*//*?} else {*/START/*?}*/.register(context -> frames++);
     }
   }
 
