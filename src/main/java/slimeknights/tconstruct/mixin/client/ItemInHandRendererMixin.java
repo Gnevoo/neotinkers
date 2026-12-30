@@ -24,10 +24,10 @@ import slimeknights.tconstruct.library.tools.item.ranged.ModifiableLauncherItem;
 @Mixin(ItemInHandRenderer.class)
 public abstract class ItemInHandRendererMixin {
   @Shadow
-  public abstract void renderItem(LivingEntity entity, ItemStack stack, ItemDisplayContext display, /*? if <1.21.5 {*/boolean leftHand, /*?}*/PoseStack poseStack, MultiBufferSource buffer, int light);
+  public abstract void renderItem(LivingEntity entity, ItemStack stack, ItemDisplayContext display, /*? if <1.21.5 {*/boolean leftHand, /*?}*/PoseStack poseStack, /*? if >=1.21.9 {*//*net.minecraft.client.renderer.SubmitNodeCollector*//*?} else {*/MultiBufferSource/*?}*/ buffer, int light);
 
   @Inject(method = "renderArmWithItem", at = @At("HEAD"), cancellable = true)
-  private void tconstruct$renderTool(AbstractClientPlayer player, float partialTicks, float pitch, InteractionHand hand, float swingProgress, ItemStack stack, float equipProgress, PoseStack poseStack, MultiBufferSource buffer, int light, CallbackInfo ci) {
+  private void tconstruct$renderTool(AbstractClientPlayer player, float partialTicks, float pitch, InteractionHand hand, float swingProgress, ItemStack stack, float equipProgress, PoseStack poseStack, /*? if >=1.21.9 {*//*net.minecraft.client.renderer.SubmitNodeCollector*//*?} else {*/MultiBufferSource/*?}*/ buffer, int light, CallbackInfo ci) {
     if (ModifierClientEvents.renderHand(player, hand, stack, poseStack, buffer, light, equipProgress, swingProgress)) {
       ci.cancel();
       return;

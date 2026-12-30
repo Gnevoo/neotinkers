@@ -80,7 +80,7 @@ public class ModifierClientEvents {
    * Determines whether to render the given hand based on modifiers, called by a mixin of the item in hand renderer
    * @return  True to skip the vanilla rendering
    */
-  public static boolean renderHand(Player player, InteractionHand hand, ItemStack held, PoseStack matrices, MultiBufferSource buffer, int light, float equipProgress, float swingProgress) {
+  public static boolean renderHand(Player player, InteractionHand hand, ItemStack held, PoseStack matrices, /*? if >=1.21.9 {*//*net.minecraft.client.renderer.SubmitNodeCollector*//*?} else {*/MultiBufferSource/*?}*/ buffer, int light, float equipProgress, float swingProgress) {
     // when firing your melee weapon with ballista, don't render it in the other hand; makes it look like you duplicated your weapon
     ItemStack opposite = player.getItemInHand(Util.getOpposite(hand));
     if (!held.isEmpty() && !opposite.isEmpty() && opposite.is(TinkerTags.Items.BALLISTAS) && ModifierUtil.getPersistentInt(opposite, ModifiableBowItem.KEY_BALLISTA, 0) == ModifiableBowItem.FLAG_BALLISTA_HELD) {
@@ -106,13 +106,7 @@ public class ModifierClientEvents {
       if (hand == InteractionHand.OFF_HAND) {
         side = side.getOpposite();
       }
-      //? if >=1.21.9 {
-      /*net.minecraft.client.renderer.feature.FeatureRenderDispatcher featureDispatcher = Minecraft.getInstance().gameRenderer.getFeatureRenderDispatcher();
-      Minecraft.getInstance().getEntityRenderDispatcher().getItemInHandRenderer().renderPlayerArm(matrices, featureDispatcher.getSubmitNodeStorage(), light, equipProgress, swingProgress, side);
-      featureDispatcher.renderAllFeatures();
-      *///?} else {
       Minecraft.getInstance().getEntityRenderDispatcher().getItemInHandRenderer().renderPlayerArm(matrices, buffer, light, equipProgress, swingProgress, side);
-      //?}
       matrices.popPose();
       return held.isEmpty();
     }
