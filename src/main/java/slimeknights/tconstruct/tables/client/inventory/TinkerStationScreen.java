@@ -354,17 +354,21 @@ public class TinkerStationScreen extends ToolTableScreen<TinkerStationBlockEntit
     renderPose.popPose();
 
     // rebind gui texture since itemstack drawing sets it to something else
-    RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 0.82f);
+    graphics.setColor(1.0f, 1.0f, 1.0f, 0.82f);
     //? if <1.21.5
     RenderSystem.enableBlend();
     //RenderSystem.enableAlphaTest();
     //RenderHelper.turnOff();
-    //? if <1.21.5
+    //? if >=1.21.2 {
+    /*// the depth cannot be ignored there: draw above the icon, which is at 150, and below the items of the slots
+    renderPose.pushPose();
+    renderPose.translate(0, 0, 200);
+    *///?} else
     RenderSystem.disableDepthTest();
     ITEM_COVER.draw(graphics, this.cornerX + 7, this.cornerY + 18);
 
     // slot backgrounds, are transparent
-    RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 0.28f);
+    graphics.setColor(1.0f, 1.0f, 1.0f, 0.28f);
     if (!this.currentLayout.getToolSlot().isHidden()) {
       Slot slot = this.getMenu().getSlot(TINKER_SLOT);
       SLOT_BACKGROUND.draw(graphics, x + this.cornerX + slot.x - 1, y + this.cornerY + slot.y - 1);
@@ -375,7 +379,7 @@ public class TinkerStationScreen extends ToolTableScreen<TinkerStationBlockEntit
     }
 
     // slot borders, are opaque
-    RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
+    graphics.setColor(1.0f, 1.0f, 1.0f, 1.0f);
     for (int i = 0; i <= maxInputs; i++) {
       Slot slot = this.getMenu().getSlot(i);
       if ((slot instanceof TinkerStationSlot tinkerSlot && (!tinkerSlot.isDormant() || slot.hasItem()))) {
@@ -424,7 +428,9 @@ public class TinkerStationScreen extends ToolTableScreen<TinkerStationBlockEntit
       }
     }
 
-    //? if <1.21.5
+    //? if >=1.21.2 {
+    /*renderPose.popPose();
+    *///?} else
     RenderSystem.enableDepthTest();
 
     super.renderBg(graphics, partialTicks, mouseX, mouseY);

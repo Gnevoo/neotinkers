@@ -147,13 +147,13 @@ public class ToolBuildingEmiRecipe extends BasicEmiRecipe implements TinkerStati
 
       RenderSystem.enableBlend();
       RenderSystem.disableDepthTest();
-      RenderSystem.setShaderColor(1, 1, 1, 0.82f);
+      graphics.setColor(1, 1, 1, 0.82f);
       graphics.blit(BACKGROUND_LOC, 5, 6, 122, 77, 70, 60);
-      RenderSystem.setShaderColor(1, 1, 1, 0.28f);
+      graphics.setColor(1, 1, 1, 0.28f);
       for (LayoutSlot slot : layoutSlots) {
         graphics.blit(BACKGROUND_LOC, slot.getX() + X_OFFSET - 1, slot.getY() + Y_OFFSET - 1, 144, 59, 18, 18);
       }
-      RenderSystem.setShaderColor(1, 1, 1, 1);
+      graphics.setColor(1, 1, 1, 1);
       for (LayoutSlot slot : layoutSlots) {
         graphics.blit(BACKGROUND_LOC, slot.getX() + X_OFFSET - 1, slot.getY() + Y_OFFSET - 1, 162, 59, 18, 18);
       }

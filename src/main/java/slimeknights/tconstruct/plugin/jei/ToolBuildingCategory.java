@@ -163,17 +163,17 @@ public class ToolBuildingCategory extends AbstractRecipeCategory<ToolBuildingRec
     // next, overlay the item with transparent grey, makes it appear transparent
     RenderSystem.enableBlend();
     RenderSystem.disableDepthTest();
-    RenderSystem.setShaderColor(1, 1, 1, 0.82f);
+    graphics.setColor(1, 1, 1, 0.82f);
     itemCover.draw(graphics, 5, 6);
 
     // next, draw slot backgrounds very transparent
-    RenderSystem.setShaderColor(1, 1, 1, 0.28f);
+    graphics.setColor(1, 1, 1, 0.28f);
     for (LayoutSlot layoutSlot : recipe.getLayoutSlots()) {
       // need to offset by 1 because the inventory slot icons are 18x18
       this.slotBg.draw(graphics, layoutSlot.getX() + X_OFFSET - 1, layoutSlot.getY() + Y_OFFSET - 1);
     }
     // finally, draw slot borders opaque
-    RenderSystem.setShaderColor(1, 1, 1, 1);
+    graphics.setColor(1, 1, 1, 1);
     for (LayoutSlot layoutSlot : recipe.getLayoutSlots()) {
       // need to offset by 1 because the inventory slot icons are 18x18
       this.slotBorder.draw(graphics, layoutSlot.getX() + X_OFFSET - 1, layoutSlot.getY() + Y_OFFSET - 1);
