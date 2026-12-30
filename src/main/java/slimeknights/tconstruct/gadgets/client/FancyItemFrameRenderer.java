@@ -145,8 +145,11 @@ public class FancyItemFrameRenderer<T extends FancyItemFrameEntity> extends Item
         assert mapId != null;
         //? if >=1.21.2 {
         /*Minecraft.getInstance().getMapRenderer().render(state.mapRenderState, matrices, bufferIn, true, light);
-        *///?} else
-        Minecraft.getInstance().gameRenderer.getMapRenderer().render(matrices, bufferIn, /*? if >=1.20.5 {*/mapId/*?} else {*//*mapId.id()*//*?}*/, mapdata, true, light);
+        *///?} else if >=1.20.5 {
+        Minecraft.getInstance().gameRenderer.getMapRenderer().render(matrices, bufferIn, mapId, mapdata, true, light);
+        //?} else {
+        /*Minecraft.getInstance().gameRenderer.getMapRenderer().render(matrices, bufferIn, mapId.id(), mapdata, true, light);
+        *///?}
       } else {
         float scale = frameType == FrameType.CLEAR ? 0.75f : 0.5f;
         matrices.scale(scale, scale, scale);
