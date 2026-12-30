@@ -63,8 +63,20 @@ public final class TinkerAttributes extends TinkerModule {
   /** Multiplier for the speed in water */
   public static final RegistryEntry<Attribute, Attribute> SWIM_SPEED = registerMultiplier("generic.swim_speed", true);
   //? if <1.20.5 {
-  /*/^* Acceleration of falling, which Minecraft has as an attribute since 1.20.5 ^/
+  /*// attributes that Minecraft has on its own since 1.20.5
+  /^* Acceleration of falling ^/
   public static final RegistryEntry<Attribute, Attribute> GRAVITY = register("generic.gravity", 0.08, -1, 1, true);
+  /^* Height of the blocks that the entity climbs without jumping. Changes from the default are added to the height of the entity ^/
+  public static final RegistryEntry<Attribute, Attribute> STEP_HEIGHT = register("generic.step_height", 0.6, 0, 10, true);
+  /^* Distance to use and mine blocks. Changes from the default are added to each distance of the game, which are longer in creative ^/
+  public static final RegistryEntry<Attribute, Attribute> BLOCK_INTERACTION_RANGE = register("player.block_interaction_range", 4.5, 0, 64, true);
+  /^* Distance to use and attack entities. Changes from the default are added to each distance of the game, which are longer in creative ^/
+  public static final RegistryEntry<Attribute, Attribute> ENTITY_INTERACTION_RANGE = register("player.entity_interaction_range", 3, 0, 64, true);
+
+  /^* Gets how much the attribute of the entity changed from its default ^/
+  public static double getBonus(net.minecraft.world.entity.LivingEntity entity, RegistryEntry<Attribute, Attribute> attribute) {
+    return entity.getAttributeValue(attribute.get()) - attribute.get().getDefaultValue();
+  }
   *///?}
   // effect durations
   /** Percentage boost to positive potion effects */

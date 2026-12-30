@@ -23,11 +23,11 @@ public final class DefaultEntityAttributes {
     TinkerAttributes.BOUNCY, TinkerAttributes.PROTECTION_CAP, TinkerAttributes.CHRYSOPHILITE,
     TinkerAttributes.JUMP_BOOST, TinkerAttributes.SAFE_FALL_DISTANCE,
     TinkerAttributes.CROUCH_DAMAGE_MULTIPLIER, TinkerAttributes.KNOCKBACK_MULTIPLIER, TinkerAttributes.SWIM_SPEED,
-    TinkerAttributes.GOOD_EFFECT_DURATION, TinkerAttributes.BAD_EFFECT_DURATION/*? if <1.20.5 {*//*, TinkerAttributes.GRAVITY*//*?}*/);
+    TinkerAttributes.GOOD_EFFECT_DURATION, TinkerAttributes.BAD_EFFECT_DURATION/*? if <1.20.5 {*//*, TinkerAttributes.GRAVITY, TinkerAttributes.STEP_HEIGHT*//*?}*/);
   /** Attributes added just to players */
   private static final List<RegistryEntry<Attribute, Attribute>> PLAYER = List.of(
     TinkerAttributes.USE_ITEM_SPEED, TinkerAttributes.CRITICAL_DAMAGE, TinkerAttributes.MINING_SPEED_MULTIPLIER,
-    TinkerAttributes.EXPERIENCE_MULTIPLIER, TinkerAttributes.JUMP_COUNT);
+    TinkerAttributes.EXPERIENCE_MULTIPLIER, TinkerAttributes.JUMP_COUNT/*? if <1.20.5 {*//*, TinkerAttributes.BLOCK_INTERACTION_RANGE, TinkerAttributes.ENTITY_INTERACTION_RANGE*//*?}*/);
 
   private static final Map<EntityType<?>, Extended> CACHE = new ConcurrentHashMap<>();
 

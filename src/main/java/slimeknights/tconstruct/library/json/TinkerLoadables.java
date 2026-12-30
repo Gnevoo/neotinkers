@@ -42,7 +42,44 @@ import java.util.Set;
 @SuppressWarnings("deprecation")
 public class TinkerLoadables {
   /* Enums */
+  //? if >=1.20.5 {
   public static final StringLoadable<Operation> OPERATION = new EnumLoadable<>(Operation.class);
+  //?} else {
+  /*/^* Data packs use the names of 1.20.5 in every version, those of the version itself work as well ^/
+  public static final StringLoadable<Operation> OPERATION = new StringLoadable<>() {
+    private static final java.util.Map<String,Operation> NAMES = java.util.Map.of(
+      "add_value", Operation.ADDITION, "add_multiplied_base", Operation.MULTIPLY_BASE, "add_multiplied_total", Operation.MULTIPLY_TOTAL,
+      "addition", Operation.ADDITION, "multiply_base", Operation.MULTIPLY_BASE, "multiply_total", Operation.MULTIPLY_TOTAL);
+
+    @Override
+    public Operation parseString(String name, String key, slimeknights.mantle.util.typed.TypedMap context) {
+      Operation operation = NAMES.get(name);
+      if (operation == null) {
+        throw new com.google.gson.JsonSyntaxException("Invalid Operation " + name);
+      }
+      return operation;
+    }
+
+    @Override
+    public String getString(Operation operation) {
+      return switch (operation) {
+        case ADDITION -> "add_value";
+        case MULTIPLY_BASE -> "add_multiplied_base";
+        case MULTIPLY_TOTAL -> "add_multiplied_total";
+      };
+    }
+
+    @Override
+    public Operation decode(net.minecraft.network.FriendlyByteBuf buffer, slimeknights.mantle.util.typed.TypedMap context) {
+      return buffer.readEnum(Operation.class);
+    }
+
+    @Override
+    public void encode(net.minecraft.network.FriendlyByteBuf buffer, Operation operation) {
+      buffer.writeEnum(operation);
+    }
+  };
+  *///?}
   public static final StringLoadable<EquipmentSlot> EQUIPMENT_SLOT = new EnumLoadable<>(EquipmentSlot.class);
   public static final Loadable<Set<EquipmentSlot>> EQUIPMENT_SLOT_SET = EQUIPMENT_SLOT.set();
   public static final StringLoadable<ArmorItem.Type> ARMOR_SLOT = new EnumLoadable<>(ArmorItem.Type.class);

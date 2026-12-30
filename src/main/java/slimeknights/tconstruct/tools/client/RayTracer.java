@@ -87,7 +87,7 @@ public class RayTracer {
     //? if >=1.20.5 {
     return player.getAttributeValue(Attributes.BLOCK_INTERACTION_RANGE);
     //?} else {
-    /*return Player.getPickRange(player.isCreative());
+    /*return Player.getPickRange(player.isCreative()) + slimeknights.tconstruct.shared.TinkerAttributes.getBonus(player, slimeknights.tconstruct.shared.TinkerAttributes.BLOCK_INTERACTION_RANGE);
     *///?}
   }
 
@@ -102,7 +102,7 @@ public class RayTracer {
       //? if >=1.20.5 {
       return player.blockInteractionRange();
       //?} else {
-      /*return Player.getPickRange(player.isCreative());
+      /*return Player.getPickRange(player.isCreative()) + slimeknights.tconstruct.shared.TinkerAttributes.getBonus(player, slimeknights.tconstruct.shared.TinkerAttributes.BLOCK_INTERACTION_RANGE);
       *///?}
     }
   }

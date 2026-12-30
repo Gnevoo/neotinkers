@@ -19,6 +19,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.materials.MaterialRegistry;
+import slimeknights.tconstruct.library.modifiers.ModifierId;
 import slimeknights.tconstruct.library.modifiers.ModifierManager;
 import slimeknights.tconstruct.library.recipe.TinkerRecipeTypes;
 import slimeknights.tconstruct.library.recipe.modifiers.adding.IDisplayModifierRecipe;
@@ -88,12 +89,40 @@ public class DataGameTests implements FabricGameTest {
   }
 
   @GameTest(template = EMPTY_STRUCTURE)
-  public void materialsAndModifiersLoad(GameTestHelper helper) {
+  public void materialsAndModifiersLoad(GameTestHelper helper) throws IOException {
     helper.assertTrue(MaterialRegistry.isFullyLoaded(), "Materials are not loaded");
     int materials = MaterialRegistry.getMaterials().size();
     helper.assertTrue(materials >= 30, "Only " + materials + " materials");
     long modifiers = ModifierManager.INSTANCE.getAllValues().count();
     helper.assertTrue(modifiers >= 150, "Only " + modifiers + " modifiers");
+    // those that fail to load only leave a message in the log
+    FileToIdConverter files = FileToIdConverter.json(ModifierManager.FOLDER);
+    List<ResourceLocation> missing = new ArrayList<>();
+    for (Map.Entry<ResourceLocation,Resource> entry : files.listMatchingResources(helper.getLevel().getServer().getResourceManager()).entrySet()) {
+      ResourceLocation id = files.fileToId(entry.getKey());
+      if (id.getNamespace().equals(TConstruct.MOD_ID) && !ModifierManager.INSTANCE.contains(new ModifierId(id))) {
+        try (BufferedReader reader = entry.getValue().openAsReader()) {
+          // those with conditions may need other mods
+          if (!GsonHelper.parse(reader).has("condition")) {
+            missing.add(id);
+          }
+        }
+      }
+    }
+    helper.assertTrue(missing.isEmpty(), "Modifiers that did not load: " + missing);
+    helper.succeed();
+  }
+
+  /** A recipe for a modifier that did not load gives the empty one */
+  @GameTest(template = EMPTY_STRUCTURE)
+  public void modifierRecipesHaveModifiers(GameTestHelper helper) {
+    List<ResourceLocation> broken = new ArrayList<>();
+    for (RecipeHolder<?> recipe : helper.getLevel()./*? if >=1.21.2 {*//*getServer().getRecipeManager().getRecipes()*//*?} else {*/getRecipeManager().getRecipes()/*?}*/) {
+      if (recipe.value() instanceof IDisplayModifierRecipe display && display.getModifier() == ModifierManager.INSTANCE.getDefaultValue()) {
+        broken.add(recipe.id()/*? if >=1.21.2 {*//*.location()*//*?}*/);
+      }
+    }
+    helper.assertTrue(broken.isEmpty(), "Recipes with missing modifiers: " + broken);
     helper.succeed();
   }
 

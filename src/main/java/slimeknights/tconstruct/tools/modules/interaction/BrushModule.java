@@ -69,7 +69,7 @@ public enum BrushModule implements ModifierModule, GeneralInteractionModifierHoo
     //? if >=1.20.5 {
     double reach = living.getAttributeValue(Attributes.BLOCK_INTERACTION_RANGE);
     //?} else {
-    /*double reach = living instanceof Player player ? Player.getPickRange(player.isCreative()) : 4.5;
+    /*double reach = living instanceof Player player ? slimeknights.tconstruct.tools.client.RayTracer.getBlockReachDistance(player) : 4.5;
     *///?}
     return ProjectileUtil.getHitResultOnViewVector(living, entity -> !entity.isSpectator() && entity.isPickable(), reach);
   }
