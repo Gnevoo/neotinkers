@@ -11,6 +11,7 @@ puede compartir jar es un proyecto de Gradle con el nombre de la más nueva:
 | `1.21.3` | 1.21.2 y 1.21.3 | Sin JEI ni EMI, no existen para estas versiones: las recetas se ven en los libros. En 1.21.2 los nombres antiguos de objetos tampoco funcionan. |
 | `1.21.4` | 1.21.4 | Sin EMI, que no existe para esta versión, y todavía sin JEI: existe (21.4.0.27), pero falta adaptar `plugin/jei`. Las cabezas usan el modelo especial de Minecraft (`TinkerHeadType`). |
 | `1.21.5` | 1.21.5 | Sin EMI, que no existe para esta versión, y todavía sin JEI: existe (21.4.0.27), pero falta adaptar `plugin/jei`. Los escudos son un componente (`BLOCKS_ATTACKS`): `LivingEntityMixin` hace que nuestras herramientas bloqueen sin tenerlo. `renderOverlay` y el tipo de dibujo de errores usan las `RenderPipeline` nuevas. |
+| `1.21.8` | 1.21.6, 1.21.7 y 1.21.8 | Sin EMI ni JEI todavía. Las entidades guardan en `ValueOutput`: `EntityData` lo pasa a las etiquetas de siempre. Las pantallas se dibujan por orden de llamada, con `GuiPose` y `GuiCompat` de Mantle, y `TagEntries` sustituye al constructor de etiquetas que tenía Fabric API. |
 
 ## Uso
 
