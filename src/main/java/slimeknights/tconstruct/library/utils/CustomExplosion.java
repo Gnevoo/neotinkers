@@ -178,7 +178,11 @@ public class CustomExplosion extends Explosion {
             // ProtectionEnchantment.getExplosionKnockbackAfterDampener) is now data-driven via the
             // generic.explosion_knockback_resistance attribute granted by the enchantment, matching vanilla Explosion.
             if (entity instanceof LivingEntity living) {
+              //? if >=1.21 {
               adjustedStrength *= 1 - living.getAttributeValue(Attributes.EXPLOSION_KNOCKBACK_RESISTANCE);
+              //?} else {
+              /*adjustedStrength = net.minecraft.world.item.enchantment.ProtectionEnchantment.getExplosionKnockbackAfterDampener(living, adjustedStrength);
+              *///?}
             }
             Vec3 velocity = dir.scale(adjustedStrength / length);
             entity.setDeltaMovement(entity.getDeltaMovement().add(velocity));

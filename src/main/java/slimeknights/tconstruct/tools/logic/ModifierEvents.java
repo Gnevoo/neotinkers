@@ -356,7 +356,13 @@ public class ModifierEvents {
                 float velocity = ConditionalStatModifierHook.getModifiedStat(tool, target, ToolStats.VELOCITY) * 1.1f;
                 projectile.shoot(reboundAngle.x, reboundAngle.y, reboundAngle.z, velocity, ModifierUtil.getInaccuracy(tool, target));
                 if (projectile instanceof AbstractHurtingProjectile hurting) {
+                          //? if >=1.21 {
                           hurting.accelerationPower = 0.1;
+                          //?} else {
+                          /*                  hurting.xPower = reboundAngle.x * 0.1;
+                  hurting.yPower = reboundAngle.y * 0.1;
+                  hurting.zPower = reboundAngle.z * 0.1;
+                          *///?}
                 }
                 if (target.getType() == EntityType.PLAYER) {
                   TinkerNetwork.getInstance().sendVanillaPacket(new ClientboundSetEntityMotionPacket(projectile), target);
@@ -424,7 +430,17 @@ public class ModifierEvents {
           }
 
           // knockback from punch
+          //? if >=1.21 {
           arrow.doKnockback(target, damageSource);
+          //?} else {
+          /*if (arrow.getKnockback() > 0) {
+            double resistance = Math.max(0, 1 - target.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE));
+            Vec3 push = arrow.getDeltaMovement().multiply(1, 0, 1).normalize().scale(arrow.getKnockback() * 0.6 * resistance);
+            if (push.lengthSqr() > 0) {
+              target.push(push.x, 0.1, push.z);
+            }
+          }
+          *///?}
 
           if (level instanceof ServerLevel serverLevel && livingOwner != null) {
               EnchantmentHelper.doPostAttackEffects(serverLevel, target, damageSource);

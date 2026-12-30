@@ -419,7 +419,11 @@ public class ToolAttackUtil {
   public static AttributeInstance disableKnockback(@Nullable LivingEntity living) {
     if (living != null) {
       AttributeInstance instance = living.getAttribute(Attributes.KNOCKBACK_RESISTANCE);
+      //? if >=1.21 {
       if (instance != null && !instance.hasModifier(ANTI_KNOCKBACK_ID)) {
+      //?} else {
+      /*if (instance != null && !instance.hasModifier(ANTI_KNOCKBACK_MODIFIER)) {
+      *///?}
         instance.addTransientModifier(ANTI_KNOCKBACK_MODIFIER);
         return instance;
       }

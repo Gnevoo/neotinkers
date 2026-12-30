@@ -19,7 +19,10 @@ java {
 }
 
 repositories {
-    maven { name = 'Parchment'; url = 'https://maven.parchmentmc.org' }
+    exclusiveContent {
+        forRepository { maven { name = 'Parchment'; url = 'https://maven.parchmentmc.org' } }
+        filter { includeGroup 'org.parchmentmc.data' }
+    }
     maven { name = 'BlameJared (JEI)'; url = 'https://maven.blamejared.com/' }
     maven { name = 'TerraformersMC (EMI)'; url = 'https://maven.terraformersmc.com/releases' }
     exclusiveContent {
@@ -70,6 +73,10 @@ sourceSets.main {
         if (!project.hasProperty('dummmmmmy_version')) {
             exclude 'slimeknights/tconstruct/plugin/DummmmmmyPlugin.java'
         }
+        // the API of JEI that the plugin needs starts with Minecraft 1.21
+        if (!project.hasProperty('jei_version')) {
+            exclude 'slimeknights/tconstruct/plugin/jei/**'
+        }
     }
 }
 
@@ -90,7 +97,9 @@ dependencies {
     // built from ../Mantle
     implementation("slimeknights.mantle:${stonecutter.current.project}") { targetConfiguration = 'namedElements' }
 
-    modCompileOnly "mezz.jei:jei-${minecraft_version}-fabric-api:${jei_version}"
+    if (project.hasProperty('jei_version')) {
+        modCompileOnly "mezz.jei:jei-${minecraft_version}-fabric-api:${jei_version}"
+    }
     modCompileOnly "dev.emi:emi-fabric:${emi_version}:api"
     modCompileOnly "maven.modrinth:crafting-tweaks:${crafting_tweaks_version}"
     if (project.hasProperty('dummmmmmy_version')) {
@@ -129,7 +138,40 @@ processResources {
     def values = [version: version, minecraft: minecraft_range, fabric_api: fabric_api_minimum,
                   mantle: "${minecraft_version}-${mantle_minimum}"]
     inputs.properties values
-    filesMatching('fabric.mod.json') { expand values }
+    filesMatching('fabric.mod.json') {
+        expand values
+    }
+}
+
+// the data folders had plural names, generated data already comes with the right ones
+if (stonecutter.eval(stonecutter.current.version, '<1.21')) {
+    def folders = [structure: 'structures', loot_table: 'loot_tables', recipe: 'recipes', advancement: 'advancements', function: 'functions']
+    def tags = [item: 'items', block: 'blocks', fluid: 'fluids', entity_type: 'entity_types']
+    tasks.withType(ProcessResources).configureEach {
+        filesMatching('data/**') { file ->
+            def path = file.path.split('/').toList()
+            if (path.size() > 3) {
+                path[2] = folders[path[2]] ?: path[2]
+                if (path[2] == 'tags') {
+                    path[3] = tags[path[3]] ?: path[3]
+                }
+                file.path = path.join('/')
+            }
+        }
+    }
+}
+
+// leaves out what uses JEI in the versions without it
+if (!project.hasProperty('jei_version')) {
+    sourceSets.gametest.java.exclude 'slimeknights/tconstruct/gametest/JeiTour.java'
+    tasks.named { it == 'processResources' || it == 'processGametestResources' }.configureEach {
+        doLast {
+            def file = new File(destinationDir, 'fabric.mod.json')
+            def mod = new groovy.json.JsonSlurper().parse(file)
+            mod.entrypoints.remove('jei_mod_plugin')
+            file.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(mod))
+        }
+    }
 }
 
 tasks.withType(JavaCompile).configureEach {
@@ -165,7 +207,14 @@ tasks.register('runCompatGameTest', ServerProductionRunTask) {
     doFirst { runDir.get().asFile.mkdirs() }
 }
 
-jar { from(rootProject.file('LICENSE')) }
+jar {
+    from(rootProject.file('LICENSE'))
+    doFirst {
+        if (!generatedResources.directory) {
+            throw new GradleException("Run :${project.name}:runDatagen first, the jar needs the generated data")
+        }
+    }
+}
 
 // same as runVisualTour, with the jars that players use
 tasks.register('runFinalVisualTour', ClientProductionRunTask) {

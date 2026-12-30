@@ -123,7 +123,11 @@ public record TrimArmorTextureSupplier(ModifierId modifier, ResourceLocation pat
       // ignoring glint as odds are very low trim texture is the first one
       VertexConsumer buffer = trimSprite.wrap(bufferSource.getBuffer(Sheets.armorTrimsSheet(false)));
       // 1.21: renderToBuffer takes a packed ARGB color rather than float channels
+      //? if >=1.21 {
       model.renderToBuffer(matrices, buffer, packedLight, packedOverlay, FastColor.ARGB32.colorFromFloat(alpha, red, green, blue));
+      //?} else {
+      /*slimeknights.tconstruct.library.client.ModelCompat.render(model, matrices, buffer, packedLight, packedOverlay, FastColor.ARGB32.colorFromFloat(alpha, red, green, blue));
+      *///?}
     }
   }
 }

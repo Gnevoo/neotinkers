@@ -26,7 +26,12 @@ public class PotionFluidType extends FluidAttributes {
 
   /** Gets the potion contents of the fluid, or empty if none */
   public static PotionContents getContents(FluidVariant variant) {
+    //? if >=1.21 {
     return variant.getComponentMap().getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY);
+    //?} else {
+    /*java.util.Optional<? extends PotionContents> contents = variant.getComponents().get(DataComponents.POTION_CONTENTS);
+    return contents != null && contents.isPresent() ? contents.get() : PotionContents.EMPTY;
+    *///?}
   }
 
   @Override

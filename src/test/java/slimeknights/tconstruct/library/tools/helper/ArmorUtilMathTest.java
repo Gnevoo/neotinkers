@@ -17,7 +17,11 @@ public class ArmorUtilMathTest {
   @SuppressWarnings("unchecked")
   private static float getDamageAfterAbsorb(float damage, float armor, float toughness) {
     Holder<DamageType> type = mock(Holder.class);
+    //? if >=1.21 {
     return CombatRules.getDamageAfterAbsorb(null, damage, new DamageSource(type), armor, toughness);
+    //?} else {
+    /*return CombatRules.getDamageAfterAbsorb(damage, new DamageSource(type), armor, toughness);
+    *///?}
   }
 
   @Test

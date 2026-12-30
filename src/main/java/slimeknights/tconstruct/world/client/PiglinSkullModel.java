@@ -12,10 +12,18 @@ public class PiglinSkullModel extends PiglinHeadModel {
   }
 
   @Override
+  //? if >=1.21 {
   public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int light, int overlay, int color) {
+  //?} else {
+  /*public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int light, int overlay, float red, float green, float blue, float alpha) {
+  *///?}
     poseStack.pushPose();
     poseStack.scale(0.97f, 0.97f, 0.97f);
+    //? if >=1.21 {
     super.renderToBuffer(poseStack, buffer, light, overlay, color);
+    //?} else {
+    /*super.renderToBuffer(poseStack, buffer, light, overlay, red, green, blue, alpha);
+    *///?}
     poseStack.popPose();
   }
 }

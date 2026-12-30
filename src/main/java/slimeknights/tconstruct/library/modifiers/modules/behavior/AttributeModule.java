@@ -161,7 +161,11 @@ public record AttributeModule(String unique, Attribute attribute, Operation oper
   /** Adds the tooltip for the given attribute */
   public static void addTooltip(Modifier modifier, Attribute attribute, Operation operation, TooltipStyle tooltipStyle, float amount, @Nullable ResourceLocation id, @Nullable Player player, List<Component> tooltip) {
     switch (tooltipStyle) {
+      //? if >=1.21 {
       case ATTRIBUTE -> TooltipUtil.addAttribute(attribute, operation, amount, id, player, tooltip);
+      //?} else {
+      /*case ATTRIBUTE -> TooltipUtil.addAttribute(attribute, operation, amount, id == null ? null : slimeknights.mantle.util.AttributeIds.uuid(id), player, tooltip);
+      *///?}
       case BOOST -> TooltipModifierHook.addFlatBoost(modifier, Component.translatable(attribute.getDescriptionId()), amount, tooltip);
       case PERCENT -> TooltipModifierHook.addPercentBoost(modifier, Component.translatable(attribute.getDescriptionId()), amount, tooltip);
     }

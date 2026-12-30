@@ -235,7 +235,12 @@ public class ModifiableCrossbowItem extends ModifiableLauncherItem {
           damage += 3;
         } else {
           ArrowItem arrowItem = ammo.getItem() instanceof ArrowItem a ? a : (ArrowItem)Items.ARROW;
+          //? if >=1.21 {
           arrow = arrowItem.createArrow(level, ammo, living, living.getItemInHand(hand));
+          //?} else {
+          /*arrow = arrowItem.createArrow(level, ammo, living);
+          arrow.setShotFromCrossbow(true);
+          *///?}
           projectile = arrow;
           arrow.setCritArrow(true);
           arrow.setSoundEvent(SoundEvents.CROSSBOW_HIT);

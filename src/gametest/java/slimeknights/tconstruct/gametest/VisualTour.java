@@ -179,7 +179,9 @@ public class VisualTour implements ClientModInitializer {
     parts.put("smeltery", this::smeltery);
     parts.put("books", this::books);
     parts.put("equipment", this::equipment);
+    //? if >=1.21 {
     parts.put("jei", () -> recipeViewer("jei", () -> JeiTour.categories()));
+    //?}
     parts.put("emi", () -> recipeViewer("emi", () -> EmiTour.categories()));
     List<String> wanted = List.of(System.getProperty(PROPERTY).split(","));
     parts.forEach((name, part) -> {
@@ -394,7 +396,7 @@ public class VisualTour implements ClientModInitializer {
     BlockPos start = ORIGIN.offset(0, 0, -120);
     step(0, () -> look(start.getX() + 5, start.getY() + 0.5, start.getZ() + 5, 180, 10));
     step(40, () -> {
-      String[] sets = {"travelers_goggles travelers_chestplate travelers_pants travelers_boots", "plate_helmet plate_chestplate plate_leggings plate_boots", "slime_helmet slime_chestplate slime_leggings slime_boots"};
+      String[] sets = {"travelers_goggles travelers_chestplate travelers_pants travelers_boots", "plate_helmet plate_chestplate plate_leggings plate_boots", "slime_helmet slime_wings slime_leggings slime_boots"};
       EquipmentSlot[] slots = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
       MinecraftServer server = client.getSingleplayerServer();
       server.execute(() -> {

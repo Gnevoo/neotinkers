@@ -1,4 +1,4 @@
-package slimeknights.tconstruct.plugin.jei.entity;
+package slimeknights.tconstruct.plugin;
 
 import com.google.common.base.Suppliers;
 import net.minecraft.world.entity.EntityType;

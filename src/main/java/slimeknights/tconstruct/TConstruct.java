@@ -26,7 +26,9 @@ import slimeknights.tconstruct.library.tools.nbt.ToolDataComponents;
 import slimeknights.tconstruct.library.tools.definition.ToolDefinitionLoader;
 import slimeknights.tconstruct.library.tools.layout.StationSlotLayoutLoader;
 import slimeknights.tconstruct.library.utils.Util;
+//? if >=1.21 {
 import slimeknights.tconstruct.plugin.DummmmmmyPlugin;
+//?}
 import slimeknights.tconstruct.plugin.craftingtweaks.CraftingTweaksPlugin;
 import slimeknights.tconstruct.shared.TinkerAttributes;
 import slimeknights.tconstruct.shared.TinkerCommons;
@@ -87,7 +89,9 @@ public class TConstruct implements ModInitializer {
       CraftingTweaksPlugin.init();
     }
     if (loader.isModLoaded("dummmmmmy")) {
+      //? if >=1.21 {
       DummmmmmyPlugin.init();
+      //?}
     }
   }
 

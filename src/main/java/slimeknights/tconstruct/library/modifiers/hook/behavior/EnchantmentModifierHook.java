@@ -81,7 +81,11 @@ public interface EnchantmentModifierHook {
    */
   static int getEnchantmentLevel(ItemStack stack, Holder<Enchantment> enchantment) {
     // read the base level straight from the component, using the stack getter would recurse back into this hook
+    //? if >=1.21 {
     int level = stack.getEnchantments().getLevel(enchantment);
+    //?} else {
+    /*int level = stack.getEnchantments().getLevel(enchantment.value());
+    *///?}
     IToolStackView tool = ToolStack.from(stack);
     for (ModifierEntry entry : tool.getModifierList()) {
       level = entry.getHook(ModifierHooks.ENCHANTMENTS).updateEnchantmentLevel(tool, entry, enchantment, level);
@@ -134,7 +138,11 @@ public interface EnchantmentModifierHook {
     // drop anything the hooks removed, the map is authoritative
     mutable.removeIf(holder -> !enchantments.containsKey(holder));
     for (Map.Entry<Holder<Enchantment>,Integer> entry : enchantments.entrySet()) {
+      //? if >=1.21 {
       mutable.set(entry.getKey(), entry.getValue());
+      //?} else {
+      /*mutable.set(entry.getKey().value(), entry.getValue());
+      *///?}
     }
     return mutable.toImmutable();
   }

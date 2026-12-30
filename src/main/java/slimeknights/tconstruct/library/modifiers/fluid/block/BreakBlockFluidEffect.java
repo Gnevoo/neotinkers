@@ -91,7 +91,11 @@ public record BreakBlockFluidEffect(float hardness, Map<Holder<Enchantment>,Inte
           // 1.21: enchantments live in the ItemEnchantments component keyed by Holder<Enchantment>
           ItemEnchantments.Mutable builder = new ItemEnchantments.Mutable(ItemEnchantments.EMPTY);
           for (Map.Entry<Holder<Enchantment>,Integer> entry : enchantments.entrySet()) {
+            //? if >=1.21 {
             builder.set(entry.getKey(), entry.getValue());
+            //?} else {
+            /*builder.set(entry.getKey().value(), entry.getValue());
+            *///?}
           }
           EnchantmentHelper.setEnchantments(fakeTool, builder.toImmutable());
         }
@@ -150,7 +154,11 @@ public record BreakBlockFluidEffect(float hardness, Map<Holder<Enchantment>,Inte
       Component enchantments = enchantments().entrySet().stream().<Component>map(entry -> {
         Enchantment enchantment = entry.getKey().value();
         // 1.21: Enchantment#getDescriptionId removed; description() returns the display Component directly
+        //? if >=1.21 {
         MutableComponent component = enchantment.description().copy();
+        //?} else {
+        /*MutableComponent component = Component.translatable(enchantment.getDescriptionId());
+        *///?}
         if (enchantment.getMaxLevel() != 1) {
           component.append(CommonComponents.SPACE).append(Component.translatable("enchantment.level." + entry.getValue()));
         }

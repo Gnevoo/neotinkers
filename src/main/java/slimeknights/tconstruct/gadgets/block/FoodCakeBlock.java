@@ -75,7 +75,11 @@ public class FoodCakeBlock extends CakeBlock {
     }
     player.awardStat(Stats.EAT_CAKE_SLICE);
     // apply food stats
+    //? if >=1.21 {
     player.getFoodData().eat(food);
+    //?} else {
+    /*player.getFoodData().eat(food.nutrition(), food.nutrition() == 0 ? 0 : food.saturation() / (food.nutrition() * 2f));
+    *///?}
     for (PossibleEffect pair : food.effects()) {
       if (!world.isClientSide() && pair.effect() != null && world.getRandom().nextFloat() < pair.probability()) {
         MobEffectInstance effect = new MobEffectInstance(pair.effect());

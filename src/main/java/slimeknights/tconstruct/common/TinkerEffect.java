@@ -29,9 +29,14 @@ public class TinkerEffect extends MobEffect {
   }
 
   // override to change return type
+  //? if >=1.21 {
   @Override
   public TinkerEffect addAttributeModifier(Holder<Attribute> pAttribute, ResourceLocation pId, double pAmount, Operation pOperation) {
     super.addAttributeModifier(pAttribute, pId, pAmount, pOperation);
+  //?} else {
+  /*public TinkerEffect addAttributeModifier(Holder<Attribute> pAttribute, ResourceLocation pId, double pAmount, Operation pOperation) {
+    super.addAttributeModifier(pAttribute, slimeknights.mantle.util.AttributeIds.uuid(pId).toString(), pAmount, pOperation);
+  *///?}
     return this;
   }
 

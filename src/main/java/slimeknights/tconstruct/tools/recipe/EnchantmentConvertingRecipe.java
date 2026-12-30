@@ -90,7 +90,11 @@ public class EnchantmentConvertingRecipe extends AbstractWorktableRecipe {
     ItemEnchantments enchantments = stack.getOrDefault(matchBook ? DataComponents.STORED_ENCHANTMENTS : DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
     Map<Holder<Enchantment>,Integer> map = new LinkedHashMap<>();
     for (Holder<Enchantment> enchantment : enchantments.keySet()) {
+      //? if >=1.21 {
       map.put(enchantment, enchantments.getLevel(enchantment));
+      //?} else {
+      /*map.put(enchantment, enchantments.getLevel(enchantment.value()));
+      *///?}
     }
     return map;
   }
@@ -230,7 +234,11 @@ public class EnchantmentConvertingRecipe extends AbstractWorktableRecipe {
         // rebuild the enchantments component from the reduced map; books use STORED_ENCHANTMENTS, tools use ENCHANTMENTS
         ItemEnchantments.Mutable mutable = new ItemEnchantments.Mutable(ItemEnchantments.EMPTY);
         for (Entry<Holder<Enchantment>,Integer> entry : enchantments.entrySet()) {
+          //? if >=1.21 {
           mutable.set(entry.getKey(), entry.getValue());
+          //?} else {
+          /*mutable.set(entry.getKey().value(), entry.getValue());
+          *///?}
         }
         unenchanted.set(matchBook ? DataComponents.STORED_ENCHANTMENTS : DataComponents.ENCHANTMENTS, mutable.toImmutable());
       }
@@ -273,7 +281,11 @@ public class EnchantmentConvertingRecipe extends AbstractWorktableRecipe {
       Set<ModifierId> modifiers = getMatchingModifiers().stream().map(ModifierEntry::getId).collect(Collectors.toSet());
       tools = ModifierManager.INSTANCE.getEquivalentEnchantments(modifiers::contains)
         .flatMap(enchantment -> IntStream.rangeClosed(1, enchantment.value().getMaxLevel())
+          //? if >=1.21 {
           .mapToObj(level -> EnchantedBookItem.createForEnchantment(new EnchantmentInstance(enchantment, level))))
+          //?} else {
+          /*.mapToObj(level -> EnchantedBookItem.createForEnchantment(new EnchantmentInstance(enchantment.value(), level))))
+          *///?}
         .toList();
     }
     return tools;

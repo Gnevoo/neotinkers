@@ -274,7 +274,11 @@ public class ToolContainerMenu extends AbstractContainerMenu {
   public void slotsChanged(Container pContainer) {
     super.slotsChanged(pContainer);
     if (craftingContainer != null && resultContainer != null) {
+      //? if >=1.21 {
       CraftingMenu.slotChangedCraftingGrid(this, player.level(), player, craftingContainer, resultContainer, (RecipeHolder<CraftingRecipe>) null);
+      //?} else {
+      /*CraftingMenu.slotChangedCraftingGrid(this, player.level(), player, craftingContainer, resultContainer);
+      *///?}
     }
   }
 

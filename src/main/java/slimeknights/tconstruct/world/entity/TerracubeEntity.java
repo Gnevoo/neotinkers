@@ -87,7 +87,11 @@ public class TerracubeEntity extends ArmoredSlimeEntity {
         if (item != null) {
           this.setItemSlot(EquipmentSlot.HEAD, new ItemStack(item));
           if (this.level() instanceof ServerLevelAccessor serverLevel) {
+            //? if >=1.21 {
             this.enchantSpawnedArmor(serverLevel, random, EquipmentSlot.HEAD, difficulty);
+            //?} else {
+            /*this.enchantSpawnedArmor(random, difficulty.getSpecialMultiplier(), EquipmentSlot.HEAD);
+            *///?}
           }
         }
       }

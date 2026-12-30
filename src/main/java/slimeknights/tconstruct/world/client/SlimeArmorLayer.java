@@ -110,7 +110,11 @@ public class SlimeArmorLayer<T extends Slime, M extends HierarchicalModel<T>, A 
 
   private static void renderModel(PoseStack matrices, MultiBufferSource buffer, int packedLight, boolean enchanted, Model model, int color, ResourceLocation texture) {
     VertexConsumer vertexconsumer = ItemRenderer.getArmorFoilBuffer(buffer, RenderType.armorCutoutNoCull(texture), enchanted);
+    //? if >=1.21 {
     model.renderToBuffer(matrices, vertexconsumer, packedLight, OverlayTexture.NO_OVERLAY, color);
+    //?} else {
+    /*slimeknights.tconstruct.library.client.ModelCompat.render(model, matrices, vertexconsumer, packedLight, OverlayTexture.NO_OVERLAY, color);
+    *///?}
   }
 
   /** Casts the model to the type of the armor renderers, which do not depend on the entity */

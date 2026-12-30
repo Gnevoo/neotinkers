@@ -63,9 +63,13 @@ public record BreakSpeedContext(Player player, BlockState state, @Nullable Block
 
   /** {@return true if the entity has the aqua affinity enchantment, resolved from the data-driven enchantment registry} */
   private static boolean hasAquaAffinity(LivingEntity entity) {
+    //? if >=1.21 {
     return entity.level().registryAccess().lookupOrThrow(Registries.ENCHANTMENT)
       .get(Enchantments.AQUA_AFFINITY)
       .map(holder -> EnchantmentHelper.getEnchantmentLevel(holder, entity) > 0)
       .orElse(false);
+    //?} else {
+    /*return EnchantmentHelper.hasAquaAffinity(entity);
+    *///?}
   }
 }

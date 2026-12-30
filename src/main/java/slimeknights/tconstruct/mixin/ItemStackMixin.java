@@ -73,18 +73,29 @@ public abstract class ItemStackMixin {
     }
   }
 
+  //? if >=1.21 {
   @Inject(method = "hurtAndBreak(ILnet/minecraft/server/level/ServerLevel;Lnet/minecraft/server/level/ServerPlayer;Ljava/util/function/Consumer;)V", at = @At("HEAD"), cancellable = true)
   private void tconstruct$hurtAndBreak(int amount, ServerLevel level, @Nullable ServerPlayer player, Consumer<Item> onBreak, CallbackInfo ci) {
+  //?} else {
+  /*@Inject(method = "hurtAndBreak(ILnet/minecraft/util/RandomSource;Lnet/minecraft/server/level/ServerPlayer;Ljava/lang/Runnable;)V", at = @At("HEAD"), cancellable = true)
+  private void tconstruct$hurtAndBreak(int amount, net.minecraft.util.RandomSource random, @Nullable ServerPlayer player, Runnable onBreak, CallbackInfo ci) {
+  *///?}
     if (getItem() instanceof DurableToolItem tool) {
       if (amount > 0 && (player == null || !player.hasInfiniteMaterials()) && tool.damageTool(tconstruct$self(), amount, player)) {
+        //? if >=1.21 {
         onBreak.accept(getItem());
+        //?} else {
+        /*onBreak.run();
+        *///?}
       }
       ci.cancel();
     }
   }
 
   @ModifyExpressionValue(method = {
+    //? if >=1.21 {
     "forEachModifier(Lnet/minecraft/world/entity/EquipmentSlotGroup;Ljava/util/function/BiConsumer;)V",
+    //?}
     "forEachModifier(Lnet/minecraft/world/entity/EquipmentSlot;Ljava/util/function/BiConsumer;)V"
   }, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/Item;getDefaultAttributeModifiers()Lnet/minecraft/world/item/component/ItemAttributeModifiers;"))
   private ItemAttributeModifiers tconstruct$attributes(ItemAttributeModifiers original) {

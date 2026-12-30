@@ -79,7 +79,11 @@ public class ModifiableItem extends TieredItem implements DurableToolItem, Entit
   }
 
   public ModifiableItem(Properties properties, ToolDefinition toolDefinition, int maxStackSize) {
+    //? if >=1.21 {
     super(TinkerTier.INSTANCE, properties.equipmentSlot((entity, stack) -> stack.is(TinkerTags.Items.HELD_ARMOR) ? EquipmentSlot.OFFHAND : EquipmentSlot.MAINHAND));
+    //?} else {
+    /*super(TinkerTier.INSTANCE, properties.equipmentSlot(stack -> stack.is(TinkerTags.Items.HELD_ARMOR) ? EquipmentSlot.OFFHAND : EquipmentSlot.MAINHAND));
+    *///?}
     this.toolDefinition = toolDefinition;
     this.maxStackSize = maxStackSize;
   }

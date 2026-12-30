@@ -58,6 +58,10 @@ final class LegacyIds {
   }
 
   private static <T> void alias(Registry<T> registry, String oldName, T target) {
+    //? if >=1.21 {
     registry.addAlias(TConstruct.getResource(oldName), registry.getKey(target));
+    //?} else {
+    /*// this version of Fabric API has no aliases, items with an old name are lost
+    *///?}
   }
 }

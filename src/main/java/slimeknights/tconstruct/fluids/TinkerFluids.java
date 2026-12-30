@@ -294,7 +294,18 @@ public final class TinkerFluids extends TinkerModule {
         Level level = source.level();
         if (container.emptyContents(null, level, blockpos, null)) {
           container.checkExtraContent(null, level, stack, blockpos);
+          //? if >=1.21 {
           return consumeWithRemainder(source, stack, new ItemStack(Items.BUCKET));
+          //?} else {
+          /*stack.shrink(1);
+          if (stack.isEmpty()) {
+            return new ItemStack(Items.BUCKET);
+          }
+          if (source.blockEntity().addItem(new ItemStack(Items.BUCKET)) < 0) {
+            this.defaultDispenseItemBehavior.dispense(source, new ItemStack(Items.BUCKET));
+          }
+          return stack;
+          *///?}
         } else {
           return this.defaultDispenseItemBehavior.dispense(source, stack);
         }

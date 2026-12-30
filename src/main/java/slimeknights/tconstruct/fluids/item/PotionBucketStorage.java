@@ -35,7 +35,12 @@ public record PotionBucketStorage(ContainerItemContext context) implements Inser
 
   /** Gets the fluid in a potion bucket, ignoring other components such as a custom name */
   private static FluidVariant getFluid(ItemVariant bucket) {
+    //? if >=1.21 {
     PotionContents contents = bucket.getComponentMap().getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY);
+    //?} else {
+    /*java.util.Optional<? extends PotionContents> component = bucket.getComponents().get(DataComponents.POTION_CONTENTS);
+    PotionContents contents = component != null && component.isPresent() ? component.get() : PotionContents.EMPTY;
+    *///?}
     return FluidVariant.of(TinkerFluids.potion.get(), DataComponentPatch.builder().set(DataComponents.POTION_CONTENTS, contents).build());
   }
 

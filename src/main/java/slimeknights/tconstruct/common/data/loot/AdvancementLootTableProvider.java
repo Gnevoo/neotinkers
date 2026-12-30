@@ -15,10 +15,18 @@ import java.util.function.BiConsumer;
 
 public class AdvancementLootTableProvider implements LootTableSubProvider {
   @SuppressWarnings("unused")  // registries param required by LootTableProvider.SubProviderEntry factory
+  //? if >=1.21 {
   public AdvancementLootTableProvider(HolderLookup.Provider registries) {}
+  //?} else {
+  /*public AdvancementLootTableProvider() {}
+  *///?}
 
   @Override
+  //? if >=1.21 {
   public void generate(BiConsumer<ResourceKey<LootTable>, LootTable.Builder> consumer) {
+  //?} else {
+  /*public void generate(HolderLookup.Provider provider, BiConsumer<ResourceKey<LootTable>, LootTable.Builder> consumer) {
+  *///?}
     consumer.accept(ResourceKey.create(Registries.LOOT_TABLE, TConstruct.getResource("gameplay/starting_book")), LootTable.lootTable().withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).add(LootItem.lootTableItem(TinkerCommons.materialsAndYou))));
   }
 }
