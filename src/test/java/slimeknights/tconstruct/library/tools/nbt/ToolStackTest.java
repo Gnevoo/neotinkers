@@ -127,10 +127,10 @@ class ToolStackTest extends ToolItemTest {
 
     CompoundTag nbt = stack.getNbt();
     assertThat(nbt.contains(ToolStack.TAG_BROKEN)).isTrue();
-    assertThat(nbt.getTagType(ToolStack.TAG_BROKEN)).isEqualTo(Tag.TAG_BYTE);
+    assertThat(nbt.get(ToolStack.TAG_BROKEN).getId()).isEqualTo(Tag.TAG_BYTE);
     assertThat(nbt.getBoolean(ToolStack.TAG_BROKEN)).isTrue();
     assertThat(nbt.contains(ToolStack.TAG_DAMAGE)).isTrue();
-    assertThat(nbt.getTagType(ToolStack.TAG_DAMAGE)).isEqualTo(Tag.TAG_INT);
+    assertThat(nbt.get(ToolStack.TAG_DAMAGE).getId()).isEqualTo(Tag.TAG_INT);
     assertThat(nbt.getInt(ToolStack.TAG_DAMAGE)).isEqualTo(1);
   }
 

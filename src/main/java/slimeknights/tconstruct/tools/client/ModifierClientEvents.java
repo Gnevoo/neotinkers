@@ -254,8 +254,10 @@ public class ModifierClientEvents {
     }
     MultiPlayerGameMode playerController = mc.gameMode;
     if (playerController != null && playerController.getPlayerMode() != GameType.SPECTATOR) {
+      //? if <1.21.5 {
       RenderSystem.enableBlend();
       RenderSystem.defaultBlendFunc();
+      //?}
 
       int scaledWidth = mc.getWindow().getGuiScaledWidth();
       int scaledHeight = mc.getWindow().getGuiScaledHeight();

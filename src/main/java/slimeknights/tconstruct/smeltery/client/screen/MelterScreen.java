@@ -50,6 +50,7 @@ public class MelterScreen extends AbstractContainerScreen<MelterContainerMenu> i
   public void render(GuiGraphics graphics, int x, int y, float partialTicks) {
     // 1.21: super.render() already calls renderBackground (dim overlay + renderBg/our tank fluids).
     // Calling it manually too double-rendered both (dark background panel + duplicated fluid band).
+    /*? if <1.20 {*//*this.renderBackground(graphics.pose());*//*?} elif <1.20.2 {*//*this.renderBackground(graphics);*//*?}*/
     super.render(/*? if <1.20 {*//*graphics.pose()*//*?} else {*/graphics/*?}*/, x, y, partialTicks);
     this.renderTooltip(graphics, x, y);
   }

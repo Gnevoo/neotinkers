@@ -3,7 +3,11 @@ package slimeknights.tconstruct.library.tools.definition;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.EquipmentSlot;
+//? if >=1.21.5 {
+/*import net.minecraft.world.item.equipment.ArmorType;
+*///?} else {
 import net.minecraft.world.item.ArmorItem;
+//?}
 import slimeknights.tconstruct.library.tools.item.armor.DummyArmorMaterial;
 
 import javax.annotation.Nullable;

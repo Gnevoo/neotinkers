@@ -5,7 +5,11 @@ import net.minecraft.tags.TagKey;
 import slimeknights.tconstruct.smeltery.block.entity.ServerLoadListener;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.inventory.MenuType;
+//? if <1.21.5 {
 import net.minecraft.world.item.ArmorItem;
+//?} else {
+/*import net.minecraft.world.item.equipment.ArmorType;
+*///?}
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTab.ItemDisplayParameters;

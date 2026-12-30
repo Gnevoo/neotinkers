@@ -140,7 +140,11 @@ public class ServantTileEntity extends MantleBlockEntity implements IServantLogi
   @SuppressWarnings({"UnusedReturnValue"})
   protected CompoundTag writeMaster(CompoundTag tags) {
     if (masterPos != null && masterBlock != null) {
+      //? if >=1.21.5 {
+      /*// int array of 3, same as the old NbtUtils.writeBlockPos
+      tags.store(TAG_MASTER_POS, BlockPos.CODEC, masterPos.subtract(this.worldPosition));*///?} else {
       tags.put(TAG_MASTER_POS, NbtUtils.writeBlockPos(masterPos.subtract(this.worldPosition)));
+      //?}
       tags.putString(TAG_MASTER_BLOCK, Loadables.BLOCK.getKey(masterBlock).toString());
     }
     return tags;

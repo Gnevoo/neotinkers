@@ -10,7 +10,11 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation;
+//? if >=1.21.5 {
+/*import net.minecraft.world.item.equipment.ArmorType;
+*///?} else {
 import net.minecraft.world.item.ArmorItem;
+//?}
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Instrument;
 import net.minecraft.world.item.Items;

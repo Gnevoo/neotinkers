@@ -16,8 +16,15 @@ public class ModifiableSwordItem extends ModifiableItem {
     super(properties, toolDefinition, maxStackSize);
   }
 
+  //? if >=1.21.5 {
+  /*@Override
+  public boolean canDestroyBlock(net.minecraft.world.item.ItemStack stack, BlockState state, Level worldIn, BlockPos pos, net.minecraft.world.entity.LivingEntity entity) {
+    return !(entity instanceof Player player && player.isCreative());
+  }
+  *///?} else {
   @Override
   public boolean canAttackBlock(BlockState state, Level worldIn, BlockPos pos, Player player) {
     return !player.isCreative();
   }
+  //?}
 }

@@ -39,6 +39,14 @@ public class CheeseBlockItem extends BlockItem {
     return result;
   }
 
+  //? if >=1.21.5 {
+  /*@Override public void appendHoverText(ItemStack stack, Item.TooltipContext context, net.minecraft.world.item.component.TooltipDisplay display, java.util.function.Consumer<Component> consumer, TooltipFlag flag) {
+    List<Component> list = new java.util.ArrayList<>();
+    appendHoverTextList(stack, context, list, flag);
+    list.forEach(consumer);
+  }
+  *///?}
+  //? if <1.21.5
   @Override
   public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag pIsAdvanced) {
     tooltip.add(CheeseItem.TOOLTIP);

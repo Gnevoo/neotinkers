@@ -71,14 +71,18 @@ public class TinkersChestBlockEntity extends AbstractChestBlockEntity {
 
   //? if >=1.20.5 {
   @Override
-  protected void applyImplicitComponents(DataComponentInput input) {
+  protected void applyImplicitComponents(/*? if >=1.21.5 {*//*net.minecraft.core.component.DataComponentGetter*//*?} else {*/DataComponentInput/*?}*/ input) {
     super.applyImplicitComponents(input);
     DyedItemColor dyed = input.get(DataComponents.DYED_COLOR);
     if (dyed != null) {
       setColor(dyed.rgb());
     } else {
       // chests broken before the loot table copied the component hold the color in custom data where 1.20 stored it, restore it on placement
+      //? if >=1.21.5 {
+      /*CompoundTag display = input.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getCompoundOrEmpty("display");*/
+      //?} else {
       CompoundTag display = input.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getCompound("display");
+      //?}
       if (display.contains(TAG_CHEST_COLOR, Tag.TAG_ANY_NUMERIC)) {
         setColor(display.getInt(TAG_CHEST_COLOR));
       }
@@ -89,7 +93,11 @@ public class TinkersChestBlockEntity extends AbstractChestBlockEntity {
   protected void collectImplicitComponents(DataComponentMap.Builder builder) {
     super.collectImplicitComponents(builder);
     if (hasColor) {
+      //? if >=1.21.5 {
+      /*builder.set(DataComponents.DYED_COLOR, new DyedItemColor(color));
+      *///?} else {
       builder.set(DataComponents.DYED_COLOR, new DyedItemColor(color, true));
+      //?}
     }
   }
 

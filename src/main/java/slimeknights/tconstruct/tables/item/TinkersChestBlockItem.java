@@ -25,6 +25,10 @@ public class TinkersChestBlockItem extends BlockItem {
 
   /** Sets the color of the chest on the stack */
   public static void setColor(ItemStack stack, int color) {
+    //? if >=1.21.5 {
+    /*stack.set(DataComponents.DYED_COLOR, new DyedItemColor(color));
+    *///?} else {
     stack.set(DataComponents.DYED_COLOR, new DyedItemColor(color, true));
+    //?}
   }
 }

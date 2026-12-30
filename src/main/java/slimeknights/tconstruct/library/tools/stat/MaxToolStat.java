@@ -75,7 +75,11 @@ public class MaxToolStat implements IToolStat<Integer> {
   @Override
   public Integer read(Tag tag) {
     if (TagUtil.isNumeric(tag)) {
+      //? if >=1.21.5 {
+      /*return ((NumericTag)tag).intValue();
+      *///?} else {
       return ((NumericTag)tag).getAsInt();
+      //?}
     }
     return null;
   }

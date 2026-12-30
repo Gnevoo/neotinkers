@@ -17,6 +17,15 @@ public interface ProjectileWithPower {
   /** Sets the power to the new value */
   void setPower(float power);
 
+  /** Reads the base damage of an arrow. 1.21.5 removed the getter, so read it from the saved data. */
+  //? if >=1.21.5 {
+  /*static double getBaseDamage(AbstractArrow arrow) {
+    net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
+    arrow.addAdditionalSaveData(tag);
+    return tag.getDoubleOr("damage", 2.0);
+  }
+  *///?}
+
   /** Scales the given power by the current projectile velocity. */
   static float velocityScale(Projectile projectile, double power) {
     return Mth.ceil(Mth.clamp(power * projectile.getDeltaMovement().length(), 0, Integer.MAX_VALUE));
@@ -28,7 +37,11 @@ public interface ProjectileWithPower {
       return withPower.getDamage();
     }
     if (projectile instanceof AbstractArrow arrow) {
+      //? if >=1.21.5 {
+      /*return velocityScale(projectile, ProjectileWithPower.getBaseDamage(arrow));
+      *///?} else {
       return velocityScale(projectile, arrow.getBaseDamage());
+      //?}
     }
     return 0;
   }

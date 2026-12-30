@@ -1,7 +1,9 @@
 package slimeknights.tconstruct.shared.client;
 
+//? if <1.21.5
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
+//? if <1.21.5
 import com.mojang.blaze3d.vertex.BufferUploader;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -36,7 +38,7 @@ public final class TransparentOverlay {
    * @param poseStack  Screen pose stack
    * @return  True if the block uses this overlay, meaning the vanilla overlay must not draw
    */
-  public static boolean render(Minecraft minecraft, BlockState state, Player player, PoseStack poseStack) {
+  public static boolean render(Minecraft minecraft, BlockState state, Player player, PoseStack poseStack/*? if >=1.21.5 {*//*, net.minecraft.client.renderer.MultiBufferSource buffers*//*?}*/) {
     if (!state.is(TinkerTags.Blocks.TRANSPARENT_OVERLAY)) {
       return false;
     }
@@ -50,7 +52,7 @@ public final class TransparentOverlay {
           player.getEyeY() + ((i >> 1) % 2 - 0.5F) * 0.1F * player.getScale(),
           player.getZ() + ((i >> 2) % 2 - 0.5F) * player.getBbWidth() * 0.8F);
         if (state == level.getBlockState(mutablePos) && state.isViewBlocking(level, mutablePos)) {
-          renderOverlay(minecraft, level, state, mutablePos.immutable(), player, poseStack);
+          renderOverlay(minecraft, level, state, mutablePos.immutable(), player, poseStack/*? if >=1.21.5 {*//*, buffers*//*?}*/);
           break;
         }
       }
@@ -59,7 +61,7 @@ public final class TransparentOverlay {
   }
 
   /** Draws the overlay quad for the block at the given position, if the player collides with it */
-  private static void renderOverlay(Minecraft minecraft, Level level, BlockState state, BlockPos pos, Player player, PoseStack poseStack) {
+  private static void renderOverlay(Minecraft minecraft, Level level, BlockState state, BlockPos pos, Player player, PoseStack poseStack/*? if >=1.21.5 {*//*, net.minecraft.client.renderer.MultiBufferSource buffers*//*?}*/) {
     float width = player.getBbWidth() * 0.8F;
     // check collision of the block again, for non-full blocks
     if (!Shapes.joinIsNotEmpty(state.getShape(level, pos).move(pos.getX(), pos.getY(), pos.getZ()), Shapes.create(AABB.ofSize(player.getEyePosition(), width, 1.0E-6D, width)), BooleanOp.AND)) {
@@ -67,16 +69,20 @@ public final class TransparentOverlay {
     }
 
     TextureAtlasSprite texture = minecraft.getBlockRenderer().getBlockModelShaper().getParticleIcon(state);
+    //? if <1.21.5 {
     RenderSystem.setShaderTexture(0, texture.atlasLocation());
     // position and texture only, the color is passed through the shader color below
     RenderSystem.setShader(GameRenderer::getPositionTexShader);
+    //?}
 
     // brightness of the water overlay, with blending for the translucent texture
     BlockPos eyePos = BlockPos.containing(player.getX(), player.getEyeY(), player.getZ());
     float brightness = LightTexture.getBrightness(level.dimensionType(), level.getMaxLocalRawBrightness(eyePos));
+    //? if <1.21.5 {
     RenderSystem.enableBlend();
     RenderSystem.defaultBlendFunc();
     RenderSystem.setShaderColor(brightness, brightness, brightness, 1.0f);
+    //?}
 
     // draw the quad
     float u0 = texture.getU0();
@@ -84,6 +90,14 @@ public final class TransparentOverlay {
     float v0 = texture.getV0();
     float v1 = texture.getV1();
     Matrix4f matrix = poseStack.last().pose();
+    //? if >=1.21.5 {
+    /*int color = net.minecraft.util.ARGB.colorFromFloat(1, brightness, brightness, brightness);
+    com.mojang.blaze3d.vertex.VertexConsumer buffer = buffers.getBuffer(net.minecraft.client.renderer.RenderType.blockScreenEffect(texture.atlasLocation()));
+    buffer.addVertex(matrix, -1, -1, -0.5f).setUv(u1, v1).setColor(color);
+    buffer.addVertex(matrix, 1, -1, -0.5f).setUv(u0, v1).setColor(color);
+    buffer.addVertex(matrix, 1, 1, -0.5f).setUv(u0, v0).setColor(color);
+    buffer.addVertex(matrix, -1, 1, -0.5f).setUv(u1, v0).setColor(color);
+    *///?} else {
     //? if >=1.21 {
     BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
     //?} else {
@@ -107,5 +121,6 @@ public final class TransparentOverlay {
     /*BufferUploader.drawWithShader(buffer.end());
     *///?}
     RenderSystem.disableBlend();
+    //?}
   }
 }

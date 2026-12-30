@@ -19,7 +19,11 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.MenuType;
+//? if >=1.21.5 {
+/*import net.minecraft.world.item.equipment.ArmorType;
+*///?} else {
 import net.minecraft.world.item.ArmorItem;
+//?}
 import net.minecraft.world.item.ArrowItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTab.ItemDisplayParameters;
@@ -281,6 +285,9 @@ public final class TinkerTools extends TinkerModule {
   public static final RegistryEntry<? super EntityType<ThrownTool>, EntityType<ThrownTool>> thrownTool = ENTITIES.register("thrown_tool", () -> EntityType.Builder.<ThrownTool>of(ThrownTool::new, MobCategory.MISC).sized(0.5f, 0.5f).clientTrackingRange(4).updateInterval(20));
   static {
     // used for the fishing bobber
+    //? if >=1.21.5 {
+    /*net.fabricmc.fabric.api.object.builder.v1.entity.FabricTrackedDataRegistry.register(TConstruct.getResource("material_variant"), MaterialVariantId.DATA_ACCESSOR);
+    *///?} else
     EntityDataSerializers.registerSerializer(MaterialVariantId.DATA_ACCESSOR);
   }
 
@@ -299,9 +306,19 @@ public final class TinkerTools extends TinkerModule {
     DispenserBlock.registerBehavior(TinkerTools.shuriken.get(), ModifiableShurikenDispenserBehavior.INSTANCE);
     DispenserBlock.registerBehavior(TinkerTools.throwingAxe.get(), ModifiableShurikenDispenserBehavior.INSTANCE);
     ModifierUtil.registerShieldDisabler(entity -> {
+      //? if >=1.21.5 {
+      /*if (entity instanceof Player player && player.isBlocking()) {
+        ItemStack shield = player.getUseItem();
+        net.minecraft.world.item.component.BlocksAttacks blocksAttacks = slimeknights.tconstruct.tools.logic.InteractionHandler.getBlocksAttacks(shield);
+        if (blocksAttacks != null && player.level() instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+          blocksAttacks.disable(serverLevel, player, 5.0F, shield);
+        }
+      }
+      *///?} else {
       if (entity instanceof Player player && player.isBlocking()) {
         player.disableShield(/*? if >=1.21.2 {*//*player.getUseItem()*//*?} elif <1.20.5 {*//*true*//*?}*/);
       }
+      //?}
     }, EntityType.PLAYER);
     ModifierHooks.init();
     ToolHooks.init();
@@ -312,7 +329,9 @@ public final class TinkerTools extends TinkerModule {
     CustomIngredientSerializer.register(MaterialValueIngredient.TYPE);
     CustomIngredientSerializer.register(InstrumentIngredient.TYPE);
     ResourceConditions.register(ConfigEnabledCondition.TYPE);
-    //? if >=1.20.5 {
+    //? if >=1.21.5 {
+    /*Registry.register(BuiltInRegistries.DATA_COMPONENT_PREDICATE_TYPE, ToolStackItemPredicate.ID, ToolStackItemPredicate.TYPE);
+    *///?} elif >=1.20.5 {
     Registry.register(BuiltInRegistries.ITEM_SUB_PREDICATE_TYPE, ToolStackItemPredicate.ID, ToolStackItemPredicate.TYPE);
     //?}
   }

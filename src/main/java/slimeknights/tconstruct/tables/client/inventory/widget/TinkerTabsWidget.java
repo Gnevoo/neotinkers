@@ -163,7 +163,7 @@ public class TinkerTabsWidget implements Renderable, GuiEventListener, Narratabl
   @Override
   //?}
   public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-    RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+    graphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
     int sel = this.tabs.selected;
     this.tabs.update(mouseX, mouseY);
     this.tabs.draw(graphics);

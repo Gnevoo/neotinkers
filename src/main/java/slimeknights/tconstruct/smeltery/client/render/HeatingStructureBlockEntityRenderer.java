@@ -34,7 +34,7 @@ public class HeatingStructureBlockEntityRenderer implements BlockEntityRenderer<
   public HeatingStructureBlockEntityRenderer(Context context) {}
 
   @Override
-  public void render(HeatingStructureBlockEntity smeltery, float partialTicks, PoseStack matrices, MultiBufferSource buffer, int combinedLight, int combinedOverlay) {
+  public void render(HeatingStructureBlockEntity smeltery, float partialTicks, PoseStack matrices, MultiBufferSource buffer, int combinedLight, int combinedOverlay/*? if >=1.21.5 {*//*, net.minecraft.world.phys.Vec3 cameraPosition*//*?}*/) {
     Level world = smeltery.getLevel();
     if (world == null) return;
     BlockState state = smeltery.getBlockState();

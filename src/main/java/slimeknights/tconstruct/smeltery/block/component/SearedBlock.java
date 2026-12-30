@@ -42,6 +42,15 @@ public class SearedBlock extends Block implements EntityBlock, PathTypeBlock {
     return null;
   }
 
+  //? if >=1.21.5 {
+  /*@Override
+  public void onPlace(BlockState state, Level world, BlockPos pos, BlockState oldState, boolean isMoving) {
+    // 1.21.5: block entities are only removed when the block changes, so drop it here when a plain block no longer needs one
+    if (!requiredBlockEntity && !state.getValue(IN_STRUCTURE)) {
+      world.removeBlockEntity(pos);
+    }
+  }
+  *///?} else {
   @Override
   @Deprecated
   public void onRemove(BlockState oldState, Level world, BlockPos pos, BlockState newState, boolean isMoving) {
@@ -60,6 +69,7 @@ public class SearedBlock extends Block implements EntityBlock, PathTypeBlock {
       }
     }
   }
+  //?}
 
   @Override
   public void setPlacedBy(Level world, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {

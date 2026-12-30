@@ -17,4 +17,12 @@ public class PlayerMixin {
       ci.cancel();
     }
   }
+
+  //? if >=1.21.5 {
+  /*/^* Lets axes disable our shields ^/
+  @com.llamalad7.mixinextras.injector.ModifyExpressionValue(method = "blockUsingItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;get(Lnet/minecraft/core/component/DataComponentType;)Ljava/lang/Object;"))
+  private Object tconstruct$disableShield(Object original) {
+    return original == null ? InteractionHandler.getBlocksAttacks(((Player) (Object) this).getUseItem()) : original;
+  }
+  *///?}
 }

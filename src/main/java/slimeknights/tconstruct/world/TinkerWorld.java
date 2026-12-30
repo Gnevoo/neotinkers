@@ -19,7 +19,9 @@ import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.SpawnPlacementTypes;
 //?}
 import net.minecraft.world.entity.monster.Monster;
+//? if <1.21.5 {
 import net.minecraft.world.item.ArmorItem;
+//?}
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTab.ItemDisplayParameters;
 import net.minecraft.world.item.CreativeModeTab.Output;

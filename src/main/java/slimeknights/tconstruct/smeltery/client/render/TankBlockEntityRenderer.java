@@ -17,7 +17,7 @@ public class TankBlockEntityRenderer<T extends BlockEntity & ITankBlockEntity> i
   public TankBlockEntityRenderer(Context context) {}
 
   @Override
-  public void render(T tile, float partialTicks, PoseStack matrixStack, MultiBufferSource buffer, int combinedLightIn, int combinedOverlayIn) {
+  public void render(T tile, float partialTicks, PoseStack matrixStack, MultiBufferSource buffer, int combinedLightIn, int combinedOverlayIn/*? if >=1.21.5 {*//*, net.minecraft.world.phys.Vec3 cameraPosition*//*?}*/) {
     if (Config.CLIENT.tankFluidModel.get()) {
       return;
     }

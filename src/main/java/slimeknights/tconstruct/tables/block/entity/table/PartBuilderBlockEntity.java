@@ -283,7 +283,11 @@ public class PartBuilderBlockEntity extends RetexturedTableBlockEntity implement
     }
 
     // we are definitely crafting at this point
+    //? if >=1.21.5 {
+    /*result.onCraftedBy(player, amount);
+    *///?} else {
     result.onCraftedBy(this.level, player, amount);
+    //?}
     // TODO(fabric): the player crafting event is not fired, Fabric API has no equivalent
     this.playCraftSound(player);
 

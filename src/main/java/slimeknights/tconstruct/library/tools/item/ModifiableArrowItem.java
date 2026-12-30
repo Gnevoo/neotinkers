@@ -89,8 +89,13 @@ public class ModifiableArrowItem extends ArrowItem implements IModifiableDisplay
 
   /* Loading */
 
+  //? if >=1.21.5 {
+  /*@Override
+  public void onCraftedBy(ItemStack stack, Player playerIn) {
+  *///?} else {
   @Override
   public void onCraftedBy(ItemStack stack, Level worldIn, Player playerIn) {
+  //?}
     ToolStack.ensureInitialized(stack, getToolDefinition());
   }
 
@@ -107,8 +112,15 @@ public class ModifiableArrowItem extends ArrowItem implements IModifiableDisplay
 
   /* Modifier interactions */
 
+  //? if >=1.21.5 {
+  /*@Override
+  public void inventoryTick(ItemStack stack, net.minecraft.server.level.ServerLevel worldIn, Entity entityIn, net.minecraft.world.entity.EquipmentSlot slot) {
+    int itemSlot = slot == null ? -1 : slot.getIndex();
+    boolean isSelected = slot == net.minecraft.world.entity.EquipmentSlot.MAINHAND;
+  *///?} else {
   @Override
   public void inventoryTick(ItemStack stack, Level worldIn, Entity entityIn, int itemSlot, boolean isSelected) {
+  //?}
     InventoryTickModifierHook.heldInventoryTick(stack, worldIn, entityIn, itemSlot, isSelected);
   }
 
@@ -131,6 +143,14 @@ public class ModifiableArrowItem extends ArrowItem implements IModifiableDisplay
     return MaterialItem.withRarity(ToolNameHook.getName(getToolDefinition(), stack), RarityModule.getRarity(stack));
   }
 
+  //? if >=1.21.5 {
+  /*@Override public void appendHoverText(ItemStack stack, Item.TooltipContext context, net.minecraft.world.item.component.TooltipDisplay display, java.util.function.Consumer<Component> consumer, TooltipFlag flag) {
+    List<Component> list = new java.util.ArrayList<>();
+    appendHoverTextList(stack, context, list, flag);
+    list.forEach(consumer);
+  }
+  *///?}
+  //? if <1.21.5
   @Override
   public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
     TooltipUtil.addInformation(this, stack, context, tooltip, SafeClientAccess.getTooltipKey(), flag);

@@ -229,7 +229,11 @@ public class ModifierNBT implements Iterable<ModifierEntry> {
     }
 
     ListTag listNBT = (ListTag)inbt;
+    //? if >=1.21.5 {
+    /*if (listNBT.isEmpty() || listNBT.get(0).getId() != Tag.TAG_COMPOUND) {
+    *///?} else {
     if (listNBT.getElementType() != Tag.TAG_COMPOUND) {
+    //?}
       return EMPTY;
     }
 

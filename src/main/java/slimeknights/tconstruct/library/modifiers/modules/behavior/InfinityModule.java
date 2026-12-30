@@ -87,7 +87,11 @@ public record InfinityModule(ItemStack ammo, String variantTag, int durabilityUs
     // for arrows fired by this module, set them to creative only pickup
     // not an issue if you have multiple types of infinity, they all agree on the goal here
     if (arrow != null && arrow.pickup != Pickup.CREATIVE_ONLY) {
+      //? if >=1.21.5 {
+      /*if (CustomDataHelper.read(ammo).getBooleanOr(INFINITY, false)) {*/
+      //?} else {
       if (CustomDataHelper.read(ammo).getBoolean(INFINITY)) {
+      //?}
         arrow.pickup = Pickup.CREATIVE_ONLY;
       }
     }

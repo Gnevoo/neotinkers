@@ -107,12 +107,20 @@ public class ChestBlock extends TabbedTableBlock {
   protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level worldIn, BlockPos pos, Player player, InteractionHand handIn, BlockHitResult hit) {
     BlockEntity te = worldIn.getBlockEntity(pos);
     Inventory playerInventory = player.getInventory();
+    //? if >=1.21.5 {
+    /*ItemStack heldItem = playerInventory.getSelectedItem();
+    *///?} else {
     ItemStack heldItem = playerInventory.getSelected();
+    //?}
 
     if (!heldItem.isEmpty() && te instanceof AbstractChestBlockEntity chest && chest.canInsert(player, heldItem)) {
       ItemStack rest = insertItem(chest.getItemHandler(), heldItem);
       if (rest.isEmpty() || rest.getCount() < heldItem.getCount()) {
+        //? if >=1.21.5 {
+        /*playerInventory.setSelectedItem(rest);
+        *///?} else {
         playerInventory.items.set(playerInventory.selected, rest);
+        //?}
         return ItemInteractionResult.SUCCESS;
       }
     }

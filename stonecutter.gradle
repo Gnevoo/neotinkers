@@ -282,14 +282,20 @@ stonecutter.parameters {
                 replace('net.minecraft.client.renderer.item.ItemPropertyFunction;', 'slimeknights.mantle.client.model.item.ItemPropertyFunction;')
                 replace('net.minecraft.client.color.item.ItemColor;', 'slimeknights.mantle.client.model.item.ItemColor;')
                 replace('ColorProviderRegistry.ITEM.', 'slimeknights.mantle.client.model.item.ItemColorRegistry.')
-                replace('Function<ResourceLocation,UnbakedModel>', 'UnbakedModel.Resolver')
-                replace('Function<ResourceLocation, UnbakedModel>', 'UnbakedModel.Resolver')
+                if (current.parsed.matches('<1.21.5')) {
+                    replace('Function<ResourceLocation,UnbakedModel>', 'UnbakedModel.Resolver')
+                }
+                if (current.parsed.matches('<1.21.5')) {
+                    replace('Function<ResourceLocation, UnbakedModel>', 'UnbakedModel.Resolver')
+                }
                 replace('context.getItemRenderer()', 'net.minecraft.client.Minecraft.getInstance().getItemRenderer()')
                 replace('ItemTags.TRIM_TEMPLATES', 'net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, net.minecraft.resources.ResourceLocation.withDefaultNamespace("trim_templates"))')
                 replace('getWrappedModel().getOverrides()', 'slimeknights.mantle.client.model.item.BakedOverrides.of(getWrappedModel())')
                 replace('InventoryMenu.BLOCK_ATLAS', 'net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS')
                 replace('BlockModel.FACE_BAKERY.', 'net.minecraft.client.renderer.block.model.FaceBakery.')
-                replace(' BlockModel.bakeFace(', ' SimpleBakedModel.bakeFace(')
+                if (current.parsed.matches('<1.21.5')) {
+                    replace(' BlockModel.bakeFace(', ' SimpleBakedModel.bakeFace(')
+                }
                 replace('import net.fabricmc.fabric.api.renderer.v1.model.ForwardingBakedModel;', 'import slimeknights.mantle.client.model.baked.ForwardingBakedModel;')
                 replace('import net.fabricmc.fabric.api.renderer.v1.RendererAccess;', 'import net.fabricmc.fabric.api.renderer.v1.Renderer;')
                 replace('RendererAccess.INSTANCE.getRenderer()', 'Renderer.get()')
@@ -397,7 +403,7 @@ stonecutter.parameters {
                 replace('net.minecraft.world.item.Tier;', 'slimeknights.tconstruct.library.utils.Tier;')
                 replace('net.minecraft.world.item.Tiers;', 'slimeknights.tconstruct.library.utils.Tiers;')
                 replace('net.minecraft.world.item.ArmorItem.Type;', 'net.minecraft.world.item.equipment.ArmorType;')
-                replace('net.minecraft.world.item.ArmorItem;', 'net.minecraft.world.item.ArmorItem;\nimport net.minecraft.world.item.equipment.ArmorType;')
+                replace('net.minecraft.world.item.ArmorItem;', (current.parsed.matches('>=1.21.5') ? '' : 'net.minecraft.world.item.ArmorItem;\nimport ') + 'net.minecraft.world.item.equipment.ArmorType;')
                 replace('net.minecraft.world.item.armortrim.', 'net.minecraft.world.item.equipment.trim.')
                 replace('net.minecraft.world.ItemInteractionResult;', 'net.minecraft.world.InteractionResult;')
                 replace(' ItemInteractionResult.sidedSuccess(', ' slimeknights.mantle.util.InteractionResults.sidedSuccess(')
@@ -462,6 +468,63 @@ stonecutter.parameters {
                 replace('\\bUseAnim\\b', 'ItemUseAnimation', '', '')
                 replace('BuiltInRegistries\\.(\\w+)\\.get\\(', 'BuiltInRegistries.$1.getValue(', '', '')
                 replace('\\b(entity|target)\\.hurt\\(', '$1.hurtOrSimulate(', '', '')
+            }
+        }
+    }
+    if (current.parsed.matches('>=1.21.5')) {
+        replacements {
+            string(true) {
+                // the same as in Mantle, which keeps its own BakedModel as a layer over the models of 1.21.5
+                replace('import net.minecraft.gametest.framework.GameTest;', 'import net.fabricmc.fabric.api.gametest.v1.GameTest;')
+                replace('import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;', '')
+                replace(' implements FabricGameTest {', ' {')
+                replace('@GameTest(template = EMPTY_STRUCTURE)', '@GameTest')
+                replace('@GameTest(template = EMPTY_STRUCTURE, timeoutTicks = ', '@GameTest(maxTicks = ')
+                replace('.getInventory().offhand.set(0, ', '.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, ')
+                replace('net.minecraft.client.resources.model.BakedModel', 'slimeknights.mantle.client.model.baked.BakedModel')
+                replace('net.minecraft.client.resources.model.SimpleBakedModel.Builder', 'slimeknights.mantle.client.model.util.BakedModelBuilder')
+                replace('SimpleBakedModel.Builder', 'slimeknights.mantle.client.model.util.BakedModelBuilder')
+                replace(' BlockModel.bakeFace(', ' slimeknights.mantle.client.model.util.SimpleBlockModel.bakeFace(')
+                replace('Function<ResourceLocation,UnbakedModel>', 'slimeknights.mantle.client.model.geometry.ModelBaking.Resolver')
+                replace('Function<ResourceLocation, UnbakedModel>', 'slimeknights.mantle.client.model.geometry.ModelBaking.Resolver')
+                replace('SimpleWeightedRandomList.wrappedCodec(', 'WeightedList.codec(')
+                replace('.getRandomValue(', '.getRandom(')
+                replace('.getVertices()', '.vertices()')
+                replace('.getTintIndex()', '.tintIndex()')
+                replace('TagParser.parseTag(', 'TagParser.parseCompoundFully(')
+                replace('ItemStack.parseOptional(', 'slimeknights.mantle.util.NbtCompat.parseOptional(')
+                replace('Tag.TAG_ANY_NUMERIC', 'slimeknights.mantle.util.NbtCompat.TAG_ANY_NUMERIC')
+                replace('new ResourceLocation.Serializer()', 'slimeknights.mantle.data.gson.ResourceLocationSerializer.resourceLocation(ResourceLocation.DEFAULT_NAMESPACE)')
+            }
+            regex(true) {
+                replace('helper\\.assert(True|False)\\((.*), (".*)\\);', 'helper.assert$1($2, net.minecraft.network.chat.Component.literal($3));', '', '')
+                replace('\\bpart\\.(faces|from|to|rotation|shade|lightEmission)\\b(?!\\()', 'part.$1()', '', '')
+                replace('(?<=modelState)\\.getRotation\\(\\)', '.transformation()', '', '')
+                replace('SimpleWeightedRandomList(?!\\.wrappedCodec)', 'WeightedList', '', '')
+                // item tooltip methods take a list in 1.21.1; the real 1.21.5 override is the bridge
+                replace('void appendHoverText\\(ItemStack(?!.*TooltipDisplay)', 'void appendHoverTextList(ItemStack', '', '')
+                replace('CompoundTag::getInt\\b', '(tag, key) -> tag.getIntOr(key, 0)', '', '')
+                replace('CompoundTag::getBoolean\\b', '(tag, key) -> tag.getBooleanOr(key, false)', '', '')
+                replace('CompoundTag::getFloat\\b', '(tag, key) -> tag.getFloatOr(key, 0f)', '', '')
+                replace('CompoundTag::getString\\b', '(tag, key) -> tag.getStringOr(key, "")', '', '')
+                replace('CompoundTag::getCompound\\b', '(tag, key) -> tag.getCompoundOrEmpty(key)', '', '')
+                replace('(?<![\\w.$])(tag|tags|compound|compoundNBT|custom|entry|components|startCompound|display|original|persistent|stack|item|block|ammo|itemTag|itemTags|saved|slots|handlerNBT|newStructure|banner|items|itemsTag|list|listNBT|materials|palette|patterns|slots)\\.getInt\\(((?:[^()]|\\([^()]*\\))+)\\)', '$1.getIntOr($2, 0)', '', '')
+                replace('(?<![\\w.$])nbt\\.getInt\\((?!ToolStats\\.DURABILITY\\))((?:[^()]|\\([^()]*\\))+)\\)', 'nbt.getIntOr($1, 0)', '', '')
+                replace('(?<![\\w.$])(tag|tags|nbt|compound|compoundNBT|custom|entry|components|startCompound|display|original|persistent|stack|item|block|ammo|itemTag|itemTags|saved|slots|handlerNBT|newStructure)\\.getByte\\(((?:[^()]|\\([^()]*\\))+)\\)', '$1.getByteOr($2, (byte) 0)', '', '')
+                replace('(?<![\\w.$])(tag|tags|nbt|compound|compoundNBT|custom|entry|components|startCompound|display|original|persistent|stack|item|block|ammo|itemTag|itemTags|saved|slots|handlerNBT|newStructure|banner|items|itemsTag|list|listNBT|materials|palette|patterns|slots)\\.getShort\\(((?:[^()]|\\([^()]*\\))+)\\)', '$1.getShortOr($2, (short) 0)', '', '')
+                replace('(?<![\\w.$])(tag|tags|nbt|compound|compoundNBT|custom|entry|components|startCompound|display|original|persistent|stack|item|block|ammo|itemTag|itemTags|saved|slots|handlerNBT|newStructure)\\.getLong\\(((?:[^()]|\\([^()]*\\))+)\\)', '$1.getLongOr($2, 0L)', '', '')
+                replace('(?<![\\w.$])(tag|tags|nbt|compound|compoundNBT|custom|entry|components|startCompound|display|original|persistent|stack|item|block|ammo|itemTag|itemTags|saved|slots|handlerNBT|newStructure|stats|banner|items|itemsTag|list|listNBT|materials|palette|patterns|slots)\\.getFloat\\(((?:[^()]|\\([^()]*\\))+)\\)', '$1.getFloatOr($2, 0.0F)', '', '')
+                replace('(?<![\\w.$])(tag|tags|nbt|compound|compoundNBT|custom|entry|components|startCompound|display|original|persistent|stack|item|block|ammo|itemTag|itemTags|saved|slots|handlerNBT|newStructure|banner|items|itemsTag|list|listNBT|materials|palette|patterns|slots)\\.getDouble\\(((?:[^()]|\\([^()]*\\))+)\\)', '$1.getDoubleOr($2, 0.0)', '', '')
+                replace('(?<![\\w.$])(tag|tags|compound|compoundNBT|custom|entry|components|startCompound|display|original|persistent|stack|item|block|ammo|itemTag|itemTags|saved|slots|handlerNBT|newStructure)\\.getBoolean\\(((?:[^()]|\\([^()]*\\))+)\\)', '$1.getBooleanOr($2, false)', '', '')
+                replace('(?<![\\w.$])nbt\\.getBoolean\\((?!TinkerEffects\\.ENDERFERENCE_KEY\\))((?:[^()]|\\([^()]*\\))+)\\)', 'nbt.getBooleanOr($1, false)', '', '')
+                replace('(?<![\\w.$])(tag|tags|nbt|compound|compoundNBT|custom|entry|components|startCompound|display|original|persistent|stack|item|block|ammo|itemTag|itemTags|saved|slots|handlerNBT|newStructure|banner|items|itemsTag|list|listNBT|materials|palette|patterns|slots)\\.getString\\(((?:[^()]|\\([^()]*\\))+)\\)', '$1.getStringOr($2, "")', '', '')
+                replace('(?<![\\w.$])(tag|tags|nbt|compound|compoundNBT|custom|entry|components|startCompound|display|original|persistent|stack|item|block|ammo|itemTag|itemTags|saved|slots|handlerNBT|newStructure|banner|items|itemsTag|list|listNBT|materials|palette|patterns|slots)\\.getCompound\\(((?:[^()]|\\([^()]*\\))+)\\)', '$1.getCompoundOrEmpty($2)', '', '')
+                replace('(?<![\\w.$])(\\w+\\.getNbt\\(\\))\\.getCompound\\(((?:[^()]|\\([^()]*\\))+)\\)', '$1.getCompoundOrEmpty($2)', '', '')
+                replace('(?<![\\w.$])(tag|tags|nbt|compound|compoundNBT|custom|entry|components|startCompound|display|original|persistent|stack|item|block|ammo|itemTag|itemTags|saved|slots|handlerNBT|newStructure|data)\\.getList\\(((?:[^(),]|\\([^()]*\\))+),\\s*([^()]+)\\)', '$1.getListOrEmpty($2)', '', '')
+                replace('(?<![\\w.$])(banner|items|itemsTag|list|listNBT|materials|palette|patterns|slots)\\.getList\\(((?:[^()]|\\([^()]*\\))+)\\)', '$1.getListOrEmpty($2)', '', '')
+                replace('(?<![\\w.$])(this\\.data|tag|tags|nbt|compound|compoundNBT|custom|entry|components|startCompound|display|original|persistent|stack|item|block|ammo|itemTag|itemTags|saved|slots|handlerNBT|newStructure|data|stats)\\.getAllKeys\\(\\)', '$1.keySet()', '', '')
+                replace('(?<![\\w.$])(tag|tags|nbt|compound|compoundNBT|custom|entry|components|startCompound|display|original|persistent|stack|item|block|ammo|itemTag|itemTags|saved|slots|handlerNBT|newStructure)\\.contains\\(((?:[^(),]|\\([^()]*\\))+),((?!\\s*Tag\\.TAG_ANY)[^()]+)\\)', 'slimeknights.mantle.util.NbtCompat.contains($1, $2,$3)', '', '')
+                replace('(?<![\\w.$])(tag|tags|nbt|item|display)\\.contains\\(((?:[^(),]|\\([^()]*\\))+), Tag\\.TAG_ANY_NUMERIC\\)', 'slimeknights.mantle.util.NbtCompat.contains($1, $2, slimeknights.mantle.util.NbtCompat.TAG_ANY_NUMERIC)', '', '')
             }
         }
     }

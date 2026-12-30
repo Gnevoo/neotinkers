@@ -28,7 +28,7 @@ public class SlimeParticle extends BreakingItemParticle {
   /*/^* Gets the model of the stack ^/
   private static net.minecraft.client.renderer.item.ItemStackRenderState state(ItemStack stack) {
     var state = new net.minecraft.client.renderer.item.ItemStackRenderState();
-    net.minecraft.client.Minecraft.getInstance().getItemModelResolver().updateForTopItem(state, stack, net.minecraft.world.item.ItemDisplayContext.GROUND, false, null, null, 0);
+    net.minecraft.client.Minecraft.getInstance().getItemModelResolver().updateForTopItem(state, stack, net.minecraft.world.item.ItemDisplayContext.GROUND, /^? if <1.21.5 {^/false, /^?}^/null, null, 0);
     return state;
   }
   *///?}

@@ -10,12 +10,33 @@ import slimeknights.tconstruct.TConstruct;
 
 import java.util.OptionalDouble;
 
-public class TinkerRenderTypes extends RenderType {
+public /*? if >=1.21.5 {*//*abstract *//*?}*/class TinkerRenderTypes extends RenderType {
+  //? if >=1.21.5 {
+  /*private TinkerRenderTypes(String name, int bufferSize, boolean affectsCrumbling, boolean sort, Runnable setupState, Runnable clearState) {
+    super(name, bufferSize, affectsCrumbling, sort, setupState, clearState);
+  }
+
+  private static final com.mojang.blaze3d.pipeline.RenderPipeline ERROR_BLOCK_PIPELINE = net.minecraft.client.renderer.RenderPipelines.register(
+    com.mojang.blaze3d.pipeline.RenderPipeline.builder(net.minecraft.client.renderer.RenderPipelines.LINES_SNIPPET)
+      .withLocation(TConstruct.getResource("pipeline/error_block"))
+      .withDepthTestFunction(com.mojang.blaze3d.platform.DepthTestFunction.NO_DEPTH_TEST)
+      .build());
+  *///?} else {
   public TinkerRenderTypes(String name, VertexFormat format, Mode mode, int bufferSize, boolean affectsCrumbling, boolean sort, Runnable setupState, Runnable clearState) {
     super(name, format, mode, bufferSize, affectsCrumbling, sort, setupState, clearState);
   }
+  //?}
 
   /** Render type for the error block that is seen through everything, mostly based on {@link RenderType#LINES} */
+  //? if >=1.21.5 {
+  /*public static final RenderType ERROR_BLOCK = RenderType.create(
+    TConstruct.resourceString("lines"), 1536, ERROR_BLOCK_PIPELINE,
+    RenderType.CompositeState.builder()
+                             .setLineState(new LineStateShard(OptionalDouble.empty()))
+                             .setLayeringState(VIEW_OFFSET_Z_LAYERING)
+                             .setOutputState(ITEM_ENTITY_TARGET)
+                             .createCompositeState(false));
+  *///?} else {
   public static final RenderType ERROR_BLOCK = RenderType.create(
     TConstruct.resourceString("lines"), DefaultVertexFormat.POSITION_COLOR_NORMAL, VertexFormat.Mode.LINES, 256, false, false,
     RenderType.CompositeState.builder()
@@ -28,6 +49,7 @@ public class TinkerRenderTypes extends RenderType {
                              .setCullState(NO_CULL)
                              .setDepthTestState(NO_DEPTH_TEST)
                              .createCompositeState(false));
+  //?}
 
   /** Render type for fluids, like {@link slimeknights.mantle.client.render.MantleRenderTypes#FLUID}, but disables cull so both sides show */
   //? if >=1.21.2 {

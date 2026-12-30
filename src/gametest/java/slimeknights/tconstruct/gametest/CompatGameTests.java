@@ -57,7 +57,8 @@ public class CompatGameTests implements FabricGameTest {
   }
 
   private static void assertRecipe(GameTestHelper helper, String name) {
-    helper.assertTrue(helper.getLevel()./*? if >=1.21.2 {*//*getServer().getRecipeManager().byKey(slimeknights.mantle.util.RegistryCompat.recipe(TConstruct.getResource(name)))*//*?} else {*/getRecipeManager().byKey(TConstruct.getResource(name))/*?}*/.isPresent(), "Missing recipe " + name);
+    boolean found = helper.getLevel()./*? if >=1.21.2 {*//*getServer().getRecipeManager().byKey(slimeknights.mantle.util.RegistryCompat.recipe(TConstruct.getResource(name)))*//*?} else {*/getRecipeManager().byKey(TConstruct.getResource(name))/*?}*/.isPresent();
+    helper.assertTrue(found, "Missing recipe " + name);
   }
 
   /** Gets all melting recipes with a simple input */
@@ -100,7 +101,7 @@ public class CompatGameTests implements FabricGameTest {
     TConstruct.LOG.info("Compat test: checked {} items of {}", items, metals);
     errors.forEach(error -> TConstruct.LOG.error("Compat test: cannot melt {}", error));
     helper.assertTrue(metals.containsAll(Set.of("tin", "lead", "silver", "nickel", "bronze", "steel")), "Only found " + metals);
-    helper.assertTrue(errors.isEmpty(), errors.size() + " items cannot be melted");
+    helper.assertTrue(errors.isEmpty(), "" + errors.size() + " items cannot be melted");
     helper.succeed();
   }
 
@@ -126,7 +127,7 @@ public class CompatGameTests implements FabricGameTest {
     List<MeltingRecipe> recipes = meltingRecipes(helper);
     for (String knife : List.of("iron_knife", "golden_knife", "diamond_knife", "netherite_knife")) {
       ItemStack stack = new ItemStack(item(helper, "farmersdelight:" + knife));
-      helper.assertTrue(recipes.stream().anyMatch(recipe -> recipe.getInput().test(stack)), knife + " cannot be melted");
+      helper.assertTrue(recipes.stream().anyMatch(recipe -> recipe.getInput().test(stack)), "" + knife + " cannot be melted");
     }
     helper.succeed();
   }
@@ -148,7 +149,8 @@ public class CompatGameTests implements FabricGameTest {
     }
     ResourceKey<Enchantment> soulbound = ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.parse("enderzoology:soulbound"));
     TagKey<Enchantment> tag = TagKey.create(Registries.ENCHANTMENT, TConstruct.getResource("modifier_like/soulbound"));
-    helper.assertTrue(helper.getLevel().registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(soulbound).is(tag), "Soulbound is not in the tag");
+    boolean tagged = helper.getLevel().registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(soulbound).is(tag);
+    helper.assertTrue(tagged, "Soulbound is not in the tag");
     helper.succeed();
   }
 

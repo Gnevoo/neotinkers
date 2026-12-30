@@ -61,6 +61,9 @@ public enum InteractionSource {
    */
   public static InteractionSource fromEquipmentSlot(EquipmentSlot slot) {
     return switch (slot.getType()) {
+      //? if >=1.21.5 {
+      /*case SADDLE -> RIGHT_CLICK;
+      *///?}
       // 1.21: EquipmentSlot.Type.ARMOR split into HUMANOID_ARMOR and ANIMAL_ARMOR
       case HUMANOID_ARMOR, ANIMAL_ARMOR -> ARMOR;
       case HAND -> RIGHT_CLICK;
