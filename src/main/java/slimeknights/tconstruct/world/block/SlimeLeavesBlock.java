@@ -1,10 +1,13 @@
 package slimeknights.tconstruct.world.block;
 
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import lombok.Getter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.LeavesBlock;
@@ -12,10 +15,16 @@ import net.minecraft.world.level.block.state.BlockState;
 import slimeknights.tconstruct.common.TinkerTags;
 
 public class SlimeLeavesBlock extends LeavesBlock {
+  //? if >=1.21.5 {
+/*public static final MapCodec<SlimeLeavesBlock> CODEC = RecordCodecBuilder.mapCodec(inst -> inst.group(
+    propertiesCodec(),
+    StringRepresentable.fromEnum(FoliageType::values).fieldOf("foliage").forGetter(SlimeLeavesBlock::getFoliageType)
+  ).apply(inst, SlimeLeavesBlock::new));
+*///?}
   @Getter
   private final FoliageType foliageType;
   public SlimeLeavesBlock(Properties properties, FoliageType foliageType) {
-    super(properties);
+    super(/*? if >=1.21.5 {*//*0.0F, *//*?}*/properties);
     this.foliageType = foliageType;
   }
 
@@ -61,6 +70,17 @@ public class SlimeLeavesBlock extends LeavesBlock {
   public BlockState getStateForPlacement(BlockPlaceContext context) {
     return updateDistance(this.defaultBlockState().setValue(PERSISTENT, Boolean.TRUE), context.getLevel(), context.getClickedPos());
   }
+
+  //? if >=1.21.5 {
+/*// slime leaves drop no leaf particles
+@Override
+public MapCodec<? extends LeavesBlock> codec() {
+  return CODEC;
+}
+
+@Override
+protected void spawnFallingLeavesParticle(net.minecraft.world.level.Level level, BlockPos pos, RandomSource random) {}
+*///?}
 
 // TODO: needed?
 //  @Override

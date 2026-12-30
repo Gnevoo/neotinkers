@@ -45,7 +45,7 @@ final class SmelteryStorages {
     FluidStorage.SIDED.registerForBlockEntity(TankBlockEntity::getFluidHandler, TinkerSmeltery.tank.get());
     FluidStorage.SIDED.registerForBlockEntity(TankBlockEntity::getFluidHandler, TinkerSmeltery.fluidCannon.get());
     FluidStorage.SIDED.registerForBlockEntity((tank, side) -> tank.getTank(), TinkerSmeltery.castingTank.get());
-    FluidStorage.SIDED.registerForBlockEntity((proxy, side) -> proxy.getItemTank(), TinkerSmeltery.proxyTank.get());
+    FluidStorage.SIDED.registerForBlockEntity((proxy, side) -> proxy.getItemTank()/*? if >=1.21.5 {*//*.getFluidStorage()*//*?}*/, TinkerSmeltery.proxyTank.get());
     FluidStorage.SIDED.registerForBlockEntity(ChannelBlockEntity::getFluidHandler, TinkerSmeltery.channel.get());
     // controllers
     FluidStorage.SIDED.registerForBlockEntity((melter, side) -> melter.getTank(), TinkerSmeltery.melter.get());

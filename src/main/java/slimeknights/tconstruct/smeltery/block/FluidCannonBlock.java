@@ -98,6 +98,7 @@ public class FluidCannonBlock extends SearedTankBlock implements IFluidCannon/*?
     return InteractionResult.SUCCESS;
   }
 
+  //? if <1.21.5 {
   @Deprecated
   @Override
   public void onRemove(BlockState state, Level world, BlockPos pos, BlockState newState, boolean isMoving) {
@@ -106,6 +107,7 @@ public class FluidCannonBlock extends SearedTankBlock implements IFluidCannon/*?
     }
     super.onRemove(state, world, pos, newState, isMoving);
   }
+  //?}
 
 
   /* Facing */

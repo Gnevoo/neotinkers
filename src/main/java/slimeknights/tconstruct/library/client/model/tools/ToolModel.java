@@ -449,7 +449,7 @@ public class ToolModel implements UnbakedGeometry {
         leftBuilder.addQuads(renderType, quads);
       }
       for (BakedQuad quad : quads) {
-        if (quad.getDirection() == Direction.SOUTH) {
+        if (quad./*? if >=1.21.5 {*//*direction()*//*?} else {*/getDirection()/*?}*/ == Direction.SOUTH) {
           guiQuads.add(quad);
         }
       }
@@ -458,7 +458,7 @@ public class ToolModel implements UnbakedGeometry {
     // smallExtraQuads are never added to the leftBuilder
     smallBuilder.addQuads(renderType, smallExtraQuads);
     for (BakedQuad quad : smallExtraQuads) {
-      if (quad.getDirection() == Direction.SOUTH) {
+      if (quad./*? if >=1.21.5 {*//*direction()*//*?} else {*/getDirection()/*?}*/ == Direction.SOUTH) {
         guiQuads.add(quad);
       }
     }
@@ -693,7 +693,7 @@ public class ToolModel implements UnbakedGeometry {
       if (quads.isEmpty() || Transformation.identity().equals(transform)) {
         return quads;
       }
-      Matrix4f posMatrix = transform.getMatrix();
+      Matrix4f posMatrix = new Matrix4f(transform.getMatrix());
       Matrix3f normalMatrix = new Matrix3f(posMatrix).invert().transpose();
       Vector4f pos = new Vector4f();
       Vector3f normal = new Vector3f();
@@ -730,8 +730,8 @@ public class ToolModel implements UnbakedGeometry {
             vertices[offset + QuadTransforms.NORMAL_OFFSET] = bx | (by << 8) | (bz << 16);
           }
         }
-        Direction direction = Direction.rotate(posMatrix, quad.getDirection());
-        result.add(new BakedQuad(vertices, quad.getTintIndex(), direction, quad.getSprite(), quad.isShade()/*? if >=1.21.2 {*//*, quad.getLightEmission()*//*?}*/));
+        Direction direction = Direction.rotate(posMatrix, quad./*? if >=1.21.5 {*//*direction()*//*?} else {*/getDirection()/*?}*/);
+        result.add(new BakedQuad(vertices, quad.getTintIndex(), direction, /*? if >=1.21.5 {*//*quad.sprite(), quad.shade(), quad.lightEmission()*//*?} elif >=1.21.2 {*//*quad.getSprite(), quad.isShade(), quad.getLightEmission()*//*?} else {*/quad.getSprite(), quad.isShade()/*?}*/));
       }
       return result;
     }
@@ -752,7 +752,7 @@ public class ToolModel implements UnbakedGeometry {
       if (!ammo.isEmpty()) {
         // find ammo model, this automatically resolves ammo overrides
         BakedModel ammoModel = /*? if >=1.21.4 {*//*slimeknights.mantle.client.model.item.OverridesItemModel.getModel(ammo, null, null, seed)*//*?} else {*/Minecraft.getInstance().getItemRenderer().getModel(ammo, null, null, seed)/*?}*/;
-        if (ammoModel != Minecraft.getInstance().getModelManager().getMissingModel()) {
+        if (ammoModel != /*? if >=1.21.5 {*//*BakedModel.missing()*//*?} else {*/Minecraft.getInstance().getModelManager().getMissingModel()/*?}*/) {
           // get all the quads for the ammo model
           List<BakedQuad> ammoQuads = new ArrayList<>();
           RandomSource rand = RandomSource.create();
@@ -768,7 +768,7 @@ public class ToolModel implements UnbakedGeometry {
           ammoQuads = ammoQuads.stream().map(quad -> {
             if (quad.isTinted()) {
               int[] vertices = Arrays.copyOf(quad.getVertices(), quad.getVertices().length);
-              BakedQuad copy = new BakedQuad(vertices, -1, quad.getDirection(), quad.getSprite(), quad.isShade()/*? if >=1.21.2 {*//*, quad.getLightEmission()*//*?}*/);
+              BakedQuad copy = new BakedQuad(vertices, -1, quad./*? if >=1.21.5 {*//*direction()*//*?} else {*/getDirection()/*?}*/, /*? if >=1.21.5 {*//*quad.sprite(), quad.shade(), quad.lightEmission()*//*?} elif >=1.21.2 {*//*quad.getSprite(), quad.isShade(), quad.getLightEmission()*//*?} else {*/quad.getSprite(), quad.isShade()/*?}*/);
               if (tints != null) {
                 QuadTransforms.setColor(copy, tints.computeIfAbsent(quad.getTintIndex(), colorGetter));
               }

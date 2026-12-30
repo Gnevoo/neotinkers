@@ -367,11 +367,11 @@ public class ModifierEvents {
                 if (target.getType() == EntityType.PLAYER) {
                   TinkerNetwork.getInstance().sendVanillaPacket(new ClientboundSetEntityMotionPacket(projectile), target);
                 }
-                level.playSound(null, target.blockPosition(), SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, 1.0F, 1.5F + level.random.nextFloat() * 0.4F);
+                level.playSound(null, target.blockPosition(), SoundEvents.SHIELD_BLOCK/*? if >=1.21.5 {*//*.value()*//*?}*/, SoundSource.PLAYERS, 1.0F, 1.5F + level.random.nextFloat() * 0.4F);
                 // damage the shield, and stop using it if needed
                 if (ToolDamageUtil.damageAnimated(tool, 3, target, target.getUsedItemHand())) {
                   target.stopUsingItem();
-                  projectile.playSound(SoundEvents.SHIELD_BREAK, 0.8F, 0.8F + projectile.level().random.nextFloat() * 0.4F);
+                  projectile.playSound(SoundEvents.SHIELD_BREAK/*? if >=1.21.5 {*//*.value()*//*?}*/, 0.8F, 0.8F + projectile.level().random.nextFloat() * 0.4F);
                 }
                 // skip the hit
                 return true;
@@ -404,7 +404,7 @@ public class ModifierEvents {
         }
 
         // calculate damage, bonus on crit
-        int damage = Mth.ceil(Mth.clamp(arrow.getDeltaMovement().length() * arrow.getBaseDamage(), 0.0D, Integer.MAX_VALUE));
+        int damage = Mth.ceil(Mth.clamp(arrow.getDeltaMovement().length() * arrow/*? if >=1.21.5 {*//*.baseDamage*//*?} else {*/.getBaseDamage()/*?}*/, 0.0D, Integer.MAX_VALUE));
         if (arrow.isCritArrow()) {
           damage = (int) Math.min(target.getRandom().nextInt(damage / 2 + 2) + (long) damage, Integer.MAX_VALUE);
         }

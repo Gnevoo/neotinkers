@@ -5,7 +5,10 @@ import com.google.gson.JsonObject;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DynamicOps;
 import lombok.RequiredArgsConstructor;
-//? if >=1.20.5 {
+//? if >=1.21.5 {
+/*import net.minecraft.core.component.DataComponentGetter;
+import net.minecraft.core.component.predicates.DataComponentPredicate;
+*///?} elif >=1.20.5 {
 import net.minecraft.advancements.critereon.ItemSubPredicate;
 //?}
 import net.minecraft.resources.ResourceLocation;
@@ -26,7 +29,7 @@ import slimeknights.tconstruct.library.tools.nbt.ToolStack;
  * {@link ItemSubPredicate}s, so we implement {@link ItemSubPredicate} instead.
  */
 @RequiredArgsConstructor(staticName = "ofTool")
-public class ToolStackItemPredicate /*? if >=1.20.5 {*/implements ItemSubPredicate /*?}*/{
+public class ToolStackItemPredicate /*? if >=1.21.5 {*//*implements DataComponentPredicate *//*?} elif >=1.20.5 {*/implements ItemSubPredicate /*?}*/{
   public static final ResourceLocation ID = TConstruct.getResource("tool_stack");
 
   /**
@@ -53,8 +56,10 @@ public class ToolStackItemPredicate /*? if >=1.20.5 {*/implements ItemSubPredica
     }
   };
 
-  //? if >=1.20.5 {
   /** Registered sub-predicate type; the instance here must be the one put into {@code BuiltInRegistries.ITEM_SUB_PREDICATE_TYPE} (see TinkerTools). */
+  //? if >=1.21.5 {
+  /*public static final DataComponentPredicate.Type<ToolStackItemPredicate> TYPE = new DataComponentPredicate.Type<>(CODEC);
+  *///?} elif >=1.20.5 {
   public static final ItemSubPredicate.Type<ToolStackItemPredicate> TYPE = new ItemSubPredicate.Type<>(CODEC);
   //?}
 
@@ -69,6 +74,13 @@ public class ToolStackItemPredicate /*? if >=1.20.5 {*/implements ItemSubPredica
     return new ToolStackItemPredicate(ToolStackPredicate.context(predicate));
   }
 
+  //? if >=1.21.5 {
+  /*@Override
+  public boolean matches(DataComponentGetter components) {
+    // tag check is important to prevent accidentally modifying the NBT of non-tools
+    return components instanceof ItemStack stack && stack.is(Items.MODIFIABLE) && predicate.matches(ToolStack.from(stack));
+  }
+  *///?} else {
   //? if >=1.20.5 {
   @Override
   //?}
@@ -76,4 +88,5 @@ public class ToolStackItemPredicate /*? if >=1.20.5 {*/implements ItemSubPredica
     // tag check is important to prevent accidentally modifying the NBT of non-tools
     return stack.is(Items.MODIFIABLE) && predicate.matches(ToolStack.from(stack));
   }
+  //?}
 }

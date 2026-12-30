@@ -4,6 +4,7 @@ import com.mojang.math.Transformation;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.block.model.BlockElement;
 import net.minecraft.client.renderer.block.model.BlockElementFace;
+//? if <1.21.5
 import net.minecraft.client.renderer.block.model.BlockFaceUV;
 import net.minecraft.client.renderer.block.model.ItemModelGenerator;
 import net.minecraft.client.renderer.texture.SpriteContents;
@@ -139,11 +140,15 @@ public final class MaskedItemQuads {
     float v0 = y0 * scaleY;
     float v1 = y1 * scaleY;
     Map<Direction,BlockElementFace> faces = new EnumMap<>(Direction.class);
-    faces.put(Direction.SOUTH, new BlockElementFace(null, tintIndex, "layer0", new BlockFaceUV(new float[]{u0, v0, u1, v1}, 0)));
-    faces.put(Direction.NORTH, new BlockElementFace(null, tintIndex, "layer0", new BlockFaceUV(new float[]{u1, v0, u0, v1}, 0)));
+    faces.put(Direction.SOUTH, new BlockElementFace(null, tintIndex, "layer0", /*? if >=1.21.5 {*//*new BlockElementFace.UVs(u0, v0, u1, v1), com.mojang.math.Quadrant.R0*//*?} else {*/new BlockFaceUV(new float[]{u0, v0, u1, v1}, 0)/*?}*/));
+    faces.put(Direction.NORTH, new BlockElementFace(null, tintIndex, "layer0", /*? if >=1.21.5 {*//*new BlockElementFace.UVs(u1, v0, u0, v1), com.mojang.math.Quadrant.R0*//*?} else {*/new BlockFaceUV(new float[]{u1, v0, u0, v1}, 0)/*?}*/));
     return new BlockElement(from, to, faces, null, true/*? if >=1.21.2 {*//*, 0*//*?}*/);
   }
 
+  //? if >=1.21.5 {
+  /*/^* Model state with a fixed transformation ^/
+  public record SimpleModelState(Transformation transformation) implements ModelState {}
+  *///?} else {
   /** Model state with a fixed transformation and UV lock */
   public record SimpleModelState(Transformation rotation, boolean uvLocked) implements ModelState {
     @Override
@@ -156,4 +161,5 @@ public final class MaskedItemQuads {
       return uvLocked;
     }
   }
+  //?}
 }

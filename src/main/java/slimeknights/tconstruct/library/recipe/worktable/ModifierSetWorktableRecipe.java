@@ -146,7 +146,11 @@ public class ModifierSetWorktableRecipe extends AbstractWorktableRecipe {
 
   /** Gets the set of modifiers in persistent data at the given key */
   public static Set<ModifierId> getModifierSet(IModDataView modData, ResourceLocation key) {
+    //? if >=1.21.5 {
+    /*return modData.get(key, LIST_GETTER).stream().map(tag -> tag.asString().map(ModifierId::tryParse).orElse(null)).filter(Objects::nonNull).collect(Collectors.toSet());
+    *///?} else {
     return modData.get(key, LIST_GETTER).stream().map(tag -> ModifierId.tryParse(tag.getAsString())).filter(Objects::nonNull).collect(Collectors.toSet());
+    //?}
   }
 
   /** Checks if the given modifier is in the set. Faster to use {@link #getModifierSet(IModDataView, ResourceLocation)} for multiple consecutive queries */
@@ -162,7 +166,11 @@ public class ModifierSetWorktableRecipe extends AbstractWorktableRecipe {
     String modifierStr = modifier.toString();
     Iterator<Tag> iterator = list.iterator();
     while (iterator.hasNext()) {
+      //? if >=1.21.5 {
+      /*if (iterator.next().asString().map(modifierStr::equals).orElse(false)) {
+      *///?} else {
       if (modifierStr.equals(iterator.next().getAsString())) {
+      //?}
         if (remove) {
           iterator.remove();
         }

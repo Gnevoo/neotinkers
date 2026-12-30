@@ -7,7 +7,11 @@ import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.Slot;
+//? if <1.21.5 {
 import net.minecraft.world.item.ArmorItem;
+//?} else {
+/*import net.minecraft.world.item.equipment.ArmorType;
+*///?}
 import net.minecraft.world.item.ItemStack;
 import slimeknights.mantle.util.sync.LambdaDataSlot;
 import slimeknights.tconstruct.tables.TinkerTables;

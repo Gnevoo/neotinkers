@@ -85,7 +85,7 @@ public class AntigravityEffect extends TinkerEffect {
           living.setDeltaMovement(velocity.x, lastVelocity.twoTicks, velocity.z);
           BlockPos above = BlockPos.containing(living.getX(), living.getBoundingBox().maxY + 0.1, living.getZ());
           BlockState hit = level.getBlockState(above);
-          float height = (float)(lastVelocity.twoTicks * 10 - 3 - living.getAttributeValue(TinkerAttributes.SAFE_FALL_DISTANCE.holder()) - TinkerEffect.getLevel(living, MobEffects.JUMP));
+          float height = (float)(lastVelocity.twoTicks * 10 - 3 - living.getAttributeValue(TinkerAttributes.SAFE_FALL_DISTANCE.holder()) - TinkerEffect.getLevel(living, /*? if >=1.21.5 {*//*MobEffects.JUMP_BOOST*//*?} else {*/MobEffects.JUMP/*?}*/));
           if (height > 0.0F) {
             hit.getBlock().fallOn(level, hit, above, living, height);
           }
@@ -143,7 +143,7 @@ public class AntigravityEffect extends TinkerEffect {
   public boolean antigravityJump(Player player) {
     // must be on the ground, not swimming, not on a ladder, and have antigravity to jump
     // jump reversal is handled in ModifierEvents to ensure ordering between that and the attribute boost
-    if (player.verticalCollision && !player.verticalCollisionBelow && !player.isInWaterOrBubble()
+    if (player.verticalCollision && !player.verticalCollisionBelow && !/*? if >=1.21.5 {*//*player.isInWater()*//*?} else {*/player.isInWaterOrBubble()/*?}*/
       && player.hasEffect(selfHolder()) && player.getAttributeValue(Attributes.GRAVITY) < 0 && !player.onClimbable()) {
       player.jumpFromGround();
       return true;

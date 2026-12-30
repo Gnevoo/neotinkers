@@ -8,7 +8,11 @@ import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 import net.minecraft.resources.ResourceLocation;
+//? if >=1.21.5 {
+/*import net.minecraft.world.item.equipment.ArmorType;
+*///?} else {
 import net.minecraft.world.item.ArmorItem;
+//?}
 import net.minecraft.world.item.Rarity;
 import slimeknights.mantle.data.loadable.field.LoadableField;
 import slimeknights.mantle.data.loadable.primitive.IntLoadable;

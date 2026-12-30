@@ -3,7 +3,11 @@ package slimeknights.tconstruct.tools.item;
 import lombok.Getter;
 import net.minecraft.client.model.Model;
 import net.minecraft.resources.ResourceLocation;
+//? if >=1.21.5 {
+/*import net.minecraft.world.item.equipment.ArmorType;
+*///?} else {
 import net.minecraft.world.item.ArmorItem;
+//?}
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.tools.definition.ModifiableArmorMaterial;
 import slimeknights.tconstruct.library.tools.item.armor.ModifiableArmorItem;

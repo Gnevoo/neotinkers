@@ -25,12 +25,20 @@ import javax.annotation.Nullable;
 import java.util.Objects;
 
 import static net.minecraft.world.level.block.MangrovePropaguleBlock.AGE;
+//? if <1.21.5 {
 import static net.minecraft.world.level.block.MangrovePropaguleBlock.SHAPE_PER_AGE;
+//?}
 import static net.minecraft.world.level.block.state.properties.BlockStateProperties.HANGING;
 import static net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED;
 
 /** Recreation of {@link net.minecraft.world.level.block.MangrovePropaguleBlock} to swap out the tree grower. */
 public class SlimePropaguleBlock extends SlimeSaplingBlock {
+  //? if >=1.21.5 {
+/*// vanilla made these private, so the shapes are kept here; values copied from MangrovePropaguleBlock and SaplingBlock
+private static final int[] SHAPE_MIN_Y = new int[]{13, 10, 7, 3, 0};
+private static final VoxelShape[] SHAPE_PER_AGE = Block.boxes(4, i -> Block.column(2.0, SHAPE_MIN_Y[i], 16.0));
+private static final VoxelShape SHAPE = Block.column(12.0, 0.0, 12.0);
+*///?}
   public SlimePropaguleBlock(/*? if >=1.20.3 {*/TreeGrower/*?} else {*//*AbstractTreeGrower*//*?}*/ treeIn, FoliageType foliageType, Properties properties) {
     super(treeIn, foliageType, properties);
     this.registerDefaultState(this.stateDefinition.any().setValue(STAGE, 0).setValue(AGE, 0).setValue(WATERLOGGED, false).setValue(HANGING, false));

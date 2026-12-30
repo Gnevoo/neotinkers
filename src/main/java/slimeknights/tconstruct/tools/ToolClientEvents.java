@@ -320,8 +320,12 @@ public class ToolClientEvents {
       speed = Mth.clamp(speed + ArmorStatModule.getStat(player, TinkerDataKeys.USE_ITEM_SPEED), 0, 1);
       // update speed, note if the armor stat is 0 and the held tool is not tinkers this is a no-op effectively
       // multiply by 5 to cancel out the vanilla 20%
+      //? if >=1.21.5 {
+      /*input.moveVector = input.moveVector.scale((float) (speed * 5));
+      *///?} else {
       input.leftImpulse *= (float) (speed * 5);
       input.forwardImpulse *= (float) (speed * 5);
+      //?}
     }
   }
 }

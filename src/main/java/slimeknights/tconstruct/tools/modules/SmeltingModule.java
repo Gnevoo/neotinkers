@@ -307,7 +307,11 @@ public record SmeltingModule(RecipeType<? extends AbstractCookingRecipe> recipeT
     // arrow launch cook by arrow power
     float amount;
     if (arrow != null) {
+      //? if >=1.21.5 {
+      /*amount = (float) arrow.baseDamage;
+      *///?} else {
       amount = (float) arrow.getBaseDamage();
+      //?}
     } else if (projectile instanceof ProjectileWithPower withPower) {
       amount = withPower.getPower();
     } else {

@@ -232,7 +232,11 @@ public class InventoryModule implements ModifierModule, InventoryModifierHook, V
           BitSet freeSlots = new BitSet(maxSlots);
           freeSlots.set(0, maxSlots, true);
           for (int i = 0; i < listNBT.size(); i++) {
+            //? if >=1.21.5 {
+            /*freeSlots.set(listNBT.getCompoundOrEmpty(i).getIntOr(TAG_SLOT, 0), false);*/
+            //?} else {
             freeSlots.set(listNBT.getCompound(i).getInt(TAG_SLOT), false);
+            //?}
           }
           boolean changed = false;
           PrimitiveIterator.OfInt iterator = freeSlots.stream().iterator();

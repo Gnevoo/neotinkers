@@ -14,6 +14,9 @@ import net.minecraft.world.level.block.SkullBlock;
 import slimeknights.tconstruct.common.config.Config;
 import slimeknights.tconstruct.world.logic.AncientToolItemListing;
 
+//? if >=1.21.5 {
+/*import java.util.ArrayList;
+*///?}
 import java.util.Collections;
 
 public class WorldEvents {
@@ -46,9 +49,20 @@ public class WorldEvents {
   private static final int RARE_TRADES = 2;
 
   /** Registers all listeners */
+//? if >=1.21.5 {
+/*public static void init() {
+  // the builder replaces the old int level argument; level 2 was the vanilla special sells pool
+  TradeOfferHelper.registerWanderingTraderOffers(builder -> {
+    List<VillagerTrades.ItemListing> trades = new ArrayList<>();
+    addWanderingTrades(trades);
+    builder.addOffersToPool(TradeOfferHelper.WanderingTraderOffersBuilder.SELL_SPECIAL_ITEMS_POOL, trades);
+  });
+}
+*///?} else {
   public static void init() {
     TradeOfferHelper.registerWanderingTraderOffers(RARE_TRADES, WorldEvents::addWanderingTrades);
   }
+  //?}
 
   private static void addWanderingTrades(List<VillagerTrades.ItemListing> trades) {
     // add ancient tools to the wandering trader table

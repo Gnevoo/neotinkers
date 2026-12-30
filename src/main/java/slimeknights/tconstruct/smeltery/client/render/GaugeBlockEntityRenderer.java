@@ -18,7 +18,7 @@ public class GaugeBlockEntityRenderer implements BlockEntityRenderer<GaugeBlockE
   public GaugeBlockEntityRenderer(Context context) {}
 
   @Override
-  public void render(GaugeBlockEntity tile, float pPartialTick, PoseStack matrices, MultiBufferSource buffer, int light, int pPackedOverlay) {
+  public void render(GaugeBlockEntity tile, float pPartialTick, PoseStack matrices, MultiBufferSource buffer, int light, int pPackedOverlay/*? if >=1.21.5 {*//*, net.minecraft.world.phys.Vec3 cameraPosition*//*?}*/) {
     List<FluidCuboid> fluids = FluidCuboid.REGISTRY.get(tile.getBlockState(), List.of());
     if (!fluids.isEmpty()) {
       // gauge has no tank of its own, renders the fluid of the neighbor it points to

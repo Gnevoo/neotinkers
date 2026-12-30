@@ -173,7 +173,11 @@ public abstract class ToolTableScreen<T extends BlockEntity, C extends TabbedCon
       ItemStack result = lazyToolStack.getStack();
       tinkerInfo.setCaption(result.getHoverName());
       List<Component> list = new ArrayList<>();
+      //? if >=1.21.5 {
+      /*result.getItem().appendHoverText(result, Item.TooltipContext.of(Minecraft.getInstance().level), net.minecraft.world.item.component.TooltipDisplay.DEFAULT, list::add, Default.NORMAL);
+      *///?} else {
       result.getItem().appendHoverText(result, Item.TooltipContext.of(Minecraft.getInstance().level), list, Default.NORMAL);
+      //?}
       tinkerInfo.setText(list);
     }
   }

@@ -75,7 +75,11 @@ public class MultiplierNBT {
     Builder builder = builder();
     CompoundTag nbt = (CompoundTag)inbt;
     for (String key : nbt.getAllKeys()) {
+      //? if >=1.21.5 {
+      /*if (slimeknights.mantle.util.NbtCompat.contains(nbt, key, slimeknights.mantle.util.NbtCompat.TAG_ANY_NUMERIC) && StatsNBT.readStatIdFromNBT(key) instanceof INumericToolStat<?> stat) {
+      *///?} else {
       if (nbt.contains(key, Tag.TAG_ANY_NUMERIC) && StatsNBT.readStatIdFromNBT(key) instanceof INumericToolStat<?> stat) {
+      //?}
         builder.set(stat, nbt.getFloat(key));
       }
     }

@@ -2,7 +2,11 @@ package slimeknights.tconstruct.library.tools.helper;
 
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EquipmentSlot;
+//? if >=1.21.5 {
+/*import net.minecraft.world.item.equipment.ArmorType;
+*///?} else {
 import net.minecraft.world.item.ArmorItem;
+//?}
 //? if <1.21.2
 import net.minecraft.world.item.ArmorMaterials;
 import net.minecraft.world.item.ItemStack;

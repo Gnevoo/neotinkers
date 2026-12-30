@@ -1,6 +1,6 @@
 package slimeknights.tconstruct.mixin.client;
 
-//? if >=1.21.4 {
+//? if >=1.21.4 && <1.21.5 {
 /*import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import net.minecraft.client.renderer.block.model.ItemTransform;
 import net.minecraft.client.renderer.block.model.ItemTransforms;

@@ -93,4 +93,27 @@ public final class TinkerEffectCures {
     }
     return cured;
   }
+
+  //? if >=1.21.5 {
+  /*/^* Saves the cures next to the fields of the effect ^/
+  public static com.mojang.serialization.Codec<MobEffectInstance> withCures(com.mojang.serialization.Codec<MobEffectInstance> original, String key) {
+    com.mojang.serialization.Codec<java.util.List<Item>> items = net.minecraft.core.registries.BuiltInRegistries.ITEM.byNameCodec().listOf();
+    return com.mojang.serialization.Codec.of(new com.mojang.serialization.Encoder<>() {
+      @Override
+      public <T> com.mojang.serialization.DataResult<T> encode(MobEffectInstance effect, com.mojang.serialization.DynamicOps<T> ops, T prefix) {
+        com.mojang.serialization.DataResult<T> result = original.encode(effect, ops, prefix);
+        java.util.Set<Item> cures = ((CurableEffectInstance) effect).tconstruct$getCures();
+        return cures == null ? result : result.flatMap(map -> items.encodeStart(ops, java.util.List.copyOf(cures)).flatMap(list -> ops.mergeToMap(map, ops.createString(key), list)));
+      }
+    }, new com.mojang.serialization.Decoder<>() {
+      @Override
+      public <T> com.mojang.serialization.DataResult<com.mojang.datafixers.util.Pair<MobEffectInstance,T>> decode(com.mojang.serialization.DynamicOps<T> ops, T input) {
+        return original.decode(ops, input).map(pair -> {
+          ops.get(input, key).flatMap(list -> items.parse(ops, list)).result().ifPresent(cures -> ((CurableEffectInstance) pair.getFirst()).tconstruct$setCures(java.util.Set.copyOf(cures)));
+          return pair;
+        });
+      }
+    });
+  }
+  *///?}
 }

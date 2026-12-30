@@ -128,7 +128,11 @@ public class MaterialIdNBT {
       return EMPTY;
     }
     ListTag list = (ListTag) nbt;
+    //? if >=1.21.5 {
+    /*if (list.isEmpty() || list.get(0).getId() != Tag.TAG_STRING) {
+    *///?} else {
     if (list.getElementType() != Tag.TAG_STRING) {
+    //?}
       return EMPTY;
     }
     List<MaterialVariantId> materials = new ArrayList<>(list.size());

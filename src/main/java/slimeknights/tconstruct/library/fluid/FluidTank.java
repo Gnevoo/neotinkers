@@ -127,7 +127,11 @@ public class FluidTank extends SnapshotParticipant<FluidStack> implements TankSt
 
   /** Reads the fluid, also from tanks saved by 1.20.1, which hold the fluid keys directly */
   public void readFromNBT(HolderLookup.Provider registries, CompoundTag nbt) {
+    //? if >=1.21.5 {
+    /*setFluid(FluidStack.parseOptional(registries, LegacyData.upgradeTank(nbt).getCompoundOrEmpty(TAG_FLUID)));*/
+    //?} else {
     setFluid(FluidStack.parseOptional(registries, LegacyData.upgradeTank(nbt).getCompound(TAG_FLUID)));
+    //?}
   }
 
   /** Writes the fluid into the given tag */

@@ -120,8 +120,10 @@ public class DataGameTests implements FabricGameTest {
     var trigger = (net.minecraft.advancements.critereon.InventoryChangeTrigger.TriggerInstance) criterion./*? if >=1.20.2 {*/triggerInstance/*?} else {*//*getTrigger*//*?}*/();
     //? if >=1.20.3 {
     var items = trigger.items();
-    helper.assertTrue(items.get(0)./*? if >=1.20.5 {*/test/*?} else {*//*matches*//*?}*/(full), "Full tank does not match " + items);
-    helper.assertFalse(items.get(0)./*? if >=1.20.5 {*/test/*?} else {*//*matches*//*?}*/(new ItemStack(full.getItem())), "Empty tank matches");
+    boolean fullMatches = items.get(0)./*? if >=1.20.5 {*/test/*?} else {*//*matches*//*?}*/(full);
+    boolean emptyMatches = items.get(0)./*? if >=1.20.5 {*/test/*?} else {*//*matches*//*?}*/(new ItemStack(full.getItem()));
+    helper.assertTrue(fullMatches, "Full tank does not match " + items);
+    helper.assertFalse(emptyMatches, "Empty tank matches");
     //?} else {
     /*// with a single item only the changed stack is checked, the inventory is not used
     helper.assertTrue(trigger.matches(null, full, 0, 0, 0), "Full tank does not match");
@@ -137,7 +139,7 @@ public class DataGameTests implements FabricGameTest {
     int advancements = findIgnoredFields(helper, /*? if >=1.21 {*/"advancement"/*?} else {*//*"advancements"*//*?}*/, /*? if >=1.20.3 {*/net.minecraft.advancements.Advancement.CODEC/*?} else {*//*advancementCodec(helper)*//*?}*/, ignored);
     int tables = findIgnoredFields(helper, /*? if >=1.21 {*/"loot_table"/*?} else {*//*"loot_tables"*//*?}*/, /*? if >=1.20.5 {*/net.minecraft.world.level.storage.loot.LootTable.DIRECT_CODEC/*?} elif >=1.20.2 {*//*net.minecraft.world.level.storage.loot.LootTable.CODEC*//*?} else {*//*slimeknights.mantle.compat.loot.LootCompat.LOOT_TABLE_CODEC*//*?}*/, ignored);
     helper.assertTrue(advancements > 50 && tables > 50, "Only checked " + advancements + " advancements and " + tables + " loot tables");
-    helper.assertTrue(ignored.isEmpty(), ignored.size() + " fields that the game does not read: " + ignored.subList(0, Math.min(30, ignored.size())));
+    helper.assertTrue(ignored.isEmpty(), "" + ignored.size() + " fields that the game does not read: " + ignored.subList(0, Math.min(30, ignored.size())));
     helper.succeed();
   }
 

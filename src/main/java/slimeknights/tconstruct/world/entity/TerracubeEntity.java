@@ -60,7 +60,11 @@ public class TerracubeEntity extends ArmoredSlimeEntity {
   }
 
   @Override
+//? if >=1.21.5 {
+/*protected int calculateFallDamage(double distance, float damageMultiplier) {
+*///?} else {
   protected int calculateFallDamage(float distance, float damageMultiplier) {
+  //?}
     return 0;
   }
 

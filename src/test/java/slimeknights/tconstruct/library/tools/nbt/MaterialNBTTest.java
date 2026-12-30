@@ -25,7 +25,7 @@ class MaterialNBTTest extends BaseMcTest {
     ListTag nbtList = testMaterialNBT.serializeToNBT();
 
     assertThat(nbtList).hasSize(2);
-    assertThat(nbtList).extracting(Tag::getAsString).containsExactly(
+    assertThat(nbtList).extracting(/*? if >=1.21.5 {*//*tag -> tag.asString().orElseThrow()*//*?} else {*/Tag::getAsString/*?}*/).containsExactly(
       TEST_MATERIAL_1.getIdentifier().toString(),
       TEST_MATERIAL_2.getIdentifier().toString()
     );

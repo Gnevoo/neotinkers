@@ -6,6 +6,7 @@ import net.minecraft.client.gui.Font.DisplayMode;
 import net.minecraft.client.gui.Font;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
+//? if <1.21.5
 import com.mojang.blaze3d.vertex.BufferUploader;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -155,6 +156,7 @@ public final class GuiUtil {
     }
   }
 
+  //? if <1.21.5 {
   /**
    * Renders a texture atlas sprite tiled over the given area
    * @param matrices    Matrix instance
@@ -249,6 +251,7 @@ public final class GuiUtil {
     builder.vertex(matrix, x1, y1, z).uv(u1, v1).endVertex();
     *///?}
   }
+  //?}
 
   /**
    * Draws an upwards progress bar. TODO: is this just {@link slimeknights.mantle.client.screen.ScalableElementScreen}?
@@ -281,11 +284,16 @@ public final class GuiUtil {
    * @param height    Element height
    */
   public static void renderHighlight(GuiGraphics graphics, int x, int y, int width, int height) {
+      //? if >=1.21.5 {
+      /*// the pipeline of this type already ignores the depth and the alpha of the screen is not used
+      graphics.fill(net.minecraft.client.renderer.RenderType.guiOverlay(), x, y, x + width, y + height, 100, 0x80FFFFFF);
+      *///?} else {
       RenderSystem.disableDepthTest();
       RenderSystem.colorMask(true, true, true, false);
       graphics.fill(x, y, x + width, y + height, 100, 0x80FFFFFF);
       RenderSystem.colorMask(true, true, true, true);
       RenderSystem.enableDepthTest();
+      //?}
   }
 
   /** Renders a pattern at the given location */

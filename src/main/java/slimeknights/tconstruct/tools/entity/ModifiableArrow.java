@@ -304,7 +304,7 @@ public class ModifiableArrow extends AbstractArrow implements AmmoProjectile, Re
   @Override
   public void addAdditionalSaveData(CompoundTag tag) {
     super.addAdditionalSaveData(tag);
-    tag.put(KEY_STACK, this.stack.saveOptional(/*? if >=1.20.5 {*/this.registryAccess()/*?} else {*//*this.level().registryAccess()*//*?}*/));
+    tag.put(KEY_STACK, this.stack/*? if >=1.21.5 {*//*.save(this.registryAccess())*//*?} elif >=1.20.5 {*/.saveOptional(this.registryAccess())/*?} else {*//*.saveOptional(this.level().registryAccess())*//*?}*/);
     tag.putFloat(KEY_WATER_INERTIA, this.entityData.get(WATER_INERTIA));
     tag.putBoolean(KEY_DEALT_DAMAGE, dealtDamage);
     tag.putFloat(KEY_KNOCKBACK, knockback);

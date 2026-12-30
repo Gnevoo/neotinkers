@@ -108,14 +108,26 @@ public record ConditionalPowerModule(IJsonPredicate<LivingEntity> target, IJsonP
       persistentData.putBoolean(key, true);
       if (TinkerPredicate.matches(this.target, target) && TinkerPredicate.matches(this.holder, attacker)) {
         float multiplier = 1;
+        //? if >=1.21.5 {
+        /*if (persistentData.contains(AMMO_MULTIPLIER, slimeknights.mantle.util.NbtCompat.TAG_ANY_NUMERIC)) {
+        *///?} else {
         if (persistentData.contains(AMMO_MULTIPLIER, Tag.TAG_ANY_NUMERIC)) {
+        //?}
           multiplier *= persistentData.getFloat(AMMO_MULTIPLIER);
         }
+        //? if >=1.21.5 {
+        /*if (persistentData.contains(BOW_MULTIPLIER, slimeknights.mantle.util.NbtCompat.TAG_ANY_NUMERIC)) {
+        *///?} else {
         if (persistentData.contains(BOW_MULTIPLIER, Tag.TAG_ANY_NUMERIC)) {
+        //?}
           multiplier *= persistentData.getFloat(BOW_MULTIPLIER);
         }
         if (projectile instanceof AbstractArrow arrow) {
+          //? if >=1.21.5 {
+          /*arrow.setBaseDamage(formula.apply(modifiers, persistentData, modifier, projectile, hit, attacker, target, ProjectileWithPower.getBaseDamage(arrow), multiplier));
+          *///?} else {
           arrow.setBaseDamage(formula.apply(modifiers, persistentData, modifier, projectile, hit, attacker, target, arrow.getBaseDamage(), multiplier));
+          //?}
         } else if (projectile instanceof ProjectileWithPower withPower) {
           withPower.setPower(formula.apply(modifiers, persistentData, modifier, projectile, hit, attacker, target, withPower.getPower(), multiplier));
         }

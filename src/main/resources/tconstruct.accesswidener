@@ -253,7 +253,10 @@ accessible field net/minecraft/client/renderer/block/model/BlockModel parent Lne
 #?} else {
 accessible method net/minecraft/client/gui/GuiGraphics innerBlit (Lnet/minecraft/resources/ResourceLocation;IIIIIFFFF)V
 #?}
-#? if >=1.21.4 {
+#? if >=1.21.5 {
+#accessible method net/minecraft/client/renderer/entity/ItemRenderer renderQuadList (Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;Ljava/util/List;[III)V
+#accessible field net/minecraft/client/player/ClientInput moveVector Lnet/minecraft/world/phys/Vec2;
+#?} elif >=1.21.4 {
 #accessible method net/minecraft/client/renderer/entity/ItemRenderer renderModelLists (Lnet/minecraft/client/resources/model/BakedModel;[IIILcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;)V
 #?} else {
 accessible method net/minecraft/client/renderer/entity/ItemRenderer renderModelLists (Lnet/minecraft/client/resources/model/BakedModel;Lnet/minecraft/world/item/ItemStack;IILcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;)V
@@ -278,7 +281,11 @@ accessible field net/minecraft/commands/synchronization/ArgumentTypeInfos BY_CLA
 accessible class net/minecraft/client/renderer/block/model/ItemTransforms$Deserializer
 accessible field net/minecraft/core/MappedRegistry frozen Z
 accessible field net/minecraft/core/MappedRegistry unregisteredIntrusiveHolders Ljava/util/Map;
+#? if >=1.21.5 {
+#accessible field net/minecraft/world/entity/projectile/AbstractArrow baseDamage D
+#?} else {
 accessible method net/minecraft/world/level/block/TntBlock explode (Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/LivingEntity;)V
+#?}
 #? if >=1.21.2 {
 #accessible class net/minecraft/world/level/block/entity/BlockEntityType$BlockEntitySupplier
 #accessible method net/minecraft/world/level/ServerExplosion interactsWithBlocks ()Z

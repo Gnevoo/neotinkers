@@ -105,7 +105,7 @@ public enum MinimapModule implements ModifierModule, EquipmentChangeModifierHook
           // hack: map logic requires the map to be in the selected slot to tick properly, so put it in the invnetory temporarily
           ItemStack held = holder.getOffhandItem();
           holder.setItemInHand(InteractionHand.OFF_HAND, map);
-          map.inventoryTick(world, holder, Inventory.SLOT_OFFHAND, true);
+          map.inventoryTick(world, holder, /*? if >=1.21.5 {*//*EquipmentSlot.OFFHAND*//*?} else {*/Inventory.SLOT_OFFHAND, true/*?}*/);
           holder.setItemInHand(InteractionHand.OFF_HAND, held);
           if (holder instanceof ServerPlayer player) {
             MapItemSavedData mapData = MapItem.getSavedData(map, world);

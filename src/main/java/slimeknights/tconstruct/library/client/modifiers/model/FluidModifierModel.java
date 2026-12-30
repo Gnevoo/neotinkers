@@ -98,7 +98,7 @@ public record FluidModifierModel(@Nullable Material small, @Nullable Material la
 
     // bake the template as a mask with the fluid texture, like the fluid container model
     TextureAtlasSprite maskSprite = spriteGetter.apply(template);
-    MaskedItemQuads.SimpleModelState state = new MaskedItemQuads.SimpleModelState(toBlockOrigin(transforms).compose(FluidContainerModel.FLUID_TRANSFORM), false);
+    MaskedItemQuads.SimpleModelState state = new MaskedItemQuads.SimpleModelState(toBlockOrigin(transforms).compose(FluidContainerModel.FLUID_TRANSFORM)/*? if <1.21.5 {*/, false/*?}*/);
     int color = FluidVariantRendering.getColor(variant);
     int luminosity = FluidVariantAttributes.getLuminance(variant);
     List<BakedQuad> fluidQuads = MaskedItemQuads.bake(maskSprite, fluidSprite, -1, color, luminosity, state);
