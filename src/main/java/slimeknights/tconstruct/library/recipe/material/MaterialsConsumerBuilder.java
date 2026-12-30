@@ -69,6 +69,7 @@ public class MaterialsConsumerBuilder {
     }
     *///?}
 
+    //? if >=1.20.3 {
     @Override
     public void accept(ResourceLocation id, Recipe<?> recipe, @Nullable AdvancementHolder advancement) {
       Recipe<?> wrapped;
@@ -89,6 +90,129 @@ public class MaterialsConsumerBuilder {
       }
       original.accept(id, wrapped, advancement);
     }
+    //?}
+
+    //? if <1.20.3 {
+    /*// Appends the "parts" field for a shapeless recipe, the first partCount ingredients are the parts
+    private void addShapelessParts(com.google.gson.JsonObject json) {
+      com.google.gson.JsonArray ingredients = net.minecraft.util.GsonHelper.getAsJsonArray(json, "ingredients", null);
+      if (ingredients == null) {
+        throw new IllegalStateException("Material consumer builder expected a shapeless recipe");
+      }
+      com.google.gson.JsonArray partsArray = new com.google.gson.JsonArray();
+      for (int i = 0; i < partCount; i++) {
+        partsArray.add(ingredients.get(i));
+      }
+      json.add("parts", partsArray);
+    }
+
+    // Appends the "parts" field for a shaped recipe, resolving each symbol from the recipe key
+    private void addShapedParts(com.google.gson.JsonObject json) {
+      com.google.gson.JsonObject key = net.minecraft.util.GsonHelper.getAsJsonObject(json, "key", new com.google.gson.JsonObject());
+      com.google.gson.JsonArray partsArray = new com.google.gson.JsonArray();
+      for (int i = 0; i < parts.length(); i++) {
+        com.google.gson.JsonElement ingredient = key.get(String.valueOf(parts.charAt(i)));
+        if (ingredient == null) {
+          throw new IllegalStateException("Parts references symbol '" + parts.charAt(i) + "' but it's not defined in the key");
+        }
+        partsArray.add(ingredient);
+      }
+      json.add("parts", partsArray);
+    }
+
+    // Appends the "extra_materials" field, omitted when empty like the codec
+    private void addExtraMaterials(com.google.gson.JsonObject json) {
+      if (!materials.isEmpty()) {
+        com.google.gson.JsonArray extra = new com.google.gson.JsonArray();
+        for (MaterialVariantId material : materials) {
+          extra.add(new com.google.gson.JsonPrimitive(material.toString()));
+        }
+        json.add("extra_materials", extra);
+      }
+    }
+    *///?}
+
+    //? if <1.20.2 {
+    /*@Override
+    public void accept(net.minecraft.data.recipes.FinishedRecipe finished) {
+      net.fabricmc.fabric.api.resource.conditions.v1.ConditionJsonProvider[] conditions = net.fabricmc.fabric.impl.datagen.FabricDataGenHelper.consumeConditions(finished);
+      net.minecraft.data.recipes.FinishedRecipe wrapped = new net.minecraft.data.recipes.FinishedRecipe() {
+        @Override
+        public void serializeRecipeData(com.google.gson.JsonObject json) {
+          finished.serializeRecipeData(json);
+          if (partCount > 0) {
+            addShapelessParts(json);
+          } else {
+            addShapedParts(json);
+          }
+          addExtraMaterials(json);
+        }
+
+        @Override
+        public ResourceLocation getId() {
+          return finished.getId();
+        }
+
+        @Override
+        public net.minecraft.world.item.crafting.RecipeSerializer<?> getType() {
+          return partCount > 0 ? slimeknights.tconstruct.tables.TinkerTables.shapelessMaterialsRecipeSerializer.get() : slimeknights.tconstruct.tables.TinkerTables.shapedMaterialsRecipeSerializer.get();
+        }
+
+        @Nullable
+        @Override
+        public com.google.gson.JsonObject serializeAdvancement() {
+          return finished.serializeAdvancement();
+        }
+
+        @Nullable
+        @Override
+        public ResourceLocation getAdvancementId() {
+          return finished.getAdvancementId();
+        }
+      };
+      if (conditions != null) {
+        net.fabricmc.fabric.impl.datagen.FabricDataGenHelper.addConditions(wrapped, conditions);
+      }
+      original.accept(wrapped);
+    }
+    *///?} elif <1.20.3 {
+    /*@Override
+    public void accept(net.minecraft.data.recipes.FinishedRecipe finished) {
+      net.fabricmc.fabric.api.resource.conditions.v1.ConditionJsonProvider[] conditions = net.fabricmc.fabric.impl.datagen.FabricDataGenHelper.consumeConditions(finished);
+      net.minecraft.data.recipes.FinishedRecipe wrapped = new net.minecraft.data.recipes.FinishedRecipe() {
+        @Override
+        public void serializeRecipeData(com.google.gson.JsonObject json) {
+          finished.serializeRecipeData(json);
+          if (partCount > 0) {
+            addShapelessParts(json);
+          } else {
+            addShapedParts(json);
+          }
+          addExtraMaterials(json);
+        }
+
+        @Override
+        public ResourceLocation id() {
+          return finished.id();
+        }
+
+        @Override
+        public net.minecraft.world.item.crafting.RecipeSerializer<?> type() {
+          return partCount > 0 ? slimeknights.tconstruct.tables.TinkerTables.shapelessMaterialsRecipeSerializer.get() : slimeknights.tconstruct.tables.TinkerTables.shapedMaterialsRecipeSerializer.get();
+        }
+
+        @Nullable
+        @Override
+        public AdvancementHolder advancement() {
+          return finished.advancement();
+        }
+      };
+      if (conditions != null) {
+        net.fabricmc.fabric.impl.datagen.FabricDataGenHelper.addConditions(wrapped, conditions);
+      }
+      original.accept(wrapped);
+    }
+    *///?}
 
     /** Logs a useful error before failing the conversion */
     private static IllegalStateException error(ResourceLocation id, Recipe<?> recipe, String type) {

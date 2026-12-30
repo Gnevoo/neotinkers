@@ -2,7 +2,9 @@ package slimeknights.tconstruct.library.tools.item;
 
 import slimeknights.mantle.item.action.ToolActionItem;
 import slimeknights.mantle.item.action.ToolAction;
+//? if >=1.20.3 {
 import net.fabricmc.fabric.api.item.v1.EnchantingContext;
+//?}
 import net.fabricmc.fabric.api.item.v1.FabricItem;
 import net.minecraft.core.Holder;
 import net.minecraft.world.InteractionHand;
@@ -113,14 +115,17 @@ public interface DurableToolItem extends IModifiableDisplay, ToolActionItem, Fab
     return EnchantmentModifierHook.getEnchantmentComponent(stack);
   }
 
-  @Override
   //? if >=1.21 {
+  @Override
   default boolean canBeEnchantedWith(ItemStack stack, Holder<Enchantment> enchantment, EnchantingContext context) {
-  //?} else {
-  /*default boolean canBeEnchantedWith(ItemStack stack, Enchantment enchantment, EnchantingContext context) {
-  *///?}
     return false;
   }
+  //?} elif >=1.20.3 {
+  /*@Override
+  default boolean canBeEnchantedWith(ItemStack stack, Enchantment enchantment, EnchantingContext context) {
+    return false;
+  }
+  *///?}
 
 
   /* Using */

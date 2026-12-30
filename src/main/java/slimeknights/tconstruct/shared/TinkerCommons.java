@@ -187,7 +187,13 @@ public final class TinkerCommons extends TinkerModule {
 
   @Override
   protected void registerLoaders() {
+    //? if >=1.20.3 {
     Registry.register(BuiltInRegistries.TRIGGER_TYPES, CONTAINER_OPENED_TRIGGER.getId(), CONTAINER_OPENED_TRIGGER);
+    //?} elif >=1.20.2 {
+    /*net.minecraft.advancements.CriteriaTriggers.register(CONTAINER_OPENED_TRIGGER.getId().toString(), CONTAINER_OPENED_TRIGGER);
+    *///?} else {
+    /*net.minecraft.advancements.CriteriaTriggers.register(CONTAINER_OPENED_TRIGGER);
+    *///?}
     // mantle
     DamageSourcePredicate.LOADER.register(getResource("direct"), TinkerPredicate.DIRECT_DAMAGE.getLoader());
     // entity

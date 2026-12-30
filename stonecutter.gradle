@@ -195,6 +195,13 @@ stonecutter.parameters {
                 replace('TextColor.parseColor(text).result().orElse(null)', 'TextColor.parseColor(text)')
                 replace('net.minecraft.world.item.crafting.ShapedRecipePattern', 'slimeknights.mantle.compat.recipe.ShapedRecipePattern')
                 replace('import net.minecraft.data.recipes.RecipeOutput;', 'import slimeknights.mantle.compat.recipe.RecipeOutput;')
+                // added in 1.20.3
+                replace('import net.minecraft.world.level.block.TransparentBlock;', 'import net.minecraft.world.level.block.GlassBlock;')
+                replace('new TransparentBlock(', 'new GlassBlock(')
+                replace('extends TransparentBlock', 'extends GlassBlock')
+                replace('ItemObject<TransparentBlock>', 'ItemObject<GlassBlock>')
+                replace('import net.minecraft.world.level.block.grower.TreeGrower;', 'import net.minecraft.world.level.block.grower.AbstractTreeGrower;')
+                replace('ItemStack getCloneItemStack(LevelReader ', 'ItemStack getCloneItemStack(net.minecraft.world.level.BlockGetter ')
                 // Fabric API has the data attachments since 1.20.3, or in its newest files for 1.20.1
                 replace('net.fabricmc.fabric.api.attachment.v1.', 'slimeknights.tconstruct.library.utils.attachment.')
             }
@@ -220,6 +227,7 @@ stonecutter.parameters {
                 // recipes had their own id, so there were no holders to unwrap
                 replace('.map(RecipeHolder::value)', '')
                 replace('net.minecraft.core.dispenser.BlockSource', 'net.minecraft.core.BlockSource')
+                replace('source.blockEntity()', 'source.<net.minecraft.world.level.block.entity.DispenserBlockEntity>getEntity()')
                 replace('shouldApplyEffectTickThisTick(', 'isDurationEffectTick(')
                 replace('Sheets.armorTrimsSheet(false)', 'Sheets.armorTrimsSheet()')
             }

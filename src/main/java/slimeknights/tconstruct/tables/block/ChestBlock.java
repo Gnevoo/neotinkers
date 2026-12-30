@@ -121,8 +121,13 @@ public class ChestBlock extends TabbedTableBlock {
     return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
   }
 
+  //? if >=1.20.3 {
   @Override
   public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+  //?} else {
+  /*@Override
+  public void playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+  *///?}
     // chests keeping their inventory in the dropped item lose it in creative as no loot is generated
     // so like a shulker box, drop the same item as the loot table when a creative player breaks a non-empty chest
     if (!dropsItems && !level.isClientSide && player.isCreative() && level instanceof ServerLevel serverLevel
@@ -133,7 +138,11 @@ public class ChestBlock extends TabbedTableBlock {
         level.addFreshEntity(itemEntity);
       }
     }
+    //? if >=1.20.3 {
     return super.playerWillDestroy(level, pos, state, player);
+    //?} else {
+    /*super.playerWillDestroy(level, pos, state, player);
+    *///?}
   }
 
   /**

@@ -31,7 +31,7 @@ import static net.minecraft.world.level.block.state.properties.BlockStatePropert
 
 /** Recreation of {@link net.minecraft.world.level.block.MangrovePropaguleBlock} to swap out the tree grower. */
 public class SlimePropaguleBlock extends SlimeSaplingBlock {
-  public SlimePropaguleBlock(TreeGrower treeIn, FoliageType foliageType, Properties properties) {
+  public SlimePropaguleBlock(/*? if >=1.20.3 {*/TreeGrower/*?} else {*//*AbstractTreeGrower*//*?}*/ treeIn, FoliageType foliageType, Properties properties) {
     super(treeIn, foliageType, properties);
     this.registerDefaultState(this.stateDefinition.any().setValue(STAGE, 0).setValue(AGE, 0).setValue(WATERLOGGED, false).setValue(HANGING, false));
   }
@@ -104,7 +104,11 @@ public class SlimePropaguleBlock extends SlimeSaplingBlock {
   }
 
   @Override
+  //? if >=1.20.2 {
   public boolean isValidBonemealTarget(LevelReader pLevel, BlockPos pPos, BlockState state) {
+  //?} else {
+  /*public boolean isValidBonemealTarget(LevelReader pLevel, BlockPos pPos, BlockState state, boolean isClient) {
+  *///?}
     return !state.getValue(HANGING) || state.getValue(AGE) != 4;
   }
 

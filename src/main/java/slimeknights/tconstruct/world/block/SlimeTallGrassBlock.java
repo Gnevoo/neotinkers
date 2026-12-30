@@ -15,10 +15,12 @@ import slimeknights.tconstruct.world.TinkerWorld;
 
 
 public class SlimeTallGrassBlock extends BushBlock {
+  //? if >=1.20.3 {
   public static final MapCodec<SlimeTallGrassBlock> CODEC = RecordCodecBuilder.mapCodec(inst -> inst.group(
     propertiesCodec(),
     StringRepresentable.fromEnum(FoliageType::values).fieldOf("foliage").forGetter(SlimeTallGrassBlock::getFoliageType)
   ).apply(inst, SlimeTallGrassBlock::new));
+  //?}
 
   private static final VoxelShape SHAPE = Block.box(2.0D, 0.0D, 2.0D, 14.0D, 13.0D, 14.0D);
 
@@ -29,10 +31,12 @@ public class SlimeTallGrassBlock extends BushBlock {
     this.foliageType = foliageType;
   }
 
+  //? if >=1.20.3 {
   @Override
   protected MapCodec<? extends BushBlock> codec() {
     return CODEC;
   }
+  //?}
 
   @Override
   public VoxelShape getShape(BlockState state, BlockGetter worldIn, BlockPos pos, CollisionContext context) {

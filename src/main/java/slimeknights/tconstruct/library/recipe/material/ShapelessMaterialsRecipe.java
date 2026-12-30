@@ -39,9 +39,13 @@ public class ShapelessMaterialsRecipe extends ShapelessRecipe implements Materia
   *///?}
 
   public ShapelessMaterialsRecipe(String group, CraftingBookCategory category, ItemStack result, NonNullList<Ingredient> ingredients, int partCount, List<MaterialVariantId> extraMaterials) {
+    //? if >=1.20.2 {
     super(group, category, result, ingredients);
     this.partCount = partCount;
     this.extraMaterials = extraMaterials;
+    //?} else {
+    /*this(new net.minecraft.resources.ResourceLocation("tconstruct", "unknown"), group, category, result, ingredients, partCount, extraMaterials);
+    *///?}
     //? if >=1.21.2
     /*this.ingredients = ingredients;*/
   }
@@ -53,8 +57,24 @@ public class ShapelessMaterialsRecipe extends ShapelessRecipe implements Materia
    * @param extraMaterials  Extra materials to add beyond the parts
    */
   public ShapelessMaterialsRecipe(ShapelessRecipe recipe, int partCount, List<MaterialVariantId> extraMaterials) {
-    this(recipe.getGroup(), recipe.category(), /*? if >=1.21.2 {*//*recipe.result, slimeknights.mantle.recipe.helper.RecipeHelper.getIngredients(recipe), partCount*//*?} else {*/recipe.result, recipe.getIngredients(), partCount/*?}*/, extraMaterials);
+    //? if >=1.21.2 {
+    /*this(recipe.getGroup(), recipe.category(), recipe.result, slimeknights.mantle.recipe.helper.RecipeHelper.getIngredients(recipe), partCount, extraMaterials);
+    *///?} else {
+    this(recipe.getGroup(), recipe.category(), recipe.result, recipe.getIngredients(), partCount, extraMaterials);
+    //?}
   }
+
+  //? if <1.20.2 {
+  /*public ShapelessMaterialsRecipe(net.minecraft.resources.ResourceLocation id, String group, CraftingBookCategory category, ItemStack result, NonNullList<Ingredient> ingredients, int partCount, List<MaterialVariantId> extraMaterials) {
+    super(id, group, category, result, ingredients);
+    this.partCount = partCount;
+    this.extraMaterials = extraMaterials;
+  }
+
+  private ShapelessMaterialsRecipe withId(net.minecraft.resources.ResourceLocation id) {
+    return new ShapelessMaterialsRecipe(id, getGroup(), category(), result, getIngredients(), partCount, extraMaterials);
+  }
+  *///?}
 
   @Override
   public List<Ingredient> getParts() {
@@ -84,8 +104,8 @@ public class ShapelessMaterialsRecipe extends ShapelessRecipe implements Materia
     private static final MapCodec<ShapelessMaterialsRecipe> CODEC = RecordCodecBuilder.mapCodec(inst -> inst.group(
       Codec.STRING.optionalFieldOf("group", "").forGetter(ShapelessRecipe::getGroup),
       CraftingBookCategory.CODEC.fieldOf("category").orElse(CraftingBookCategory.MISC).forGetter(ShapelessRecipe::category),
-      ItemStack.STRICT_CODEC.fieldOf("result").forGetter(r -> r.result),
-      /*? if >=1.21.2 {*//*Ingredient.CODEC*//*?} else {*/Ingredient.CODEC_NONEMPTY/*?}*/.listOf().fieldOf("ingredients").xmap(
+      /*? if >=1.20.5 {*/ItemStack.STRICT_CODEC/*?} elif >=1.20.3 {*//*ItemStack.ITEM_WITH_COUNT_CODEC*//*?} else {*//*slimeknights.mantle.compat.recipe.ShapedRecipePattern.ITEM_WITH_COUNT_CODEC*//*?}*/.fieldOf("result").forGetter(r -> r.result),
+      /*? if >=1.21.2 {*//*Ingredient.CODEC*//*?} elif >=1.20.2 {*/Ingredient.CODEC_NONEMPTY/*?} else {*//*slimeknights.mantle.data.MantleCodecs.INGREDIENT_NONEMPTY*//*?}*/.listOf().fieldOf("ingredients").xmap(
         ingredients -> {
           NonNullList<Ingredient> list = NonNullList.create();
           list.addAll(ingredients);
@@ -102,10 +122,22 @@ public class ShapelessMaterialsRecipe extends ShapelessRecipe implements Materia
     public MapCodec<ShapelessMaterialsRecipe> codec() {
       return CODEC;
     }
-    //?} else {
+    //?} elif >=1.20.2 {
     /*@Override
     public Codec<ShapelessMaterialsRecipe> codec() {
       return CODEC.codec();
+    }
+    *///?} else {
+    /*@Override
+    public Codec<ShapelessMaterialsRecipe> codec() {
+      return CODEC.codec();
+    }
+
+    @Override
+    public ShapelessMaterialsRecipe fromJson(net.minecraft.resources.ResourceLocation id, com.google.gson.JsonObject json) {
+      return CODEC.codec().parse(com.mojang.serialization.JsonOps.INSTANCE, json)
+        .getOrThrow(false, msg -> { throw new com.google.gson.JsonParseException(msg); })
+        .withId(id);
     }
     *///?}
 

@@ -11,9 +11,16 @@ import net.minecraft.world.item.BrushItem;
 /^* Lets brushes reach blocks within {@link TinkerAttributes#BLOCK_INTERACTION_RANGE} ^/
 @Mixin(BrushItem.class)
 abstract class BrushItemReachMixin {
+  /^? if >=1.20.3 {^/
   @ModifyExpressionValue(method = "calculateHitResult", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;getPickRange(Z)F"))
   private float tconstruct$blockRange(float original, Player player) {
     return original + (float)TinkerAttributes.getBonus(player, TinkerAttributes.BLOCK_INTERACTION_RANGE);
   }
+  /^?} else {^/
+  /^@ModifyExpressionValue(method = "calculateHitResult", at = @At(value = "FIELD", target = "Lnet/minecraft/world/item/BrushItem;MAX_BRUSH_DISTANCE:D"))
+  private double tconstruct$blockRange(double original, net.minecraft.world.entity.LivingEntity living) {
+    return !(living instanceof Player player) ? original : original + TinkerAttributes.getBonus(player, TinkerAttributes.BLOCK_INTERACTION_RANGE);
+  }
+  ^//^?}^/
 }
 *///?}
