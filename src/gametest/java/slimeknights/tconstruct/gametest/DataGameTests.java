@@ -1,5 +1,11 @@
 package slimeknights.tconstruct.gametest;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DynamicOps;
+import com.mojang.serialization.JsonOps;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -11,6 +17,7 @@ import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.Block;
@@ -86,6 +93,79 @@ public class DataGameTests implements FabricGameTest {
     }
     helper.assertTrue(broken.isEmpty(), "Modifier recipes without tools: " + broken);
     helper.succeed();
+  }
+
+  /** Tanks are checked by their data, which has to be exactly what the item stores */
+  @GameTest(template = EMPTY_STRUCTURE)
+  public void tankAdvancementMatches(GameTestHelper helper) {
+    ItemStack full = slimeknights.tconstruct.smeltery.item.TankItem.fillTank(slimeknights.tconstruct.smeltery.TinkerSmeltery.searedTank,
+      slimeknights.tconstruct.smeltery.block.component.SearedTankBlock.TankType.FUEL_TANK, slimeknights.tconstruct.fluids.TinkerFluids.blazingBlood.get());
+    var criterion = helper.getLevel().getServer().getAdvancements().get(TConstruct.getResource("foundry/blaze")).value().criteria().get("seared_fuel_tank");
+    var items = ((net.minecraft.advancements.critereon.InventoryChangeTrigger.TriggerInstance) criterion.triggerInstance()).items();
+    helper.assertTrue(items.get(0)./*? if >=1.20.5 {*/test/*?} else {*//*matches*//*?}*/(full), "Full tank does not match " + items);
+    helper.assertFalse(items.get(0)./*? if >=1.20.5 {*/test/*?} else {*//*matches*//*?}*/(new ItemStack(full.getItem())), "Empty tank matches");
+    helper.succeed();
+  }
+
+  /** The game ignores the fields it does not know, which makes the criteria of an advancement or the conditions of a drop always pass */
+  @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 400)
+  public void advancementsAndLootUseKnownFields(GameTestHelper helper) throws IOException {
+    List<String> ignored = new ArrayList<>();
+    int advancements = findIgnoredFields(helper, /*? if >=1.21 {*/"advancement"/*?} else {*//*"advancements"*//*?}*/, net.minecraft.advancements.Advancement.CODEC, ignored);
+    int tables = findIgnoredFields(helper, /*? if >=1.21 {*/"loot_table"/*?} else {*//*"loot_tables"*//*?}*/, net.minecraft.world.level.storage.loot.LootTable./*? if >=1.20.5 {*/DIRECT_CODEC/*?} else {*//*CODEC*//*?}*/, ignored);
+    helper.assertTrue(advancements > 50 && tables > 50, "Only checked " + advancements + " advancements and " + tables + " loot tables");
+    helper.assertTrue(ignored.isEmpty(), ignored.size() + " fields that the game does not read: " + ignored.subList(0, Math.min(30, ignored.size())));
+    helper.succeed();
+  }
+
+  private static <T> int findIgnoredFields(GameTestHelper helper, String folder, Codec<T> codec, List<String> ignored) throws IOException {
+    DynamicOps<JsonElement> ops = net.minecraft.resources.RegistryOps.create(JsonOps.INSTANCE, helper.getLevel().registryAccess());
+    int checked = 0;
+    for (Map.Entry<ResourceLocation,Resource> entry : FileToIdConverter.json(folder).listMatchingResources(helper.getLevel().getServer().getResourceManager()).entrySet()) {
+      if (!entry.getKey().getNamespace().equals(TConstruct.MOD_ID)) {
+        continue;
+      }
+      try (BufferedReader reader = entry.getValue().openAsReader()) {
+        JsonObject json = GsonHelper.parse(reader);
+        // may need other mods
+        if (json.has("fabric:load_conditions")) {
+          continue;
+        }
+        T value = codec.parse(ops, json).result().orElse(null);
+        if (value == null) {
+          ignored.add(entry.getKey() + " does not load");
+          continue;
+        }
+        JsonElement written = codec.encodeStart(ops, value).result().orElse(null);
+        findIgnoredFields(json, json, written, codec, ops, entry.getKey() + " ", ignored);
+        checked++;
+      }
+    }
+    return checked;
+  }
+
+  /** Looks for fields that are lost when writing the object again. Those with the default value are lost as well, but the game complains if they are something else */
+  private static void findIgnoredFields(JsonElement root, JsonElement read, JsonElement written, Codec<?> codec, DynamicOps<JsonElement> ops, String path, List<String> ignored) {
+    if (read instanceof JsonObject object) {
+      for (String key : List.copyOf(object.keySet())) {
+        JsonElement child = object.get(key);
+        if (written instanceof JsonObject other && other.has(key)) {
+          findIgnoredFields(root, child, other.get(key), codec, ops, path + "/" + key, ignored);
+        } else if (written instanceof JsonObject) {
+          JsonObject wrong = new JsonObject();
+          wrong.addProperty("tconstruct:wrong", true);
+          object.add(key, wrong);
+          if (codec.parse(ops, root).result().isPresent()) {
+            ignored.add(path + "/" + key);
+          }
+          object.add(key, child);
+        }
+      }
+    } else if (read instanceof JsonArray array && written instanceof JsonArray other && array.size() == other.size()) {
+      for (int i = 0; i < array.size(); i++) {
+        findIgnoredFields(root, array.get(i), other.get(i), codec, ops, path + "/" + i, ignored);
+      }
+    }
   }
 
   @GameTest(template = EMPTY_STRUCTURE)
