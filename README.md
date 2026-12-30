@@ -14,7 +14,7 @@ Native **Fabric** port of [Neo Tinkers'](https://github.com/vancevoj/neotinkers)
 | Fabric Loader | 0.18.4 or newer |
 | [Fabric API](https://modrinth.com/mod/fabric-api) | On Minecraft 1.21 and 1.21.1, 0.116.2 or newer: use the file for 1.21.1, which works on both. On 1.20.5 and 1.20.6, 0.100.0 or newer: use the file for 1.20.6. On 1.20.3 and 1.20.4, 0.95.0 or newer: use the file for 1.20.4, also on 1.20.3, as those made for 1.20.3 are too old. On 1.21.4, 0.111.0 or newer. On 1.21.2 and 1.21.3, the last one made for each |
 | [Neo Mantle for Fabric](https://github.com/Gnevoo/neomantle/tree/fabric/1.21.1) | Required, the jar for the same version of Minecraft. The NeoForge version does not work |
-| JEI or EMI | Optional, to see the recipes. Only EMI on 1.20.5 and 1.20.6. Neither exists for 1.21.2 to 1.21.4, where the books show the recipes |
+| JEI or EMI | Optional, to see the recipes. Only EMI on 1.20.4, 1.20.5 and 1.20.6. Neither exists for 1.21.2 to 1.21.4, where the books show the recipes |
 
 **Download both mods:** [Neo Tinkers' for Fabric](../../releases) and [Neo Mantle for Fabric](https://github.com/Gnevoo/neomantle/releases). Make a backup of your world before using it.
 
