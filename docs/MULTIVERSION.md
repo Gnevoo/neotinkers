@@ -9,6 +9,7 @@ puede compartir jar es un proyecto de Gradle con el nombre de la más nueva:
 | `1.21.1` | 1.21 y 1.21.1 | La versión en la que está escrito el código. |
 | `1.21.3` | 1.21.2 y 1.21.3 | Sin JEI ni EMI, no existen para estas versiones: las recetas se ven en los libros. En 1.21.2 los nombres antiguos de objetos tampoco funcionan. |
 | `1.21.4` | 1.21.4 | Sin JEI ni EMI, igual que en 1.21.3. Las cabezas usan el modelo especial de Minecraft (`TinkerHeadType`). |
+| `1.21.5` | 1.21.5 | Sin JEI ni EMI, igual que en 1.21.3. Los escudos son un componente (`BLOCKS_ATTACKS`): `LivingEntityMixin` hace que nuestras herramientas bloqueen sin tenerlo. `renderOverlay` y el tipo de dibujo de errores usan las `RenderPipeline` nuevas. |
 
 ## Uso
 
