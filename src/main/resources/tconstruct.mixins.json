@@ -18,6 +18,7 @@
     "InventoryMixin",
     "ItemDisplayContextMixin",
     "ItemEntityMixin",
+    "ItemMixin",
     "ItemPredicateMixin",
     "ItemReachMixin",
     "ItemStackMixin",

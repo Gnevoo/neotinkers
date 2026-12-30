@@ -164,4 +164,16 @@ public abstract class ItemStackMixin {
     return original && !(getItem() instanceof DragonScaleItem && source.is(DamageTypeTags.IS_EXPLOSION));
   }
   //?}
+
+  //? if >=1.21.9 {
+  /*@Inject(method = {
+    "<init>(Lnet/minecraft/world/level/ItemLike;ILnet/minecraft/core/component/PatchedDataComponentMap;)V",
+    "applyComponents(Lnet/minecraft/core/component/DataComponentMap;)V",
+    "applyComponents(Lnet/minecraft/core/component/DataComponentPatch;)V",
+    "applyComponentsAndValidate"
+  }, at = @At("TAIL"))
+  private void tconstruct$verifyComponents(CallbackInfo ci) {
+    ((slimeknights.tconstruct.library.tools.item.LoadedItem) getItem()).verifyComponentsAfterLoad(tconstruct$self());
+  }
+  *///?}
 }

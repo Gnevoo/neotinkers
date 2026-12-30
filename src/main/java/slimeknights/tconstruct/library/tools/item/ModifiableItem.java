@@ -108,7 +108,7 @@ public class ModifiableItem extends /*? if >=1.21.2 {*//*Item*//*?} else {*/Tier
   }
 
   //? if >=1.20.5 {
-  @Override
+  /*? if <1.21.9 {*/@Override/*?}*/
   public void verifyComponentsAfterLoad(ItemStack stack) {
     // tools saved by 1.20.1 come out of the world upgrade with their data in custom data
     LegacyData.migrateToolStack(stack);

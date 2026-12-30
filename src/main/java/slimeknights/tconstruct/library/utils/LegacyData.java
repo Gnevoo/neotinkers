@@ -201,8 +201,14 @@ public final class LegacyData {
 
   /** Checks if the custom data holds tool data saved by 1.20.1 */
   private static boolean hasLegacyToolData(CustomData data) {
+    //? if >=1.21.9 {
+    /*CompoundTag tag = data.copyTag();
+    return tag.contains(ToolStack.TAG_MATERIALS) || tag.contains(ToolStack.TAG_STATS) || tag.contains(ToolStack.TAG_MODIFIERS)
+      || tag.contains(ToolStack.TAG_UPGRADES) || tag.contains(ToolStack.TAG_PERSISTENT_MOD_DATA);
+    *///?} else {
     return data.contains(ToolStack.TAG_MATERIALS) || data.contains(ToolStack.TAG_STATS) || data.contains(ToolStack.TAG_MODIFIERS)
       || data.contains(ToolStack.TAG_UPGRADES) || data.contains(ToolStack.TAG_PERSISTENT_MOD_DATA);
+    //?}
   }
 
   /**

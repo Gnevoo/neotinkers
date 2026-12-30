@@ -188,7 +188,7 @@ public class ToolDamageUtil {
    */
   public static boolean damageAnimated(IToolStackView tool, int amount, LivingEntity entity, InteractionHand hand, ModifierId cause) {
     if (damage(tool, amount, entity, entity.getItemInHand(hand), cause)) {
-      entity.onEquippedItemBroken(tool.getItem(), LivingEntity.getSlotForHand(hand));
+      entity.onEquippedItemBroken(tool.getItem(), /*? if >=1.21.9 {*//*hand.asEquipmentSlot()*//*?} else {*/LivingEntity.getSlotForHand(hand)/*?}*/);
       // TODO: why don't we fire EventHooks.onPlayerDestroyItem here?
       return true;
     }

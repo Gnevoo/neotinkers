@@ -287,3 +287,6 @@ accessible method net/minecraft/world/level/block/TntBlock explode (Lnet/minecra
 #accessible field net/minecraft/world/entity/projectile/AbstractArrow pickupItemStack Lnet/minecraft/world/item/ItemStack;
 #accessible method net/minecraft/world/entity/ai/attributes/AttributeInstance removeModifier (Lnet/minecraft/world/entity/ai/attributes/AttributeModifier;)V
 #?}
+#? if >=1.21.9 {
+#accessible field net/minecraft/world/entity/monster/Creeper droppedSkulls Z
+#?}

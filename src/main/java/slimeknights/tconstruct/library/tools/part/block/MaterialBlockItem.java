@@ -72,7 +72,7 @@ public class MaterialBlockItem extends BlockItem implements IMaterialItem {
 
   // 1.21: Item#verifyTagAfterLoad was replaced by verifyComponentsAfterLoad(ItemStack). Remap renamed materials on load.
   //? if >=1.20.5 {
-  @Override
+  /*? if <1.21.9 {*/@Override/*?}*/
   public void verifyComponentsAfterLoad(ItemStack stack) {
     CustomData data = stack.get(DataComponents.CUSTOM_DATA);
     if (data != null) {
