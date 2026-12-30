@@ -95,6 +95,22 @@ public class DataGameTests implements FabricGameTest {
     helper.succeed();
   }
 
+  /** The forges are the anvils with another name, which is in the data of the result */
+  @GameTest(template = EMPTY_STRUCTURE)
+  public void recipeResultsHaveTheirData(GameTestHelper helper) {
+    int forges = 0;
+    for (RecipeHolder<?> recipe : helper.getLevel()./*? if >=1.21.2 {*//*getServer().getRecipeManager().getRecipes()*//*?} else {*/getRecipeManager().getRecipes()/*?}*/) {
+      ResourceLocation id = recipe.id()/*? if >=1.21.2 {*//*.location()*//*?}*/;
+      if (id.getNamespace().equals(TConstruct.MOD_ID) && id.getPath().matches("tables/.*_forge(_material)?") && recipe.value() instanceof net.minecraft.world.item.crafting.ShapedRecipe shaped) {
+        net.minecraft.network.chat.Component name = shaped.result.getHoverName();
+        helper.assertTrue(name.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents text && text.getKey().equals("block.tconstruct.tool_forge"), "Wrong name in " + id + ": " + name);
+        forges++;
+      }
+    }
+    helper.assertTrue(forges == 4, "Found " + forges + " recipes");
+    helper.succeed();
+  }
+
   /** Tanks are checked by their data, which has to be exactly what the item stores */
   @GameTest(template = EMPTY_STRUCTURE)
   public void tankAdvancementMatches(GameTestHelper helper) {
