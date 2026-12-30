@@ -92,7 +92,7 @@ public class NetworkGameTests implements FabricGameTest {
 
   private static void assertEmpty(GameTestHelper helper, List<String> errors) {
     errors.forEach(error -> TConstruct.LOG.error("Network test: {}", error));
-    helper.assertTrue(errors.isEmpty(), errors.size() + " errors, first: " + (errors.isEmpty() ? "" : errors.getFirst()));
+    helper.assertTrue(errors.isEmpty(), errors.size() + " errors, first: " + (errors.isEmpty() ? "" : errors.get(0)));
   }
 
   @GameTest(template = EMPTY_STRUCTURE)

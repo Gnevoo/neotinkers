@@ -80,7 +80,21 @@ public class ChestBlock extends TabbedTableBlock {
     return SHAPE;
   }
 
+  //? if <1.20.5 {
+  /*@Override
+  public net.minecraft.world.InteractionResult use(BlockState state, Level worldIn, BlockPos pos, Player player, InteractionHand handIn, BlockHitResult hit) {
+    ItemInteractionResult itemResult = this.useItemOn(player.getItemInHand(handIn), stack, state, worldIn, pos, player, handIn, hit);
+    if (itemResult == ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION && handIn == InteractionHand.MAIN_HAND) {
+      // the default block interaction, which opens the GUI through InventoryBlock#use in this version
+      return super.use(state, worldIn, pos, player, handIn, hit);
+    }
+    return itemResult.result();
+  }
+  *///?}
+
+  //? if >=1.20.5 {
   @Override
+  //?}
   protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level worldIn, BlockPos pos, Player player, InteractionHand handIn, BlockHitResult hit) {
     BlockEntity te = worldIn.getBlockEntity(pos);
     Inventory playerInventory = player.getInventory();
