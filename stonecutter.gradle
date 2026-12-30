@@ -451,6 +451,8 @@ stonecutter.parameters {
                 replace('FabricTagProvider<T>.FabricTagBuilder', 'slimeknights.tconstruct.library.data.recipe.TagEntries<T>')
             }
             regex(true) {
+                replace('\\bplayer\\.server\\b', 'player.getServer()', '', '')
+                replace('\\bgraphics\\.pose\\(\\)\\.', 'slimeknights.mantle.client.GuiPose.of(graphics).', '', '')
                 replace('(?:\\bthis\\.)?\\bgetOrCreateTagBuilder\\(', 'slimeknights.tconstruct.library.data.recipe.TagEntries.of(this::getOrCreateRawBuilder, ', '', '')
                 replace('\\bthis::getOrCreateTagBuilder\\b', 'tag -> slimeknights.tconstruct.library.data.recipe.TagEntries.of(this::getOrCreateRawBuilder, tag)', '', '')
                 replace('(?<!\\.)\\bFabricTagBuilder (\\w+) =', 'var $1 =', '', '')

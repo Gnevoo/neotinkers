@@ -162,7 +162,7 @@ public class VisualTour implements ClientModInitializer {
   }
 
   private void screenshot(int wait, String name) {
-    step(wait, () -> Screenshot.grab(client.gameDirectory, name + ".png", client.getMainRenderTarget(), message -> {}));
+    step(wait, () -> Screenshot.grab(client.gameDirectory, name + ".png", client.getMainRenderTarget(), /*? if >=1.21.6 {*//*1, *//*?}*/message -> {}));
   }
 
   private void look(double x, double y, double z, float yaw, float pitch) {
