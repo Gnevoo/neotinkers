@@ -6,6 +6,7 @@ import groovy.json.JsonSlurper
 def isUpgrade = stonecutter.eval(stonecutter.current.version, '>=1.21.2')
 def isDowngrade = stonecutter.eval(stonecutter.current.version, '<1.20.5')
 def isPreShortGrass = stonecutter.eval(stonecutter.current.version, '<1.20.3')
+def isPre120 = stonecutter.eval(stonecutter.current.version, '<1.20')
 def hasItemFiles = stonecutter.eval(stonecutter.current.version, '>=1.21.4')
 
 /** Turns ingredients such as {"tag": "c:ingots"} into "#c:ingots" */
@@ -97,6 +98,35 @@ if (isPreShortGrass) {
     def missing1202Entities = ['breeze', 'wind_charge']
     missingIds.addAll((missing1202Items + missing1202Entities).collect { "minecraft:$it".toString() })
 }
+def missing120Tags = [] as Set
+if (isPre120) {
+    // Vanilla ids added in 1.20 compared with 1.19.4 (pottery_shard_* were renamed to *_pottery_sherd in 1.20)
+    def missing120Items = [
+        'angler_pottery_sherd', 'archer_pottery_sherd', 'arms_up_pottery_sherd', 'blade_pottery_sherd',
+        'brewer_pottery_sherd', 'burn_pottery_sherd', 'calibrated_sculk_sensor', 'danger_pottery_sherd',
+        'explorer_pottery_sherd', 'friend_pottery_sherd', 'heart_pottery_sherd', 'heartbreak_pottery_sherd',
+        'host_armor_trim_smithing_template', 'howl_pottery_sherd', 'miner_pottery_sherd', 'mourner_pottery_sherd',
+        'music_disc_relic', 'pitcher_plant', 'pitcher_pod', 'plenty_pottery_sherd',
+        'prize_pottery_sherd', 'raiser_armor_trim_smithing_template', 'shaper_armor_trim_smithing_template',
+        'sheaf_pottery_sherd', 'shelter_pottery_sherd', 'silence_armor_trim_smithing_template',
+        'skull_pottery_sherd', 'sniffer_egg', 'snort_pottery_sherd', 'suspicious_gravel',
+        'template_music_disc', 'wayfinder_armor_trim_smithing_template'
+    ]
+    def missing120Blocks = ['calibrated_sculk_sensor', 'pitcher_crop', 'pitcher_plant', 'sniffer_egg', 'suspicious_gravel']
+    def missing120DamageTypes = ['outside_border', 'generic_kill']
+    missingIds.addAll((missing120Items + missing120Blocks + missing120DamageTypes).collect { "minecraft:$it".toString() })
+    // Vanilla tags added in 1.20 compared with 1.19.4 (excluding tags shipped by this mod such as minecraft:skulls)
+    missing120Tags.addAll([
+        'all_hanging_signs', 'all_signs', 'bamboo_blocks', 'bookshelf_books', 'breaks_decorated_pots',
+        'ceiling_hanging_signs', 'cherry_logs', 'combination_step_sound_blocks', 'decorated_pot_ingredients',
+        'decorated_pot_sherds', 'enchantment_power_provider', 'enchantment_power_transmitter', 'hanging_signs',
+        'maintains_farmland', 'noteblock_top_instruments', 'replaceable', 'replaceable_by_trees',
+        'sniffer_diggable_block', 'sniffer_egg_hatch_boost', 'sniffer_food', 'stone_buttons',
+        'stone_pressure_plates', 'sword_efficient', 'trail_ruins_replaceable', 'trim_materials',
+        'trim_templates', 'trimmable_armor', 'vibration_resonators', 'villager_plantable_seeds',
+        'wall_hanging_signs'
+    ].collect { "minecraft:$it".toString() })
+}
 
 def renameIds = { String text ->
     // attributes that Neo Tinkers' adds where Minecraft does not have them
@@ -106,6 +136,10 @@ def renameIds = { String text ->
     if (isPreShortGrass) {
         // 1.20.3 renamed grass to short_grass
         text = text.replaceAll(/(?<=["#])minecraft:short_grass(?=["']|\b)/, 'minecraft:grass')
+    }
+    if (isPre120) {
+        // 1.20 renamed replaceable_plants to replaceable_by_trees
+        text = text.replaceAll(/(?<=["#])minecraft:replaceable_by_trees(?=["']|\b)/, 'minecraft:replaceable_plants')
     }
     return text
 }
@@ -198,6 +232,9 @@ downgradeLootNode = { node ->
         node.remove('include')
         node.ops = [[op: 'replace', source: 'Color', target: 'display.color']]
     }
+    if (isPre120 && node.condition == 'minecraft:any_of') {
+        node.condition = 'minecraft:alternative'
+    }
     if (node.condition == 'minecraft:random_chance_with_enchanted_bonus') {
         node.condition = 'minecraft:random_chance_with_looting'
         def ec = node.remove('enchanted_chance')
@@ -253,6 +290,35 @@ def downgradeAdvancement = { Map adv ->
         icon.item = icon.remove('id')
         icon.remove('count')
     }
+    if (isPre120 && adv.criteria instanceof Map) {
+        // 1.20 replaced PlacedBlockTrigger and ItemInteractWithBlockTrigger with ItemUsedOnLocationTrigger
+        adv.criteria.values().each { criterion ->
+            if (!(criterion instanceof Map) || !(criterion.conditions instanceof Map)) {
+                return
+            }
+            def conds = criterion.conditions
+            if (criterion.trigger in ['minecraft:placed_block', 'minecraft:item_used_on_block', 'minecraft:allay_drop_item_on_block'] && conds.location instanceof List) {
+                def list = conds.remove('location')
+                list.each { entry ->
+                    if (!(entry instanceof Map)) {
+                        return
+                    }
+                    if (entry.condition == 'minecraft:block_state_property' && criterion.trigger == 'minecraft:placed_block') {
+                        if (entry.block != null) {
+                            conds.block = entry.block
+                        }
+                        if (entry.properties != null) {
+                            conds.state = entry.properties
+                        }
+                    } else if (entry.condition == 'minecraft:location_check' && entry.predicate != null) {
+                        conds.location = entry.predicate
+                    } else if (entry.condition == 'minecraft:match_tool' && entry.predicate != null) {
+                        conds.item = entry.predicate
+                    }
+                }
+            }
+        }
+    }
     downgradeLootNode(adv)
     return adv
 }
@@ -270,7 +336,16 @@ def downgradeTag = { Map tag ->
     if (tag.values instanceof List) {
         tag.values = tag.values.findAll { entry ->
             def id = entry instanceof Map ? entry.id : entry
-            return !(id instanceof String && id in missingIds)
+            if (!(id instanceof String)) {
+                return true
+            }
+            if (id in missingIds) {
+                return false
+            }
+            if (isPre120 && id.startsWith('#') && id.substring(1) in missing120Tags) {
+                return false
+            }
+            return true
         }
     }
     return tag
@@ -278,12 +353,32 @@ def downgradeTag = { Map tag ->
 
 def isMissingEntry = { value ->
     if (value instanceof String) {
-        return value in missingIds
+        return value in missingIds || (isPre120 && value.startsWith('#') && value.substring(1) in missing120Tags)
     }
     if (value instanceof Map) {
-        return (value.id in missingIds) || (value.item in missingIds)
+        return (value.id in missingIds) || (value.item in missingIds) || (isPre120 && value.tag in missing120Tags)
     }
     return false
+}
+
+def stripMissingFromRecipeIngredients
+stripMissingFromRecipeIngredients = { node ->
+    if (node instanceof Map) {
+        if (node['fabric:type'] == 'fabric:any' && node.ingredients instanceof List) {
+            def kept = node.ingredients.findAll { !isMissingEntry(it) }
+            if (kept.size() == 1) {
+                return kept[0]
+            }
+            node.ingredients = kept.collect { stripMissingFromRecipeIngredients(it) }
+            return node
+        }
+        node.entrySet().each { it.value = stripMissingFromRecipeIngredients(it.value) }
+        return node
+    }
+    if (node instanceof List) {
+        return node.collect { stripMissingFromRecipeIngredients(it) }
+    }
+    return node
 }
 
 def shouldDeleteDowngraded = { String path, Map data ->
@@ -347,6 +442,16 @@ def downgradeData = { String path, String text ->
     }
     if (isRecipe) {
         downgradeRecipe(parsed)
+        if (isPre120) {
+            ['ingredient', 'cast'].each { key ->
+                if (parsed[key] != null) {
+                    parsed[key] = stripMissingFromRecipeIngredients(parsed[key])
+                }
+            }
+            if (parsed.ingredients instanceof List) {
+                parsed.ingredients = parsed.ingredients.collect { stripMissingFromRecipeIngredients(it) }
+            }
+        }
     } else if (isLoot) {
         downgradeLootNode(parsed)
         downgradeEntityPredicates(parsed)
