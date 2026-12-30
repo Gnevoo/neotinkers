@@ -274,7 +274,11 @@ public class InfoPanelScreen<P extends MultiModuleScreen<?>, C extends AbstractC
     int scaledFontHeight = this.getScaledFontHeight();
     if (this.hasTooltips() && mouseX >= this.guiRight() - this.border.w - this.font.width("?") / 2 && mouseX < this.guiRight()
         && mouseY > this.topPos + 5 && mouseY < this.topPos + 5 + scaledFontHeight) {
+      //? if >=1.21.6 {
+      /*graphics.setTooltipForNextFrame(this.font, this.font.split(Component.translatable("gui.tconstruct.general.hover"), 150), mouseX - 155, mouseY);
+      *///?} else {
       graphics.renderTooltip(this.font, this.font.split(Component.translatable("gui.tconstruct.general.hover"), 150), mouseX - 155, mouseY);
+      //?}
     }
 
     // are we hovering over an entry?
@@ -325,7 +329,11 @@ public class InfoPanelScreen<P extends MultiModuleScreen<?>, C extends AbstractC
 
     List<FormattedCharSequence> lines = this.font.split(this.tooltips.get(i), w);
 
+    //? if >=1.21.6 {
+    /*graphics.setTooltipForNextFrame(this.font, lines, mouseX, (mouseY - lines.size() * this.getScaledFontHeight() / 2));
+    *///?} else {
     graphics.renderTooltip(this.font, lines, mouseX, (mouseY - lines.size() * this.getScaledFontHeight() / 2));
+    //?}
   }
 
   /**
@@ -364,7 +372,11 @@ public class InfoPanelScreen<P extends MultiModuleScreen<?>, C extends AbstractC
 
     float textHeight = font.lineHeight + 0.5f;
     float lowerBound = (this.topPos + this.imageHeight - 5) / this.textScale;
+    //? if >=1.21.6 {
+    /*slimeknights.mantle.client.GuiPose matrices = slimeknights.mantle.client.GuiPose.of(graphics);
+    *///?} else {
     PoseStack matrices = graphics.pose();
+    //?}
     matrices.pushPose();
     matrices.scale(this.textScale, this.textScale, 1.0f);
     //RenderSystem.scalef(this.textScale, this.textScale, 1.0f);

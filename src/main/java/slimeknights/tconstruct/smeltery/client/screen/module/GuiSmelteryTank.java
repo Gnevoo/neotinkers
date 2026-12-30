@@ -181,7 +181,11 @@ public class GuiSmelteryTank implements IScreenWithFluidTank {
       else {
         tooltip = FluidTooltipHandler.getFluidTooltip(tank.getFluidInTank(hovered));
       }
+      //? if >=1.21.6 {
+      /*slimeknights.mantle.client.GuiCompat.renderTooltip(graphics, parent.font, tooltip, java.util.Optional.empty(), mouseX, mouseY);
+      *///?} else {
       graphics.renderComponentTooltip(parent.font, tooltip, mouseX, mouseY);
+      //?}
     }
   }
 

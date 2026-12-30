@@ -439,4 +439,24 @@ stonecutter.parameters {
             }
         }
     }
+    if (current.parsed.matches('>=1.21.6')) {
+        replacements {
+            string(true) {
+                // the same as in Mantle
+                replace('Component.Serializer.', 'slimeknights.mantle.util.ComponentCompat.')
+                replace('.serverLevel()', '.level()')
+                replace('graphics.drawString(', 'slimeknights.mantle.client.GuiCompat.drawString(graphics, ')
+                replace('.getCommandSenderWorld()', '.level()')
+                replace('FabricTagProvider<Item>.FabricTagBuilder', 'TagEntries<Item>')
+                replace('FabricTagProvider<T>.FabricTagBuilder', 'slimeknights.tconstruct.library.data.recipe.TagEntries<T>')
+            }
+            regex(true) {
+                replace('(?:\\bthis\\.)?\\bgetOrCreateTagBuilder\\(', 'slimeknights.tconstruct.library.data.recipe.TagEntries.of(this::getOrCreateRawBuilder, ', '', '')
+                replace('\\bthis::getOrCreateTagBuilder\\b', 'tag -> slimeknights.tconstruct.library.data.recipe.TagEntries.of(this::getOrCreateRawBuilder, tag)', '', '')
+                replace('(?<!\\.)\\bFabricTagBuilder (\\w+) =', 'var $1 =', '', '')
+                replace('(?<=Function<ResourceLocation,)FabricTagBuilder\\b', 'slimeknights.tconstruct.library.data.recipe.TagEntries<Item>', '', '')
+                replace('\\(FabricTagBuilder appender', '(slimeknights.tconstruct.library.data.recipe.TagEntries<net.minecraft.world.level.block.entity.BlockEntityType<?>> appender', '', '')
+            }
+        }
+    }
 }

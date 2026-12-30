@@ -32,6 +32,11 @@ import slimeknights.tconstruct.library.tools.stat.ToolStats;
 import slimeknights.tconstruct.library.utils.LegacyData;
 import slimeknights.tconstruct.library.utils.Schedule;
 import slimeknights.tconstruct.tools.TinkerTools;
+//? if >=1.21.6 {
+/*import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import slimeknights.tconstruct.library.utils.EntityData;
+*///?}
 
 import javax.annotation.Nullable;
 
@@ -297,10 +302,36 @@ public class ModifiableArrow extends AbstractArrow implements AmmoProjectile, Re
   private static final String KEY_KNOCKBACK = "knockback";
   private static final String KEY_TASKS = "tasks";
 
+  //? if >=1.21.6 {
+  /*@Override
+  public void addAdditionalSaveData(ValueOutput output) {
+    super.addAdditionalSaveData(output);
+    CompoundTag tag = new CompoundTag();
+    writeData(tag);
+    EntityData.write(output, tag);
+  }
+
+  @Override
+  public void readAdditionalSaveData(ValueInput input) {
+    super.readAdditionalSaveData(input);
+    readData(EntityData.read(input));
+  }
+  *///?} else {
   @Override
   public void addAdditionalSaveData(CompoundTag tag) {
     super.addAdditionalSaveData(tag);
-    tag.put(KEY_STACK, this.stack/*? if >=1.21.5 {*//*.save(this.registryAccess())*//*?} elif >=1.20.5 {*/.saveOptional(this.registryAccess())/*?} else {*//*.saveOptional(this.level().registryAccess())*//*?}*/);
+    writeData(tag);
+  }
+
+  @Override
+  public void readAdditionalSaveData(CompoundTag tag) {
+    super.readAdditionalSaveData(tag);
+    readData(tag);
+  }
+  //?}
+
+  private void writeData(CompoundTag tag) {
+    tag.put(KEY_STACK, /*? if >=1.21.6 {*//*slimeknights.mantle.util.NbtCompat.save(this.registryAccess(), this.stack, new CompoundTag())*//*?} elif >=1.21.5 {*//*this.stack.save(this.registryAccess())*//*?} elif >=1.20.5 {*/this.stack.saveOptional(this.registryAccess())/*?} else {*//*this.stack.saveOptional(this.level().registryAccess())*//*?}*/);
     tag.putFloat(KEY_WATER_INERTIA, this.entityData.get(WATER_INERTIA));
     tag.putBoolean(KEY_DEALT_DAMAGE, dealtDamage);
     tag.putFloat(KEY_KNOCKBACK, knockback);
@@ -309,9 +340,7 @@ public class ModifiableArrow extends AbstractArrow implements AmmoProjectile, Re
     }
   }
 
-  @Override
-  public void readAdditionalSaveData(CompoundTag tag) {
-    super.readAdditionalSaveData(tag);
+  private void readData(CompoundTag tag) {
     if (tag.contains(KEY_STACK, CompoundTag.TAG_COMPOUND)) {
       setStack(LegacyData.parseItem(/*? if >=1.20.5 {*/this.registryAccess()/*?} else {*//*this.level().registryAccess()*//*?}*/, tag.getCompound(KEY_STACK)));
     }

@@ -121,7 +121,7 @@ public record SlingKnockbackModule(LevelingValue forceMultiplier, float drawtime
         Vec3 direction = start.add(look.x * RANGE, look.y * RANGE, look.z * RANGE);
         AABB bb = player.getBoundingBox().expandTowards(look.x * RANGE, look.y * RANGE, look.z * RANGE).expandTowards(1, 1, 1);
 
-        EntityHitResult hit = ProjectileUtil.getEntityHitResult(level, player, start, direction, bb, e -> e instanceof LivingEntity);
+        EntityHitResult hit = ProjectileUtil.getEntityHitResult(level, player, start, direction, bb, e -> e instanceof LivingEntity/*? if >=1.21.6 {*//*, ProjectileUtil.computeMargin(player)*//*?}*/);
         if (hit != null) {
           LivingEntity target = (LivingEntity)hit.getEntity();
           if (this.target.matches(target)) {

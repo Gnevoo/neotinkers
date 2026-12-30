@@ -148,11 +148,19 @@ public class HeatingStructureScreen extends MultiModuleScreen<HeatingStructureCo
 
     // add the hover text giving info on the button
     if (bucketButtonHovered(mouseX - leftPos, mouseY - topPos)) {
+      //? if >=1.21.6 {
+      /*slimeknights.mantle.client.GuiCompat.renderTooltip(graphics, font, switch (menu.getTransferDirection()) {
+        default -> TOOLTIP_AUTO;
+        case EMPTY_ITEM -> TOOLTIP_EMPTY;
+        case FILL_ITEM -> TOOLTIP_FILL;
+      }, Optional.empty(), mouseX, mouseY);
+      *///?} else {
       graphics.renderTooltip(font, switch (menu.getTransferDirection()) {
         default -> TOOLTIP_AUTO;
         case EMPTY_ITEM -> TOOLTIP_EMPTY;
         case FILL_ITEM -> TOOLTIP_FILL;
       }, Optional.empty(), mouseX, mouseY);
+      //?}
     }
 
     // fluid tooltips

@@ -316,7 +316,11 @@ public class TinkerStationScreen extends ToolTableScreen<TinkerStationBlockEntit
 
   @Override
   protected void drawContainerName(GuiGraphics graphics) {
+    //? if >=1.21.6 {
+    /*slimeknights.mantle.client.GuiCompat.drawString(graphics, this.font, this.getTitle(), 8, 8, 4210752, false);
+    *///?} else {
     graphics.drawString(this.font, this.getTitle(), 8, 8, 4210752, false);
+    //?}
   }
 
   public static void renderIcon(GuiGraphics graphics, LayoutIcon icon, int x, int y) {
@@ -346,7 +350,11 @@ public class TinkerStationScreen extends ToolTableScreen<TinkerStationBlockEntit
     final float yOff = 22f;
 
     // render the background icon
+    //? if >=1.21.6 {
+    /*slimeknights.mantle.client.GuiPose renderPose = slimeknights.mantle.client.GuiPose.of(graphics);
+    *///?} else {
     PoseStack renderPose = graphics.pose();
+    //?}
     renderPose.pushPose();
     renderPose.translate(xOff, yOff, 0.0F);
     renderPose.scale(scale, scale, 1.0f);
@@ -359,12 +367,15 @@ public class TinkerStationScreen extends ToolTableScreen<TinkerStationBlockEntit
     RenderSystem.enableBlend();
     //RenderSystem.enableAlphaTest();
     //RenderHelper.turnOff();
-    //? if >=1.21.2 {
+    //? if >=1.21.6 {
+    /*// drawing happens in call order: the cover is drawn after the icon and before the slot items
+    *///?} elif >=1.21.2 {
     /*// the depth cannot be ignored there: draw above the icon, which is at 150, and below the items of the slots
     renderPose.pushPose();
     renderPose.translate(0, 0, 200);
-    *///?} else
+    *///?} else {
     RenderSystem.disableDepthTest();
+    //?}
     ITEM_COVER.draw(graphics, this.cornerX + 7, this.cornerY + 18);
 
     // slot backgrounds, are transparent
@@ -428,10 +439,13 @@ public class TinkerStationScreen extends ToolTableScreen<TinkerStationBlockEntit
       }
     }
 
-    //? if >=1.21.2 {
+    //? if >=1.21.6 {
+    /*// the cover was drawn without a depth offset, nothing to restore
+    *///?} elif >=1.21.2 {
     /*renderPose.popPose();
-    *///?} else
+    *///?} else {
     RenderSystem.enableDepthTest();
+    //?}
 
     super.renderBg(graphics, partialTicks, mouseX, mouseY);
 

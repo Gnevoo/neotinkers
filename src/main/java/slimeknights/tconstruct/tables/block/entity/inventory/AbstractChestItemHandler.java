@@ -145,7 +145,7 @@ public abstract class AbstractChestItemHandler implements IChestItemHandler {
       if (!stack.isEmpty()) {
         CompoundTag slotTag = new CompoundTag();
         slotTag.putInt(TAG_SLOT, i);
-        itemsTag.add(stack.save(/*? if >=1.20.5 {*/registries, /*?}*/slotTag));
+        itemsTag.add(/*? if >=1.21.6 {*//*slimeknights.mantle.util.NbtCompat.save(registries, stack, slotTag)*//*?} elif >=1.20.5 {*/stack.save(registries, slotTag)/*?} else {*//*stack.save(slotTag)*//*?}*/);
       }
     }
     tag.put(TAG_ITEMS, itemsTag);

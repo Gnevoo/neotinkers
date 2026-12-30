@@ -120,9 +120,14 @@ public class ModifierIconManager implements IEarlySafeManagerReloadListener {
       }
     } else {
       graphics.blit(x, y, z, size, size, atlas.getSprite(DEFAULT_PAGES));
+      //? if >=1.21.6 {
+      /*int color = 0xFF000000 | modifier.getColor();
+      graphics.blit(x, y, z, size, size, atlas.getSprite(DEFAULT_COVER), RenderUtils.red(color) / 255.0F, RenderUtils.green(color) / 255.0F, RenderUtils.blue(color) / 255.0F, RenderUtils.alpha(color) / 255.0F);
+      *///?} else {
       RenderUtils.setColorRGBA(0xFF000000 | modifier.getColor());
       graphics.blit(x, y, z, size, size, atlas.getSprite(DEFAULT_COVER));
       RenderUtils.setColorRGBA(-1);
+      //?}
     }
   }
 }

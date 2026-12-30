@@ -39,6 +39,11 @@ import slimeknights.tconstruct.library.modifiers.fluid.FluidEffects;
 import slimeknights.tconstruct.library.utils.LegacyData;
 import slimeknights.tconstruct.library.utils.Util;
 import slimeknights.tconstruct.tools.TinkerModifiers;
+//? if >=1.21.6 {
+/*import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import slimeknights.tconstruct.library.utils.EntityData;
+*///?}
 
 import javax.annotation.Nullable;
 import java.util.Arrays;
@@ -333,9 +338,35 @@ public class FluidEffectProjectile extends Projectile implements ProjectileWithK
     this.setDeltaMovement(x, y, z);
   }
 
+  //? if >=1.21.6 {
+  /*@Override
+  protected void addAdditionalSaveData(ValueOutput output) {
+    super.addAdditionalSaveData(output);
+    CompoundTag nbt = new CompoundTag();
+    writeData(nbt);
+    EntityData.write(output, nbt);
+  }
+
+  @Override
+  protected void readAdditionalSaveData(ValueInput input) {
+    super.readAdditionalSaveData(input);
+    readData(EntityData.read(input));
+  }
+  *///?} else {
   @Override
   protected void addAdditionalSaveData(CompoundTag nbt) {
     super.addAdditionalSaveData(nbt);
+    writeData(nbt);
+  }
+
+  @Override
+  protected void readAdditionalSaveData(CompoundTag nbt) {
+    super.readAdditionalSaveData(nbt);
+    readData(nbt);
+  }
+  //?}
+
+  private void writeData(CompoundTag nbt) {
     nbt.putFloat(KEY_POWER, power);
     nbt.putFloat(KEY_KNOCKBACK, knockback);
     nbt.putFloat(KEY_WATER_INERTIA, this.entityData.get(WATER_INERTIA));
@@ -352,9 +383,7 @@ public class FluidEffectProjectile extends Projectile implements ProjectileWithK
     }
   }
 
-  @Override
-  protected void readAdditionalSaveData(CompoundTag nbt) {
-    super.readAdditionalSaveData(nbt);
+  private void readData(CompoundTag nbt) {
     this.power = nbt.getFloat(KEY_POWER);
     this.knockback = nbt.getFloat(KEY_KNOCKBACK);
     this.entityData.set(WATER_INERTIA, nbt.getFloat(KEY_WATER_INERTIA));

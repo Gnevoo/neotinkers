@@ -114,7 +114,11 @@ public class GuiMeltingModule {
 
           // draw tooltip if relevant
           if (tooltip != null) {
+            //? if >=1.21.6 {
+            /*slimeknights.mantle.client.GuiCompat.renderTooltip(graphics, screen.font, tooltip, mouseX, mouseY);
+            *///?} else {
             graphics.renderTooltip(screen.font, tooltip, mouseX, mouseY);
+            //?}
           }
 
           // cannot hover two slots, so done

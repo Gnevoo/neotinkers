@@ -143,6 +143,12 @@ public final class RenderUtils {
     }
   }
 
+  //? if >=1.21.6 {
+  /*// Sets the color of the textures drawn next, there is no shader color, it is part of the blit calls
+  public static void setColorRGBA(net.minecraft.client.gui.GuiGraphics graphics, int color) {
+    slimeknights.mantle.client.GuiCompat.setColor(graphics, red(color) / 255.0F, green(color) / 255.0F, blue(color) / 255.0F, alpha(color) / 255.0F);
+  }
+  *///?} else {
   public static void setColorRGBA(int color) {
     float a = alpha(color) / 255.0F;
     float r = red(color) / 255.0F;
@@ -150,6 +156,7 @@ public final class RenderUtils {
     float b = blue(color) / 255.0F;
     RenderSystem.setShaderColor(r, g, b, a);
   }
+  //?}
 
   public static int alpha(int c) {
     return (c >> 24) & 0xFF;

@@ -135,8 +135,16 @@ public class HeatingStructureBlockEntityRenderer implements BlockEntityRenderer<
     matrices.popPose();
   }
 
+  //? if >=1.21.6 {
+  /*// the block entity is no longer passed in, so always draw the structure items off screen
+  @Override
+  public boolean shouldRenderOffScreen() {
+    return true;
+  }
+  *///?} else {
   @Override
   public boolean shouldRenderOffScreen(HeatingStructureBlockEntity tile) {
     return tile.getBlockState().getValue(ControllerBlock.IN_STRUCTURE) && tile.getStructure() != null;
   }
+  //?}
 }

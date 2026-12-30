@@ -25,6 +25,11 @@ import slimeknights.mantle.util.CombatHelper;
 import slimeknights.tconstruct.library.modifiers.entity.ProjectileWithPower;
 import slimeknights.tconstruct.shared.TinkerEffects;
 import slimeknights.tconstruct.tools.TinkerModifiers;
+//? if >=1.21.6 {
+/*import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import slimeknights.tconstruct.library.utils.EntityData;
+*///?}
 
 /** Custom implementation of {@link net.minecraft.world.entity.projectile.SmallFireball} for the sake of modifiers. */
 public class CustomFireball extends Fireball implements ProjectileWithPower {
@@ -152,9 +157,35 @@ public class CustomFireball extends Fireball implements ProjectileWithPower {
   private static final String TAG_DAMAGE_TYPE = "damage_type";
   private static final String TAG_ENDERFERENCE_TYPE = "enderference_type";
 
+  //? if >=1.21.6 {
+  /*@Override
+  public void addAdditionalSaveData(ValueOutput output) {
+    super.addAdditionalSaveData(output);
+    CompoundTag tag = new CompoundTag();
+    writeData(tag);
+    EntityData.write(output, tag);
+  }
+
+  @Override
+  public void readAdditionalSaveData(ValueInput input) {
+    super.readAdditionalSaveData(input);
+    readData(EntityData.read(input));
+  }
+  *///?} else {
   @Override
   public void addAdditionalSaveData(CompoundTag tag) {
     super.addAdditionalSaveData(tag);
+    writeData(tag);
+  }
+
+  @Override
+  public void readAdditionalSaveData(CompoundTag tag) {
+    super.readAdditionalSaveData(tag);
+    readData(tag);
+  }
+  //?}
+
+  private void writeData(CompoundTag tag) {
     tag.putFloat(TAG_POWER, power);
     tag.putFloat(TAG_MULTIPLIER, damageMultiplier);
     tag.putString(TAG_DAMAGE_TYPE, damageType.location().toString());
@@ -172,9 +203,7 @@ public class CustomFireball extends Fireball implements ProjectileWithPower {
     return fallback;
   }
 
-  @Override
-  public void readAdditionalSaveData(CompoundTag tag) {
-    super.readAdditionalSaveData(tag);
+  private void readData(CompoundTag tag) {
     power = tag.getFloat(TAG_POWER);
     damageMultiplier = tag.getFloat(TAG_MULTIPLIER);
     damageType = parseDamageType(tag.getString(TAG_DAMAGE_TYPE), DamageTypes.FIREBALL);

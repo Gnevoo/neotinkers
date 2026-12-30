@@ -149,7 +149,14 @@ public abstract class AbstractChestBlockEntity extends NameableBlockEntity imple
         continue;
       }
       try {
-        //? if >=1.20.5 {
+        //? if >=1.21.6 {
+        /*ItemStack stack = slimeknights.mantle.util.NbtCompat.parseOptional(registries, LegacyData.upgradeItem(itemTags));
+        if (!stack.isEmpty()) {
+          itemHandler.setItem(slot, stack);
+          // tools in chests never tick, so rebuild tools saved by an older version as they load
+          ToolStack.updateDataVersion(stack);
+        }
+        *///?} elif >=1.20.5 {
         ItemStack.parse(registries, LegacyData.upgradeItem(itemTags)).ifPresent(stack -> {
           itemHandler.setItem(slot, stack);
           // tools in chests never tick, so rebuild tools saved by an older version as they load

@@ -19,6 +19,11 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import slimeknights.tconstruct.gadgets.TinkerGadgets;
+//? if >=1.21.6 {
+/*import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import slimeknights.tconstruct.library.utils.EntityData;
+*///?}
 
 /** Extension of {@link ArmorStand} with extra features */
 public class FancyArmorStandEntity extends ArmorStand {
@@ -50,17 +55,41 @@ public class FancyArmorStandEntity extends ArmorStand {
   }
   *///?}
 
+  //? if >=1.21.6 {
+  /*@Override
+  public void addAdditionalSaveData(ValueOutput output) {
+    super.addAdditionalSaveData(output);
+    CompoundTag compound = new CompoundTag();
+    writeData(compound);
+    EntityData.write(output, compound);
+  }
+
+  @Override
+  public void readAdditionalSaveData(ValueInput input) {
+    super.readAdditionalSaveData(input);
+    readData(EntityData.read(input));
+  }
+  *///?} else {
   @Override
   public void addAdditionalSaveData(CompoundTag compound) {
     super.addAdditionalSaveData(compound);
-    int frameId = this.getStandId();
-    compound.putInt(TAG_VARIANT, frameId);
-    compound.putBoolean(TAG_LEFT, isLeft());
+    writeData(compound);
   }
 
   @Override
   public void readAdditionalSaveData(CompoundTag compound) {
     super.readAdditionalSaveData(compound);
+    readData(compound);
+  }
+  //?}
+
+  private void writeData(CompoundTag compound) {
+    int frameId = this.getStandId();
+    compound.putInt(TAG_VARIANT, frameId);
+    compound.putBoolean(TAG_LEFT, isLeft());
+  }
+
+  private void readData(CompoundTag compound) {
     this.entityData.set(VARIANT, compound.getInt(TAG_VARIANT));
     this.entityData.set(LEFT_HANDED, compound.getBoolean(TAG_LEFT));
   }

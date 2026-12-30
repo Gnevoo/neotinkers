@@ -284,7 +284,10 @@ public final class GuiUtil {
    * @param height    Element height
    */
   public static void renderHighlight(GuiGraphics graphics, int x, int y, int width, int height) {
-      //? if >=1.21.5 {
+      //? if >=1.21.6 {
+      /*// the order of the calls decides what is on top, this is drawn over the already drawn widgets
+      graphics.fill(x, y, x + width, y + height, 0x80FFFFFF);
+      *///?} elif >=1.21.5 {
       /*// the pipeline of this type already ignores the depth and the alpha of the screen is not used
       graphics.fill(net.minecraft.client.renderer.RenderType.guiOverlay(), x, y, x + width, y + height, 100, 0x80FFFFFF);
       *///?} else {
@@ -304,7 +307,18 @@ public final class GuiUtil {
 
   /** Draws text at a position that is not aligned to the pixels, vanilla only supports whole positions */
   public static void drawString(GuiGraphics graphics, Font font, FormattedCharSequence text, float x, float y, int color, boolean shadow) {
+    //? if >=1.21.6 {
+    /*// text is submitted at whole positions, the pose carries the fraction
+    int baseX = (int)Math.floor(x);
+    int baseY = (int)Math.floor(y);
+    slimeknights.mantle.client.GuiPose pose = slimeknights.mantle.client.GuiPose.of(graphics);
+    pose.pushPose();
+    pose.translate(x - baseX, y - baseY, 0);
+    slimeknights.mantle.client.GuiCompat.drawString(graphics, font, text, baseX, baseY, color, shadow);
+    pose.popPose();
+    *///?} else {
     font.drawInBatch(text, x, y, color, shadow, graphics.pose().last().pose(), /*? if >=1.21.2 {*//*graphics.bufferSource*//*?} else {*/graphics.bufferSource()/*?}*/, DisplayMode.NORMAL, 0, LightTexture.FULL_BRIGHT);
     graphics.flush();
+    //?}
   }
 }

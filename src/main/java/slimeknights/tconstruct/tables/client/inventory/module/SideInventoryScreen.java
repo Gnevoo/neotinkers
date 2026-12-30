@@ -248,7 +248,11 @@ public class SideInventoryScreen<P extends MultiModuleScreen<?>, C extends Abstr
   @Override
   public void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
     if (this.shouldDrawName()) {
+      //? if >=1.21.6 {
+      /*slimeknights.mantle.client.GuiCompat.drawString(graphics, this.font, this.getTitle().getString(), this.border.w, this.border.h - 1, 0x404040, false);
+      *///?} else {
       graphics.drawString(this.font, this.getTitle().getString(), this.border.w, this.border.h - 1, 0x404040, false);
+      //?}
     }
   }
 

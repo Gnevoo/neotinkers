@@ -296,7 +296,7 @@ public class InventoryModule implements ModifierModule, InventoryModifierHook, V
     // 1.21: ItemStack.save returns a new tag (a copy of the prefix with the item merged in) rather than writing into
     // the one passed in. Callers such as setStack and SmeltingModule rewrite an entry that is already in the list, so
     // copy the encoded item into compound to keep writing in place, as 1.20.1 did.
-    CompoundTag saved = (CompoundTag) stack.save(TagUtil.registryAccess());
+    CompoundTag saved = (CompoundTag) /*? if >=1.21.6 {*//*slimeknights.mantle.util.NbtCompat.save(TagUtil.registryAccess(), stack, new CompoundTag())*//*?} else {*/stack.save(TagUtil.registryAccess())/*?}*/;
     for (String key : saved.getAllKeys()) {
       compound.put(key, saved.get(key));
     }
