@@ -64,7 +64,8 @@ fabricApi {
 loom.runs.register('visualTour') {
     client()
     source sourceSets.gametest
-    vmArg '-Dtconstruct.visual_tour=true'
+    // -Pvisual_tour=tables,books draws just those parts
+    vmArg "-Dtconstruct.visual_tour=${findProperty('visual_tour') ?: 'true'}"
     runDir = 'build/run/visualTour'
 }
 
@@ -134,7 +135,12 @@ dependencies {
                 modLocalRuntime "net.mezzdev.config:mezz_config-${minecraft_version}-fabric:${mezz_config_version}"
             }
         }
-        case 'emi' -> modLocalRuntime "dev.emi:emi-fabric:${emi_version}"
+        case 'emi' -> {
+            // some versions do not have it
+            if (project.hasProperty('emi_version')) {
+                modLocalRuntime "dev.emi:emi-fabric:${emi_version}"
+            }
+        }
     }
 
     // for runCompatGameTest and runFinalVisualTour

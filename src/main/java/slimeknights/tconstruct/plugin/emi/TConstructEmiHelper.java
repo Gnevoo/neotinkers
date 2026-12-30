@@ -50,7 +50,7 @@ public final class TConstructEmiHelper {
     if (stack.isEmpty()) {
       return EmiStack.EMPTY;
     }
-    return EmiStack.of(stack.getFluid(), stack.getComponentsPatch(), stack.getAmount());
+    return EmiStack.of(stack.getFluid(), /*? if >=1.20.5 {*/stack.getComponentsPatch()/*?} else {*//*stack.toVariant().getNbt()*//*?}*/, stack.getAmount());
   }
 
   /** Folds a list of fluid variants into a single ingredient for recipe lookup, skipping empty entries. */

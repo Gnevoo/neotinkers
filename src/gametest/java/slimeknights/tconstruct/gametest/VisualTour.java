@@ -190,7 +190,7 @@ public class VisualTour implements ClientModInitializer {
     //? if >=1.21 <1.21.2 {
     parts.put("jei", () -> recipeViewer("jei", () -> JeiTour.categories()));
     //?}
-    //? if >=1.20.5 <1.21.2
+    //? if >=1.20.3 <1.21.2
     parts.put("emi", () -> recipeViewer("emi", () -> EmiTour.categories()));
     List<String> wanted = List.of(System.getProperty(PROPERTY).split(","));
     parts.forEach((name, part) -> {

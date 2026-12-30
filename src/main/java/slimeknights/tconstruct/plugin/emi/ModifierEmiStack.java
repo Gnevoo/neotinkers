@@ -51,8 +51,8 @@ public class ModifierEmiStack extends EmiStack {
   }
 
   @Override
-  public DataComponentPatch getComponentChanges() {
-    return DataComponentPatch.EMPTY;
+  public /*? if >=1.20.5 {*/DataComponentPatch getComponentChanges/*?} else {*//*net.minecraft.nbt.CompoundTag getNbt*//*?}*/() {
+    return /*? if >=1.20.5 {*/DataComponentPatch.EMPTY/*?} else {*//*null*//*?}*/;
   }
 
   @Override
@@ -110,7 +110,7 @@ public class ModifierEmiStack extends EmiStack {
     }
 
     @Override
-    public EmiStack create(ResourceLocation id, DataComponentPatch components, long amount) {
+    public EmiStack create(ResourceLocation id, /*? if >=1.20.5 {*/DataComponentPatch/*?} else {*//*net.minecraft.nbt.CompoundTag*//*?}*/ components, long amount) {
       ModifierId modifier = new ModifierId(id);
       if (!ModifierManager.INSTANCE.contains(modifier)) {
         return EmiStack.EMPTY;
