@@ -120,7 +120,7 @@ public record FluidContainerModel(FluidStack fluid, boolean flipGas) implements 
 
     // if its a gas and we flipping, flip it
     if (flipGas && !variant.isBlank() && FluidVariantAttributes.isLighterThanAir(variant)) {
-      modelState = new MaskedItemQuads.SimpleModelState(modelState.getRotation().compose(new Transformation(null, new Quaternionf(0, 0, 1, 0), null, null)), modelState.isUvLocked());
+      modelState = new MaskedItemQuads.SimpleModelState(modelState.getRotation().compose(new Transformation(null, new Quaternionf(0, 0, 1, 0), null, null))/*? if <1.21.5 {*/, modelState.isUvLocked()/*?}*/);
     }
 
     // start building the model
@@ -139,7 +139,7 @@ public record FluidContainerModel(FluidStack fluid, boolean flipGas) implements 
     // add in fluid
     if (fluidSprite != null) {
       TextureAtlasSprite maskSprite = spriteGetter.apply(context.getMaterial("fluid"));
-      ModelState fluidState = new MaskedItemQuads.SimpleModelState(modelState.getRotation().compose(FLUID_TRANSFORM), modelState.isUvLocked());
+      ModelState fluidState = new MaskedItemQuads.SimpleModelState(modelState.getRotation().compose(FLUID_TRANSFORM)/*? if <1.21.5 {*/, modelState.isUvLocked()/*?}*/);
       List<BakedQuad> quads = MaskedItemQuads.bake(maskSprite, fluidSprite, 1, FluidVariantRendering.getColor(variant), FluidVariantAttributes.getLuminance(variant), fluidState);
       modelBuilder.addQuads(context.getRenderType(), quads);
     }

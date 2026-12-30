@@ -21,7 +21,7 @@ abstract class ScreenEffectRendererMixin {
     at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/ScreenEffectRenderer;renderTex(Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;Lcom/mojang/blaze3d/vertex/PoseStack;"/*? if >=1.21.4 {*//* + "Lnet/minecraft/client/renderer/MultiBufferSource;"*//*?} else {*//*?}*/ + ")V")
   )
   private static void tconstruct$renderBlockOverlay(TextureAtlasSprite texture, PoseStack poseStack, /*? if >=1.21.4 {*//*net.minecraft.client.renderer.MultiBufferSource buffer, *//*?} else {*//*?}*/Operation<Void> original, @Local(argsOnly = true) Minecraft minecraft, @Local Player player, @Local BlockState blockState) {
-    if (!TransparentOverlay.render(minecraft, blockState, player, poseStack)) {
+    if (!TransparentOverlay.render(minecraft, blockState, player, poseStack/*? if >=1.21.5 {*//*, buffer*//*?}*/)) {
       original.call(texture, poseStack/*? if >=1.21.4 {*//*, buffer*//*?} else {*//*?}*/);
     }
   }

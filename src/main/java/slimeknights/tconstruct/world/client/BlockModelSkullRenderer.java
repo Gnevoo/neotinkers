@@ -58,7 +58,8 @@ public class BlockModelSkullRenderer extends SkullModelBase/*? if >=1.21.2 {*//*
 
     // simplified from ItemRender#render
     BakedModel model = PerspectiveModel.resolve(this.model, ItemDisplayContext.HEAD);
-    model.getTransforms().getTransform(ItemDisplayContext.HEAD).apply(false, poseStack);
+    model.getTransforms().getTransform(ItemDisplayContext.HEAD).apply(false, poseStack/*? if >=1.21.5 {*//*.last()*//*?}*/);
+    //? if <1.21.5
     poseStack.translate(-0.5F, -0.5F, -0.5F);
     // we don't really use rotation, but just in case
     if (yRot != 0 || xRot != 0) {
@@ -73,7 +74,11 @@ public class BlockModelSkullRenderer extends SkullModelBase/*? if >=1.21.2 {*//*
       int blue = color & 255;
       buffer = new TintedVertexBuilder(buffer, red, green, blue, alpha);
     }
+    //? if >=1.21.5 {
+    /*ItemRenderer.renderQuadList(poseStack, buffer, model.getAllQuads(), new int[0], light, overlay);
+    *///?} else {
     itemRenderer.renderModelLists(model, /*? if >=1.21.4 {*//*new int[0]*//*?} else {*/stack/*?}*/, light, overlay, poseStack, buffer);
+    //?}
 
     poseStack.popPose();
   }

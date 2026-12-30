@@ -53,6 +53,7 @@ public class BaseTabbedScreen<TILE extends BlockEntity, CONTAINER extends Tabbed
   }
 
   protected void drawIcon(GuiGraphics graphics, Slot slot, ElementScreen element) {
+    //? if <1.21.5
     RenderSystem.setShaderTexture(0, Icons.ICONS);
     element.draw(graphics, slot.x + this.cornerX - 1, slot.y + this.cornerY - 1);
   }

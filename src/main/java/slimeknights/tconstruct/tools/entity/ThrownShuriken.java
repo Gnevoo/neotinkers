@@ -289,7 +289,7 @@ public class ThrownShuriken extends Projectile implements AmmoProjectile, Projec
   @Override
   public void addAdditionalSaveData(CompoundTag tag) {
     super.addAdditionalSaveData(tag);
-    tag.put(KEY_STACK, this.stack.saveOptional(this.registryAccess()));
+    tag.put(KEY_STACK, this.stack/*? if >=1.21.5 {*//*.save(this.registryAccess())*//*?} else {*/.saveOptional(this.registryAccess())/*?}*/);
     tag.putFloat(KEY_WATER_INERTIA, this.entityData.get(WATER_INERTIA));
     if (!this.tasks.isEmpty()) {
       tag.put(KEY_TASKS, this.tasks.serialize());

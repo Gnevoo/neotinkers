@@ -73,6 +73,25 @@ public class InstrumentIngredient implements CustomIngredient {
     if (stack == null || !stack.is(item)) {
       return false;
     }
+    //? if >=1.21.5 {
+    /*// 1.21.5: the instrument data component wraps an either holder
+    net.minecraft.world.item.component.InstrumentComponent component = stack.get(DataComponents.INSTRUMENT);
+    if (component != null) {
+      // if we just want the instrument to match, can just compare by key
+      if (this.instrument != null) {
+        return component.instrument().key().map(this.instrument::equals).orElse(false);
+      }
+      assert this.ignore != null;
+      // must be registered (not an inline instrument) and not in the tag
+      if (component.instrument().key().isPresent()) {
+        return component.instrument().unwrap(slimeknights.tconstruct.library.utils.TagUtil.registryAccess())
+          .filter(holder -> !holder.is(ignore)).isPresent();
+      }
+      return false;
+    }
+    // if no instrument, its fine as long as we don't have a specific instrument
+    return this.instrument == null;
+    *///?} else {
     // 1.21: instrument lives on the instrument data component rather than a string NBT tag
     Holder<Instrument> instrument = stack.get(DataComponents.INSTRUMENT);
     if (instrument != null) {
@@ -86,6 +105,7 @@ public class InstrumentIngredient implements CustomIngredient {
     }
     // if no instrument, its fine as long as we don't have a specific instrument
     return this.instrument == null;
+    //?}
   }
 
   @Override
@@ -93,7 +113,7 @@ public class InstrumentIngredient implements CustomIngredient {
     ItemStack stack = new ItemStack(item);
     // set the instrument on the stack
     if (instrument != null) {
-      /*? if >=1.21.2 {*//*slimeknights.tconstruct.library.utils.TagUtil.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.INSTRUMENT).get(*//*?} else {*/BuiltInRegistries.INSTRUMENT.getHolder(/*?}*/instrument).ifPresent(holder -> stack.set(DataComponents.INSTRUMENT, holder));
+      /*? if >=1.21.5 {*//*slimeknights.tconstruct.library.utils.TagUtil.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.INSTRUMENT).get(*//*?} elif >=1.21.2 {*//*slimeknights.tconstruct.library.utils.TagUtil.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.INSTRUMENT).get(*//*?} else {*/BuiltInRegistries.INSTRUMENT.getHolder(/*?}*/instrument).ifPresent(holder -> stack.set(DataComponents.INSTRUMENT, /*? if >=1.21.5 {*//*new net.minecraft.world.item.component.InstrumentComponent(holder)*//*?} else {*/holder/*?}*/));
     }
     return List.of(stack);
   }

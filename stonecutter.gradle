@@ -331,7 +331,8 @@ stonecutter.parameters {
                 replace('(?<![\\w.$])(tag|tags|nbt|compound|compoundNBT|custom|entry|components|startCompound|display|original|persistent|stack|item|block|ammo|itemTag|itemTags|saved|slots|handlerNBT|newStructure|data)\\.getList\\(((?:[^(),]|\\([^()]*\\))+),\\s*([^()]+)\\)', '$1.getListOrEmpty($2)', '', '')
                 replace('(?<![\\w.$])(banner|items|itemsTag|list|listNBT|materials|palette|patterns|slots)\\.getList\\(((?:[^()]|\\([^()]*\\))+)\\)', '$1.getListOrEmpty($2)', '', '')
                 replace('(?<![\\w.$])(this\\.data|tag|tags|nbt|compound|compoundNBT|custom|entry|components|startCompound|display|original|persistent|stack|item|block|ammo|itemTag|itemTags|saved|slots|handlerNBT|newStructure|data|stats)\\.getAllKeys\\(\\)', '$1.keySet()', '', '')
-                replace('(?<![\\w.$])(tag|tags|nbt|compound|compoundNBT|custom|entry|components|startCompound|display|original|persistent|stack|item|block|ammo|itemTag|itemTags|saved|slots|handlerNBT|newStructure)\\.contains\\(((?:[^(),]|\\([^()]*\\))+),\\s*([^()]+)\\)', 'slimeknights.mantle.util.NbtCompat.contains($1, $2, $3)', '', '')
+                replace('(?<![\\w.$])(tag|tags|nbt|compound|compoundNBT|custom|entry|components|startCompound|display|original|persistent|stack|item|block|ammo|itemTag|itemTags|saved|slots|handlerNBT|newStructure)\\.contains\\(((?:[^(),]|\\([^()]*\\))+),((?!\\s*Tag\\.TAG_ANY)[^()]+)\\)', 'slimeknights.mantle.util.NbtCompat.contains($1, $2,$3)', '', '')
+                replace('(?<![\\w.$])(tag|tags|nbt|item|display)\\.contains\\(((?:[^(),]|\\([^()]*\\))+), Tag\\.TAG_ANY_NUMERIC\\)', 'slimeknights.mantle.util.NbtCompat.contains($1, $2, slimeknights.mantle.util.NbtCompat.TAG_ANY_NUMERIC)', '', '')
             }
         }
     }

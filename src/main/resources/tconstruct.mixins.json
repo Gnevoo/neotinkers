@@ -51,6 +51,7 @@
     "client.LocalPlayerMixin",
     "client.MinecraftMixin",
     "client.PlayerRendererMixin",
+    "client.ResolvedModelMixin",
     "client.ScreenEffectRendererMixin",
     "client.SkullBlockRendererMixin",
     "client.SlimeRenderStateMixin",

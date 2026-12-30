@@ -81,7 +81,11 @@ public class OlympicModifier extends Modifier implements ProjectileLaunchModifie
     Level level = projectile.level();
     if (notBlocked && !level.isClientSide && targetEntity.getType().getCategory() == MobCategory.MONSTER && RANDOM.nextInt(20) < modifier.getLevel()) {
       CompoundTag startCompound = persistentData.getCompound(OLYMPIC_START);
+      //? if >=1.21.5 {
+      /*if (!startCompound.isEmpty() && slimeknights.mantle.util.NbtCompat.contains(startCompound, "X", slimeknights.mantle.util.NbtCompat.TAG_ANY_NUMERIC) && slimeknights.mantle.util.NbtCompat.contains(startCompound, "Y", slimeknights.mantle.util.NbtCompat.TAG_ANY_NUMERIC) && slimeknights.mantle.util.NbtCompat.contains(startCompound, "Z", slimeknights.mantle.util.NbtCompat.TAG_ANY_NUMERIC)) {
+      *///?} else {
       if (!startCompound.isEmpty() && startCompound.contains("X", Tag.TAG_ANY_NUMERIC) && startCompound.contains("Y", Tag.TAG_ANY_NUMERIC) && startCompound.contains("Z", Tag.TAG_ANY_NUMERIC)) {
+      //?}
         // nugget type based on distance
         Item nugget = getNugget(targetEntity.distanceToSqr(startCompound.getDouble("X"), startCompound.getDouble("Y"), startCompound.getDouble("Z")));
         if (nugget != Items.AIR) {

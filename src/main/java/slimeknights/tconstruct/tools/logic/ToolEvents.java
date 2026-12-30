@@ -20,6 +20,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.Projectile;
+//? if <1.21.5
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -394,7 +395,7 @@ public class ToolEvents {
             } else {
               // if not our armor, damage using vanilla like logic
               ItemStack armorStack = entity.getItemBySlot(slotType);
-              if (!armorStack.isEmpty() && (!source.is(DamageTypeTags.IS_FIRE) || /*? if >=1.21.2 {*//*!armorStack.has(DataComponents.DAMAGE_RESISTANT) || !armorStack.get(DataComponents.DAMAGE_RESISTANT).isResistantTo(source)*//*?} else {*/!armorStack.has(DataComponents.FIRE_RESISTANT)/*?}*/) && armorStack.getItem() instanceof ArmorItem) {
+              if (!armorStack.isEmpty() && (!source.is(DamageTypeTags.IS_FIRE) || /*? if >=1.21.2 {*//*!armorStack.has(DataComponents.DAMAGE_RESISTANT) || !armorStack.get(DataComponents.DAMAGE_RESISTANT).isResistantTo(source)*//*?} else {*/!armorStack.has(DataComponents.FIRE_RESISTANT)/*?}*/) && /*? if >=1.21.5 {*//*armorStack.has(DataComponents.EQUIPPABLE)*//*?} else {*/armorStack.getItem() instanceof ArmorItem/*?}*/) {
                 armorStack.hurtAndBreak(damageMissed, entity, slotType);
               }
             }

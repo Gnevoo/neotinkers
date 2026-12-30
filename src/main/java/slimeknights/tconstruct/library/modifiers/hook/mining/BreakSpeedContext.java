@@ -41,7 +41,11 @@ public record BreakSpeedContext(Player player, BlockState state, @Nullable Block
       modifier *= 1.0F + (MobEffectUtil.getDigSpeedAmplification(entity) + 1) * 0.2f;
     }
     // mining fatigue
+    //? if >=1.21.5 {
+    /*MobEffectInstance miningFatigue = entity.getEffect(MobEffects.MINING_FATIGUE);
+    *///?} else {
     MobEffectInstance miningFatigue = entity.getEffect(MobEffects.DIG_SLOWDOWN);
+    //?}
     if (miningFatigue != null) {
       switch (miningFatigue.getAmplifier()) {
         case 0 -> modifier *= 0.3F;

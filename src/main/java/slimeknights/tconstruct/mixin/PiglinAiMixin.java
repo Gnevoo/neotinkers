@@ -14,7 +14,12 @@ public class PiglinAiMixin {
   @ModifyReturnValue(method = /*? if >=1.21.2 {*//*"isWearingSafeArmor"*//*?} else {*/"isWearingGold"/*?}*/, at = @At("RETURN"))
   private static boolean tconstruct$isWearingGold(boolean original, LivingEntity entity) {
     if (!original) {
+      //? if >=1.21.5 {
+      /*for (net.minecraft.world.entity.EquipmentSlot slot : net.minecraft.world.entity.EquipmentSlotGroup.ARMOR) {
+        ItemStack stack = entity.getItemBySlot(slot);
+      *///?} else {
       for (ItemStack stack : entity.getArmorAndBodyArmorSlots()) {
+      //?}
         if (ArmorUtil.makesPiglinsNeutral(stack)) {
           return true;
         }

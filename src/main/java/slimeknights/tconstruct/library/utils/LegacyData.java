@@ -51,7 +51,11 @@ public final class LegacyData {
 
   /** Checks if the tag is an item stack in the 1.20.1 format */
   public static boolean isLegacyItem(@Nullable CompoundTag tag) {
+    //? if >=1.21.5 {
+    /*return tag != null && slimeknights.mantle.util.NbtCompat.contains(tag, "Count", slimeknights.mantle.util.NbtCompat.TAG_ANY_NUMERIC) && !tag.contains("count") && slimeknights.mantle.util.NbtCompat.contains(tag, "id", Tag.TAG_STRING);
+    *///?} else {
     return tag != null && tag.contains("Count", Tag.TAG_ANY_NUMERIC) && !tag.contains("count") && tag.contains("id", Tag.TAG_STRING);
+    //?}
   }
 
   /** Upgrades a 1.20.1 item stack tag to the current format, keeping any extra keys such as {@code Slot}. Returns the tag itself if it is not legacy. */
@@ -127,7 +131,7 @@ public final class LegacyData {
       CompoundTag components = new CompoundTag();
       // potion fluids stored the potion like a potion item did
       //? if >=1.21.5 {
-      /*if (slimeknights.mantle.util.NbtCompat.contains(data, "Potion", Tag.TAG_STRING) || slimeknights.mantle.util.NbtCompat.contains(data, "CustomPotionColor", Tag.TAG_ANY_NUMERIC)) {*/
+      /*if (slimeknights.mantle.util.NbtCompat.contains(data, "Potion", Tag.TAG_STRING) || slimeknights.mantle.util.NbtCompat.contains(data, "CustomPotionColor", slimeknights.mantle.util.NbtCompat.TAG_ANY_NUMERIC)) {*/
       //?} else {
       if (data.contains("Potion", Tag.TAG_STRING) || data.contains("CustomPotionColor", Tag.TAG_ANY_NUMERIC)) {
       //?}
@@ -144,7 +148,7 @@ public final class LegacyData {
           //?}
         }
         //? if >=1.21.5 {
-        /*if (slimeknights.mantle.util.NbtCompat.contains(data, "CustomPotionColor", Tag.TAG_ANY_NUMERIC)) {*/
+        /*if (slimeknights.mantle.util.NbtCompat.contains(data, "CustomPotionColor", slimeknights.mantle.util.NbtCompat.TAG_ANY_NUMERIC)) {*/
         //?} else {
         if (data.contains("CustomPotionColor", Tag.TAG_ANY_NUMERIC)) {
         //?}
@@ -258,7 +262,11 @@ public final class LegacyData {
         tool.put(key, upgradeNested(custom.get(key).copy()));
       }
     }
+    //? if >=1.21.5 {
+    /*if (slimeknights.mantle.util.NbtCompat.contains(custom, ToolStack.TAG_DAMAGE, slimeknights.mantle.util.NbtCompat.TAG_ANY_NUMERIC)) {
+    *///?} else {
     if (custom.contains(ToolStack.TAG_DAMAGE, Tag.TAG_ANY_NUMERIC)) {
+    //?}
       tool.putInt(ToolStack.TAG_DAMAGE, custom.getInt(ToolStack.TAG_DAMAGE));
     }
     return tool;
@@ -301,7 +309,11 @@ public final class LegacyData {
         custom.remove(key);
       }
     }
+    //? if >=1.21.5 {
+    /*if (slimeknights.mantle.util.NbtCompat.contains(components, "minecraft:damage", slimeknights.mantle.util.NbtCompat.TAG_ANY_NUMERIC)) {
+    *///?} else {
     if (components.contains("minecraft:damage", Tag.TAG_ANY_NUMERIC)) {
+    //?}
       tool.putInt(ToolStack.TAG_DAMAGE, components.getInt("minecraft:damage"));
       components.remove("minecraft:damage");
     }
@@ -319,7 +331,11 @@ public final class LegacyData {
   /** Takes a potion stored the 1.20.1 way out of the NBT, or returns null if the NBT has none */
   @Nullable
   private static PotionContents takePotion(CompoundTag nbt) {
+    //? if >=1.21.5 {
+    /*if (!slimeknights.mantle.util.NbtCompat.contains(nbt, POTION, Tag.TAG_STRING) && !slimeknights.mantle.util.NbtCompat.contains(nbt, POTION_COLOR, slimeknights.mantle.util.NbtCompat.TAG_ANY_NUMERIC)) {
+    *///?} else {
     if (!nbt.contains(POTION, Tag.TAG_STRING) && !nbt.contains(POTION_COLOR, Tag.TAG_ANY_NUMERIC)) {
+    //?}
       return null;
     }
     Optional<Holder<Potion>> potion = Optional.empty();
@@ -329,7 +345,11 @@ public final class LegacyData {
         potion = BuiltInRegistries.POTION.getHolder(id).map(holder -> holder);
       }
     }
+    //? if >=1.21.5 {
+    /*Optional<Integer> color = slimeknights.mantle.util.NbtCompat.contains(nbt, POTION_COLOR, slimeknights.mantle.util.NbtCompat.TAG_ANY_NUMERIC) ? Optional.of(nbt.getIntOr(POTION_COLOR, 0)) : Optional.empty();
+    *///?} else {
     Optional<Integer> color = nbt.contains(POTION_COLOR, Tag.TAG_ANY_NUMERIC) ? Optional.of(nbt.getInt(POTION_COLOR)) : Optional.empty();
+    //?}
     nbt.remove(POTION);
     nbt.remove(POTION_COLOR);
     return /*? if >=1.21.2 {*//*new PotionContents(potion, color, List.of(), Optional.empty())*//*?} else {*/new PotionContents(potion, color, List.of())/*?}*/;

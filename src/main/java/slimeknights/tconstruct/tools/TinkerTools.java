@@ -19,7 +19,11 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.MenuType;
+//? if >=1.21.5 {
+/*import net.minecraft.world.item.equipment.ArmorType;
+*///?} else {
 import net.minecraft.world.item.ArmorItem;
+//?}
 import net.minecraft.world.item.ArrowItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTab.ItemDisplayParameters;
@@ -299,9 +303,19 @@ public final class TinkerTools extends TinkerModule {
     DispenserBlock.registerBehavior(TinkerTools.shuriken.get(), ModifiableShurikenDispenserBehavior.INSTANCE);
     DispenserBlock.registerBehavior(TinkerTools.throwingAxe.get(), ModifiableShurikenDispenserBehavior.INSTANCE);
     ModifierUtil.registerShieldDisabler(entity -> {
+      //? if >=1.21.5 {
+      /*if (entity instanceof Player player && player.isBlocking()) {
+        ItemStack shield = player.getUseItem();
+        net.minecraft.world.item.component.BlocksAttacks blocksAttacks = shield.get(DataComponents.BLOCKS_ATTACKS);
+        if (blocksAttacks != null && player.level() instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+          blocksAttacks.disable(serverLevel, player, 5.0F, shield);
+        }
+      }
+      *///?} else {
       if (entity instanceof Player player && player.isBlocking()) {
         player.disableShield(/*? if >=1.21.2 {*//*player.getUseItem()*//*?}*/);
       }
+      //?}
     }, EntityType.PLAYER);
     ModifierHooks.init();
     ToolHooks.init();
@@ -312,7 +326,11 @@ public final class TinkerTools extends TinkerModule {
     CustomIngredientSerializer.register(MaterialValueIngredient.TYPE);
     CustomIngredientSerializer.register(InstrumentIngredient.TYPE);
     ResourceConditions.register(ConfigEnabledCondition.TYPE);
+    //? if >=1.21.5 {
+    /*Registry.register(BuiltInRegistries.DATA_COMPONENT_PREDICATE_TYPE, ToolStackItemPredicate.ID, ToolStackItemPredicate.TYPE);
+    *///?} else {
     Registry.register(BuiltInRegistries.ITEM_SUB_PREDICATE_TYPE, ToolStackItemPredicate.ID, ToolStackItemPredicate.TYPE);
+    //?}
   }
 
   @Override

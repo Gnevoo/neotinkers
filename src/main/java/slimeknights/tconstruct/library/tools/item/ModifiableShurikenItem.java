@@ -63,8 +63,13 @@ public class ModifiableShurikenItem extends Item implements IModifiableDisplay {
 
   /* Loading */
 
+  //? if >=1.21.5 {
+  /*@Override
+  public void onCraftedBy(ItemStack stack, Player playerIn) {
+  *///?} else {
   @Override
   public void onCraftedBy(ItemStack stack, Level worldIn, Player playerIn) {
+  //?}
     ToolStack.ensureInitialized(stack, getToolDefinition());
   }
 
@@ -81,8 +86,15 @@ public class ModifiableShurikenItem extends Item implements IModifiableDisplay {
 
   /* Modifier interactions */
 
+  //? if >=1.21.5 {
+  /*@Override
+  public void inventoryTick(ItemStack stack, net.minecraft.server.level.ServerLevel worldIn, Entity entityIn, net.minecraft.world.entity.EquipmentSlot slot) {
+    int itemSlot = slot == null ? -1 : slot.getIndex();
+    boolean isSelected = slot == net.minecraft.world.entity.EquipmentSlot.MAINHAND;
+  *///?} else {
   @Override
   public void inventoryTick(ItemStack stack, Level worldIn, Entity entityIn, int itemSlot, boolean isSelected) {
+  //?}
     InventoryTickModifierHook.heldInventoryTick(stack, worldIn, entityIn, itemSlot, isSelected);
   }
 

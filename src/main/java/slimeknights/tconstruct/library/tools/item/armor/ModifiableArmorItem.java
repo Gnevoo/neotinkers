@@ -21,7 +21,11 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ClickAction;
 import net.minecraft.world.inventory.Slot;
+//? if >=1.21.5 {
+/*import net.minecraft.world.item.equipment.ArmorType;
+*///?} else {
 import net.minecraft.world.item.ArmorItem;
+//?}
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -131,8 +135,13 @@ public class ModifiableArmorItem extends /*? if >=1.21.2 {*//*Item*//*?} else {*
 
   /* Loading */
 
+  //? if >=1.21.5 {
+  /*@Override
+  public void onCraftedBy(ItemStack stack, Player playerIn) {
+  *///?} else {
   @Override
   public void onCraftedBy(ItemStack stack, Level levelIn, Player playerIn) {
+  //?}
     ToolStack.ensureInitialized(stack, getToolDefinition());
   }
 
@@ -274,8 +283,15 @@ public class ModifiableArmorItem extends /*? if >=1.21.2 {*//*Item*//*?} else {*
 
   /* Ticking */
 
+  //? if >=1.21.5 {
+  /*@Override
+  public void inventoryTick(ItemStack stack, net.minecraft.server.level.ServerLevel levelIn, Entity entityIn, EquipmentSlot slot) {
+    int itemSlot = slot == null ? -1 : slot.getIndex();
+    boolean isSelected = slot == EquipmentSlot.MAINHAND;
+  *///?} else {
   @Override
   public void inventoryTick(ItemStack stack, Level levelIn, Entity entityIn, int itemSlot, boolean isSelected) {
+  //?}
     // don't care about non-living, they skip most tool context
     if (entityIn instanceof LivingEntity living) {
       ToolStack tool = ToolStack.from(stack);

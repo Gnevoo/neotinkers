@@ -489,7 +489,7 @@ public class InteractionHandler {
       player.awardStat(Stats.ITEM_USED.get(tool.getItem()));
       if (blocked >= 3 && ToolDamageUtil.damageAnimated(tool, 1 + Mth.floor(blocked), entity, entity.getUsedItemHand())) {
         entity.stopUsingItem();
-        entity.playSound(SoundEvents.SHIELD_BREAK, 0.8F, 0.8F + entity.level().random.nextFloat() * 0.4F);
+        entity.playSound(SoundEvents.SHIELD_BREAK/*? if >=1.21.5 {*//*.value()*//*?}*/, 0.8F, 0.8F + entity.level().random.nextFloat() * 0.4F);
       }
     }
     return blocked;

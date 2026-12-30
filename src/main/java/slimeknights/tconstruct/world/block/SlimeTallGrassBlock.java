@@ -34,7 +34,7 @@ public class SlimeTallGrassBlock extends BushBlock {
 @Override
 @SuppressWarnings("unchecked")
 public MapCodec<BushBlock> codec() {
-  return (MapCodec<BushBlock>)CODEC;
+  return (MapCodec<BushBlock>)(MapCodec<?>)CODEC;
 }
 *///?} else {
   @Override

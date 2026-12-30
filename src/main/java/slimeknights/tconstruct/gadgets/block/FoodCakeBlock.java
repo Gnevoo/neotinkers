@@ -36,6 +36,7 @@ public class FoodCakeBlock extends CakeBlock {
     this.combination = combination;
   }
 
+  //? if <1.21.5
   @Override
   public void appendHoverText(ItemStack pStack, TooltipContext pContext, List<Component> tooltip, TooltipFlag pFlag) {
     ContainerFoodItem.addEffectTooltip(/*? if >=1.21.2 {*//*TinkerFood.consumable(food)*//*?} else {*/food/*?}*/, tooltip);

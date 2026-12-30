@@ -497,7 +497,11 @@ public class ToolInventoryCapability extends InventoryModifierHookIterator<Modif
   public static InteractionResult tryOpenContainer(ItemStack stack, @Nullable IToolStackView tool, ToolDefinition definition, Player player, EquipmentSlot slotType) {
     return tryOpenContainer(stack, tool, definition, player, switch (slotType) {
       // mainhand is the hotbar selected slot
+      //? if >=1.21.5 {
+      /*case MAINHAND -> player.getInventory().getSelectedSlot();
+      *///?} else {
       case MAINHAND -> player.getInventory().selected;
+      //?}
       // offhand is its own slot
       case OFFHAND -> Inventory.SLOT_OFFHAND;
       // armor starts from the end of inventory

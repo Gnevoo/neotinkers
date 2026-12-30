@@ -1,6 +1,10 @@
 package slimeknights.tconstruct.tools.modules;
 
+//? if >=1.21.5 {
+/*import net.minecraft.world.item.equipment.ArmorType;
+*///?} else {
 import net.minecraft.world.item.ArmorItem;
+//?}
 
 /**
  * Interface for armor module builders, which are builders designed to create slightly varied modules based on the armor slot

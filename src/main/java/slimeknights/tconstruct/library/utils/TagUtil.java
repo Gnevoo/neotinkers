@@ -71,7 +71,11 @@ public final class TagUtil {
         return new BlockPos(coords[0], coords[1], coords[2]);
       }
     } else if (tag instanceof CompoundTag compound
+               //? if >=1.21.5 {
+               /*&& slimeknights.mantle.util.NbtCompat.contains(compound, "X", slimeknights.mantle.util.NbtCompat.TAG_ANY_NUMERIC) && slimeknights.mantle.util.NbtCompat.contains(compound, "Y", slimeknights.mantle.util.NbtCompat.TAG_ANY_NUMERIC) && slimeknights.mantle.util.NbtCompat.contains(compound, "Z", slimeknights.mantle.util.NbtCompat.TAG_ANY_NUMERIC)) {
+               *///?} else {
                && compound.contains("X", Tag.TAG_ANY_NUMERIC) && compound.contains("Y", Tag.TAG_ANY_NUMERIC) && compound.contains("Z", Tag.TAG_ANY_NUMERIC)) {
+               //?}
       return new BlockPos(compound.getInt("X"), compound.getInt("Y"), compound.getInt("Z"));
     }
     return null;

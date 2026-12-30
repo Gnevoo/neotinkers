@@ -332,7 +332,11 @@ public class FluidEffectProjectile extends Projectile implements ProjectileWithK
     nbt.putFloat(KEY_KNOCKBACK, knockback);
     nbt.putFloat(KEY_WATER_INERTIA, this.entityData.get(WATER_INERTIA));
     if (cannon != null) {
+      //? if >=1.21.5 {
+      /*nbt.store(KEY_CANNON, BlockPos.CODEC, cannon);
+      *///?} else {
       nbt.put(KEY_CANNON, NbtUtils.writeBlockPos(cannon));
+      //?}
     }
     FluidStack fluid = getFluid();
     if (!fluid.isEmpty()) {
@@ -347,7 +351,11 @@ public class FluidEffectProjectile extends Projectile implements ProjectileWithK
     this.knockback = nbt.getFloat(KEY_KNOCKBACK);
     this.entityData.set(WATER_INERTIA, nbt.getFloat(KEY_WATER_INERTIA));
     if (nbt.contains(KEY_CANNON)) {
+      //? if >=1.21.5 {
+      /*this.cannon = nbt.read(KEY_CANNON, BlockPos.CODEC).orElse(null);
+      *///?} else {
       this.cannon = NbtUtils.readBlockPos(nbt, KEY_CANNON).orElse(null);
+      //?}
     } else {
       this.cannon = null;
     }

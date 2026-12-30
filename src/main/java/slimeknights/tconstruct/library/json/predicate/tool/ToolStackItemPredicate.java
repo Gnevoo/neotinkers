@@ -5,7 +5,12 @@ import com.google.gson.JsonObject;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DynamicOps;
 import lombok.RequiredArgsConstructor;
+//? if >=1.21.5 {
+/*import net.minecraft.core.component.DataComponentGetter;
+import net.minecraft.core.component.predicates.DataComponentPredicate;
+*///?} else {
 import net.minecraft.advancements.critereon.ItemSubPredicate;
+//?}
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import slimeknights.mantle.data.JsonCodec;
@@ -24,7 +29,7 @@ import slimeknights.tconstruct.library.tools.nbt.ToolStack;
  * {@link ItemSubPredicate}s, so we implement {@link ItemSubPredicate} instead.
  */
 @RequiredArgsConstructor(staticName = "ofTool")
-public class ToolStackItemPredicate implements ItemSubPredicate {
+public class ToolStackItemPredicate implements /*? if >=1.21.5 {*//*DataComponentPredicate*//*?} else {*/ItemSubPredicate/*?}*/ {
   public static final ResourceLocation ID = TConstruct.getResource("tool_stack");
 
   /**
@@ -52,7 +57,11 @@ public class ToolStackItemPredicate implements ItemSubPredicate {
   };
 
   /** Registered sub-predicate type; the instance here must be the one put into {@code BuiltInRegistries.ITEM_SUB_PREDICATE_TYPE} (see TinkerTools). */
+  //? if >=1.21.5 {
+  /*public static final DataComponentPredicate.Type<ToolStackItemPredicate> TYPE = new DataComponentPredicate.Type<>(CODEC);
+  *///?} else {
   public static final ItemSubPredicate.Type<ToolStackItemPredicate> TYPE = new ItemSubPredicate.Type<>(CODEC);
+  //?}
 
   private final IJsonPredicate<IToolStackView> predicate;
 
@@ -65,9 +74,17 @@ public class ToolStackItemPredicate implements ItemSubPredicate {
     return new ToolStackItemPredicate(ToolStackPredicate.context(predicate));
   }
 
+  //? if >=1.21.5 {
+  /*@Override
+  public boolean matches(DataComponentGetter components) {
+    // tag check is important to prevent accidentally modifying the NBT of non-tools
+    return components instanceof ItemStack stack && stack.is(Items.MODIFIABLE) && predicate.matches(ToolStack.from(stack));
+  }
+  *///?} else {
   @Override
   public boolean matches(ItemStack stack) {
     // tag check is important to prevent accidentally modifying the NBT of non-tools
     return stack.is(Items.MODIFIABLE) && predicate.matches(ToolStack.from(stack));
   }
+  //?}
 }

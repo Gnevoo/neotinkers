@@ -355,9 +355,11 @@ public class TinkerStationScreen extends ToolTableScreen<TinkerStationBlockEntit
 
     // rebind gui texture since itemstack drawing sets it to something else
     RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 0.82f);
+    //? if <1.21.5
     RenderSystem.enableBlend();
     //RenderSystem.enableAlphaTest();
     //RenderHelper.turnOff();
+    //? if <1.21.5
     RenderSystem.disableDepthTest();
     ITEM_COVER.draw(graphics, this.cornerX + 7, this.cornerY + 18);
 
@@ -422,6 +424,7 @@ public class TinkerStationScreen extends ToolTableScreen<TinkerStationBlockEntit
       }
     }
 
+    //? if <1.21.5
     RenderSystem.enableDepthTest();
 
     super.renderBg(graphics, partialTicks, mouseX, mouseY);

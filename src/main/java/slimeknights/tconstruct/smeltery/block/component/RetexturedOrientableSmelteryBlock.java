@@ -22,6 +22,7 @@ public class RetexturedOrientableSmelteryBlock extends OrientableSmelteryBlock {
     super(properties, true, blockEntity);
   }
 
+  //? if <1.21.5
   @Override
   public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
     RetexturedHelper.addTooltip(stack, tooltip, flag);

@@ -44,7 +44,7 @@ public class DoubleJumpHandler {
    */
   public static boolean extraJump(Player entity) {
     // validate preconditions, no using when swimming, elytra, or on the ground
-    if (!entity.onGround() && !entity.onClimbable() && !entity.isInWaterOrBubble()) {
+    if (!entity.onGround() && !entity.onClimbable() && !entity/*? if >=1.21.5 {*//*.isInWater() && !entity.level().getBlockState(entity.blockPosition()).is(net.minecraft.world.level.block.Blocks.BUBBLE_COLUMN)*//*?} else {*/.isInWaterOrBubble()/*?}*/) {
       // determine max jumps
       int extraJumps = Mth.floor(entity.getAttributeValue(TinkerAttributes.JUMP_COUNT.holder())) - 1;
       if (extraJumps > 0) {
