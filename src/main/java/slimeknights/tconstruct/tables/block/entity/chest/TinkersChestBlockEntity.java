@@ -77,7 +77,11 @@ public class TinkersChestBlockEntity extends AbstractChestBlockEntity {
       setColor(dyed.rgb());
     } else {
       // chests broken before the loot table copied the component hold the color in custom data where 1.20 stored it, restore it on placement
+      //? if >=1.21.5 {
+      /*CompoundTag display = input.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getCompoundOrEmpty("display");*/
+      //?} else {
       CompoundTag display = input.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getCompound("display");
+      //?}
       if (display.contains(TAG_CHEST_COLOR, Tag.TAG_ANY_NUMERIC)) {
         setColor(display.getInt(TAG_CHEST_COLOR));
       }

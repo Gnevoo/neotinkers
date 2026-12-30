@@ -273,4 +273,31 @@ stonecutter.parameters {
             }
         }
     }
+    if (current.parsed.matches('>=1.21.5')) {
+        replacements {
+            regex(true) {
+                replace('CompoundTag::getInt\\b', '(tag, key) -> tag.getIntOr(key, 0)', '', '')
+                replace('CompoundTag::getBoolean\\b', '(tag, key) -> tag.getBooleanOr(key, false)', '', '')
+                replace('CompoundTag::getFloat\\b', '(tag, key) -> tag.getFloatOr(key, 0f)', '', '')
+                replace('CompoundTag::getString\\b', '(tag, key) -> tag.getStringOr(key, "")', '', '')
+                replace('CompoundTag::getCompound\\b', '(tag, key) -> tag.getCompoundOrEmpty(key)', '', '')
+                replace('(?<![\\w.$])(tag|tags|compound|compoundNBT|custom|entry|components|startCompound|display|original|persistent|stack|item|block|ammo|itemTag|itemTags|saved|slots|handlerNBT|newStructure|banner|items|itemsTag|list|listNBT|materials|palette|patterns|slots)\\.getInt\\(((?:[^()]|\\([^()]*\\))+)\\)', '$1.getIntOr($2, 0)', '', '')
+                replace('(?<![\\w.$])nbt\\.getInt\\((?!ToolStats\\.DURABILITY\\))((?:[^()]|\\([^()]*\\))+)\\)', 'nbt.getIntOr($1, 0)', '', '')
+                replace('(?<![\\w.$])(tag|tags|nbt|compound|compoundNBT|custom|entry|components|startCompound|display|original|persistent|stack|item|block|ammo|itemTag|itemTags|saved|slots|handlerNBT|newStructure)\\.getByte\\(((?:[^()]|\\([^()]*\\))+)\\)', '$1.getByteOr($2, (byte) 0)', '', '')
+                replace('(?<![\\w.$])(tag|tags|nbt|compound|compoundNBT|custom|entry|components|startCompound|display|original|persistent|stack|item|block|ammo|itemTag|itemTags|saved|slots|handlerNBT|newStructure|banner|items|itemsTag|list|listNBT|materials|palette|patterns|slots)\\.getShort\\(((?:[^()]|\\([^()]*\\))+)\\)', '$1.getShortOr($2, (short) 0)', '', '')
+                replace('(?<![\\w.$])(tag|tags|nbt|compound|compoundNBT|custom|entry|components|startCompound|display|original|persistent|stack|item|block|ammo|itemTag|itemTags|saved|slots|handlerNBT|newStructure)\\.getLong\\(((?:[^()]|\\([^()]*\\))+)\\)', '$1.getLongOr($2, 0L)', '', '')
+                replace('(?<![\\w.$])(tag|tags|nbt|compound|compoundNBT|custom|entry|components|startCompound|display|original|persistent|stack|item|block|ammo|itemTag|itemTags|saved|slots|handlerNBT|newStructure|stats|banner|items|itemsTag|list|listNBT|materials|palette|patterns|slots)\\.getFloat\\(((?:[^()]|\\([^()]*\\))+)\\)', '$1.getFloatOr($2, 0.0F)', '', '')
+                replace('(?<![\\w.$])(tag|tags|nbt|compound|compoundNBT|custom|entry|components|startCompound|display|original|persistent|stack|item|block|ammo|itemTag|itemTags|saved|slots|handlerNBT|newStructure|banner|items|itemsTag|list|listNBT|materials|palette|patterns|slots)\\.getDouble\\(((?:[^()]|\\([^()]*\\))+)\\)', '$1.getDoubleOr($2, 0.0)', '', '')
+                replace('(?<![\\w.$])(tag|tags|compound|compoundNBT|custom|entry|components|startCompound|display|original|persistent|stack|item|block|ammo|itemTag|itemTags|saved|slots|handlerNBT|newStructure)\\.getBoolean\\(((?:[^()]|\\([^()]*\\))+)\\)', '$1.getBooleanOr($2, false)', '', '')
+                replace('(?<![\\w.$])nbt\\.getBoolean\\((?!TinkerEffects\\.ENDERFERENCE_KEY\\))((?:[^()]|\\([^()]*\\))+)\\)', 'nbt.getBooleanOr($1, false)', '', '')
+                replace('(?<![\\w.$])(tag|tags|nbt|compound|compoundNBT|custom|entry|components|startCompound|display|original|persistent|stack|item|block|ammo|itemTag|itemTags|saved|slots|handlerNBT|newStructure|banner|items|itemsTag|list|listNBT|materials|palette|patterns|slots)\\.getString\\(((?:[^()]|\\([^()]*\\))+)\\)', '$1.getStringOr($2, "")', '', '')
+                replace('(?<![\\w.$])(tag|tags|nbt|compound|compoundNBT|custom|entry|components|startCompound|display|original|persistent|stack|item|block|ammo|itemTag|itemTags|saved|slots|handlerNBT|newStructure|banner|items|itemsTag|list|listNBT|materials|palette|patterns|slots)\\.getCompound\\(((?:[^()]|\\([^()]*\\))+)\\)', '$1.getCompoundOrEmpty($2)', '', '')
+                replace('(?<![\\w.$])(\\w+\\.getNbt\\(\\))\\.getCompound\\(((?:[^()]|\\([^()]*\\))+)\\)', '$1.getCompoundOrEmpty($2)', '', '')
+                replace('(?<![\\w.$])(tag|tags|nbt|compound|compoundNBT|custom|entry|components|startCompound|display|original|persistent|stack|item|block|ammo|itemTag|itemTags|saved|slots|handlerNBT|newStructure|data)\\.getList\\(((?:[^(),]|\\([^()]*\\))+),\\s*([^()]+)\\)', '$1.getListOrEmpty($2)', '', '')
+                replace('(?<![\\w.$])(banner|items|itemsTag|list|listNBT|materials|palette|patterns|slots)\\.getList\\(((?:[^()]|\\([^()]*\\))+)\\)', '$1.getListOrEmpty($2)', '', '')
+                replace('(?<![\\w.$])(this\\.data|tag|tags|nbt|compound|compoundNBT|custom|entry|components|startCompound|display|original|persistent|stack|item|block|ammo|itemTag|itemTags|saved|slots|handlerNBT|newStructure|data|stats)\\.getAllKeys\\(\\)', '$1.keySet()', '', '')
+                replace('(?<![\\w.$])(tag|tags|nbt|compound|compoundNBT|custom|entry|components|startCompound|display|original|persistent|stack|item|block|ammo|itemTag|itemTags|saved|slots|handlerNBT|newStructure)\\.contains\\(((?:[^(),]|\\([^()]*\\))+),\\s*([^()]+)\\)', 'slimeknights.mantle.util.NbtCompat.contains($1, $2, $3)', '', '')
+            }
+        }
+    }
 }

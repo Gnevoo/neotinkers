@@ -126,13 +126,33 @@ public final class LegacyData {
       CompoundTag data = tag.getCompound("Tag").copy();
       CompoundTag components = new CompoundTag();
       // potion fluids stored the potion like a potion item did
+      //? if >=1.21.5 {
+      /*if (slimeknights.mantle.util.NbtCompat.contains(data, "Potion", Tag.TAG_STRING) || slimeknights.mantle.util.NbtCompat.contains(data, "CustomPotionColor", Tag.TAG_ANY_NUMERIC)) {*/
+      //?} else {
       if (data.contains("Potion", Tag.TAG_STRING) || data.contains("CustomPotionColor", Tag.TAG_ANY_NUMERIC)) {
+      //?}
         CompoundTag potion = new CompoundTag();
+        //? if >=1.21.5 {
+        /*if (slimeknights.mantle.util.NbtCompat.contains(data, "Potion", Tag.TAG_STRING)) {*/
+        //?} else {
         if (data.contains("Potion", Tag.TAG_STRING)) {
+        //?}
+          //? if >=1.21.5 {
+          /*potion.putString("potion", data.getStringOr("Potion", ""));*/
+          //?} else {
           potion.putString("potion", data.getString("Potion"));
+          //?}
         }
+        //? if >=1.21.5 {
+        /*if (slimeknights.mantle.util.NbtCompat.contains(data, "CustomPotionColor", Tag.TAG_ANY_NUMERIC)) {*/
+        //?} else {
         if (data.contains("CustomPotionColor", Tag.TAG_ANY_NUMERIC)) {
+        //?}
+          //? if >=1.21.5 {
+          /*potion.putInt("custom_color", data.getIntOr("CustomPotionColor", 0));*/
+          //?} else {
           potion.putInt("custom_color", data.getInt("CustomPotionColor"));
+          //?}
         }
         components.put("minecraft:potion_contents", potion);
         data.remove("Potion");

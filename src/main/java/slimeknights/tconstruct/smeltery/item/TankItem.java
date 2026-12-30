@@ -59,7 +59,11 @@ public class TankItem extends BlockTooltipItem {
   /** Checks if the tank item is filled */
   private static boolean isFilled(ItemStack stack) {
     // has a container if not empty
+    //? if >=1.21.5 {
+    /*return slimeknights.mantle.util.NbtCompat.contains(CustomDataHelper.read(stack), NBTTags.TANK, Tag.TAG_COMPOUND);*/
+    //?} else {
     return CustomDataHelper.read(stack).contains(NBTTags.TANK, Tag.TAG_COMPOUND);
+    //?}
   }
 
   /** Updates the max stack size component when a stack-limited tank is filled or emptied */
@@ -285,7 +289,11 @@ public class TankItem extends BlockTooltipItem {
    */
   public static String getSubtype(ItemStack stack) {
     // fluid is stored under the "Fluid" sub-key with the fluid ID in "id" (FluidStack codec format)
+    //? if >=1.21.5 {
+    /*return CustomDataHelper.read(stack).getCompoundOrEmpty(NBTTags.TANK).getCompoundOrEmpty(TAG_FLUID).getStringOr("id", "");*/
+    //?} else {
     return CustomDataHelper.read(stack).getCompound(NBTTags.TANK).getCompound(TAG_FLUID).getString("id");
+    //?}
   }
 
   /** Adds filled variants of all standard tank items to the given consumer */
