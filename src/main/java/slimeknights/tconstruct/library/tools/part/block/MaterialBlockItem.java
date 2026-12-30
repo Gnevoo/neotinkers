@@ -46,10 +46,22 @@ public class MaterialBlockItem extends BlockItem implements IMaterialItem {
     return MaterialRegistry.getInstance().isInTag(getMaterial(stack).getId(), TinkerTags.Materials.SHINY);
   }
 
+  //? if >=1.21.5 {
+  /*@Override public void appendHoverText(ItemStack stack, Item.TooltipContext context, net.minecraft.world.item.component.TooltipDisplay display, java.util.function.Consumer<Component> consumer, TooltipFlag flag) {
+    List<Component> list = new java.util.ArrayList<>();
+    appendHoverTextList(stack, context, list, flag);
+    list.forEach(consumer);
+  }
+  *///?}
+  //? if <1.21.5
   @Override
   public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
     MaterialItem.appendHoverText(this, stack, tooltip, flag);
+    //? if >=1.21.5 {
+    /*super.appendHoverText(stack, context, tooltip, net.minecraft.world.item.component.TooltipDisplay.DEFAULT, tooltip::add, flag);*/
+    //?} else {
     super.appendHoverText(stack, context, tooltip, flag);
+    //?}
   }
 
   //? if >=1.21 <1.21.2
