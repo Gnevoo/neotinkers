@@ -189,6 +189,10 @@ public class CopperCanItem extends Item {
    * @return  String variant name
    */
   public static String getSubtype(ItemStack stack) {
+    //? if >=1.21.5 {
+    /*return CustomDataHelper.read(stack).getStringOr(TAG_FLUID, "");*/
+    //?} else {
     return CustomDataHelper.read(stack).getString(TAG_FLUID);
+    //?}
   }
 }

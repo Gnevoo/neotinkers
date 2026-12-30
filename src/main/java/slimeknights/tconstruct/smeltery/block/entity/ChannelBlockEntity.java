@@ -358,7 +358,11 @@ public class ChannelBlockEntity extends MantleBlockEntity implements IFluidPacke
 
 		// isFlowing
 		if (nbt.contains(TAG_IS_FLOWING)) {
+			//? if >=1.21.5 {
+			/*byte[] nbtFlowing = nbt.getByteArray(TAG_IS_FLOWING).orElse(new byte[0]);*/
+			//?} else {
 			byte[] nbtFlowing = nbt.getByteArray(TAG_IS_FLOWING);
+			//?}
 			int max = Math.min(5, nbtFlowing.length);
 			for (int i = 0; i < max; i++) {
 				byte b = nbtFlowing[i];

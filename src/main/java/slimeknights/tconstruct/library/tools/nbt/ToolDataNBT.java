@@ -36,7 +36,11 @@ public class ToolDataNBT extends ModDataNBT {
 
   @Override
   public int getSlots(SlotType type) {
+    //? if >=1.21.5 {
+    /*return getData().getIntOr(type.getName(), 0);*/
+    //?} else {
     return getData().getInt(type.getName());
+    //?}
   }
 
   /**
