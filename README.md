@@ -2,7 +2,7 @@
 
 # Neo Tinkers' for Fabric
 
-Native **Fabric** port of [Neo Tinkers'](https://github.com/vancevoj/neotinkers), the NeoForge version of **Tinkers' Construct 3**, for **Minecraft 1.21.1**. It is written for Fabric API, without a compatibility layer.
+Native **Fabric** port of [Neo Tinkers'](https://github.com/vancevoj/neotinkers), the NeoForge version of **Tinkers' Construct 3**, for **Minecraft 1.21 and 1.21.1**. It is written for Fabric API, without a compatibility layer.
 
 **This is an unofficial fork.** All content is by SlimeKnights, and the port to 1.21.1 it is based on is by vancevoj. Neither of them made, endorses or supports this version: please report its problems [here](../../issues), not to them.
 
@@ -10,9 +10,9 @@ Native **Fabric** port of [Neo Tinkers'](https://github.com/vancevoj/neotinkers)
 
 | | |
 |---|---|
-| Minecraft | 1.21.1 |
+| Minecraft | 1.21 or 1.21.1 |
 | Fabric Loader | 0.18.4 or newer |
-| [Fabric API](https://modrinth.com/mod/fabric-api) | Required |
+| [Fabric API](https://modrinth.com/mod/fabric-api) | 0.116.2 or newer. On Minecraft 1.21 use the file for 1.21.1, which works on both |
 | [Neo Mantle for Fabric](https://github.com/Gnevoo/neomantle/tree/fabric/1.21.1) | Required, the NeoForge version does not work |
 | JEI or EMI | Optional, to see the recipes |
 
