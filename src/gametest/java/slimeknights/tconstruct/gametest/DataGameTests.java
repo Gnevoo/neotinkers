@@ -43,7 +43,7 @@ import java.util.stream.Collectors;
 /** Tests that the data packs of the mod load completely */
 public class DataGameTests implements FabricGameTest {
   private static void assertRecipes(GameTestHelper helper, RecipeType<?> type, int minimum) {
-    long count = helper.getLevel()./*? if >=1.21.2 {*//*getServer().getRecipeManager().getRecipes()*//*?} else {*/getRecipeManager().getRecipes()/*?}*/.stream().filter(recipe -> recipe.value().getType() == type).count();
+    long count = TestRecipes.all(helper).stream().filter(recipe -> recipe.value().getType() == type).count();
     helper.assertTrue(count >= minimum, "Only " + count + " recipes of type " + type);
   }
 
@@ -62,7 +62,7 @@ public class DataGameTests implements FabricGameTest {
   /** A recipe with a mistake is just skipped with an error in the log */
   @GameTest(template = EMPTY_STRUCTURE)
   public void everyRecipeLoads(GameTestHelper helper) throws IOException {
-    Set<ResourceLocation> loaded = helper.getLevel()./*? if >=1.21.2 {*//*getServer().getRecipeManager().getRecipes()*//*?} else {*/getRecipeManager().getRecipes()/*?}*/.stream()
+    Set<ResourceLocation> loaded = TestRecipes.all(helper).stream()
       .map(recipe -> recipe.id()/*? if >=1.21.2 {*//*.location()*//*?}*/).collect(Collectors.toSet());
     FileToIdConverter files = FileToIdConverter.json(/*? if >=1.21 {*/"recipe"/*?} else {*//*"recipes"*//*?}*/);
     List<ResourceLocation> missing = new ArrayList<>();
@@ -85,7 +85,7 @@ public class DataGameTests implements FabricGameTest {
   @GameTest(template = EMPTY_STRUCTURE)
   public void modifierRecipesHaveTools(GameTestHelper helper) {
     List<ResourceLocation> broken = new ArrayList<>();
-    for (RecipeHolder<?> recipe : helper.getLevel()./*? if >=1.21.2 {*//*getServer().getRecipeManager().getRecipes()*//*?} else {*/getRecipeManager().getRecipes()/*?}*/) {
+    for (RecipeHolder<?> recipe : TestRecipes.all(helper)) {
       if (recipe.value() instanceof IDisplayModifierRecipe display && recipe.id()/*? if >=1.21.2 {*//*.location()*//*?}*/.getNamespace().equals(TConstruct.MOD_ID)
         && (display.getToolWithoutModifier().isEmpty() || display.getToolWithModifier().isEmpty())) {
         broken.add(recipe.id()/*? if >=1.21.2 {*//*.location()*//*?}*/);
@@ -100,10 +100,17 @@ public class DataGameTests implements FabricGameTest {
   public void tankAdvancementMatches(GameTestHelper helper) {
     ItemStack full = slimeknights.tconstruct.smeltery.item.TankItem.fillTank(slimeknights.tconstruct.smeltery.TinkerSmeltery.searedTank,
       slimeknights.tconstruct.smeltery.block.component.SearedTankBlock.TankType.FUEL_TANK, slimeknights.tconstruct.fluids.TinkerFluids.blazingBlood.get());
-    var criterion = helper.getLevel().getServer().getAdvancements().get(TConstruct.getResource("foundry/blaze")).value().criteria().get("seared_fuel_tank");
-    var items = ((net.minecraft.advancements.critereon.InventoryChangeTrigger.TriggerInstance) criterion.triggerInstance()).items();
+    var criterion = helper.getLevel().getServer().getAdvancements()/*? if >=1.20.2 {*/.get(TConstruct.getResource("foundry/blaze")).value().criteria()/*?} else {*//*.getAdvancement(TConstruct.getResource("foundry/blaze")).getCriteria()*//*?}*/.get("seared_fuel_tank");
+    var trigger = (net.minecraft.advancements.critereon.InventoryChangeTrigger.TriggerInstance) criterion./*? if >=1.20.2 {*/triggerInstance/*?} else {*//*getTrigger*//*?}*/();
+    //? if >=1.20.3 {
+    var items = trigger.items();
     helper.assertTrue(items.get(0)./*? if >=1.20.5 {*/test/*?} else {*//*matches*//*?}*/(full), "Full tank does not match " + items);
     helper.assertFalse(items.get(0)./*? if >=1.20.5 {*/test/*?} else {*//*matches*//*?}*/(new ItemStack(full.getItem())), "Empty tank matches");
+    //?} else {
+    /*// with a single item only the changed stack is checked, the inventory is not used
+    helper.assertTrue(trigger.matches(null, full, 0, 0, 0), "Full tank does not match");
+    helper.assertFalse(trigger.matches(null, new ItemStack(full.getItem()), 0, 0, 0), "Empty tank matches");
+    *///?}
     helper.succeed();
   }
 
@@ -111,12 +118,30 @@ public class DataGameTests implements FabricGameTest {
   @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 400)
   public void advancementsAndLootUseKnownFields(GameTestHelper helper) throws IOException {
     List<String> ignored = new ArrayList<>();
-    int advancements = findIgnoredFields(helper, /*? if >=1.21 {*/"advancement"/*?} else {*//*"advancements"*//*?}*/, net.minecraft.advancements.Advancement.CODEC, ignored);
-    int tables = findIgnoredFields(helper, /*? if >=1.21 {*/"loot_table"/*?} else {*//*"loot_tables"*//*?}*/, net.minecraft.world.level.storage.loot.LootTable./*? if >=1.20.5 {*/DIRECT_CODEC/*?} else {*//*CODEC*//*?}*/, ignored);
+    int advancements = findIgnoredFields(helper, /*? if >=1.21 {*/"advancement"/*?} else {*//*"advancements"*//*?}*/, /*? if >=1.20.3 {*/net.minecraft.advancements.Advancement.CODEC/*?} else {*//*advancementCodec(helper)*//*?}*/, ignored);
+    int tables = findIgnoredFields(helper, /*? if >=1.21 {*/"loot_table"/*?} else {*//*"loot_tables"*//*?}*/, /*? if >=1.20.5 {*/net.minecraft.world.level.storage.loot.LootTable.DIRECT_CODEC/*?} elif >=1.20.2 {*//*net.minecraft.world.level.storage.loot.LootTable.CODEC*//*?} else {*//*slimeknights.mantle.compat.loot.LootCompat.LOOT_TABLE_CODEC*//*?}*/, ignored);
     helper.assertTrue(advancements > 50 && tables > 50, "Only checked " + advancements + " advancements and " + tables + " loot tables");
     helper.assertTrue(ignored.isEmpty(), ignored.size() + " fields that the game does not read: " + ignored.subList(0, Math.min(30, ignored.size())));
     helper.succeed();
   }
+
+  //? if <1.20.3 {
+  /*// advancements had no codec yet
+  private static Codec<net.minecraft.advancements.Advancement/^? if <1.20.2 {^//^.Builder^//^?}^/> advancementCodec(GameTestHelper helper) {
+    var context = new net.minecraft.advancements.critereon.DeserializationContext(TConstruct.getResource("test"), helper.getLevel().getServer().getLootData());
+    return net.minecraft.util.ExtraCodecs.JSON.comapFlatMap(json -> {
+      try {
+        return com.mojang.serialization.DataResult.success(net.minecraft.advancements.Advancement/^? if <1.20.2 {^//^.Builder^//^?}^/.fromJson(json.getAsJsonObject(), context));
+      } catch (RuntimeException e) {
+        return com.mojang.serialization.DataResult.error(e::toString);
+      }
+    }, advancement -> {
+      // Gson leaves out the null fields, which cannot be converted
+      com.google.gson.Gson gson = new com.google.gson.Gson();
+      return gson.fromJson(gson.toJson(advancement.serializeToJson()), JsonElement.class);
+    });
+  }
+  *///?}
 
   private static <T> int findIgnoredFields(GameTestHelper helper, String folder, Codec<T> codec, List<String> ignored) throws IOException {
     DynamicOps<JsonElement> ops = net.minecraft.resources.RegistryOps.create(JsonOps.INSTANCE, helper.getLevel().registryAccess());
@@ -197,7 +222,7 @@ public class DataGameTests implements FabricGameTest {
   @GameTest(template = EMPTY_STRUCTURE)
   public void modifierRecipesHaveModifiers(GameTestHelper helper) {
     List<ResourceLocation> broken = new ArrayList<>();
-    for (RecipeHolder<?> recipe : helper.getLevel()./*? if >=1.21.2 {*//*getServer().getRecipeManager().getRecipes()*//*?} else {*/getRecipeManager().getRecipes()/*?}*/) {
+    for (RecipeHolder<?> recipe : TestRecipes.all(helper)) {
       if (recipe.value() instanceof IDisplayModifierRecipe display && display.getModifier() == ModifierManager.INSTANCE.getDefaultValue()) {
         broken.add(recipe.id()/*? if >=1.21.2 {*//*.location()*//*?}*/);
       }

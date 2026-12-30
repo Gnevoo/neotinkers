@@ -329,6 +329,11 @@ public class ShapedMaterialsRecipe extends ShapedRecipe implements MaterialsCraf
         .getOrThrow(false, msg -> { throw new com.google.gson.JsonParseException(msg); })
         .withId(id);
     }
+
+    @Override
+    public ShapedMaterialsRecipe fromNetwork(net.minecraft.resources.ResourceLocation id, net.minecraft.network.FriendlyByteBuf buffer) {
+      return LoggingRecipeSerializer.super.fromNetwork(id, buffer).withId(id);
+    }
     *///?}
 
     /* Network: like 1.20.1, each distinct ingredient is sent once and the grid slots and parts refer to it by index, so parts keep sharing instances with the grid on the client */

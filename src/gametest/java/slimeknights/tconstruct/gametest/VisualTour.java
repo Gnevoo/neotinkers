@@ -125,7 +125,7 @@ public class VisualTour implements ClientModInitializer {
   private void createWorld() {
     LevelSettings settings = new LevelSettings("Visual tour", GameType.CREATIVE, false, Difficulty.PEACEFUL, true, new GameRules(/*? if >=1.21.2 {*//*WorldDataConfiguration.DEFAULT.enabledFeatures()*//*?}*/), WorldDataConfiguration.DEFAULT);
     client.createWorldOpenFlows().createFreshLevel("visual_tour_" + System.currentTimeMillis(), settings, new WorldOptions(0, false, false),
-      registries -> registries.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(WorldPresets.FLAT).value().createWorldDimensions(), client.screen);
+      registries -> registries.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(WorldPresets.FLAT).value().createWorldDimensions()/*? if >=1.20.3 {*/, client.screen/*?}*/);
   }
 
 

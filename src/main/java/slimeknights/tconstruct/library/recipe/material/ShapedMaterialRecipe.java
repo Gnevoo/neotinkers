@@ -191,6 +191,11 @@ public class ShapedMaterialRecipe extends ShapedRecipe {
         .getOrThrow(false, msg -> { throw new com.google.gson.JsonParseException(msg); })
         .withId(id);
     }
+
+    @Override
+    public ShapedMaterialRecipe fromNetwork(net.minecraft.resources.ResourceLocation id, net.minecraft.network.FriendlyByteBuf buffer) {
+      return LoggingRecipeSerializer.super.fromNetwork(id, buffer).withId(id);
+    }
     *///?}
 
     @Override

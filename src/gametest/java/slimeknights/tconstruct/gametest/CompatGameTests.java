@@ -62,7 +62,7 @@ public class CompatGameTests implements FabricGameTest {
 
   /** Gets all melting recipes with a simple input */
   private static List<MeltingRecipe> meltingRecipes(GameTestHelper helper) {
-    return helper.getLevel()./*? if >=1.21.2 {*//*getServer().getRecipeManager().getRecipes()*//*?} else {*/getRecipeManager().getRecipes()/*?}*/.stream().filter(recipe -> recipe.value() instanceof MeltingRecipe).map(recipe -> (MeltingRecipe)recipe.value()).toList();
+    return TestRecipes.all(helper).stream().filter(recipe -> recipe.value() instanceof MeltingRecipe).map(recipe -> (MeltingRecipe)recipe.value()).toList();
   }
 
   /** All metals of other mods we have a fluid for must melt into that fluid */
