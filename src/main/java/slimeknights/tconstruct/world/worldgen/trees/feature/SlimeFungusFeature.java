@@ -62,7 +62,7 @@ public class SlimeFungusFeature extends HugeFungusFeature {
 
   private void placeSlimeStem(WorldGenLevel level, RandomSource random, SlimeFungusConfig config, BlockPos pos, int height, boolean huge) {
     BlockPos.MutableBlockPos mutable = new BlockPos.MutableBlockPos();
-    BlockState stemState = config.stemState;
+    net.minecraft.world.level.block.state.BlockState stemState = config.stemState;
     int radius = huge ? 1 : 0;
     for (int x = -radius; x <= radius; x++) {
       for (int z = -radius; z <= radius; z++) {

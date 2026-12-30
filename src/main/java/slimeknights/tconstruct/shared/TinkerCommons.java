@@ -102,7 +102,7 @@ public final class TinkerCommons extends TinkerModule {
   /*
    * Blocks
    */
-  public static final ItemObject<GlowBlock> glowBlock = BLOCKS.register("glow", () -> new GlowBlock(/*? if <1.20 {*//*BlockBehaviour.Properties.of(net.minecraft.world.level.material.Material.DECORATION).sound(SoundType.WOOL)*//*?} else {*/builder(MapColor.NONE, SoundType.WOOL)/*?}*/.noCollission()/*? if >=1.20 {*/.pushReaction(PushReaction.DESTROY).replaceable()/*?}*/.strength(0.0F).lightLevel(s -> 14).noOcclusion()), BLOCK_ITEM);
+  public static final ItemObject<GlowBlock> glowBlock = BLOCKS.register("glow", () -> new GlowBlock(/*? if <1.20 {*//*net.minecraft.world.level.block.state.BlockBehaviour.Properties.of(net.minecraft.world.level.material.Material.DECORATION).sound(SoundType.WOOL)*//*?} else {*/builder(MapColor.NONE, SoundType.WOOL)/*?}*/.noCollission()/*? if >=1.20 {*/.pushReaction(PushReaction.DESTROY).replaceable()/*?}*/.strength(0.0F).lightLevel(s -> 14).noOcclusion()), BLOCK_ITEM);
   // glass
   public static final ItemObject<TransparentBlock> clearGlass = BLOCKS.register("clear_glass", () -> new TransparentBlock(glassBuilder(MapColor.NONE)), BLOCK_ITEM);
   public static final ItemObject<TintedGlassBlock> clearTintedGlass = BLOCKS.register("clear_tinted_glass", () -> new TintedGlassBlock(glassBuilder(MapColor.COLOR_GRAY).noOcclusion().isValidSpawn((state, getter, pos, type) -> false).isRedstoneConductor((state, getter, pos) -> false).isSuffocating((state, getter, pos) -> false).isViewBlocking((state, getter, pos) -> false)), BLOCK_ITEM);
