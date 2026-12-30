@@ -125,6 +125,14 @@ public class TinkerTabsWidget implements Renderable, GuiEventListener, Narratabl
     return false;
   }
 
+  //? if >=1.21.9 {
+  /*@Override
+  public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean doubleClick) {
+    return this.mouseClicked(event.x(), event.y(), event.button());
+  }
+  *///?}
+
+  //? if <1.21.9
   @Override
   public boolean mouseClicked(double mouseX, double mouseY, int mouseButton) {
     if (isMouseOver(mouseX, mouseY)) {
@@ -135,6 +143,14 @@ public class TinkerTabsWidget implements Renderable, GuiEventListener, Narratabl
     return false;
   }
 
+  //? if >=1.21.9 {
+  /*@Override
+  public boolean mouseReleased(net.minecraft.client.input.MouseButtonEvent event) {
+    return this.mouseReleased(event.x(), event.y(), event.button());
+  }
+  *///?}
+
+  //? if <1.21.9
   @Override
   public boolean mouseReleased(double mouseX, double mouseY, int mouseButton) {
     this.tabs.handleMouseReleased();

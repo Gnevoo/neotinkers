@@ -26,7 +26,11 @@ public class CycleRecipeElement extends ArrowElement {
   public void mouseClicked(double mouseX, double mouseY, int mouseButton) {
     if (this.button != null && this.isHovered(mouseX, mouseY)) {
       this.playDownSound(Minecraft.getInstance().getSoundManager());
+      //? if >=1.21.9 {
+      /*this.button.onPress(new net.minecraft.client.input.MouseButtonEvent(mouseX, mouseY, new net.minecraft.client.input.MouseButtonInfo(mouseButton, 0)));
+      *///?} else {
       this.button.onPress();
+      //?}
     }
   }
 

@@ -48,7 +48,7 @@ public class MaterialRenderInfoLoader implements IEarlySafeManagerReloadListener
    */
   public static void init() {
     PreparableModelLoadingPlugin.<Void>register(
-      (resourceManager, executor) -> CompletableFuture.runAsync(() -> INSTANCE.onReloadSafe(resourceManager), executor),
+      (resourceManager, executor) -> CompletableFuture.runAsync(() -> INSTANCE.onReloadSafe(/*? if >=1.21.9 {*//*resourceManager.resourceManager()*//*?} else {*/resourceManager/*?}*/), executor),
       (data, context) -> {});
   }
 

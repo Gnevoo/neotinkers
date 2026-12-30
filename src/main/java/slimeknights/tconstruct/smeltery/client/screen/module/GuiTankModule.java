@@ -156,7 +156,7 @@ public class GuiTankModule implements IScreenWithFluidTank, ClickableTankModule 
         tooltip = FluidTooltipHandler.getFluidTooltip(fluid);
       } else {
         // function to call for amounts
-        BiConsumer<Integer, List<Component>> formatter = Screen.hasShiftDown()
+        BiConsumer<Integer, List<Component>> formatter = /*? if >=1.21.9 {*//*net.minecraft.client.Minecraft.getInstance().hasShiftDown()*//*?} else {*/Screen.hasShiftDown()/*?}*/
                                                               ? FluidTooltipHandler.BUCKET_FORMATTER
                                                               : this.formatter;
 

@@ -42,7 +42,10 @@ public final class HelmetChargingOverlay {
     }
     int height = duration < HelmetChargingEffect.EXTRA_TIME ? SIZE : (maxDuration - duration) * SIZE / drawtime;
     int top = SIZE - height;
-    //? if >=1.21.6 {
+    //? if >=1.21.9 {
+    /*TextureAtlasSprite sprite = slimeknights.mantle.client.AtlasCompat.manager().getAtlasOrThrow(net.minecraft.data.AtlasIds.GUI).getSprite(BAR.withPrefix("mob_effect/"));
+    graphics.innerBlit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, sprite.atlasLocation(), x, x + SIZE, y + top, y + SIZE, sprite.getU0(), sprite.getU1(), sprite.getV(top / (float) SIZE), sprite.getV1(), -1);
+    *///?} elif >=1.21.6 {
     /*TextureAtlasSprite sprite = minecraft.getGuiSprites().getSprite(BAR.withPrefix("mob_effect/"));
     graphics.innerBlit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, sprite.atlasLocation(), x, x + SIZE, y + top, y + SIZE, sprite.getU0(), sprite.getU1(), sprite.getV(top / (float) SIZE), sprite.getV1(), -1);
     *///?} else {

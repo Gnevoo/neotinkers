@@ -527,12 +527,20 @@ public class TinkerStationScreen extends ToolTableScreen<TinkerStationBlockEntit
     if (keyCode == GLFW.GLFW_KEY_LEFT_SHIFT || keyCode == GLFW.GLFW_KEY_RIGHT_SHIFT) {
       return true;
     }
-    if (Minecraft.ON_OSX) {
+    if (/*? if >=1.21.9 {*//*net.minecraft.client.input.InputQuirks.REPLACE_CTRL_KEY_WITH_CMD_KEY*//*?} else {*/Minecraft.ON_OSX/*?}*/) {
       return keyCode == GLFW.GLFW_KEY_LEFT_SUPER || keyCode == GLFW.GLFW_KEY_RIGHT_SUPER;
     }
     return keyCode == GLFW.GLFW_KEY_LEFT_CONTROL || keyCode == GLFW.GLFW_KEY_RIGHT_CONTROL;
   }
 
+  //? if >=1.21.9 {
+  /*@Override
+  public boolean keyPressed(net.minecraft.client.input.KeyEvent event) {
+    return this.keyPressed(event.key(), event.scancode(), event.modifiers());
+  }
+  *///?}
+
+  //? if <1.21.9
   @Override
   public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
     if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
@@ -543,18 +551,38 @@ public class TinkerStationScreen extends ToolTableScreen<TinkerStationBlockEntit
       updateDisplay();
     }
     if (textField.canConsumeInput()) {
+      //? if >=1.21.9 {
+      /*textField.keyPressed(new net.minecraft.client.input.KeyEvent(keyCode, scanCode, modifiers));
+      *///?} else {
       textField.keyPressed(keyCode, scanCode, modifiers);
+      //?}
       return true;
     }
+    //? if >=1.21.9 {
+    /*return super.keyPressed(new net.minecraft.client.input.KeyEvent(keyCode, scanCode, modifiers));
+    *///?} else {
     return super.keyPressed(keyCode, scanCode, modifiers);
+    //?}
   }
 
+  //? if >=1.21.9 {
+  /*@Override
+  public boolean keyReleased(net.minecraft.client.input.KeyEvent event) {
+    return this.keyReleased(event.key(), event.scancode(), event.modifiers());
+  }
+  *///?}
+
+  //? if <1.21.9
   @Override
   public boolean keyReleased(int keyCode, int scanCode, int modifiers) {
     if (needsDisplayUpdate(keyCode)) {
       updateDisplay();
     }
+    //? if >=1.21.9 {
+    /*return super.keyReleased(new net.minecraft.client.input.KeyEvent(keyCode, scanCode, modifiers));
+    *///?} else {
     return super.keyReleased(keyCode, scanCode, modifiers);
+    //?}
   }
 
   @Override
