@@ -39,10 +39,10 @@
   "accessWidener": "tconstruct.accesswidener",
   "depends": {
     "fabricloader": ">=0.18.4",
-    "minecraft": ">=1.21 <1.21.2",
+    "minecraft": "${minecraft}",
     "java": ">=21",
-    "fabric-api": ">=0.116.2",
-    "mantle": ">=1.21.1-1.21.0-v31-fabric.0.1.0"
+    "fabric-api": ">=${fabric_api}",
+    "mantle": ">=${mantle}"
   },
   "breaks": {
     "mantle": "1.21.1-1.21.0-v31-fabric.0.1.0-beta.1"
