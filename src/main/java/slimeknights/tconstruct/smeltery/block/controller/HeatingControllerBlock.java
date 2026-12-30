@@ -83,6 +83,9 @@ public abstract class HeatingControllerBlock extends ControllerBlock {
     }
   }
 
+  //? if >=1.21.5 {
+  /*// the controller block entity invalidates the structure in preRemoveSideEffects
+  *///?} else {
   @Deprecated
   @Override
   public void onRemove(BlockState state, Level worldIn, BlockPos pos, BlockState newState, boolean isMoving) {
@@ -91,6 +94,7 @@ public abstract class HeatingControllerBlock extends ControllerBlock {
     }
     super.onRemove(state, worldIn, pos, newState, isMoving);
   }
+  //?}
 
   @Override
   public ItemStack getCloneItemStack(LevelReader world, BlockPos pos, BlockState state/*? if >=1.21.4 {*//*, boolean includeData*//*?} else {*//*?}*/) {

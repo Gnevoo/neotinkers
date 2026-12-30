@@ -247,8 +247,13 @@ public class MultiblockStructureData {
    */
   public CompoundTag writeClientTag(BlockPos controllerPos) {
     CompoundTag nbt = new CompoundTag();
+    //? if >=1.21.5 {
+    /*nbt.putIntArray(TAG_MIN, relative(minPos, controllerPos));
+    nbt.putIntArray(TAG_MAX, relative(maxPos, controllerPos));
+    *///?} else {
     nbt.put(TAG_MIN, NbtUtils.writeBlockPos(minPos.subtract(controllerPos)));
     nbt.put(TAG_MAX, NbtUtils.writeBlockPos(maxPos.subtract(controllerPos)));
+    //?}
     return nbt;
   }
 
@@ -274,8 +279,19 @@ public class MultiblockStructureData {
   protected static ListTag writePosList(Collection<BlockPos> collection, BlockPos basePos) {
     ListTag list = new ListTag();
     for (BlockPos pos : collection) {
+      //? if >=1.21.5 {
+      /*list.add(new net.minecraft.nbt.IntArrayTag(relative(pos, basePos)));
+      *///?} else {
       list.add(NbtUtils.writeBlockPos(pos.subtract(basePos)));
+      //?}
     }
     return list;
   }
+
+  //? if >=1.21.5 {
+  /*// same int array of 3 that NbtUtils.writeBlockPos wrote before 1.21.5
+  private static int[] relative(BlockPos pos, BlockPos base) {
+    return new int[]{pos.getX() - base.getX(), pos.getY() - base.getY(), pos.getZ() - base.getZ()};
+  }
+  *///?}
 }

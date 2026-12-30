@@ -127,7 +127,11 @@ public class CraftingStationBlockEntity extends RetexturedTableBlockEntity imple
       // unlock the recipe if it was not unlocked, so it shows in the recipe book
       player.awardRecipes(Collections.singleton(recipe));
     }
+    //? if >=1.21.5 {
+    /*result.onCraftedBy(player, amount);
+    *///?} else {
     result.onCraftedBy(this.level, player, amount);
+    //?}
     // 1.21: asCraftInput() trims empty rows/columns, so the remaining-items list is indexed relative to the
     // trimmed bounding box, NOT the full 3x3 grid. We must map each trimmed index back to its real grid slot
     // using the (left, top) offset; otherwise crafting in any row/column other than the top-left consumes the

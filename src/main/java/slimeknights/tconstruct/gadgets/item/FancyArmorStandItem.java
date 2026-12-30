@@ -82,7 +82,10 @@ public class FancyArmorStandItem extends Item {
       }
 
       float rot = Mth.floor((Mth.wrapDegrees(context.getRotation() - 180f) + 22.5f) / 45f) * 45f;
+      //? if >=1.21.5 {
+      /*stand.snapTo(stand.getX(), stand.getY(), stand.getZ(), rot, 0.0F);*///?} else {
       stand.moveTo(stand.getX(), stand.getY(), stand.getZ(), rot, 0.0F);
+      //?}
       server.addFreshEntityWithPassengers(stand);
       level.playSound(null, stand.getX(), stand.getY(), stand.getZ(), SoundEvents.ARMOR_STAND_PLACE, SoundSource.BLOCKS, 0.75F, 0.8F);
       stand.gameEvent(GameEvent.ENTITY_PLACE, context.getPlayer());

@@ -40,4 +40,15 @@ public class SmelteryComponentBlockEntity extends ServantTileEntity {
       }
     }
   }
+
+  //? if >=1.21.5 {
+  /*@Override
+  public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+    // the block changed, so tell the master what replaced this servant before it is removed (vanilla removed onRemove)
+    if (level != null) {
+      notifyMasterOfChange(pos, level.getBlockState(pos));
+    }
+    super.preRemoveSideEffects(pos, state);
+  }
+  *///?}
 }

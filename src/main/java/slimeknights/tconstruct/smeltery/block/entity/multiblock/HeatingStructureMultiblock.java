@@ -276,7 +276,11 @@ public abstract class HeatingStructureMultiblock<T extends MantleBlockEntity & I
     public CompoundTag writeToTag(BlockPos controllerPos) {
       CompoundTag nbt = super.writeToTag(controllerPos);
       if (insideCheck != null) {
+        //? if >=1.21.5 {
+        /*nbt.putIntArray(TAG_INSIDE_CHECK, new int[]{insideCheck.getX() - controllerPos.getX(), insideCheck.getY() - controllerPos.getY(), insideCheck.getZ() - controllerPos.getZ()});
+        *///?} else {
         nbt.put(TAG_INSIDE_CHECK, NbtUtils.writeBlockPos(insideCheck.subtract(controllerPos)));
+        //?}
       }
       return nbt;
     }

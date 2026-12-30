@@ -464,6 +464,15 @@ public abstract class HeatingStructureBlockEntity extends NameableBlockEntity im
     }
   }
 
+  //? if >=1.21.5 {
+  /*@Override
+  public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+    // the block changed, so the structure is broken before this block entity is removed
+    invalidateStructure();
+    super.preRemoveSideEffects(pos, state);
+  }
+  *///?}
+
   @Override
   public void notifyChange(BlockPos pos, BlockState state) {
     // structure invalid? can ignore this, will automatically check later
@@ -661,7 +670,11 @@ public abstract class HeatingStructureBlockEntity extends NameableBlockEntity im
     }
     // only exists to be sent server to client in update packets
     // readBlockPos now takes the key directly and returns an Optional
+    //? if >=1.21.5 {
+    /*BlockPos error = nbt.read(TAG_ERROR_POS, BlockPos.CODEC).orElse(null);
+    *///?} else {
     BlockPos error = NbtUtils.readBlockPos(nbt, TAG_ERROR_POS).orElse(null);
+    //?}
     if (error != null) {
       this.errorPos = error.offset(this.worldPosition);
     }
@@ -697,7 +710,11 @@ public abstract class HeatingStructureBlockEntity extends NameableBlockEntity im
     }
     // sync error position, not actually saved in Tag
     if (errorPos != null) {
+      //? if >=1.21.5 {
+      /*nbt.putIntArray(TAG_ERROR_POS, new int[]{errorPos.getX() - this.worldPosition.getX(), errorPos.getY() - this.worldPosition.getY(), errorPos.getZ() - this.worldPosition.getZ()});
+      *///?} else {
       nbt.put(TAG_ERROR_POS, NbtUtils.writeBlockPos(errorPos.subtract(this.worldPosition)));
+      //?}
     }
     return nbt;
   }

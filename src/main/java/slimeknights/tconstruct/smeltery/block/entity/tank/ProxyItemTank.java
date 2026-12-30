@@ -25,7 +25,12 @@ import slimeknights.tconstruct.library.fluid.IFluidTankUpdater;
 import java.util.Iterator;
 
 /** Fluid storage that proxies to the stored item's fluid storage */
+//? if >=1.21.5 {
+/*// 1.21.5: Container is Iterable, so this class can no longer also be a Storage; the fluid storage is exposed via getFluidStorage
+public class ProxyItemTank<T extends MantleBlockEntity & IFluidTankUpdater> extends SingleItemContainer<T> {
+*///?} else {
 public class ProxyItemTank<T extends MantleBlockEntity & IFluidTankUpdater> extends SingleItemContainer<T> implements Storage<FluidVariant> {
+//?}
   /** True while updating the stored stack inside a transaction before final commit */
   private boolean suppressNotify = false;
 
@@ -144,6 +149,12 @@ public class ProxyItemTank<T extends MantleBlockEntity & IFluidTankUpdater> exte
 
   /* Storage */
 
+  //? if >=1.21.5 {
+  /*// the stored item's fluid storage, for whoever needs it as a Storage
+  public Storage<FluidVariant> getFluidStorage() {
+    return getItemTank();
+  }
+  *///?} else {
   @Override
   public boolean supportsInsertion() {
     return getItemTank().supportsInsertion();
@@ -173,4 +184,5 @@ public class ProxyItemTank<T extends MantleBlockEntity & IFluidTankUpdater> exte
   public Iterator<StorageView<FluidVariant>> nonEmptyIterator() {
     return getItemTank().nonEmptyIterator();
   }
+  //?}
 }

@@ -212,7 +212,11 @@ public class TinkerStationBlockEntity extends RetexturedTableBlockEntity impleme
     }
 
     // fire crafting events
+    //? if >=1.21.5 {
+    /*resultItem.onCraftedBy(player, amount);
+    *///?} else {
     resultItem.onCraftedBy(this.level, player, amount);
+    //?}
     // TODO(fabric): the player crafting event is not fired, Fabric API has no equivalent
     this.playCraftSound(player);
 

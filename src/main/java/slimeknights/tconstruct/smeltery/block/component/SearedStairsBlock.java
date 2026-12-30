@@ -25,6 +25,9 @@ public class SearedStairsBlock extends StairBlock implements EntityBlock {
     return new SmelteryComponentBlockEntity(pPos, pState);
   }
 
+  //? if >=1.21.5 {
+  /*// the block entity tells its master it is gone in SmelteryComponentBlockEntity#preRemoveSideEffects
+  *///?} else {
   @Override
   @Deprecated
   public void onRemove(BlockState state, Level world, BlockPos pos, BlockState newState, boolean isMoving) {
@@ -33,6 +36,7 @@ public class SearedStairsBlock extends StairBlock implements EntityBlock {
     }
     super.onRemove(state, world, pos, newState, isMoving);
   }
+  //?}
 
   @Override
   public void setPlacedBy(Level world, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {

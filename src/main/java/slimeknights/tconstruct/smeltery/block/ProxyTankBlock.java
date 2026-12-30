@@ -100,6 +100,9 @@ public class ProxyTankBlock extends Block implements EntityBlock {
     return InteractionResult.SUCCESS;
   }
 
+  //? if >=1.21.5 {
+  /*// the block entity drops its stored item in preRemoveSideEffects
+  *///?} else {
   @Deprecated
   @Override
   public void onRemove(BlockState state, Level world, BlockPos pos, BlockState newState, boolean isMoving) {
@@ -108,6 +111,7 @@ public class ProxyTankBlock extends Block implements EntityBlock {
     }
     super.onRemove(state, world, pos, newState, isMoving);
   }
+  //?}
 
 
   /* Tank */

@@ -48,7 +48,11 @@ public class ProxyTankBlockEntity extends MantleBlockEntity implements IFluidTan
    * @return  Tank comparator strength
    */
   private int calculateComparatorStrength() {
+    //? if >=1.21.5 {
+    /*Iterator<StorageView<FluidVariant>> iterator = itemTank.getFluidStorage().iterator();
+    *///?} else {
     Iterator<StorageView<FluidVariant>> iterator = itemTank.iterator();
+    //?}
     if (!iterator.hasNext()) {
       return 0;
     }
@@ -95,8 +99,13 @@ public class ProxyTankBlockEntity extends MantleBlockEntity implements IFluidTan
     // if we have an active tank, try interacting
     if (!inventory.isEmpty()) {
       // must have a held item to interact
+      //? if >=1.21.5 {
+      /*if (!held.isEmpty() && (FluidTransferHelper.interactWithContainer(level, worldPosition, itemTank.getFluidStorage(), player, hand).didTransfer()
+        || FluidTransferHelper.interactWithFilledBucket(level, worldPosition, itemTank.getFluidStorage(), player, hand, getBlockState().getValue(HORIZONTAL_FACING)).didTransfer())) {
+      *///?} else {
       if (!held.isEmpty() && (FluidTransferHelper.interactWithContainer(level, worldPosition, itemTank, player, hand).didTransfer()
         || FluidTransferHelper.interactWithFilledBucket(level, worldPosition, itemTank, player, hand, getBlockState().getValue(HORIZONTAL_FACING)).didTransfer())) {
+      //?}
         return;
       }
       // if we clicked the tank, don't try and swap items unless we have no tank
@@ -152,4 +161,15 @@ public class ProxyTankBlockEntity extends MantleBlockEntity implements IFluidTan
   public Container getSyncedContainer() {
     return itemTank;
   }
+
+  //? if >=1.21.5 {
+  /*@Override
+  public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+    // this block entity is not a Container, so drop the stored item before it is removed
+    if (level != null) {
+      net.minecraft.world.Containers.dropContents(level, pos, itemTank);
+    }
+    super.preRemoveSideEffects(pos, state);
+  }
+  *///?}
 }
