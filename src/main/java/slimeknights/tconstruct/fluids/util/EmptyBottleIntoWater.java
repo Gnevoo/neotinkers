@@ -36,6 +36,6 @@ public record EmptyBottleIntoWater(Supplier<Item> empty, CauldronInteraction fal
       level.playSound(null, pos, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
       level.gameEvent(null, GameEvent.FLUID_PLACE, pos);
     }
-    return /*? if >=1.20.5 {*/ItemInteractionResult/*?} else {*//*net.minecraft.world.InteractionResult*//*?}*/.sidedSuccess(level.isClientSide);
+    return /*? if >=1.20.5 {*/ ItemInteractionResult.sidedSuccess(level.isClientSide)/*?} else {*//*net.minecraft.world.InteractionResult.sidedSuccess(level.isClientSide)*//*?}*/;
   }
 }
