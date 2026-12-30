@@ -82,7 +82,6 @@ stonecutter.parameters {
         replacements {
             string(true) {
                 replace('net.minecraft.client.gui.GuiGraphics', 'slimeknights.mantle.compat.client.GuiGraphics')
-                replace('.level()', '.getLevel()')
                 replace('.serverLevel()', '.getLevel()')
                 replace('.onGround()', '.isOnGround()')
                 replace('::onGround', '::isOnGround')
@@ -90,6 +89,7 @@ stonecutter.parameters {
                 replace('MapColor', 'MaterialColor')
             }
             regex(true) {
+                replace('(?<!\\bcontext)(?<!\\blevelEntry)(?<!levels\\.get\\(0\\))(?<!size\\(\\) - 1\\))\\.level\\(\\)', '.getLevel()', '', '')
                 // the game tests had no assertFalse
                 replace('helper\\.assertFalse\\((.+), "', 'helper.assertTrue(!($1), "', '', '')
             }

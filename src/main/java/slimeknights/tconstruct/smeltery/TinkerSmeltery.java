@@ -149,16 +149,16 @@ public final class TinkerSmeltery extends TinkerModule {
   /** Predicate for something that never happens */
   private static final StatePredicate NEVER = (state, level, pos) -> false;
   /** Creative tab for smeltery, all contents related to the multiblocks */
-  public static final RegistryEntry<? super CreativeModeTab, CreativeModeTab> tabSmeltery = CREATIVE_TABS.register(
-    "smeltery", () -> FabricItemGroup.builder().title(TConstruct.makeTranslation("itemGroup", "smeltery"))
+  public static final /*? if <1.20 {*//*java.util.function.Supplier<CreativeModeTab>*//*?} else {*/RegistryEntry<? super CreativeModeTab, CreativeModeTab>/*?}*/ tabSmeltery = CREATIVE_TABS.register(
+    "smeltery", () -> FabricItemGroup.builder(/*? if <1.20 {*//*TConstruct.getResource("smeltery")*//*?}*/).title(TConstruct.makeTranslation("itemGroup", "smeltery"))
                                      .icon(() -> new ItemStack(TinkerSmeltery.smelteryController))
                                      .displayItems(TinkerSmeltery::addTabItems)
                                      .build());
 
   /* Bricks */
   /* Crafting related items */
-  public static final ItemObject<Block> grout = BLOCKS.register("grout", builder(MapColor.COLOR_LIGHT_GRAY, SoundType.SAND).instrument(NoteBlockInstrument.SNARE).strength(3.0f).friction(0.8F), TOOLTIP_BLOCK_ITEM);
-  public static final ItemObject<Block> netherGrout = BLOCKS.register("nether_grout", builder(MapColor.COLOR_BROWN, SoundType.SOUL_SOIL).instrument(NoteBlockInstrument.SNARE).strength(3.0f).friction(0.8F), TOOLTIP_BLOCK_ITEM);
+  public static final ItemObject<Block> grout = BLOCKS.register("grout", builder(MapColor.COLOR_LIGHT_GRAY, SoundType.SAND)/*? if >=1.20 {*/.instrument(NoteBlockInstrument.SNARE)/*?}*/.strength(3.0f).friction(0.8F), TOOLTIP_BLOCK_ITEM);
+  public static final ItemObject<Block> netherGrout = BLOCKS.register("nether_grout", builder(MapColor.COLOR_BROWN, SoundType.SOUL_SOIL)/*? if >=1.20 {*/.instrument(NoteBlockInstrument.SNARE)/*?}*/.strength(3.0f).friction(0.8F), TOOLTIP_BLOCK_ITEM);
 
   // seared blocks
   public static final BuildingBlockObject searedStone, searedPaver;
@@ -287,7 +287,7 @@ public final class TinkerSmeltery extends TinkerModule {
   // utility
   public static final ItemObject<GaugeBlock> copperGauge, obsidianGauge;
   static {
-    Properties gaugeProperties = Properties.of().mapColor(MapColor.NONE).pushReaction(PushReaction.DESTROY).noCollission().strength(0.5F).noOcclusion().requiresCorrectToolForDrops();
+    Properties gaugeProperties = Properties.of(/*? if <1.20 {*//*net.minecraft.world.level.material.Material.DECORATION, MapColor.NONE*//*?}*/)/*? if >=1.20 {*/.mapColor(MapColor.NONE).pushReaction(PushReaction.DESTROY)/*?}*/.noCollission().strength(0.5F).noOcclusion().requiresCorrectToolForDrops();
     copperGauge = BLOCKS.register("copper_gauge", () -> new GaugeBlock(gaugeProperties), TOOLTIP_BLOCK_ITEM);
     obsidianGauge = BLOCKS.register("obsidian_gauge", () -> new RenderingGaugeBlock(gaugeProperties), TOOLTIP_BLOCK_ITEM);
   }
@@ -300,8 +300,8 @@ public final class TinkerSmeltery extends TinkerModule {
   public static final ItemObject<HeaterBlock> searedHeater;
   public static final ItemObject<AlloyerBlock> scorchedAlloyer;
   static {
-    Supplier<Properties> seared = () -> builder(MapColor.COLOR_GRAY, SoundType.METAL).instrument(NoteBlockInstrument.BASEDRUM).requiresCorrectToolForDrops().strength(8.0F, 28F).lightLevel(s -> s.getValue(ControllerBlock.ACTIVE) ? 13 : 0);
-    Supplier<Properties> scorched = () -> builder(MapColor.TERRACOTTA_BROWN, SoundType.BASALT).instrument(NoteBlockInstrument.BASEDRUM).requiresCorrectToolForDrops().strength(9.0F, 35f).lightLevel(s -> s.getValue(ControllerBlock.ACTIVE) ? 13 : 0);
+    Supplier<Properties> seared = () -> builder(MapColor.COLOR_GRAY, SoundType.METAL)/*? if >=1.20 {*/.instrument(NoteBlockInstrument.BASEDRUM)/*?}*/.requiresCorrectToolForDrops().strength(8.0F, 28F).lightLevel(s -> s.getValue(ControllerBlock.ACTIVE) ? 13 : 0);
+    Supplier<Properties> scorched = () -> builder(MapColor.TERRACOTTA_BROWN, SoundType.BASALT)/*? if >=1.20 {*/.instrument(NoteBlockInstrument.BASEDRUM)/*?}*/.requiresCorrectToolForDrops().strength(9.0F, 35f).lightLevel(s -> s.getValue(ControllerBlock.ACTIVE) ? 13 : 0);
     smelteryController = BLOCKS.register("smeltery_controller", () -> new SmelteryControllerBlock(seared.get()),  TOOLTIP_BLOCK_ITEM);
     foundryController = BLOCKS.register("foundry_controller", () -> new FoundryControllerBlock(scorched.get()),  TOOLTIP_BLOCK_ITEM);
     // tiny
@@ -648,12 +648,12 @@ public final class TinkerSmeltery extends TinkerModule {
 
   /** Properties for smeltery or foundry blocks. */
   private static Properties structureProps(MapColor color, SoundType sound) {
-    return builder(color, sound).instrument(NoteBlockInstrument.BASEDRUM).requiresCorrectToolForDrops().isValidSpawn(SearedBlock.VALID_SPAWN);
+    return builder(color, sound)/*? if >=1.20 {*/.instrument(NoteBlockInstrument.BASEDRUM)/*?}*/.requiresCorrectToolForDrops().isValidSpawn(SearedBlock.VALID_SPAWN);
   }
 
   /** Properties for transparent smeltery or foundry blocks, such as glass. */
   private static Properties structureNonSolid(MapColor color, SoundType sound) {
-    return structureProps(color, sound).isValidSpawn(Blocks::never).isRedstoneConductor(NEVER).isSuffocating(NEVER).isViewBlocking(NEVER).noOcclusion().forceSolidOn();
+    return structureProps(color, sound).isValidSpawn(Blocks::never).isRedstoneConductor(NEVER).isSuffocating(NEVER).isViewBlocking(NEVER).noOcclusion()/*? if >=1.20 {*/.forceSolidOn()/*?}*/;
   }
 
   /** Properties for an opaque seared block, such as bricks. */

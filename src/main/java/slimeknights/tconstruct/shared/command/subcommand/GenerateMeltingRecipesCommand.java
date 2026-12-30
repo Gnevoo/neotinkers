@@ -174,7 +174,7 @@ public class GenerateMeltingRecipesCommand {
 
       @Override
       public net.minecraft.advancements.Advancement.Builder advancement() {
-        return net.minecraft.advancements.Advancement.Builder.recipeAdvancement().parent(net.minecraft.data.recipes.RecipeBuilder.ROOT_RECIPE_ADVANCEMENT);
+        return net.minecraft.advancements.Advancement.Builder./*? if <1.20 {*//*advancement*//*?} else {*/recipeAdvancement/*?}*/().parent(net.minecraft.data.recipes.RecipeBuilder.ROOT_RECIPE_ADVANCEMENT);
       }
     };
 

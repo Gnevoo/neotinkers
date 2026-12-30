@@ -61,7 +61,7 @@ public class FancyItemFrameEntity extends ItemFrame {
   public InteractionResult interact(Player player, InteractionHand hand) {
     if (!player.isShiftKeyDown() && getFrameId() == FrameType.CLEAR.getId() && !getItem().isEmpty()) {
       BlockPos behind = blockPosition().relative(direction.getOpposite());
-      Level level = level();
+      Level level = /*? if <1.20 {*//*getLevel()*//*?} else {*/level()/*?}*/;
       BlockState state = level.getBlockState(behind);
       if (!state.isAir()) {
         InteractionResult result = /*? if >=1.20.5 {*/state.useWithoutItem(level, player, Util.createTraceResult(behind, direction, false))/*?} else {*//*state.use(level, player, hand, Util.createTraceResult(behind, direction, false))*//*?}*/;
@@ -78,7 +78,7 @@ public class FancyItemFrameEntity extends ItemFrame {
     super.tick();
     // diamond spins on both sides
     int frameId = getFrameId();
-    Level level = level();
+    Level level = /*? if <1.20 {*//*getLevel()*//*?} else {*/level()/*?}*/;
     if (frameId == FrameType.DIAMOND.getId()) {
       rotationTimer++;
       // diamond winds down every 30 seconds, but does not go past 0, makes a full timer 3:30
@@ -119,7 +119,7 @@ public class FancyItemFrameEntity extends ItemFrame {
   public void setItem(ItemStack stack, boolean updateComparator) {
     super.setItem(stack, updateComparator);
     // spinning frames reset to 0 on changing item
-    if (updateComparator && !level().isClientSide && doesRotate(getFrameId())) {
+    if (updateComparator && !/*? if <1.20 {*//*getLevel()*//*?} else {*/level()/*?}*/.isClientSide && doesRotate(getFrameId())) {
       setRotation(0, false);
     }
   }
@@ -140,7 +140,7 @@ public class FancyItemFrameEntity extends ItemFrame {
     if (FrameType.hasMoreRotations(id)) {
       // diamond caps at 16, while the others circle around
       if (id == FrameType.DIAMOND.getId()) {
-        if (!level().isClientSide && updateComparator) {
+        if (!/*? if <1.20 {*//*getLevel()*//*?} else {*/level()/*?}*/.isClientSide && updateComparator) {
           // play a sound as diamond is special
           this.playSound(Sounds.ITEM_FRAME_CLICK.getSound(), 1.0f, 1.0f);
         }

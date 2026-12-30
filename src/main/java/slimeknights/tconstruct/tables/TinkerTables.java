@@ -84,8 +84,8 @@ import slimeknights.tconstruct.tables.data.TableRecipeProvider;
 @SuppressWarnings("unused")
 public final class TinkerTables extends TinkerModule {
   /** Creative tab for general items, or those that lack another tab */
-  public static final RegistryEntry<? super CreativeModeTab, CreativeModeTab> tabTables = CREATIVE_TABS.register(
-    "tables", () -> FabricItemGroup.builder().title(TConstruct.makeTranslation("itemGroup", "tables"))
+  public static final /*? if <1.20 {*//*java.util.function.Supplier<CreativeModeTab>*//*?} else {*/RegistryEntry<? super CreativeModeTab, CreativeModeTab>/*?}*/ tabTables = CREATIVE_TABS.register(
+    "tables", () -> FabricItemGroup.builder(/*? if <1.20 {*//*TConstruct.getResource("tables")*//*?}*/).title(TConstruct.makeTranslation("itemGroup", "tables"))
       .icon(() -> new ItemStack(TinkerTables.tinkersAnvil))
       .displayItems(TinkerTables::addTableVariants)
       .build());
@@ -94,7 +94,7 @@ public final class TinkerTables extends TinkerModule {
    */
   public static final ItemObject<TableBlock> craftingStation, tinkerStation, partBuilder, tinkersChest, partChest;
   static {
-    Block.Properties WOOD_TABLE = builder(MapColor.WOOD, SoundType.WOOD).instrument(NoteBlockInstrument.BASS).strength(1.0F, 5.0F).noOcclusion();
+    Block.Properties WOOD_TABLE = builder(MapColor.WOOD, SoundType.WOOD)/*? if >=1.20 {*/.instrument(NoteBlockInstrument.BASS)/*?}*/.strength(1.0F, 5.0F).noOcclusion();
     craftingStation = BLOCKS.register("crafting_station", () -> new CraftingStationBlock(WOOD_TABLE), BLOCK_ITEM);
     tinkerStation = BLOCKS.register("tinker_station", () -> new TinkerStationBlock(WOOD_TABLE, 4), BLOCK_ITEM);
     partBuilder = BLOCKS.register("part_builder", () -> new GenericTableBlock(WOOD_TABLE, PartBuilderBlockEntity::new), BLOCK_ITEM);
@@ -104,14 +104,14 @@ public final class TinkerTables extends TinkerModule {
 
   public static final ItemObject<TableBlock> castChest, modifierWorktable;
   static {
-    Block.Properties STONE_TABLE = builder(MapColor.COLOR_GRAY, SoundType.METAL).instrument(NoteBlockInstrument.BASEDRUM).requiresCorrectToolForDrops().strength(3.0F, 9.0F).noOcclusion();
+    Block.Properties STONE_TABLE = builder(MapColor.COLOR_GRAY, SoundType.METAL)/*? if >=1.20 {*/.instrument(NoteBlockInstrument.BASEDRUM)/*?}*/.requiresCorrectToolForDrops().strength(3.0F, 9.0F).noOcclusion();
     castChest = BLOCKS.register("cast_chest", () -> new ChestBlock(STONE_TABLE, CastChestBlockEntity::new, false), BLOCK_ITEM);
     modifierWorktable = BLOCKS.register("modifier_worktable", () -> new GenericTableBlock(STONE_TABLE, ModifierWorktableBlockEntity::new), BLOCK_ITEM);
   }
 
   public static final ItemObject<TableBlock> tinkersAnvil, scorchedAnvil;
   static {
-    Block.Properties METAL_TABLE = builder(MapColor.COLOR_GRAY, SoundType.ANVIL).pushReaction(PushReaction.BLOCK).requiresCorrectToolForDrops().strength(5.0F, 1200.0F).noOcclusion();
+    Block.Properties METAL_TABLE = /*? if <1.20 {*//*Block.Properties.of(net.minecraft.world.level.material.Material.HEAVY_METAL, MapColor.COLOR_GRAY).sound(SoundType.ANVIL)*//*?} else {*/builder(MapColor.COLOR_GRAY, SoundType.ANVIL).pushReaction(PushReaction.BLOCK)/*?}*/.requiresCorrectToolForDrops().strength(5.0F, 1200.0F).noOcclusion();
     Function<Block, BlockItem> blockItem = block -> new AnvilBlockItem(block, ITEM_PROPS, TinkerToolParts.fakeStorageBlockItem, TinkerTags.Materials.COMPATABILITY_ALLOYS);
     tinkersAnvil = BLOCKS.register("tinkers_anvil", () -> new TinkersAnvilBlock(METAL_TABLE, 6), blockItem);
     scorchedAnvil = BLOCKS.register("scorched_anvil", () -> new ScorchedAnvilBlock(METAL_TABLE, 6), blockItem);

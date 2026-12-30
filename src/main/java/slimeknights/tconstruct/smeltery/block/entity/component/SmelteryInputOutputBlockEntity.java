@@ -29,7 +29,7 @@ import java.util.Objects;
 /**
  * Shared logic between drains, ducts and chutes
  */
-public abstract class SmelteryInputOutputBlockEntity<T> extends SmelteryComponentBlockEntity implements IRetexturedBlockEntity {
+public abstract class SmelteryInputOutputBlockEntity<T> extends SmelteryComponentBlockEntity implements IRetexturedBlockEntity/*? if <1.20 {*//*, net.fabricmc.fabric.api.rendering.data.v1.RenderAttachmentBlockEntity*//*?}*/ {
   /** Cached master block entity that provided {@link #cachedHandler} */
   @Nullable
   private BlockEntity cachedMaster = null;
@@ -120,7 +120,14 @@ public abstract class SmelteryInputOutputBlockEntity<T> extends SmelteryComponen
 
   /* Retexturing */
 
+  //? if <1.20 {
+  /*@Override
+  public Object getRenderAttachmentData() {
+    return getRenderData();
+  }
+  *///?} else {
   @Override
+  //?}
   public TypedMap getRenderData() {
     return RetexturedHelper.getRenderData(getTexture());
   }

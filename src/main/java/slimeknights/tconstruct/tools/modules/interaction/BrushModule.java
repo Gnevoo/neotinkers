@@ -15,8 +15,13 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
+//? if <1.20 {
+/*import net.minecraft.world.level.block.SuspiciousSandBlock;
+import net.minecraft.world.level.block.entity.SuspiciousSandBlockEntity;
+*///?} else {
 import net.minecraft.world.level.block.BrushableBlock;
 import net.minecraft.world.level.block.entity.BrushableBlockEntity;
+//?}
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -71,7 +76,18 @@ public enum BrushModule implements ModifierModule, GeneralInteractionModifierHoo
     //?} else {
     /*double reach = living instanceof Player player ? slimeknights.tconstruct.tools.client.RayTracer.getBlockReachDistance(player) : 4.5;
     *///?}
+    //? if <1.20 {
+    /*net.minecraft.world.phys.Vec3 eye = living.getEyePosition();
+    net.minecraft.world.phys.Vec3 view = living.getViewVector(1.0F);
+    net.minecraft.world.phys.Vec3 end = eye.add(view.scale(reach));
+    HitResult blockHit = living.getLevel().clip(new net.minecraft.world.level.ClipContext(eye, end, net.minecraft.world.level.ClipContext.Block.OUTLINE, net.minecraft.world.level.ClipContext.Fluid.NONE, living));
+    double maxDist = blockHit.getType() != HitResult.Type.MISS ? blockHit.getLocation().distanceToSqr(eye) : reach * reach;
+    net.minecraft.world.phys.AABB box = living.getBoundingBox().expandTowards(view.scale(reach)).inflate(1.0D);
+    net.minecraft.world.phys.EntityHitResult entityHit = ProjectileUtil.getEntityHitResult(living, eye, end, box, entity -> !entity.isSpectator() && entity.isPickable(), maxDist);
+    return entityHit != null ? entityHit : blockHit;
+    *///?} else {
     return ProjectileUtil.getHitResultOnViewVector(living, entity -> !entity.isSpectator() && entity.isPickable(), reach);
+    //?}
   }
 
   @Override
@@ -101,7 +117,7 @@ public enum BrushModule implements ModifierModule, GeneralInteractionModifierHoo
     // spawn particles
     // shouldn't be needed to do the instance of, but might as well be safe
     if (Items.BRUSH instanceof BrushItem brush) {
-      brush.spawnDustParticles(level, blockHit, state, player.getViewVector(0.0F), arm);
+      brush.spawnDustParticles(level, blockHit, state, player.getViewVector(0.0F)/*? if >=1.20 {*/, arm/*?}*/);
     }
 
     // play sound
@@ -112,16 +128,31 @@ public enum BrushModule implements ModifierModule, GeneralInteractionModifierHoo
   private static boolean brushBlock(Player player, BlockHitResult blockHit, BlockState state, HumanoidArm arm) {
     // only play sound and particle if its a brushable block, reduces noice on AOE
     Level level = player.level();
+    //? if <1.20 {
+    /*if (state.getBlock() instanceof SuspiciousSandBlock) {
+      brushEffects(player, blockHit, state, arm, SoundEvents.BRUSH_BRUSHING);
+      if (level.isClientSide) {
+        return true;
+      }
+    }
+    *///?} else {
     if (state.getBlock() instanceof BrushableBlock brushable) {
       brushEffects(player, blockHit, state, arm, brushable.getBrushSound());
       if (level.isClientSide) {
         return true;
       }
     }
+    //?}
 
     // brush the block
     if (!level.isClientSide) {
-      return level.getBlockEntity(blockHit.getBlockPos()) instanceof BrushableBlockEntity brushable && brushable.brush(/*? if >=1.21.2 {*//*level.getGameTime(), (net.minecraft.server.level.ServerLevel) level, player, blockHit.getDirection(), player.getMainHandItem()*//*?} else {*/level.getGameTime(), player, blockHit.getDirection()/*?}*/);
+      //? if >=1.21.2 {
+      /*return level.getBlockEntity(blockHit.getBlockPos()) instanceof BrushableBlockEntity brushable && brushable.brush(level.getGameTime(), (net.minecraft.server.level.ServerLevel) level, player, blockHit.getDirection(), player.getMainHandItem());
+      *///?} elif <1.20 {
+      /*return level.getBlockEntity(blockHit.getBlockPos()) instanceof SuspiciousSandBlockEntity brushable && brushable.brush(level.getGameTime(), player, blockHit.getDirection());
+      *///?} else {
+      return level.getBlockEntity(blockHit.getBlockPos()) instanceof BrushableBlockEntity brushable && brushable.brush(level.getGameTime(), player, blockHit.getDirection());
+      //?}
     }
     return false;
   }
@@ -157,7 +188,7 @@ public enum BrushModule implements ModifierModule, GeneralInteractionModifierHoo
 
           // if nothing was brushed clientside, play the effect for the center block
           if (damage == 0 && level.isClientSide) {
-            brushEffects(player, blockHit, state, arm, SoundEvents.BRUSH_GENERIC);
+            brushEffects(player, blockHit, state, arm, SoundEvents./*? if <1.20 {*//*BRUSH_BRUSHING*//*?} else {*/BRUSH_GENERIC/*?}*/);
           }
 
           // apply all tool damage, and stop using if needed
@@ -173,6 +204,6 @@ public enum BrushModule implements ModifierModule, GeneralInteractionModifierHoo
 
   @Override
   public boolean shouldHighlight(IToolStackView tool, ModifierEntry modifier, UseOnContext context, BlockPos offset, BlockState state) {
-    return context.getLevel().getBlockEntity(offset) instanceof BrushableBlockEntity;
+    return context.getLevel().getBlockEntity(offset) instanceof /*? if <1.20 {*//*SuspiciousSandBlockEntity*//*?} else {*/BrushableBlockEntity/*?}*/;
   }
 }

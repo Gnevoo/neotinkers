@@ -42,10 +42,20 @@ public class SearedTankBlock extends SearedBlock implements ITankBlock, EntityBl
 
   private final int capacity;
   public SearedTankBlock(Properties properties, int capacity, PushReaction pushReaction) {
-    super(properties.pushReaction(pushReaction), true);
+    super(properties/*? if >=1.20 {*/.pushReaction(pushReaction)/*?}*/, true);
     this.capacity = capacity;
+    /*? if <1.20 {*//*this.pushReaction = pushReaction;*//*?}*/
     registerDefaultState(defaultBlockState().setValue(LIGHT, 0));
   }
+
+  //? if <1.20 {
+  /*private final PushReaction pushReaction;
+
+  @Override
+  public PushReaction getPistonPushReaction(BlockState state) {
+    return pushReaction;
+  }
+  *///?}
 
   @Override
   public int getCapacity() {

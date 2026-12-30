@@ -61,7 +61,7 @@ public final class TinkerGadgets extends TinkerModule {
   /*
    * Blocks
    */
-  public static final ItemObject<PunjiBlock> punji = BLOCKS.register("punji", () -> new PunjiBlock(builder(MapColor.PLANT, SoundType.GRASS).strength(3.0F).speedFactor(0.4F).noOcclusion().pushReaction(PushReaction.DESTROY)), TOOLTIP_BLOCK_ITEM);
+  public static final ItemObject<PunjiBlock> punji = BLOCKS.register("punji", () -> new PunjiBlock(builder(MapColor.PLANT, SoundType.GRASS).strength(3.0F).speedFactor(0.4F).noOcclusion()/*? if >=1.20 {*/.pushReaction(PushReaction.DESTROY)/*?}*/), TOOLTIP_BLOCK_ITEM);
 
   /*
    * Items
@@ -89,7 +89,7 @@ public final class TinkerGadgets extends TinkerModule {
   public static final EnumObject<FoliageType,FoodCakeBlock> cake;
   public static final ItemObject<FoodCakeBlock> magmaCake;
   static {
-    BlockBehaviour.Properties CAKE = builder(SoundType.WOOL).forceSolidOn().strength(0.5F).sound(SoundType.WOOL).pushReaction(PushReaction.DESTROY);
+    BlockBehaviour.Properties CAKE = /*? if <1.20 {*//*BlockBehaviour.Properties.of(net.minecraft.world.level.material.Material.CAKE)*//*?} else {*/builder(SoundType.WOOL).forceSolidOn()/*?}*/.strength(0.5F).sound(SoundType.WOOL)/*? if >=1.20 {*/.pushReaction(PushReaction.DESTROY)/*?}*/;
     cake = BLOCKS.registerEnum(FoliageType.values(), "cake", type -> {
       if (type == FoliageType.ICHOR) {
         return new InvertedCakeBlock(CAKE, TinkerFood.ICHOR_CAKE, EffectCombination.BLOCK);

@@ -9,7 +9,7 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.BonemealableBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.lighting.LightEngine;
+import net.minecraft.world.level.lighting./*? if <1.20 {*//*LayerLightEngine*//*?} else {*/LightEngine/*?}*/;
 import slimeknights.tconstruct.common.TinkerTags;
 
 /**
@@ -25,7 +25,7 @@ public class SlimeNyliumBlock extends Block implements BonemealableBlock {
   private static boolean isDarkEnough(BlockState state, LevelReader reader, BlockPos pos) {
     BlockPos blockpos = pos.above();
     BlockState blockstate = reader.getBlockState(blockpos);
-    int i = LightEngine.getLightBlockInto(/*? if >=1.21.2 {*//*state, blockstate, Direction.UP, blockstate.getLightBlock()*//*?} else {*/reader, state, pos, blockstate, blockpos, Direction.UP, blockstate.getLightBlock(reader, blockpos)/*?}*/);
+    int i = /*? if <1.20 {*//*LayerLightEngine*//*?} else {*/LightEngine/*?}*/.getLightBlockInto(/*? if >=1.21.2 {*//*state, blockstate, Direction.UP, blockstate.getLightBlock()*//*?} else {*/reader, state, pos, blockstate, blockpos, Direction.UP, blockstate.getLightBlock(reader, blockpos)/*?}*/);
     return i < /*? if >=1.21.2 {*//*15*//*?} else {*/reader.getMaxLightLevel()/*?}*/;
   }
 

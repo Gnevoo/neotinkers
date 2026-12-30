@@ -337,7 +337,11 @@ public class ModifiableCrossbowItem extends ModifiableLauncherItem {
     // which we source from the viewing player's level; without a player we cannot resolve it, so skip the ammo line.
     CompoundTag heldAmmo = tool.getPersistentData().getCompound(KEY_CROSSBOW_AMMO);
     if (!heldAmmo.isEmpty() && player != null) {
+      //? if <1.20 {
+      /*net.minecraft.world.level.Level context = player.getLevel();
+      *///?} else {
       Item.TooltipContext context = Item.TooltipContext.of(player.level());
+      //?}
       ItemStack heldStack = LegacyData.parseItem(player.level().registryAccess(), heldAmmo);
       if (!heldStack.isEmpty()) {
         // basic info: item and count

@@ -1040,7 +1040,11 @@ public class TinkerTags {
     private static void init() {}
 
     /** Any creative tabs in this tag will not include their items in JEI. */
+    //? if <1.20 {
+    /*public static final TagKey<CreativeModeTab> HIDDEN_IN_RECIPE_VIEWERS = hiddenFromRecipeViewers(net.minecraft.resources.ResourceKey.createRegistryKey(new ResourceLocation("creative_mode_tab")));
+    *///?} else {
     public static final TagKey<CreativeModeTab> HIDDEN_IN_RECIPE_VIEWERS = hiddenFromRecipeViewers(Registries.CREATIVE_MODE_TAB);
+    //?}
   }
 
   public static class Instruments {

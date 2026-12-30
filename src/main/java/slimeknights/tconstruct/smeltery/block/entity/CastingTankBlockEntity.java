@@ -43,7 +43,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.util.Objects;
 
-public class CastingTankBlockEntity extends TableBlockEntity implements ITankBlockEntity.ITankInventoryBlockEntity, WorldlyContainer {
+public class CastingTankBlockEntity extends TableBlockEntity implements ITankBlockEntity.ITankInventoryBlockEntity, WorldlyContainer/*? if <1.20 {*//*, net.fabricmc.fabric.api.rendering.data.v1.RenderAttachmentBlockEntity*//*?}*/ {
   /** Max capacity for the tank */
   public static final int DEFAULT_CAPACITY = FluidStack.BUCKET * 4;
   // slots
@@ -232,7 +232,14 @@ public class CastingTankBlockEntity extends TableBlockEntity implements ITankBlo
    * Tank methods
    */
 
+  //? if <1.20 {
+  /*@Override
+  public Object getRenderAttachmentData() {
+    return getRenderData();
+  }
+  *///?} else {
   @Override
+  //?}
   public TypedMap getRenderData() {
     return TypedMapBuilder.builder()
       .put(ModelProperties.FLUID_STACK, tank.getFluid())

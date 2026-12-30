@@ -138,7 +138,7 @@ public class FluidEffectProjectile extends Projectile implements ProjectileWithK
   /** Gets the cannon that shot this, or null if there is none or it no longer exists */
   @Nullable
   private FluidCannonBlockEntity getCannon() {
-    Level level = level();
+    Level level = /*? if <1.20 {*//*getLevel()*//*?} else {*/level()/*?}*/;
     if (this.cannon != null && level.isLoaded(this.cannon) && level.getBlockEntity(this.cannon) instanceof FluidCannonBlockEntity blockEntity) {
       return blockEntity;
     }
@@ -147,7 +147,7 @@ public class FluidEffectProjectile extends Projectile implements ProjectileWithK
 
   /** Creates a context builder prepared with the owner and projectile information */
   private FluidEffectContext.Builder buildContext() {
-    Level level = level();
+    Level level = /*? if <1.20 {*//*getLevel()*//*?} else {*/level()/*?}*/;
     FluidEffectContext.Builder builder = FluidEffectContext.builder(level).projectile(this);
     Entity owner = getOwner();
     if (owner != null) {
@@ -171,7 +171,7 @@ public class FluidEffectProjectile extends Projectile implements ProjectileWithK
   @Override
   public void tick() {
     super.tick();
-    HitResult hitResult = ProjectileUtil.getHitResultOnMoveVector(this, this::canHitEntity);
+    HitResult hitResult = ProjectileUtil./*? if <1.20 {*//*getHitResult*//*?} else {*/getHitResultOnMoveVector/*?}*/(this, this::canHitEntity);
     HitResult.Type hitType = hitResult.getType();
     if (hitType != HitResult.Type.MISS && !ToolEvents.onProjectileImpact(this, hitResult)) {
       this.onHit(hitResult);
@@ -204,7 +204,13 @@ public class FluidEffectProjectile extends Projectile implements ProjectileWithK
     }
     // if the projectile moves above the world, delete it
     // only likely to happen for lighter than air fluids
-    if (getY() > /*? if >=1.21.2 {*//*level().getMaxY() + 1*//*?} else {*/level().getMaxBuildHeight()/*?}*/ + 64) {
+    //? if >=1.21.2 {
+    /*if (getY() > level().getMaxY() + 1 + 64) {
+    *///?} elif <1.20 {
+    /*if (getY() > getLevel().getMaxBuildHeight() + 64) {
+    *///?} else {
+    if (getY() > level().getMaxBuildHeight() + 64) {
+    //?}
       this.discard();
     }
   }
@@ -220,7 +226,7 @@ public class FluidEffectProjectile extends Projectile implements ProjectileWithK
       }
     }
     FluidStack fluid = getFluid();
-    Level level = level();
+    Level level = /*? if <1.20 {*//*getLevel()*//*?} else {*/level()/*?}*/;
     if (!level.isClientSide && !fluid.isEmpty()) {
       FluidEffects recipe = FluidEffectManager.INSTANCE.find(fluid.getFluid());
       if (recipe.hasEntityEffects()) {
@@ -262,7 +268,7 @@ public class FluidEffectProjectile extends Projectile implements ProjectileWithK
 
     // hit the block
     // handle the fluid
-    Level level = level();
+    Level level = /*? if <1.20 {*//*getLevel()*//*?} else {*/level()/*?}*/;
     if (!level.isClientSide) {
       FluidStack fluid = getFluid();
       if (!fluid.isEmpty()) {

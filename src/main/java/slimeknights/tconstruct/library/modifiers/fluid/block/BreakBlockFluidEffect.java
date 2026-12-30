@@ -20,8 +20,12 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.LevelEvent;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+//? if <1.20 {
+/*import net.minecraft.world.level.storage.loot.LootContext;
+*///?} else {
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootParams.Builder;
+//?}
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import slimeknights.mantle.data.loadable.Loadables;
 import slimeknights.mantle.data.loadable.primitive.FloatLoadable;
@@ -130,7 +134,7 @@ public record BreakBlockFluidEffect(float hardness, Map<Holder<Enchantment>,Inte
           if (source == null) {
             source = context.getEntity();
           }
-          LootParams.Builder lootParams = new Builder(server)
+          /*? if <1.20 {*//*LootContext.Builder*//*?} else {*/LootParams.Builder/*?}*/ lootParams = new /*? if <1.20 {*//*LootContext.Builder*//*?} else {*/Builder/*?}*/(server)
             .withParameter(LootContextParams.ORIGIN, context.getHitResult().getLocation())
             .withParameter(LootContextParams.TOOL, fakeTool)
             .withOptionalParameter(LootContextParams.BLOCK_ENTITY, te)

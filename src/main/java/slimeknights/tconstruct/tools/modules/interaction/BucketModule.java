@@ -130,7 +130,7 @@ public record BucketModule(IJsonPredicate<Fluid> fluids) implements ModifierModu
       placed = true;
       // finally, just replace the existing block with the fluid
     } else if (existing.canBeReplaced(fluid)) {
-      if (!world.isClientSide && !existing.liquid()) {
+      if (!world.isClientSide && !/*? if <1.20 {*//*existing.getMaterial().isLiquid()*//*?} else {*/existing.liquid()/*?}*/) {
         world.destroyBlock(target, true);
       }
       if (world.setBlockAndUpdate(target, fluid.defaultFluidState().createLegacyBlock()) || existing.getFluidState().isSource()) {

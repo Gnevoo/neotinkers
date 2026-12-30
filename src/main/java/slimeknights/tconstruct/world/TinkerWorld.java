@@ -119,8 +119,8 @@ public final class TinkerWorld extends TinkerModule {
   }
 
   /** Creative tab for anything that is naturally found in the world */
-  public static final RegistryEntry<CreativeModeTab, CreativeModeTab> tabWorld = CREATIVE_TABS.register(
-    "world", () -> FabricItemGroup.builder().title(TConstruct.makeTranslation("itemGroup", "world"))
+  public static final /*? if <1.20 {*//*java.util.function.Supplier<CreativeModeTab>*//*?} else {*/RegistryEntry<CreativeModeTab, CreativeModeTab>/*?}*/ tabWorld = CREATIVE_TABS.register(
+    "world", () -> FabricItemGroup.builder(/*? if <1.20 {*//*TConstruct.getResource("world")*//*?}*/).title(TConstruct.makeTranslation("itemGroup", "world"))
       .icon(() -> new ItemStack(TinkerWorld.cobaltOre))
       .displayItems(TinkerWorld::addTabItems)
       .build());
@@ -133,17 +133,17 @@ public final class TinkerWorld extends TinkerModule {
    * Metals
    */
   // ores
-  public static final ItemObject<Block> cobaltOre = BLOCKS.register("cobalt_ore", () -> new Block(builder(MapColor.NETHER, SoundType.NETHER_ORE).instrument(NoteBlockInstrument.BASEDRUM).requiresCorrectToolForDrops().strength(10.0F)), BLOCK_ITEM);
-  public static final ItemObject<Block> rawCobaltBlock = BLOCKS.register("raw_cobalt_block", () -> new Block(builder(MapColor.COLOR_BLUE, SoundType.NETHER_ORE).instrument(NoteBlockInstrument.BASEDRUM).requiresCorrectToolForDrops().strength(6.0f, 7.0f)), BLOCK_ITEM);
+  public static final ItemObject<Block> cobaltOre = BLOCKS.register("cobalt_ore", () -> new Block(builder(MapColor.NETHER, SoundType.NETHER_ORE)/*? if >=1.20 {*/.instrument(NoteBlockInstrument.BASEDRUM)/*?}*/.requiresCorrectToolForDrops().strength(10.0F)), BLOCK_ITEM);
+  public static final ItemObject<Block> rawCobaltBlock = BLOCKS.register("raw_cobalt_block", () -> new Block(builder(MapColor.COLOR_BLUE, SoundType.NETHER_ORE)/*? if >=1.20 {*/.instrument(NoteBlockInstrument.BASEDRUM)/*?}*/.requiresCorrectToolForDrops().strength(6.0f, 7.0f)), BLOCK_ITEM);
   public static final ItemObject<Item> rawCobalt = ITEMS.register("raw_cobalt", ITEM_PROPS);
 
   // shards
   public static final ItemObject<Item> steelShard = ITEMS.register("steel_shard", TOOLTIP_ITEM);
   public static final ItemObject<Item> cobaltShard = ITEMS.register("cobalt_shard", TOOLTIP_ITEM);
   public static final ItemObject<Item> knightmetalShard = ITEMS.register("knightmetal_shard", TOOLTIP_ITEM);
-  public static final ItemObject<Block> steelCluster = BLOCKS.register("steel_cluster", () -> new CrystalClusterBlock(Sounds.SKY_CRYSTAL_CHIME.getSound(), 7, 3, clusterProps().mapColor(MapColor.STONE).lightLevel(state -> 5).sound(SoundType.METAL)), TOOLTIP_BLOCK_ITEM);
-  public static final ItemObject<Block> cobaltCluster = BLOCKS.register("cobalt_cluster", () -> new CrystalClusterBlock(Sounds.ICHOR_CRYSTAL_CHIME.getSound(), 7, 3, clusterProps().mapColor(MapColor.COLOR_BLUE).lightLevel(state -> 8).sound(SoundType.NETHERITE_BLOCK)), TOOLTIP_BLOCK_ITEM);
-  public static final ItemObject<Block> knightmetalCluster = BLOCKS.register("knightmetal_cluster", () -> new CrystalClusterBlock(Sounds.ENDER_CRYSTAL_CHIME.getSound(), 7, 3, clusterProps().mapColor(MapColor.GRASS).lightLevel(state -> 12).sound(SoundType.NETHERITE_BLOCK)), TOOLTIP_BLOCK_ITEM);
+  public static final ItemObject<Block> steelCluster = BLOCKS.register("steel_cluster", () -> new CrystalClusterBlock(Sounds.SKY_CRYSTAL_CHIME.getSound(), 7, 3, clusterProps()/*? if >=1.20 {*/.mapColor(MapColor.STONE)/*?}*/.lightLevel(state -> 5).sound(SoundType.METAL)), TOOLTIP_BLOCK_ITEM);
+  public static final ItemObject<Block> cobaltCluster = BLOCKS.register("cobalt_cluster", () -> new CrystalClusterBlock(Sounds.ICHOR_CRYSTAL_CHIME.getSound(), 7, 3, clusterProps()/*? if >=1.20 {*/.mapColor(MapColor.COLOR_BLUE)/*?}*/.lightLevel(state -> 8).sound(SoundType.NETHERITE_BLOCK)), TOOLTIP_BLOCK_ITEM);
+  public static final ItemObject<Block> knightmetalCluster = BLOCKS.register("knightmetal_cluster", () -> new CrystalClusterBlock(Sounds.ENDER_CRYSTAL_CHIME.getSound(), 7, 3, clusterProps()/*? if >=1.20 {*/.mapColor(MapColor.GRASS)/*?}*/.lightLevel(state -> 12).sound(SoundType.NETHERITE_BLOCK)), TOOLTIP_BLOCK_ITEM);
 
   // slime
   public static final EnumObject<SlimeType, SlimeBlock> slime = Util.make(() -> {
@@ -191,11 +191,19 @@ public final class TinkerWorld extends TinkerModule {
 
   /** Creates a wood variant properties function */
   private static Function<WoodVariant,BlockBehaviour.Properties> createSlimewood(MapColor planks, MapColor bark) {
+    //? if <1.20 {
+    /*return type -> switch (type) {
+      case WOOD -> BlockBehaviour.Properties.of(net.minecraft.world.level.material.Material.WOOD, bark).sound(SoundType.WOOD).requiresCorrectToolForDrops();
+      case LOG -> BlockBehaviour.Properties.of(net.minecraft.world.level.material.Material.WOOD, state -> state.getValue(RotatedPillarBlock.AXIS) == Direction.Axis.Y ? planks : bark).sound(SoundType.WOOD).requiresCorrectToolForDrops();
+      default -> BlockBehaviour.Properties.of(net.minecraft.world.level.material.Material.WOOD, planks).sound(SoundType.SLIME_BLOCK);
+    };
+    *///?} else {
     return type -> switch (type) {
       case WOOD -> BlockBehaviour.Properties.of().instrument(NoteBlockInstrument.BASS).mapColor(bark).sound(SoundType.WOOD).requiresCorrectToolForDrops();
       case LOG -> BlockBehaviour.Properties.of().instrument(NoteBlockInstrument.BASS).mapColor(state -> state.getValue(RotatedPillarBlock.AXIS) == Direction.Axis.Y ? planks : bark).sound(SoundType.WOOD).requiresCorrectToolForDrops();
       default -> BlockBehaviour.Properties.of().instrument(NoteBlockInstrument.BASS).mapColor(planks).sound(SoundType.SLIME_BLOCK);
     };
+    //?}
   }
 
   // wood
@@ -203,20 +211,20 @@ public final class TinkerWorld extends TinkerModule {
   public static final WoodBlockObject skyroot     = BLOCKS.registerWood("skyroot",     createSlimewood(MapColor.COLOR_CYAN,        MapColor.TERRACOTTA_CYAN), false);
   public static final WoodBlockObject bloodshroom = BLOCKS.registerWood("bloodshroom", createSlimewood(MapColor.COLOR_RED,         MapColor.COLOR_ORANGE),    false);
   public static final WoodBlockObject enderbark   = BLOCKS.registerWood("enderbark",   createSlimewood(MapColor.COLOR_BLACK,       MapColor.COLOR_BLACK),     false);
-  public static final ItemObject<Block> enderbarkRoots = BLOCKS.register("enderbark_roots", () -> new SlimeRootsBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).instrument(NoteBlockInstrument.BASS).strength(0.7F).randomTicks().sound(SoundType.MANGROVE_ROOTS).noOcclusion().isSuffocating((s, w, p) -> false).isViewBlocking((s, w, p) -> false).noOcclusion()), BLOCK_ITEM);
-  public static final EnumObject<SlimeType,Block> slimyEnderbarkRoots = BLOCKS.registerEnum(SlimeType.values(), "enderbark_roots", type -> new SlimeDirtBlock(BlockBehaviour.Properties.of().mapColor(type.getMapColor()).strength(0.7F).sound(SoundType.MUDDY_MANGROVE_ROOTS).lightLevel(s -> type.getLightLevel())), BLOCK_ITEM);
+  public static final ItemObject<Block> enderbarkRoots = BLOCKS.register("enderbark_roots", () -> new SlimeRootsBlock(BlockBehaviour.Properties.of(/*? if <1.20 {*//*net.minecraft.world.level.material.Material.WOOD, MapColor.COLOR_BLACK*//*?}*/)/*? if >=1.20 {*/.mapColor(MapColor.COLOR_BLACK).instrument(NoteBlockInstrument.BASS)/*?}*/.strength(0.7F).randomTicks().sound(SoundType.MANGROVE_ROOTS).noOcclusion().isSuffocating((s, w, p) -> false).isViewBlocking((s, w, p) -> false).noOcclusion()), BLOCK_ITEM);
+  public static final EnumObject<SlimeType,Block> slimyEnderbarkRoots = BLOCKS.registerEnum(SlimeType.values(), "enderbark_roots", type -> new SlimeDirtBlock(BlockBehaviour.Properties.of(/*? if <1.20 {*//*net.minecraft.world.level.material.Material.WOOD, type.getMapColor()*//*?}*/)/*? if >=1.20 {*/.mapColor(type.getMapColor())/*?}*/.strength(0.7F).sound(SoundType.MUDDY_MANGROVE_ROOTS).lightLevel(s -> type.getLightLevel())), BLOCK_ITEM);
 
   // plants
   public static final EnumObject<FoliageType, SlimeTallGrassBlock> slimeFern, slimeTallGrass;
   static {
     Function<FoliageType,BlockBehaviour.Properties> props = type -> {
-      BlockBehaviour.Properties properties = BlockBehaviour.Properties.of().mapColor(type.getMapColor());
+      BlockBehaviour.Properties properties = BlockBehaviour.Properties.of(/*? if <1.20 {*//*net.minecraft.world.level.material.Material.REPLACEABLE_PLANT, type.getMapColor()*//*?}*/)/*? if >=1.20 {*/.mapColor(type.getMapColor())/*?}*/;
       if (type.isNether()) {
         properties.sound(SoundType.ROOTS).offsetType(OffsetType.XZ);
       } else {
         properties.sound(SoundType.GRASS).offsetType(OffsetType.XYZ);
       }
-      return properties.replaceable().instabreak().noCollission().pushReaction(PushReaction.DESTROY);
+      return properties/*? if >=1.20 {*/.replaceable()/*?}*/.instabreak().noCollission()/*? if >=1.20 {*/.pushReaction(PushReaction.DESTROY)/*?}*/;
     };
     slimeFern = BLOCKS.registerEnum(FoliageType.values(), "slime_fern", type -> new SlimeTallGrassBlock(props.apply(type), type), BLOCK_ITEM);
     slimeTallGrass = BLOCKS.registerEnum(FoliageType.values(), "slime_tall_grass", type -> new SlimeTallGrassBlock(props.apply(type), type), BLOCK_ITEM);
@@ -225,7 +233,7 @@ public final class TinkerWorld extends TinkerModule {
 
   // trees
   public static final EnumObject<FoliageType, Block> slimeSapling = Util.make(() -> {
-    Function<FoliageType,BlockBehaviour.Properties> props = type -> builder(type.getMapColor(), type.isNether() ? SoundType.FUNGUS : SoundType.GRASS).instabreak().noCollission().pushReaction(PushReaction.DESTROY);
+    Function<FoliageType,BlockBehaviour.Properties> props = type -> builder(type.getMapColor(), type.isNether() ? SoundType.FUNGUS : SoundType.GRASS).instabreak().noCollission()/*? if >=1.20 {*/.pushReaction(PushReaction.DESTROY)/*?}*/;
     return new EnumObject.Builder<FoliageType,Block>(FoliageType.class)
       .putAll(BLOCKS.registerEnum(FoliageType.OVERWORLD, "slime_sapling", (type) -> new SlimeSaplingBlock(SlimeTree.create(type), type, props.apply(type).randomTicks()), TOOLTIP_BLOCK_ITEM))
       .put(FoliageType.BLOOD, BLOCKS.register("blood_slime_sapling", () -> new SlimeFungusBlock(props.apply(FoliageType.BLOOD), TinkerStructures.bloodSlimeFungus), TOOLTIP_BLOCK_ITEM))
@@ -235,15 +243,15 @@ public final class TinkerWorld extends TinkerModule {
   });
   public static final EnumObject<FoliageType,FlowerPotBlock> pottedSlimeSapling = BLOCKS.registerPottedEnum(FoliageType.values(), "slime_sapling", slimeSapling);
   public static final EnumObject<FoliageType, Block> slimeLeaves = new EnumObject.Builder<FoliageType, Block>(FoliageType.class)
-    .putAll(BLOCKS.registerEnum(FoliageType.OVERWORLD, "slime_leaves", type -> new SlimeLeavesBlock(builder(type.getMapColor(), SoundType.GRASS).strength(1.0f).randomTicks().noOcclusion().isValidSpawn(Blocks::never).isSuffocating((s, w, p) -> false).isViewBlocking((s, w, p) -> false).pushReaction(PushReaction.DESTROY).isRedstoneConductor((s, w, p) -> false), type), BLOCK_ITEM))
+    .putAll(BLOCKS.registerEnum(FoliageType.OVERWORLD, "slime_leaves", type -> new SlimeLeavesBlock(/*? if <1.20 {*//*BlockBehaviour.Properties.of(net.minecraft.world.level.material.Material.LEAVES, type.getMapColor()).sound(SoundType.GRASS)*//*?} else {*/builder(type.getMapColor(), SoundType.GRASS)/*?}*/.strength(1.0f).randomTicks().noOcclusion().isValidSpawn(Blocks::never).isSuffocating((s, w, p) -> false).isViewBlocking((s, w, p) -> false)/*? if >=1.20 {*/.pushReaction(PushReaction.DESTROY)/*?}*/.isRedstoneConductor((s, w, p) -> false), type), BLOCK_ITEM))
     .putAll(BLOCKS.registerEnum(FoliageType.NETHER, "slime_leaves", type -> new Block(builder(type.getMapColor(), SoundType.WART_BLOCK).strength(1.5F).isValidSpawn((s, w, p, e) -> false)), BLOCK_ITEM))
-    .put(FoliageType.ENDER, BLOCKS.register("ender_slime_leaves", () -> new SlimePropaguleLeavesBlock(builder(FoliageType.ENDER.getMapColor(), SoundType.GRASS).strength(1.0f).randomTicks().noOcclusion().isValidSpawn(Blocks::never).isSuffocating((s, w, p) -> false).isViewBlocking((s, w, p) -> false).pushReaction(PushReaction.DESTROY).isRedstoneConductor((s, w, p) -> false), FoliageType.ENDER), BLOCK_ITEM))
+    .put(FoliageType.ENDER, BLOCKS.register("ender_slime_leaves", () -> new SlimePropaguleLeavesBlock(/*? if <1.20 {*//*BlockBehaviour.Properties.of(net.minecraft.world.level.material.Material.LEAVES, FoliageType.ENDER.getMapColor()).sound(SoundType.GRASS)*//*?} else {*/builder(FoliageType.ENDER.getMapColor(), SoundType.GRASS)/*?}*/.strength(1.0f).randomTicks().noOcclusion().isValidSpawn(Blocks::never).isSuffocating((s, w, p) -> false).isViewBlocking((s, w, p) -> false)/*? if >=1.20 {*/.pushReaction(PushReaction.DESTROY)/*?}*/.isRedstoneConductor((s, w, p) -> false), FoliageType.ENDER), BLOCK_ITEM))
     .build();
 
   // slime vines
   public static final ItemObject<SlimeVineBlock> skySlimeVine, enderSlimeVine;
   static {
-    Function<SlimeType,BlockBehaviour.Properties> props = type -> builder(type.getMapColor(), SoundType.GRASS).replaceable().strength(0.75F).noCollission().randomTicks().pushReaction(PushReaction.DESTROY);
+    Function<SlimeType,BlockBehaviour.Properties> props = type -> /*? if <1.20 {*//*BlockBehaviour.Properties.of(net.minecraft.world.level.material.Material.REPLACEABLE_PLANT, type.getMapColor()).sound(SoundType.GRASS)*//*?} else {*/builder(type.getMapColor(), SoundType.GRASS).replaceable()/*?}*/.strength(0.75F).noCollission().randomTicks()/*? if >=1.20 {*/.pushReaction(PushReaction.DESTROY)/*?}*/;
     skySlimeVine = BLOCKS.register("sky_slime_vine", () -> new SlimeVineBlock(props.apply(SlimeType.SKY), SlimeType.SKY), BLOCK_ITEM);
     enderSlimeVine = BLOCKS.register("ender_slime_vine", () -> new SlimeVineBlock(props.apply(SlimeType.ENDER), SlimeType.ENDER), BLOCK_ITEM);
   }
@@ -481,7 +489,7 @@ public final class TinkerWorld extends TinkerModule {
   /** Creates a skull block for the given head type */
   private static SkullBlock makeHead(TinkerHeadType type) {
     // TODO: find a way for Forge to give me new instruments
-    BlockBehaviour.Properties props = BlockBehaviour.Properties.of().strength(1.0F).pushReaction(PushReaction.DESTROY);
+    BlockBehaviour.Properties props = BlockBehaviour.Properties.of(/*? if <1.20 {*//*net.minecraft.world.level.material.Material.DECORATION*//*?}*/).strength(1.0F)/*? if >=1.20 {*/.pushReaction(PushReaction.DESTROY)/*?}*/;
     if (type.isPiglin()) {
       return new PiglinHeadBlock(type, props);
     }
@@ -490,7 +498,7 @@ public final class TinkerWorld extends TinkerModule {
 
   /** Creates a skull wall block for the given head type */
   private static WallSkullBlock makeWallHead(TinkerHeadType type) {
-    BlockBehaviour.Properties props = BlockBehaviour.Properties.of().strength(1.0F)/*? if >=1.21.2 {*//*.overrideLootTable(heads.get(type).getLootTable()).overrideDescription(heads.get(type).getDescriptionId())*//*?} else {*/.dropsLike(heads.get(type))/*?}*/;
+    BlockBehaviour.Properties props = BlockBehaviour.Properties.of(/*? if <1.20 {*//*net.minecraft.world.level.material.Material.DECORATION*//*?}*/).strength(1.0F)/*? if >=1.21.2 {*//*.overrideLootTable(heads.get(type).getLootTable()).overrideDescription(heads.get(type).getDescriptionId())*//*?} else {*/.dropsLike(heads.get(type))/*?}*/;
     if (type.isPiglin()) {
       return new PiglinWallHeadBlock(type, props);
     }
@@ -510,6 +518,6 @@ public final class TinkerWorld extends TinkerModule {
 
   /** Properties for a cluster of shards. */
   private static Properties clusterProps() {
-    return BlockBehaviour.Properties.of().forceSolidOn().noOcclusion().randomTicks().strength(2.5f).requiresCorrectToolForDrops().pushReaction(PushReaction.DESTROY);
+    return BlockBehaviour.Properties.of(/*? if <1.20 {*//*net.minecraft.world.level.material.Material.AMETHYST*//*?}*/)/*? if >=1.20 {*/.forceSolidOn()/*?}*/.noOcclusion().randomTicks().strength(2.5f).requiresCorrectToolForDrops()/*? if >=1.20 {*/.pushReaction(PushReaction.DESTROY)/*?}*/;
   }
 }
