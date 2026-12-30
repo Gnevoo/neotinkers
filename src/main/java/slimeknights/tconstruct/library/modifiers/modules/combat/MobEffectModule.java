@@ -242,7 +242,7 @@ public interface MobEffectModule extends ModifierModule, ConditionalModule<ITool
       }
       float duration = this.time.computeValue(scaledLevel);
       if (duration > 0) {
-        MobEffectInstance instance = new MobEffectInstance(effect, (int)duration, level);
+        MobEffectInstance instance = new MobEffectInstance(effect/*? if <1.20.5 {*//*.value()*//*?}*/, (int)duration, level);
         TinkerEffectCures.setCures(instance, curativeItems);
         target.addEffect(instance, cause);
       }

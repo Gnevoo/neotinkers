@@ -27,7 +27,11 @@ public class DoubleJumpHandler {
 
   /** Event handler to reset the number of times we have jumped in mid-air */
   private static void onJump(LivingEntity living) {
+    //? if >=1.20.5 {
     if (living.onGround() || (living.verticalCollision && !living.verticalCollisionBelow && living.getAttributeValue(Attributes.GRAVITY) < 0)) {
+    //?} else {
+    /*if (living.onGround() || (living.verticalCollision && !living.verticalCollisionBelow && living.hasEffect(slimeknights.tconstruct.shared.TinkerEffects.antigravity.get()))) {
+    *///?}
       PersistentDataCapability.getData(living).remove(JUMPS);
     }
   }

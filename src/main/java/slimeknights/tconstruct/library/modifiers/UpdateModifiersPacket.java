@@ -112,8 +112,13 @@ public class UpdateModifiersPacket implements ISimplePacket {
     size = buffer.readVarInt();
     for (int i = 0; i < size; i++) {
       ResourceLocation enchantmentId = buffer.readResourceLocation();
+      //? if >=1.20.5 {
       Holder<Enchantment> holder = enchantmentRegistry.getHolder(enchantmentId)
         .orElseThrow(() -> new DecoderException("Unknown enchantment " + enchantmentId));
+      //?} else {
+      /*Holder<Enchantment> holder = slimeknights.mantle.compat.CompatUtil.getHolder(enchantmentRegistry, enchantmentId)
+        .orElseThrow(() -> new DecoderException("Unknown enchantment " + enchantmentId));
+      *///?}
       enchantmentBuilder.put(holder, getModifier(modifiers, new ModifierId(buffer.readResourceLocation())));
     }
     enchantmentMap = enchantmentBuilder.build();

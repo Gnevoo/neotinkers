@@ -29,6 +29,6 @@ abstract class MatchToolMixin {
     ItemStack tool = context.getParamOrNull(LootContextParams.TOOL);
     return tool != null && tool.is(TinkerTags.Items.MODIFIABLE)
       && ToolActions.SHEARS_DIG.canPerform(tool)
-      && predicate.get().test(new ItemStack(Items.SHEARS));
+      && predicate.get()./*? if >=1.20.5 {*/test/*?} else {*//*matches*//*?}*/(new ItemStack(Items.SHEARS));
   }
 }

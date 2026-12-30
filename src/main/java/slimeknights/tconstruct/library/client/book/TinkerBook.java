@@ -77,10 +77,14 @@ public class TinkerBook extends BookData {
   public static void initBook() {
     // 1.21: Component.Serializer is no longer instantiable; deserialize via the level's registry access (or empty access if unavailable)
     BookLoader.registerGsonTypeAdapter(Component.class, (JsonDeserializer<Component>) (json, type, context) -> {
+      //? if >=1.20.5 {
       HolderLookup.Provider provider = Minecraft.getInstance().level != null
         ? Minecraft.getInstance().level.registryAccess()
         : RegistryAccess.EMPTY;
       return Component.Serializer.fromJson(json, provider);
+      //?} else {
+      /*return Component.Serializer.fromJson(json);
+      *///?}
     });
     // book JSON displays tools through legacy forge:nbt ingredients, tools read that NBT from the tool data component
     IngredientData.registerLegacyNbtHandler((stack, nbt) -> {

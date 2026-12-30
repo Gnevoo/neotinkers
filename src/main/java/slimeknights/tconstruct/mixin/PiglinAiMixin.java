@@ -18,7 +18,7 @@ public class PiglinAiMixin {
       /*for (net.minecraft.world.entity.EquipmentSlot slot : net.minecraft.world.entity.EquipmentSlotGroup.ARMOR) {
         ItemStack stack = entity.getItemBySlot(slot);
       *///?} else {
-      for (ItemStack stack : entity.getArmorAndBodyArmorSlots()) {
+      for (ItemStack stack : entity./*? if >=1.20.5 {*/getArmorAndBodyArmorSlots/*?} else {*//*getArmorSlots*//*?}*/()) {
       //?}
         if (ArmorUtil.makesPiglinsNeutral(stack)) {
           return true;

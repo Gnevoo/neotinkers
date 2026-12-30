@@ -69,6 +69,7 @@ public class TinkersChestBlockEntity extends AbstractChestBlockEntity {
 
   /* Item components, the item stores the color in DYED_COLOR, copied by the loot table and pick block */
 
+  //? if >=1.20.5 {
   @Override
   protected void applyImplicitComponents(/*? if >=1.21.5 {*//*net.minecraft.core.component.DataComponentGetter*//*?} else {*/DataComponentInput/*?}*/ input) {
     super.applyImplicitComponents(input);
@@ -106,6 +107,7 @@ public class TinkersChestBlockEntity extends AbstractChestBlockEntity {
     super.removeComponentsFromTag(tag);
     tag.remove(TAG_CHEST_COLOR);
   }
+  //?}
 
   /** Item handler for tinkers chests */
   public static class TinkersChestItemHandler extends AbstractChestItemHandler {

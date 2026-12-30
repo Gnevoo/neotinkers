@@ -72,16 +72,18 @@ public abstract class ModifiableLauncherItem extends ProjectileWeaponItem implem
   private ItemStack toolForRendering;
 
   public ModifiableLauncherItem(Properties properties, ToolDefinition toolDefinition) {
-    super(properties);
+    super(properties/*? if <1.20.5 {*//*.durability(-1)*//*?}*/);
     this.toolDefinition = toolDefinition;
   }
 
 
+  //? if >=1.20.5 {
   @Override
   public void verifyComponentsAfterLoad(ItemStack stack) {
     // tools saved by 1.20.1 come out of the world upgrade with their data in custom data
     LegacyData.migrateToolStack(stack);
   }
+  //?}
 
   /* Basic properties */
 
@@ -192,12 +194,14 @@ public abstract class ModifiableLauncherItem extends ProjectileWeaponItem implem
     return buildAttributeModifiers(stack, EquipmentSlot.MAINHAND, EquipmentSlot.OFFHAND);
   }
 
+  //? if >=1.20.5 {
   /**
    * Vanilla's mob-firing entry point. Tinkers' launchers fire entirely through {@link #use}/{@link #releaseUsing}, so
    * this is never invoked; implemented as a no-op to satisfy the abstract {@link ProjectileWeaponItem} contract.
    */
   @Override
   protected void shootProjectile(LivingEntity shooter, Projectile projectile, int index, float velocity, float inaccuracy, float angle, @Nullable LivingEntity target) {}
+  //?}
 
 
   /* Arrow logic */
@@ -289,7 +293,11 @@ public abstract class ModifiableLauncherItem extends ProjectileWeaponItem implem
   /* Harvest logic, mostly used by modifiers but technically would let you make a pickaxe bow */
 
   @Override
+  //? if >=1.20.5 {
   public boolean isCorrectToolForDrops(ItemStack stack, BlockState state) {
+  //?} else {
+  /*public boolean isSuitableFor(ItemStack stack, BlockState state) {
+  *///?}
     return IsEffectiveToolHook.isEffective(ToolStack.from(stack), state);
   }
 

@@ -58,7 +58,11 @@ public class LaceratingModifier extends Modifier implements ProjectileHitModifie
   private static void applyEffect(LivingEntity target, int level, int looting, @Nullable Entity cause) {
     int duration = level * 2 * 20;
     // bleeding is a DeferredHolder with a wildcard registry type, so wrap the effect as a Holder<MobEffect>
+    //? if >=1.20.5 {
     Holder<MobEffect> bleeding = TinkerEffects.bleeding.holder();
+    //?} else {
+    /*MobEffect bleeding = TinkerEffects.bleeding.get();
+    *///?}
     MobEffectInstance existing = target.getEffect(bleeding);
     if (existing != null && existing.getAmplifier() == looting) {
       duration += existing.getDuration();

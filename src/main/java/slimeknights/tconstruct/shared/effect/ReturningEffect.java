@@ -22,7 +22,9 @@ public class ReturningEffect extends TinkerEffect {
     super(MobEffectCategory.NEUTRAL, 0xa92dff, true);
   }
 
+  //? if >=1.20.5 {
   @Override
+  //?}
   public void onEffectAdded(LivingEntity entity, int amplifier) {
     // called only if the entity did not have the effect, so renewing it keeps the position
     if (!entity.level().isClientSide()) {
@@ -42,8 +44,13 @@ public class ReturningEffect extends TinkerEffect {
     return duration == 1;
   }
 
+  //? if >=1.20.5 {
   @Override
   public boolean applyEffectTick(LivingEntity living, int amplifier) {
+  //?} else {
+  /*@Override
+  public void applyEffectTick(LivingEntity living, int amplifier) {
+  *///?}
     ModDataNBT data = PersistentDataCapability.getData(living);
     if (data.contains(KEY, Tag.TAG_COMPOUND)) {
       CompoundTag tag = data.getCompound(KEY);
@@ -51,10 +58,22 @@ public class ReturningEffect extends TinkerEffect {
       // no teleporting if you switched dimensions
       // TODO: look into cross dimensional teleport, its doable with entity#teleportTo
       if (dimension != null && dimension.equals(living.level().dimension().location())) {
-        /*? if >=1.21.5 {*//*tag.read("pos", BlockPos.CODEC)*//*?} else {*/NbtUtils.readBlockPos(tag, "pos")/*?}*/.ifPresent(pos ->
+        //? if >=1.21.5 {
+        /*tag.read("pos", BlockPos.CODEC).ifPresent(pos ->
           TeleportHelper.tryTeleport(new ReturningTeleportEvent(living, pos.getX(), pos.getY(), pos.getZ())));
+        *///?} elif >=1.20.5 {
+        NbtUtils.readBlockPos(tag, "pos").ifPresent(pos ->
+          TeleportHelper.tryTeleport(new ReturningTeleportEvent(living, pos.getX(), pos.getY(), pos.getZ())));
+        //?} else {
+        /*if (tag.contains("pos", Tag.TAG_COMPOUND)) {
+          net.minecraft.core.BlockPos pos = NbtUtils.readBlockPos(tag.getCompound("pos"));
+          TeleportHelper.tryTeleport(new ReturningTeleportEvent(living, pos.getX(), pos.getY(), pos.getZ()));
+        }
+        *///?}
       }
     }
+    //? if >=1.20.5 {
     return true;
+    //?}
   }
 }

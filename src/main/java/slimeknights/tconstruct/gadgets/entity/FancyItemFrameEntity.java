@@ -64,7 +64,7 @@ public class FancyItemFrameEntity extends ItemFrame {
       Level level = level();
       BlockState state = level.getBlockState(behind);
       if (!state.isAir()) {
-        InteractionResult result = state.useWithoutItem(level, player, Util.createTraceResult(behind, direction, false));
+        InteractionResult result = /*? if >=1.20.5 {*/state.useWithoutItem(level, player, Util.createTraceResult(behind, direction, false))/*?} else {*//*state.use(level, player, hand, Util.createTraceResult(behind, direction, false))*//*?}*/;
         if (result.consumesAction()) {
           return result;
         }
@@ -156,11 +156,19 @@ public class FancyItemFrameEntity extends ItemFrame {
     }
   }
 
+  //? if >=1.20.5 {
   @Override
   protected void defineSynchedData(SynchedEntityData.Builder builder) {
     super.defineSynchedData(builder);
     builder.define(VARIANT, 0);
   }
+  //?} else {
+  /*@Override
+  protected void defineSynchedData() {
+    super.defineSynchedData();
+    this.entityData.define(VARIANT, 0);
+  }
+  *///?}
 
   /** Gets the frame type */
   public FrameType getFrameType() {

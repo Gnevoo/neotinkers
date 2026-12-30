@@ -15,7 +15,9 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
+//? if >=1.20.5 {
 import net.minecraft.world.entity.SpawnPlacementTypes;
+//?}
 import net.minecraft.world.entity.monster.Monster;
 //? if <1.21.5 {
 import net.minecraft.world.item.ArmorItem;
@@ -24,7 +26,9 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTab.ItemDisplayParameters;
 import net.minecraft.world.item.CreativeModeTab.Output;
 import net.minecraft.world.item.Item;
+//? if >=1.20.5 {
 import net.minecraft.world.item.component.FireworkExplosion;
+//?}
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.StandingAndWallBlockItem;
@@ -98,7 +102,7 @@ import java.util.EnumMap;
 import java.util.Map;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
-//? if <1.21.2 {
+//? if >=1.20.5 && <1.21.2 {
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.core.HolderLookup;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
@@ -277,15 +281,15 @@ public final class TinkerWorld extends TinkerModule {
   public static final EntityObject<SkySlimeEntity> skySlimeEntity = ENTITIES.registerWithEgg("sky_slime", () ->
     EntityType.Builder.of(SkySlimeEntity::new, MobCategory.MONSTER)
                       .clientTrackingRange(20)
-                      .sized(0.52F, 0.52F).eyeHeight(0.325F).spawnDimensionsScale(4.0F), 0x47eff5, 0xacfff4);
+                      .sized(0.52F, 0.52F)/*? if >=1.20.5 {*/.eyeHeight(0.325F).spawnDimensionsScale(4.0F)/*?}*/, 0x47eff5, 0xacfff4);
   public static final EntityObject<EnderSlimeEntity> enderSlimeEntity = ENTITIES.registerWithEgg("ender_slime", () ->
     EntityType.Builder.of(EnderSlimeEntity::new, MobCategory.MONSTER)
                       .clientTrackingRange(32)
-                      .sized(0.52F, 0.52F).eyeHeight(0.325F).spawnDimensionsScale(4.0F), 0x6300B0, 0xD37CFF);
+                      .sized(0.52F, 0.52F)/*? if >=1.20.5 {*/.eyeHeight(0.325F).spawnDimensionsScale(4.0F)/*?}*/, 0x6300B0, 0xD37CFF);
   public static final EntityObject<TerracubeEntity> terracubeEntity = ENTITIES.registerWithEgg("terracube", () ->
     EntityType.Builder.of(TerracubeEntity::new, MobCategory.MONSTER)
                       .clientTrackingRange(8)
-                      .sized(0.52F, 0.52F).eyeHeight(0.325F).spawnDimensionsScale(4.0F), 0xAFB9D6, 0xA1A7B1);
+                      .sized(0.52F, 0.52F)/*? if >=1.20.5 {*/.eyeHeight(0.325F).spawnDimensionsScale(4.0F)/*?}*/, 0xAFB9D6, 0xA1A7B1);
 
 
   /*
@@ -331,9 +335,9 @@ public final class TinkerWorld extends TinkerModule {
     FabricDefaultAttributeRegistry.register(skySlimeEntity.get(), Monster.createMonsterAttributes());
     FabricDefaultAttributeRegistry.register(enderSlimeEntity.get(), Monster.createMonsterAttributes());
     FabricDefaultAttributeRegistry.register(terracubeEntity.get(), Monster.createMonsterAttributes());
-    SpawnPlacements.register(skySlimeEntity.get(),   SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new SlimePlacementPredicate<>(TinkerTags.Blocks.SKY_SLIME_SPAWN));
-    SpawnPlacements.register(enderSlimeEntity.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new SlimePlacementPredicate<>(TinkerTags.Blocks.ENDER_SLIME_SPAWN));
-    SpawnPlacements.register(terracubeEntity.get(),  SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, TerracubeEntity::canSpawnHere);
+    SpawnPlacements.register(skySlimeEntity.get(),   /*? if >=1.20.5 {*/SpawnPlacementTypes.ON_GROUND/*?} else {*//*SpawnPlacements.Type.ON_GROUND*//*?}*/, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new SlimePlacementPredicate<>(TinkerTags.Blocks.SKY_SLIME_SPAWN));
+    SpawnPlacements.register(enderSlimeEntity.get(), /*? if >=1.20.5 {*/SpawnPlacementTypes.ON_GROUND/*?} else {*//*SpawnPlacements.Type.ON_GROUND*//*?}*/, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new SlimePlacementPredicate<>(TinkerTags.Blocks.ENDER_SLIME_SPAWN));
+    SpawnPlacements.register(terracubeEntity.get(),  /*? if >=1.20.5 {*/SpawnPlacementTypes.ON_GROUND/*?} else {*//*SpawnPlacements.Type.ON_GROUND*//*?}*/, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, TerracubeEntity::canSpawnHere);
     BiomeContents.init();
     WorldEvents.init();
 
@@ -359,7 +363,7 @@ public final class TinkerWorld extends TinkerModule {
     // heads in firework stars
     //? if >=1.21.2
     /*FireworkStarRecipe.SHAPE_BY_ITEM = new java.util.HashMap<>(FireworkStarRecipe.SHAPE_BY_ITEM);*/
-    TinkerWorld.heads.forEach(head -> FireworkStarRecipe.SHAPE_BY_ITEM.put(head.asItem(), FireworkExplosion.Shape.CREEPER));
+    TinkerWorld.heads.forEach(head -> FireworkStarRecipe.SHAPE_BY_ITEM.put(head.asItem(), /*? if >=1.20.5 {*/FireworkExplosion.Shape.CREEPER/*?} else {*//*net.minecraft.world.item.FireworkRocketItem.Shape.CREEPER*//*?}*/));
     // inject heads into the tile entity type
     ImmutableSet.Builder<Block> builder = ImmutableSet.builder();
     builder.addAll(BlockEntityType.SKULL.validBlocks);
@@ -383,7 +387,7 @@ public final class TinkerWorld extends TinkerModule {
     fireblock.setFlammable(enderSlimeVine.get(), 15, 100);
   }
 
-  //? if <1.21.2 {
+  //? if >=1.20.5 && <1.21.2 {
   @Override
   protected void generateData(FabricDataGenerator.Pack pack) {
     pack.addProvider((FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registries) -> new WorldRecipeProvider(output, registries));

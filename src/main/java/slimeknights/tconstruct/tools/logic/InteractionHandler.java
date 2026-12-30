@@ -213,12 +213,16 @@ public class InteractionHandler {
     if (!player.isSecondaryUseActive() || player.getItemInHand(Util.getOpposite(hand)).isEmpty()) {
       // vanilla asks the block with the item first even if empty, as some blocks only handle that one
       BlockState state = level.getBlockState(pos);
+      //? if <1.20.5 {
+      /*result = state.use(level, player, hand, hit);
+      *///?} else {
       ItemInteractionResult itemResult = state.useItemOn(player.getItemInHand(hand), level, player, hand, hit);
       if (itemResult == ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION) {
         result = state.useWithoutItem(level, player, hit);
       } else {
         result = /*? if >=1.21.2 {*//*itemResult*//*?} else {*/itemResult.result()/*?}*/;
       }
+      //?}
       if (result.consumesAction()) {
         triggerItemUsed(player, pos);
         return result;

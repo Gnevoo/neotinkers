@@ -672,9 +672,11 @@ public abstract class HeatingStructureBlockEntity extends NameableBlockEntity im
     // readBlockPos now takes the key directly and returns an Optional
     //? if >=1.21.5 {
     /*BlockPos error = nbt.read(TAG_ERROR_POS, BlockPos.CODEC).orElse(null);
-    *///?} else {
+    *///?} elif >=1.20.5 {
     BlockPos error = NbtUtils.readBlockPos(nbt, TAG_ERROR_POS).orElse(null);
-    //?}
+    //?} else {
+    /*BlockPos error = nbt.contains(TAG_ERROR_POS, Tag.TAG_COMPOUND) ? NbtUtils.readBlockPos(nbt.getCompound(TAG_ERROR_POS)) : null;
+    *///?}
     if (error != null) {
       this.errorPos = error.offset(this.worldPosition);
     }
@@ -701,10 +703,17 @@ public abstract class HeatingStructureBlockEntity extends NameableBlockEntity im
     texture.save(compound);
   }
 
+  //? if >=1.20.5 {
   @Override
   public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
     // Tag that just syncs to client
     CompoundTag nbt = super.getUpdateTag(registries);
+  //?} else {
+  /*@Override
+  public CompoundTag getUpdateTag() {
+    // Tag that just syncs to client
+    CompoundTag nbt = super.getUpdateTag();
+  *///?}
     if (structure != null) {
       nbt.put(TAG_STRUCTURE, structure.writeClientTag(this.worldPosition));
     }

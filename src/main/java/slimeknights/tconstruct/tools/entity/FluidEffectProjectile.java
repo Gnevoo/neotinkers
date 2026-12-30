@@ -305,11 +305,19 @@ public class FluidEffectProjectile extends Projectile implements ProjectileWithK
   private static final String KEY_CANNON = "cannon";
   private static final String KEY_WATER_INERTIA = "water_inertia";
 
+  //? if >=1.20.5 {
   @Override
   protected void defineSynchedData(SynchedEntityData.Builder builder) {
     builder.define(FLUID, FluidStack.EMPTY);
     builder.define(WATER_INERTIA, 0.6f);
   }
+  //?} else {
+  /*@Override
+  protected void defineSynchedData() {
+    this.entityData.define(FLUID, FluidStack.EMPTY);
+    this.entityData.define(WATER_INERTIA, 0.6f);
+  }
+  *///?}
 
   @Override
   public void recreateFromPacket(ClientboundAddEntityPacket packet) {
@@ -340,7 +348,7 @@ public class FluidEffectProjectile extends Projectile implements ProjectileWithK
     }
     FluidStack fluid = getFluid();
     if (!fluid.isEmpty()) {
-      nbt.put(KEY_FLUID, fluid.save(this.registryAccess()));
+      nbt.put(KEY_FLUID, fluid.save(/*? if >=1.20.5 {*/this.registryAccess()/*?} else {*//*this.level().registryAccess()*//*?}*/));
     }
   }
 
@@ -359,6 +367,6 @@ public class FluidEffectProjectile extends Projectile implements ProjectileWithK
     } else {
       this.cannon = null;
     }
-    setFluid(LegacyData.parseFluid(this.registryAccess(), nbt.getCompound(KEY_FLUID)));
+    setFluid(LegacyData.parseFluid(/*? if >=1.20.5 {*/this.registryAccess()/*?} else {*//*this.level().registryAccess()*//*?}*/, nbt.getCompound(KEY_FLUID)));
   }
 }

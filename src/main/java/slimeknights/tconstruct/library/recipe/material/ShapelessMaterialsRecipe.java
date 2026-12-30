@@ -97,10 +97,17 @@ public class ShapelessMaterialsRecipe extends ShapelessRecipe implements Materia
       ShapedMaterialsRecipe.Serializer.EXTRA_MATERIALS.optionalFieldOf(ShapedMaterialsRecipe.Serializer.EXTRA_MATERIALS_KEY, List.of()).forGetter(r -> r.extraMaterials)
     ).apply(inst, ShapelessMaterialsRecipe::new));
 
+    //? if >=1.20.5 {
     @Override
     public MapCodec<ShapelessMaterialsRecipe> codec() {
       return CODEC;
     }
+    //?} else {
+    /*@Override
+    public Codec<ShapelessMaterialsRecipe> codec() {
+      return CODEC.codec();
+    }
+    *///?}
 
     @Override
     public ShapelessMaterialsRecipe fromNetworkSafe(RegistryFriendlyByteBuf buffer) {

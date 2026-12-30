@@ -142,10 +142,17 @@ public class ShapedMaterialRecipe extends ShapedRecipe {
       EXTRA_MATERIALS.optionalFieldOf(MATERIAL_FIELD_KEY, List.of()).forGetter(r -> r.extraMaterials)
     ).apply(inst, ShapedMaterialRecipe::new));
 
+    //? if >=1.20.5 {
     @Override
     public MapCodec<ShapedMaterialRecipe> codec() {
       return CODEC;
     }
+    //?} else {
+    /*@Override
+    public Codec<ShapedMaterialRecipe> codec() {
+      return CODEC.codec();
+    }
+    *///?}
 
     @Override
     @Nullable

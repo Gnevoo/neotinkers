@@ -37,8 +37,8 @@ public class AntigravityEffect extends TinkerEffect {
   }
 
   /** Holder for this effect, used for self-checks */
-  private Holder<MobEffect> selfHolder() {
-    return BuiltInRegistries.MOB_EFFECT.wrapAsHolder(this);
+  private /*? if >=1.20.5 {*/Holder<MobEffect>/*?} else {*//*MobEffect*//*?}*/ selfHolder() {
+    return /*? if >=1.20.5 {*/BuiltInRegistries.MOB_EFFECT.wrapAsHolder(this)/*?} else {*//*this*//*?}*/;
   }
 
   @Override
@@ -60,8 +60,13 @@ public class AntigravityEffect extends TinkerEffect {
   }
 
   /** Handles movement while under anti-gravity */
+  //? if >=1.20.5 {
   @Override
   public boolean applyEffectTick(LivingEntity living, int amplifier) {
+  //?} else {
+  /*@Override
+  public void applyEffectTick(LivingEntity living, int amplifier) {
+  *///?}
     // ensure we are actually under the effects of antigrav, might have a double negative
     if (living.getAttributeValue(Attributes.GRAVITY) < 0) {
       Level level = living.level();
@@ -116,7 +121,9 @@ public class AntigravityEffect extends TinkerEffect {
       // update speed based on ladders and friction
       living.setDeltaMovement(velocity.x * friction, y, velocity.z * friction);
     }
+    //? if >=1.20.5 {
     return true;
+    //?}
   }
 
   // TODO(neoport): 1.21 removeAttributeModifiers(AttributeMap) no longer receives the entity, so the

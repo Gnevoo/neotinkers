@@ -73,7 +73,7 @@ public record RecurrentProtectionModule(LevelingValue percent, LevelingInt durat
         // step 2: apply momentum based on damage taken
         int reduction = (int)(percent.compute(level) * amount);
         if (reduction > 0) {
-          entity.addEffect(new MobEffectInstance(BuiltInRegistries.MOB_EFFECT.wrapAsHolder(effect), duration.compute(level), reduction - 1, false, false, true));
+          entity.addEffect(new MobEffectInstance(/*? if >=1.20.5 {*/BuiltInRegistries.MOB_EFFECT.wrapAsHolder(effect)/*?} else {*//*effect*//*?}*/, duration.compute(level), reduction - 1, false, false, true));
         }
       }
     }

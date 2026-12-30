@@ -154,9 +154,12 @@ public class ArmorUtil {
     //? if >=1.21.2 {
     /*return stack.is(net.minecraft.tags.ItemTags.PIGLIN_SAFE_ARMOR)
            || stack.getItem() instanceof ModifiableArmorItem && ModifierUtil.checkVolatileFlag(stack, ModifiableArmorItem.PIGLIN_NEUTRAL);
-    *///?} else {
+    *///?} elif >=1.20.5 {
     return stack.getItem() instanceof ArmorItem armor
            && (armor.getMaterial().is(ArmorMaterials.GOLD) || armor instanceof ModifiableArmorItem && ModifierUtil.checkVolatileFlag(stack, ModifiableArmorItem.PIGLIN_NEUTRAL));
-    //?}
+    //?} else {
+    /*return stack.getItem() instanceof ArmorItem armor
+           && (armor.getMaterial() == ArmorMaterials.GOLD || armor instanceof ModifiableArmorItem && ModifierUtil.checkVolatileFlag(stack, ModifiableArmorItem.PIGLIN_NEUTRAL));
+    *///?}
   }
 }

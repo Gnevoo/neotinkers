@@ -74,7 +74,11 @@ public class CrystalshotItem extends ArrowItem {
     private static final EntityDataAccessor<String> SYNC_VARIANT = SynchedEntityData.defineId(CrystalshotEntity.class, EntityDataSerializers.STRING);
 
     public CrystalshotEntity(EntityType<? extends CrystalshotEntity> type, Level level) {
+      //? if >=1.20.5 {
       super(type, level);
+      //?} else {
+      /*super(type, level, new ItemStack(TinkerTools.crystalshotItem));
+      *///?}
       soundEvent = Sounds.CRYSTALSHOT.getSound();
     }
 
@@ -94,11 +98,19 @@ public class CrystalshotItem extends ArrowItem {
       }
     }
 
+    //? if >=1.20.5 {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
       super.defineSynchedData(builder);
       builder.define(SYNC_VARIANT, "");
     }
+    //?} else {
+    /*@Override
+    protected void defineSynchedData() {
+      super.defineSynchedData();
+      this.entityData.define(SYNC_VARIANT, "");
+    }
+    *///?}
 
     /** Gets the texture variant of this shot */
     public String getVariant() {
@@ -114,7 +126,9 @@ public class CrystalshotItem extends ArrowItem {
       this.entityData.set(SYNC_VARIANT, variant);
     }
 
+    //? if >=1.20.5 {
     @Override
+    //?}
     protected ItemStack getDefaultPickupItem() {
       return withVariant(getVariant(), 1);
     }

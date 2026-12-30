@@ -40,6 +40,7 @@ public class PotionBucketItem extends PotionItem {
     return supplier.get();
   }
 
+  //? if >=1.20.5 {
   @Override
   public void verifyComponentsAfterLoad(ItemStack stack) {
     // potion buckets saved by 1.20.1 kept the potion in the item tag, which the world upgrade only converts for vanilla potions
@@ -58,6 +59,7 @@ public class PotionBucketItem extends PotionItem {
       }
     }
   }
+  //?}
 
   /** Gets the potion contents stored on the stack */
   private static PotionContents getContents(ItemStack stack) {
@@ -68,7 +70,11 @@ public class PotionBucketItem extends PotionItem {
   //? if <1.21.2 {
   @Override
   public String getDescriptionId(ItemStack stack) {
+    //? if >=1.20.5 {
     String bucketKey = Potion.getName(getContents(stack).potion(), getDescriptionId() + ".effect.");
+    //?} else {
+    /*String bucketKey = getContents(stack).potion().map(Holder::value).orElse(Potions.EMPTY).getName(getDescriptionId() + ".effect.");
+    *///?}
     if (Util.canTranslate(bucketKey)) {
       return bucketKey;
     }
@@ -79,12 +85,20 @@ public class PotionBucketItem extends PotionItem {
   @Override
   public Component getName(ItemStack stack) {
     Optional<Holder<Potion>> potion = getContents(stack).potion();
+    //? if >=1.20.5 {
     String bucketKey = Potion.getName(potion, getDescriptionId() + ".effect.");
+    //?} else {
+    /*String bucketKey = potion.map(Holder::value).orElse(Potions.EMPTY).getName(getDescriptionId() + ".effect.");
+    *///?}
     if (Util.canTranslate(bucketKey)) {
       return Component.translatable(bucketKey);
     }
     // default to filling with the contents
+    //? if >=1.20.5 {
     return Component.translatable(getDescriptionId() + ".contents", Component.translatable(Potion.getName(potion, "item.minecraft.potion.effect.")));
+    //?} else {
+    /*return Component.translatable(getDescriptionId() + ".contents", Component.translatable(potion.map(Holder::value).orElse(Potions.EMPTY).getName("item.minecraft.potion.effect.")));
+    *///?}
   }
 
   @Override
@@ -102,9 +116,9 @@ public class PotionBucketItem extends PotionItem {
     // effects are 2x duration
     if (!level.isClientSide) {
       for (MobEffectInstance effect : getContents(stack).getAllEffects()) {
-        Holder<MobEffect> mobEffect = effect.getEffect();
-        if (mobEffect.value().isInstantenous()) {
-          mobEffect.value().applyInstantenousEffect(/*? if >=1.21.2 {*//*(net.minecraft.server.level.ServerLevel) living.level(), *//*?}*/player, player, living, effect.getAmplifier(), 2.5D);
+        MobEffect mobEffect = effect.getEffect().value();
+        if (mobEffect.isInstantenous()) {
+          mobEffect.applyInstantenousEffect(/*? if >=1.21.2 {*//*(net.minecraft.server.level.ServerLevel) living.level(), *//*?}*/player, player, living, effect.getAmplifier(), 2.5D);
         } else {
           MobEffectInstance newEffect = new MobEffectInstance(effect);
           newEffect.duration = newEffect.duration * 5 / 2;

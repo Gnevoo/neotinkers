@@ -84,7 +84,11 @@ public class RayTracer {
    * @return the block reach distance from the server
    */
   private static double getBlockReachDistanceServer(ServerPlayer player) {
+    //? if >=1.20.5 {
     return player.getAttributeValue(Attributes.BLOCK_INTERACTION_RANGE);
+    //?} else {
+    /*return Player.getPickRange(player.isCreative()) + slimeknights.tconstruct.shared.TinkerAttributes.getBonus(player, slimeknights.tconstruct.shared.TinkerAttributes.BLOCK_INTERACTION_RANGE);
+    *///?}
   }
 
   private static class ClientOnly {
@@ -95,7 +99,11 @@ public class RayTracer {
     private static double getBlockReachDistanceClient() {
       Player player = Minecraft.getInstance().player;
       assert player != null;
+      //? if >=1.20.5 {
       return player.blockInteractionRange();
+      //?} else {
+      /*return Player.getPickRange(player.isCreative()) + slimeknights.tconstruct.shared.TinkerAttributes.getBonus(player, slimeknights.tconstruct.shared.TinkerAttributes.BLOCK_INTERACTION_RANGE);
+      *///?}
     }
   }
 }

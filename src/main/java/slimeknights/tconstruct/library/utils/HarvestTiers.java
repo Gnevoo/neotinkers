@@ -143,7 +143,18 @@ public class HarvestTiers {
    * TODO(neoport): TierSortingRegistry removed in 1.21; cross mod tier ordering is gone. We use the vanilla incorrect-blocks tag.
    */
   public static boolean isCorrectTierForDrops(Tier tier, BlockState state) {
+    //? if >=1.20.5 {
     return !state.is(tier.getIncorrectBlocksForDrops());
+    //?} else {
+    /*int level = tier.getLevel();
+    if (level < 3 && state.is(net.minecraft.tags.BlockTags.NEEDS_DIAMOND_TOOL)) {
+      return false;
+    }
+    if (level < 2 && state.is(net.minecraft.tags.BlockTags.NEEDS_IRON_TOOL)) {
+      return false;
+    }
+    return level >= 1 || !state.is(net.minecraft.tags.BlockTags.NEEDS_STONE_TOOL);
+    *///?}
   }
 
   /**

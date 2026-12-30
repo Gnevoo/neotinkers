@@ -8,6 +8,8 @@ plugins {
 }
 
 def minecraft_version = stonecutter.current.version
+def isLegacy = stonecutter.eval(minecraft_version, '<1.20.5')
+def java_version = isLegacy ? 17 : 21
 
 group = 'slimeknights.tconstruct'
 version = "${minecraft_version}-${mod_version}-v${upstream_version}-fabric.${fabric_revision}"
@@ -37,7 +39,7 @@ loom {
 
 // The data of the version in version control is kept there. Older versions generate their own when building,
 // newer ones convert it because vanilla changed how data is generated.
-def convertsResources = stonecutter.eval(minecraft_version, '>=1.21.2')
+def convertsResources = stonecutter.eval(minecraft_version, '>=1.21.2') || isLegacy
 def generatedResources = stonecutter.current.project == '1.21.1' || convertsResources
     ? rootProject.file('src/generated/resources')
     : layout.buildDirectory.dir('generated/data').get().asFile
@@ -88,8 +90,10 @@ sourceSets.main {
         }
         // our own data generators, the ones addons can use are in library
         if (convertsResources) {
-            exclude 'slimeknights/tconstruct/common/data/**', 'slimeknights/tconstruct/fluids/data/**', 'slimeknights/tconstruct/gadgets/data/**',
+            exclude 'slimeknights/tconstruct/fluids/data/**', 'slimeknights/tconstruct/gadgets/data/**',
                 'slimeknights/tconstruct/shared/data/**', 'slimeknights/tconstruct/tables/data/**', 'slimeknights/tconstruct/world/data/**'
+            // ConventionalTags holds tag keys needed in older versions without Fabric conventional tags v2
+            exclude { it.path ==~ $/slimeknights/tconstruct/common/data/(?!tags(?:/ConventionalTags\.java)?\z).*/$ }
             exclude { it.path ==~ $/slimeknights/tconstruct/(smeltery|tools)/data/(?!sprite/TinkerPartSpriteProvider).*(Provider|Generator|Byproduct)\.java/$ }
         }
     }
@@ -131,7 +135,12 @@ dependencies {
                 modLocalRuntime "net.mezzdev.config:mezz_config-${minecraft_version}-fabric:${mezz_config_version}"
             }
         }
-        case 'emi' -> modLocalRuntime "dev.emi:emi-fabric:${emi_version}"
+        case 'emi' -> {
+            // some versions do not have it
+            if (project.hasProperty('emi_version')) {
+                modLocalRuntime "dev.emi:emi-fabric:${emi_version}"
+            }
+        }
     }
 
     // for runCompatGameTest and runFinalVisualTour
@@ -151,8 +160,27 @@ dependencies {
     testCompileOnly 'com.google.code.findbugs:jsr305:3.0.2'
 }
 
+// the compiler has to know the interfaces that Mantle adds to the vanilla classes
+if (isLegacy) {
+    def injectedInterfaces = [
+        'net/minecraft/class_1799': ['slimeknights/mantle/compat/component/ItemStackComponentHolder'],
+        'net/minecraft/class_1792': ['slimeknights/mantle/compat/component/ItemComponentHolder']
+    ]
+    def fmj = layout.buildDirectory.file('generated/stonecutter/main/resources/fabric.mod.json').get().asFile
+    fmj.parentFile.mkdirs()
+    def mod = new groovy.json.JsonSlurper().parse(rootProject.file('src/main/resources/fabric.mod.json'))
+    mod.custom = (mod.custom ?: [:]) + ['loom:injected_interfaces': injectedInterfaces]
+    fmj.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(mod))
+    processResources.doLast {
+        def file = new File(destinationDir, 'fabric.mod.json')
+        def processed = new groovy.json.JsonSlurper().parse(file)
+        processed.custom = (processed.custom ?: [:]) + ['loom:injected_interfaces': injectedInterfaces]
+        file.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(processed))
+    }
+}
+
 processResources {
-    def values = [version: version, minecraft: minecraft_range, fabric_api: fabric_api_minimum,
+    def values = [version: version, minecraft: minecraft_range, java_version: java_version, fabric_api: fabric_api_minimum,
                   mantle: "${minecraft_version}-${mantle_minimum}"]
     inputs.properties values
     filesMatching('fabric.mod.json') {
@@ -194,6 +222,9 @@ processResources {
         ['mixins', 'client'].each { side ->
             config[side] = config[side].findAll { classes.file("$folder/${it.replace('.', '/')}.class").get().asFile.exists() }
         }
+        if (isLegacy) {
+            config.compatibilityLevel = 'JAVA_17'
+        }
         file.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(config))
     }
 }
@@ -220,7 +251,7 @@ tasks.named { it == 'processResources' || it == 'processGametestResources' }.con
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
-    options.release = 21
+    options.release = java_version
     options.compilerArgs += ['-Xmaxerrs', '100000', '-XDshould-stop.ifError=FLOW', '-Xmaxwarns', '1']
 }
 

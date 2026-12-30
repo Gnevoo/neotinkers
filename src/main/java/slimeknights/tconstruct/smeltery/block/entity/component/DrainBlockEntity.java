@@ -49,9 +49,15 @@ public class DrainBlockEntity extends SmelteryFluidIO implements IDisplayFluidLi
   /* Updating */
 
   // override instead of writeSynced to avoid writing master to the main tag twice
+  //? if >=1.20.5 {
   @Override
   public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
     CompoundTag nbt = super.getUpdateTag(registries);
+  //?} else {
+  /*@Override
+  public CompoundTag getUpdateTag() {
+    CompoundTag nbt = super.getUpdateTag();
+  *///?}
     writeMaster(nbt);
     return nbt;
   }

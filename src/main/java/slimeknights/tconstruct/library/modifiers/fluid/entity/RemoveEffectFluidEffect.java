@@ -29,9 +29,9 @@ public record RemoveEffectFluidEffect(Holder<MobEffect> effect) implements Fluid
     LivingEntity living = context.getLivingTarget();
     if (living != null && level.isFull()) {
       if (action.simulate()) {
-        return living.hasEffect(effect) ? 1 : 0;
+        return living.hasEffect(effect/*? if <1.20.5 {*//*.value()*//*?}*/) ? 1 : 0;
       }
-      return living.removeEffect(effect) ? 1 : 0;
+      return living.removeEffect(effect/*? if <1.20.5 {*//*.value()*//*?}*/) ? 1 : 0;
     }
     return 0;
   }

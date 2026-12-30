@@ -37,11 +37,20 @@ public record PotionBucketStorage(ContainerItemContext context) implements Inser
   private static FluidVariant getFluid(ItemVariant bucket) {
     //? if >=1.21 {
     PotionContents contents = bucket.getComponentMap().getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY);
-    //?} else {
+    //?} else if >=1.20.5 {
     /*java.util.Optional<? extends PotionContents> component = bucket.getComponents().get(DataComponents.POTION_CONTENTS);
     PotionContents contents = component != null && component.isPresent() ? component.get() : PotionContents.EMPTY;
+    *///?} else {
+    /*PotionContents contents = bucket.toStack().get(DataComponents.POTION_CONTENTS);
+    if (contents == null) {
+      contents = PotionContents.EMPTY;
+    }
     *///?}
+    //? if >=1.20.5 {
     return FluidVariant.of(TinkerFluids.potion.get(), DataComponentPatch.builder().set(DataComponents.POTION_CONTENTS, contents).build());
+    //?} else {
+    /*return new slimeknights.mantle.fluid.FluidStack(net.minecraft.core.registries.BuiltInRegistries.FLUID.wrapAsHolder(TinkerFluids.potion.get()), 1, DataComponentPatch.builder().set(DataComponents.POTION_CONTENTS, contents).build()).toVariant();
+    *///?}
   }
 
   @Override
@@ -50,6 +59,12 @@ public record PotionBucketStorage(ContainerItemContext context) implements Inser
       return 0;
     }
     Item potionBucket = TinkerFluids.potion.asItem();
+    //? if >=1.20.5 {
     return context.exchange(ItemVariant.of(potionBucket, resource.getComponents()), 1, transaction) == 1 ? FluidConstants.BUCKET : 0;
+    //?} else {
+    /*net.minecraft.world.item.ItemStack stack = new net.minecraft.world.item.ItemStack(potionBucket);
+    stack.set(DataComponents.POTION_CONTENTS, slimeknights.tconstruct.fluids.fluids.PotionFluidType.getContents(resource));
+    return context.exchange(ItemVariant.of(stack), 1, transaction) == 1 ? FluidConstants.BUCKET : 0;
+    *///?}
   }
 }

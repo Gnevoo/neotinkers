@@ -1,6 +1,9 @@
 package slimeknights.tconstruct.library.tools.helper;
 
 import net.minecraft.world.item.Item.TooltipContext;
+//? if <1.20.5 {
+/*import net.minecraft.world.level.Level;
+*///?}
 import com.google.common.collect.Multimap;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import net.minecraft.ChatFormatting;
@@ -136,9 +139,15 @@ public class TooltipUtil {
   }
 
   /** Replaces the world argument with the local player */
+  //? if >=1.20.5 {
   public static void addInformation(IModifiableDisplay item, ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipKey tooltipKey, TooltipFlag tooltipFlag) {
     // without registries we are not in a world
     Player player = context.registries() == null ? null : SafeClientAccess.getPlayer();
+  //?} else {
+  /*public static void addInformation(IModifiableDisplay item, ItemStack stack, @Nullable Level context, List<Component> tooltip, TooltipKey tooltipKey, TooltipFlag tooltipFlag) {
+    // without a level we are not in a world
+    Player player = context == null ? null : SafeClientAccess.getPlayer();
+  *///?}
     TooltipUtil.addInformation(item, stack, player, tooltip, tooltipKey, tooltipFlag);
   }
 

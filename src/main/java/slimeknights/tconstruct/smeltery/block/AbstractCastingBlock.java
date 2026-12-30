@@ -45,7 +45,19 @@ public abstract class AbstractCastingBlock extends TableBlock {
     return null;
   }
 
+  //? if <1.20.5 {
+  /*@Override
+  public InteractionResult use(BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult rayTraceResult) {
+    if (hand == InteractionHand.MAIN_HAND) {
+      return this.useWithoutItem(state, world, pos, player, rayTraceResult);
+    }
+    return InteractionResult.PASS;
+  }
+  *///?}
+
+  //? if >=1.20.5 {
   @Override
+  //?}
   protected InteractionResult useWithoutItem(BlockState state, Level world, BlockPos pos, Player player, BlockHitResult rayTraceResult) {
     if (player.isShiftKeyDown()) {
       return InteractionResult.PASS;
@@ -55,7 +67,11 @@ public abstract class AbstractCastingBlock extends TableBlock {
       ((CastingBlockEntity) te).interact(player, InteractionHand.MAIN_HAND);
       return InteractionResult.SUCCESS;
     }
+    //? if >=1.20.5 {
     return super.useWithoutItem(state, world, pos, player, rayTraceResult);
+    //?} else {
+    /*return super.use(state, world, pos, player, InteractionHand.MAIN_HAND, rayTraceResult);
+    *///?}
   }
 
   @SuppressWarnings("deprecation")

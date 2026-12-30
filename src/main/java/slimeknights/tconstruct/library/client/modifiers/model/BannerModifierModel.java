@@ -49,8 +49,13 @@ public record BannerModifierModel(@Nullable ResourceLocation smallPrefix, @Nulla
     // since these are dynamically loaded, condition based on the config option
     if (Config.CLIENT.logMissingModifierTextures.get()) {
       // 1.21: Sheets.SHIELD_MATERIALS is keyed by ResourceLocation rather than ResourceKey<BannerPattern>
+      //? if >=1.20.5 {
       for (ResourceLocation key : Sheets.SHIELD_MATERIALS.keySet()) {
         String suffix = MaterialRenderInfo.getSuffix(key);
+      //?} else {
+      /*for (net.minecraft.resources.ResourceKey<BannerPattern> key : Sheets.SHIELD_MATERIALS.keySet()) {
+        String suffix = MaterialRenderInfo.getSuffix(key.location());
+      *///?}
         if (smallPrefix != null) {
           spriteGetter.apply(ModifierModel.blockAtlas(smallPrefix.withSuffix(suffix)));
         }
@@ -86,9 +91,10 @@ public record BannerModifierModel(@Nullable ResourceLocation smallPrefix, @Nulla
             // map the stored registry-key path back to the pattern, then use its texture asset id
             CompoundTag tag = list.getCompound(i);
             int color = tag.getInt(BannerModule.KEY_COLOR);
-            BannerPattern pattern = registry./*? if >=1.21.2 {*//*getValue*//*?} else {*/get/*?}*/(ResourceLocation.withDefaultNamespace(tag.getString(BannerModule.KEY_PATTERN)));
+            ResourceLocation patternId = ResourceLocation.withDefaultNamespace(tag.getString(BannerModule.KEY_PATTERN));
+            BannerPattern pattern = registry./*? if >=1.21.2 {*//*getValue*//*?} else {*/get/*?}*/(patternId);
             if (pattern != null) {
-              ResourceLocation patternLocation = pattern.assetId();
+              ResourceLocation patternLocation = /*? if >=1.20.5 {*/pattern.assetId()/*?} else {*//*patternId*//*?}*/;
               TextureAtlasSprite sprite = spriteGetter.apply(ModifierModel.blockAtlas(prefix.withSuffix(MaterialRenderInfo.getSuffix(patternLocation))));
               // skip if sprite is missing - deals with modded patterns that we haven't made textures for
               if (!MissingTextureAtlasSprite.getLocation().equals(sprite.contents().name())) {

@@ -105,6 +105,7 @@ public class CombatFishingHook extends FishingHook implements ProjectileWithKnoc
     this.xRotO = this.getXRot();
   }
 
+  //? if >=1.20.5 {
   @Override
   protected void defineSynchedData(SynchedEntityData.Builder builder) {
     super.defineSynchedData(builder);
@@ -112,6 +113,15 @@ public class CombatFishingHook extends FishingHook implements ProjectileWithKnoc
     builder.define(COLLECTING, false);
     builder.define(MATERIAL, MaterialId.UNKNOWN);
   }
+  //?} else {
+  /*@Override
+  protected void defineSynchedData() {
+    super.defineSynchedData();
+    this.entityData.define(GRAPPLE, (byte) GrappleType.NONE.ordinal());
+    this.entityData.define(COLLECTING, false);
+    this.entityData.define(MATERIAL, MaterialId.UNKNOWN);
+  }
+  *///?}
 
   /** Gets the currently displayed material */
   public MaterialVariantId getMaterial() {

@@ -144,7 +144,7 @@ import slimeknights.tconstruct.tools.modules.MeltingFluidEffectiveModule;
 
 import java.util.function.Consumer;
 import java.util.function.Supplier;
-//? if <1.21.2 {
+//? if >=1.20.5 <1.21.2 {
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.core.HolderLookup;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
@@ -196,7 +196,7 @@ public final class TinkerTools extends TinkerModule {
       .build());
 
   /** Loot function type for tool add data */
-  public static final RegistryEntry<? super LootItemFunctionType<?>, LootItemFunctionType<AddToolDataFunction>> lootAddToolData = LOOT_FUNCTIONS.register("add_tool_data", () -> new LootItemFunctionType<>(AddToolDataFunction.CODEC));
+  public static final RegistryEntry<? super LootItemFunctionType<?>, LootItemFunctionType<AddToolDataFunction>> lootAddToolData = LOOT_FUNCTIONS.register("add_tool_data", () -> new LootItemFunctionType<>(AddToolDataFunction.CODEC/*? if <1.20.5 {*//*.codec()*//*?}*/));
 
   /*
    * Items
@@ -316,7 +316,7 @@ public final class TinkerTools extends TinkerModule {
       }
       *///?} else {
       if (entity instanceof Player player && player.isBlocking()) {
-        player.disableShield(/*? if >=1.21.2 {*//*player.getUseItem()*//*?}*/);
+        player.disableShield(/*? if >=1.21.2 {*//*player.getUseItem()*//*?} elif <1.20.5 {*//*true*//*?}*/);
       }
       //?}
     }, EntityType.PLAYER);
@@ -331,7 +331,7 @@ public final class TinkerTools extends TinkerModule {
     ResourceConditions.register(ConfigEnabledCondition.TYPE);
     //? if >=1.21.5 {
     /*Registry.register(BuiltInRegistries.DATA_COMPONENT_PREDICATE_TYPE, ToolStackItemPredicate.ID, ToolStackItemPredicate.TYPE);
-    *///?} else {
+    *///?} elif >=1.20.5 {
     Registry.register(BuiltInRegistries.ITEM_SUB_PREDICATE_TYPE, ToolStackItemPredicate.ID, ToolStackItemPredicate.TYPE);
     //?}
   }
@@ -410,7 +410,7 @@ public final class TinkerTools extends TinkerModule {
     ToolStackPredicate.LOADER.register(getResource("tool_action"), ToolActionPredicate.LOADER);
   }
 
-  //? if <1.21.2 {
+  //? if >=1.20.5 <1.21.2 {
   @Override
   protected void generateData(FabricDataGenerator.Pack pack) {
     pack.addProvider((FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registries) -> new ToolsRecipeProvider(output, registries));

@@ -133,7 +133,7 @@ public record AttributeModule(String unique, Attribute attribute, Operation oper
   @Override
   public void onEquip(IToolStackView tool, ModifierEntry modifier, EquipmentChangeContext context) {
     if (condition.matches(tool, modifier)) {
-      AttributeInstance instance = context.getEntity().getAttribute(BuiltInRegistries.ATTRIBUTE.wrapAsHolder(attribute));
+      AttributeInstance instance = context.getEntity().getAttribute(/*? if >=1.20.5 {*/BuiltInRegistries.ATTRIBUTE.wrapAsHolder(attribute)/*?} else {*//*attribute*//*?}*/);
       if (instance != null) {
         AttributeModifier attributeModifier = createModifier(tool, modifier, context.getChangedSlot());
         if (attributeModifier != null) {
@@ -150,7 +150,7 @@ public record AttributeModule(String unique, Attribute attribute, Operation oper
     if (condition.matches(tool, modifier)) {
       ResourceLocation id = getId(context.getChangedSlot());
       if (id != null) {
-        AttributeInstance instance = context.getEntity().getAttribute(BuiltInRegistries.ATTRIBUTE.wrapAsHolder(attribute));
+        AttributeInstance instance = context.getEntity().getAttribute(/*? if >=1.20.5 {*/BuiltInRegistries.ATTRIBUTE.wrapAsHolder(attribute)/*?} else {*//*attribute*//*?}*/);
         if (instance != null) {
           instance.removeModifier(id);
         }

@@ -23,11 +23,11 @@ public final class DefaultEntityAttributes {
     TinkerAttributes.BOUNCY, TinkerAttributes.PROTECTION_CAP, TinkerAttributes.CHRYSOPHILITE,
     TinkerAttributes.JUMP_BOOST, TinkerAttributes.SAFE_FALL_DISTANCE,
     TinkerAttributes.CROUCH_DAMAGE_MULTIPLIER, TinkerAttributes.KNOCKBACK_MULTIPLIER, TinkerAttributes.SWIM_SPEED,
-    TinkerAttributes.GOOD_EFFECT_DURATION, TinkerAttributes.BAD_EFFECT_DURATION);
+    TinkerAttributes.GOOD_EFFECT_DURATION, TinkerAttributes.BAD_EFFECT_DURATION/*? if <1.20.5 {*//*, TinkerAttributes.GRAVITY, TinkerAttributes.STEP_HEIGHT*//*?}*/);
   /** Attributes added just to players */
   private static final List<RegistryEntry<Attribute, Attribute>> PLAYER = List.of(
     TinkerAttributes.USE_ITEM_SPEED, TinkerAttributes.CRITICAL_DAMAGE, TinkerAttributes.MINING_SPEED_MULTIPLIER,
-    TinkerAttributes.EXPERIENCE_MULTIPLIER, TinkerAttributes.JUMP_COUNT);
+    TinkerAttributes.EXPERIENCE_MULTIPLIER, TinkerAttributes.JUMP_COUNT/*? if <1.20.5 {*//*, TinkerAttributes.BLOCK_INTERACTION_RANGE, TinkerAttributes.ENTITY_INTERACTION_RANGE*//*?}*/);
 
   private static final Map<EntityType<?>, Extended> CACHE = new ConcurrentHashMap<>();
 
@@ -39,15 +39,15 @@ public final class DefaultEntityAttributes {
 
   private static AttributeSupplier build(EntityType<?> type, AttributeSupplier original) {
     AttributeSupplier.Builder ours = AttributeSupplier.builder();
-    GENERAL.forEach(attribute -> ours.add(attribute.holder()));
+    GENERAL.forEach(attribute -> ours.add(/*? if >=1.20.5 {*/attribute.holder()/*?} else {*//*attribute.get()*//*?}*/));
     if (type == EntityType.PLAYER) {
-      PLAYER.forEach(attribute -> ours.add(attribute.holder()));
+      PLAYER.forEach(attribute -> ours.add(/*? if >=1.20.5 {*/attribute.holder()/*?} else {*//*attribute.get()*//*?}*/));
       //? if <1.21 {
       /*// only mobs have it in vanilla, later versions add it to players as well
       ours.add(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_KNOCKBACK);
       *///?}
     }
-    Map<Holder<Attribute>, AttributeInstance> instances = new HashMap<>(ours.build().instances);
+    Map</*? if >=1.20.5 {*/Holder<Attribute>/*?} else {*//*Attribute*//*?}*/, AttributeInstance> instances = new HashMap<>(ours.build().instances);
     // defaults that the entity chose itself win over ours
     instances.putAll(original.instances);
     return new AttributeSupplier(Map.copyOf(instances));

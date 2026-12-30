@@ -124,6 +124,9 @@ public enum BlockInteractFluidEffect implements FluidEffect<FluidEffectContext.B
       ItemStack original = heldItem.copy();
       if (player != null && !skipBlock) {
         // 1.21 split block use into a held-item interaction and an item-less interaction; run the item one first and fall back
+        //? if <1.20.5 {
+        /*InteractionResult result = state.use(world, player, hand, hitResult);
+        *///?} else {
         ItemInteractionResult itemResult = state.useItemOn(heldItem, world, player, hand, hitResult);
         InteractionResult result;
         if (itemResult == ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION) {
@@ -131,6 +134,7 @@ public enum BlockInteractFluidEffect implements FluidEffect<FluidEffectContext.B
         } else {
           result = /*? if >=1.21.2 {*//*itemResult*//*?} else {*/itemResult.result()/*?}*/;
         }
+        //?}
         if (result.consumesAction()) {
           if (player instanceof ServerPlayer serverPlayer) {
             CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger(serverPlayer, pos, original);

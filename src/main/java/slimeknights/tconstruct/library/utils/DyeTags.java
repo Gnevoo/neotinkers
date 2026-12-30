@@ -1,6 +1,8 @@
 package slimeknights.tconstruct.library.utils;
 
+//? if >=1.20.5 {
 import net.fabricmc.fabric.api.tag.convention.v2.TagUtil;
+//?}
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
@@ -18,7 +20,7 @@ public final class DyeTags {
   private static final Map<DyeColor,TagKey<Item>> TAGS = new EnumMap<>(DyeColor.class);
   static {
     for (DyeColor color : DyeColor.values()) {
-      TAGS.put(color, TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(TagUtil.C_TAG_NAMESPACE, "dyes/" + color.getSerializedName())));
+      TAGS.put(color, TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(/*? if >=1.20.5 {*/TagUtil.C_TAG_NAMESPACE/*?} else {*//*"c"*//*?}*/, "dyes/" + color.getSerializedName())));
     }
   }
 

@@ -123,4 +123,45 @@ public class ToolGameTests implements FabricGameTest {
     TestPlayers.remove(player);
     helper.succeed();
   }
+
+  //? if <1.20.5 {
+  /*/^* Attributes that Minecraft does not have in this version, so our mixins apply them ^/
+  @GameTest(template = EMPTY_STRUCTURE)
+  public void rangesStepAndGravityApply(GameTestHelper helper) {
+    BlockPos target = new BlockPos(1, 2, 1);
+    ServerPlayer player = TestPlayers.create(helper, target, ItemStack.EMPTY);
+    player.moveTo(helper.absoluteVec(target.getCenter()).add(6.8, -player.getEyeHeight(), 0));
+    float step = player.maxUpStep();
+    double reach = slimeknights.tconstruct.tools.client.RayTracer.getBlockReachDistance(player);
+
+    // too far without the attribute
+    helper.setBlock(target, net.minecraft.world.level.block.Blocks.SLIME_BLOCK);
+    mine(helper, player, target);
+    helper.assertTrue(helper.getBlockState(target).is(net.minecraft.world.level.block.Blocks.SLIME_BLOCK), "Mined without range");
+
+    addBonus(player, slimeknights.tconstruct.shared.TinkerAttributes.STEP_HEIGHT, 1);
+    addBonus(player, slimeknights.tconstruct.shared.TinkerAttributes.BLOCK_INTERACTION_RANGE, 2);
+    helper.assertTrue(Math.abs(player.maxUpStep() - step - 1) < 0.001, "Step height is " + player.maxUpStep());
+    helper.assertTrue(Math.abs(slimeknights.tconstruct.tools.client.RayTracer.getBlockReachDistance(player) - reach - 2) < 0.001, "Wrong reach");
+    mine(helper, player, target);
+    helper.assertTrue(helper.getBlockState(target).isAir(), "Could not mine within the range");
+
+    // without gravity nothing pulls the player down
+    addBonus(player, slimeknights.tconstruct.shared.TinkerAttributes.GRAVITY, -0.08);
+    player.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+    player.travel(net.minecraft.world.phys.Vec3.ZERO);
+    double fall = player.getDeltaMovement().y;
+    TestPlayers.remove(player);
+    helper.assertTrue(Math.abs(fall) < 0.001, "Fell without gravity: " + fall);
+    helper.succeed();
+  }
+
+  private static void mine(GameTestHelper helper, ServerPlayer player, BlockPos target) {
+    player.gameMode.handleBlockBreakAction(helper.absolutePos(target), net.minecraft.network.protocol.game.ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK, net.minecraft.core.Direction.EAST, helper.getLevel().getMaxBuildHeight(), 0);
+  }
+
+  private static void addBonus(ServerPlayer player, slimeknights.mantle.registration.RegistryEntry<net.minecraft.world.entity.ai.attributes.Attribute, net.minecraft.world.entity.ai.attributes.Attribute> attribute, double amount) {
+    player.getAttribute(attribute.get()).addTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier("test", amount, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADDITION));
+  }
+  *///?}
 }

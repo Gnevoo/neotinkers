@@ -28,15 +28,22 @@ public class PotionFluidType extends FluidAttributes {
   public static PotionContents getContents(FluidVariant variant) {
     //? if >=1.21 {
     return variant.getComponentMap().getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY);
-    //?} else {
+    //?} else if >=1.20.5 {
     /*java.util.Optional<? extends PotionContents> contents = variant.getComponents().get(DataComponents.POTION_CONTENTS);
     return contents != null && contents.isPresent() ? contents.get() : PotionContents.EMPTY;
+    *///?} else {
+    /*PotionContents contents = FluidStack.of(variant, 1).get(DataComponents.POTION_CONTENTS);
+    return contents != null ? contents : PotionContents.EMPTY;
     *///?}
   }
 
   @Override
   public String getDescriptionId(FluidVariant variant) {
+    //? if >=1.20.5 {
     return Potion.getName(getContents(variant).potion(), "item.minecraft.potion.effect.");
+    //?} else {
+    /*return getContents(variant).potion().map(Holder::value).orElse(net.minecraft.world.item.alchemy.Potions.EMPTY).getName("item.minecraft.potion.effect.");
+    *///?}
   }
 
   /** Creates the legacy potion tag, used for datagen serialization of potion fluid outputs */

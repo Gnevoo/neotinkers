@@ -22,7 +22,11 @@ public class JsonRedirect {
     JsonObject json = new JsonObject();
     json.addProperty("id", id.toString());
     if (condition != null) {
+      //? if >=1.20.5 {
       json.add("condition", ResourceCondition.CODEC.encodeStart(JsonOps.INSTANCE, condition).getOrThrow(JsonRedirect::conditionError));
+      //?} else {
+      /*json.add("condition", net.minecraft.Util.getOrThrow(ResourceCondition.CODEC.encodeStart(JsonOps.INSTANCE, condition), JsonRedirect::conditionError));
+      *///?}
     }
     return json;
   }
@@ -32,7 +36,11 @@ public class JsonRedirect {
     ResourceLocation id = JsonHelper.getResourceLocation(json, "id");
     ResourceCondition condition = null;
     if (json.has("condition")) {
+      //? if >=1.20.5 {
       condition = ResourceCondition.CODEC.parse(JsonOps.INSTANCE, json.get("condition")).getOrThrow(JsonRedirect::conditionError);
+      //?} else {
+      /*condition = net.minecraft.Util.getOrThrow(ResourceCondition.CODEC.parse(JsonOps.INSTANCE, json.get("condition")), JsonRedirect::conditionError);
+      *///?}
     }
     return new JsonRedirect(id, condition);
   }

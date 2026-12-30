@@ -165,11 +165,17 @@ public class TooltipBuilder {
    *
    * @return the tooltip builder
    */
+  //? if <1.20.5 {
+  /*public TooltipBuilder addWithAttribute(INumericToolStat<?> stat, Attribute attribute) {
+    return addWithAttribute(stat, net.minecraft.core.registries.BuiltInRegistries.ATTRIBUTE.wrapAsHolder(attribute));
+  }
+  *///?}
+
   public TooltipBuilder addWithAttribute(INumericToolStat<?> stat, Holder<Attribute> attribute) {
     float damage = (float) attribute.value().getDefaultValue();
     Player player = Minecraft.getInstance().player;
     if (player != null) {
-      AttributeInstance instance = player.getAttribute(attribute);
+      AttributeInstance instance = player.getAttribute(attribute/*? if <1.20.5 {*//*.value()*//*?}*/);
       if (instance != null) {
         damage = (float) instance.getBaseValue();
       }

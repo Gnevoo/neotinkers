@@ -52,7 +52,11 @@ public class ModifiableArrow extends AbstractArrow implements AmmoProjectile, Re
   private Schedule tasks = Schedule.EMPTY;
 
   public ModifiableArrow(EntityType<? extends AbstractArrow> type, Level level) {
+    //? if >=1.20.5 {
     super(type, level);
+    //?} else {
+    /*super(type, level, new ItemStack(TinkerTools.arrow));
+    *///?}
   }
 
   public ModifiableArrow(Level level, double pX, double pY, double pZ) {
@@ -82,7 +86,9 @@ public class ModifiableArrow extends AbstractArrow implements AmmoProjectile, Re
 
   /* Stack */
 
+  //? if >=1.20.5 {
   @Override
+  //?}
   protected ItemStack getDefaultPickupItem() {
     // vanilla calls this from a field initializer in AbstractArrow, before our own fields are set, so stack can still be null (#33).
     // vanilla also saves this stack and cannot save an empty one, so fall back to a plain arrow until we have a real stack
@@ -100,7 +106,11 @@ public class ModifiableArrow extends AbstractArrow implements AmmoProjectile, Re
     this.entityData.set(STACK, stack);
     this.reclaim = ModifierUtil.checkVolatileFlag(stack, IModifiable.INDESTRUCTIBLE_ENTITY);
     // keep vanilla's pickup stack in sync, it is what vanilla saves and copies on dimension changes (#33)
+    //? if >=1.20.5 {
     this.setPickupItemStack(getDefaultPickupItem());
+    //?} else {
+    /*this.pickupItemStack = getDefaultPickupItem();
+    *///?}
   }
 
   /** Gets the tool instance, ensuring its created */
@@ -253,12 +263,21 @@ public class ModifiableArrow extends AbstractArrow implements AmmoProjectile, Re
 
   /* Client */
 
+  //? if >=1.20.5 {
   @Override
   protected void defineSynchedData(SynchedEntityData.Builder builder) {
     super.defineSynchedData(builder);
     builder.define(STACK, ItemStack.EMPTY);
     builder.define(WATER_INERTIA, 0.6f);
   }
+  //?} else {
+  /*@Override
+  protected void defineSynchedData() {
+    super.defineSynchedData();
+    this.entityData.define(STACK, ItemStack.EMPTY);
+    this.entityData.define(WATER_INERTIA, 0.6f);
+  }
+  *///?}
 
   @Override
   public ItemStack getDisplayTool() {
@@ -281,7 +300,7 @@ public class ModifiableArrow extends AbstractArrow implements AmmoProjectile, Re
   @Override
   public void addAdditionalSaveData(CompoundTag tag) {
     super.addAdditionalSaveData(tag);
-    tag.put(KEY_STACK, this.stack/*? if >=1.21.5 {*//*.save(this.registryAccess())*//*?} else {*/.saveOptional(this.registryAccess())/*?}*/);
+    tag.put(KEY_STACK, this.stack/*? if >=1.21.5 {*//*.save(this.registryAccess())*//*?} elif >=1.20.5 {*/.saveOptional(this.registryAccess())/*?} else {*//*.saveOptional(this.level().registryAccess())*//*?}*/);
     tag.putFloat(KEY_WATER_INERTIA, this.entityData.get(WATER_INERTIA));
     tag.putBoolean(KEY_DEALT_DAMAGE, dealtDamage);
     tag.putFloat(KEY_KNOCKBACK, knockback);
@@ -294,7 +313,7 @@ public class ModifiableArrow extends AbstractArrow implements AmmoProjectile, Re
   public void readAdditionalSaveData(CompoundTag tag) {
     super.readAdditionalSaveData(tag);
     if (tag.contains(KEY_STACK, CompoundTag.TAG_COMPOUND)) {
-      setStack(LegacyData.parseItem(this.registryAccess(), tag.getCompound(KEY_STACK)));
+      setStack(LegacyData.parseItem(/*? if >=1.20.5 {*/this.registryAccess()/*?} else {*//*this.level().registryAccess()*//*?}*/, tag.getCompound(KEY_STACK)));
     }
     this.entityData.set(WATER_INERTIA, tag.getFloat(KEY_WATER_INERTIA));
     this.dealtDamage = tag.getBoolean(KEY_DEALT_DAMAGE);

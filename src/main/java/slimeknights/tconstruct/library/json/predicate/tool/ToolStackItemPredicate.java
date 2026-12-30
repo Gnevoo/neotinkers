@@ -8,7 +8,7 @@ import lombok.RequiredArgsConstructor;
 //? if >=1.21.5 {
 /*import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.predicates.DataComponentPredicate;
-*///?} else {
+*///?} elif >=1.20.5 {
 import net.minecraft.advancements.critereon.ItemSubPredicate;
 //?}
 import net.minecraft.resources.ResourceLocation;
@@ -29,7 +29,7 @@ import slimeknights.tconstruct.library.tools.nbt.ToolStack;
  * {@link ItemSubPredicate}s, so we implement {@link ItemSubPredicate} instead.
  */
 @RequiredArgsConstructor(staticName = "ofTool")
-public class ToolStackItemPredicate implements /*? if >=1.21.5 {*//*DataComponentPredicate*//*?} else {*/ItemSubPredicate/*?}*/ {
+public class ToolStackItemPredicate /*? if >=1.21.5 {*//*implements DataComponentPredicate *//*?} elif >=1.20.5 {*/implements ItemSubPredicate /*?}*/{
   public static final ResourceLocation ID = TConstruct.getResource("tool_stack");
 
   /**
@@ -59,7 +59,7 @@ public class ToolStackItemPredicate implements /*? if >=1.21.5 {*//*DataComponen
   /** Registered sub-predicate type; the instance here must be the one put into {@code BuiltInRegistries.ITEM_SUB_PREDICATE_TYPE} (see TinkerTools). */
   //? if >=1.21.5 {
   /*public static final DataComponentPredicate.Type<ToolStackItemPredicate> TYPE = new DataComponentPredicate.Type<>(CODEC);
-  *///?} else {
+  *///?} elif >=1.20.5 {
   public static final ItemSubPredicate.Type<ToolStackItemPredicate> TYPE = new ItemSubPredicate.Type<>(CODEC);
   //?}
 
@@ -81,7 +81,9 @@ public class ToolStackItemPredicate implements /*? if >=1.21.5 {*//*DataComponen
     return components instanceof ItemStack stack && stack.is(Items.MODIFIABLE) && predicate.matches(ToolStack.from(stack));
   }
   *///?} else {
+  //? if >=1.20.5 {
   @Override
+  //?}
   public boolean matches(ItemStack stack) {
     // tag check is important to prevent accidentally modifying the NBT of non-tools
     return stack.is(Items.MODIFIABLE) && predicate.matches(ToolStack.from(stack));

@@ -76,8 +76,8 @@ public final class TinkerFood {
   *///?}
 
   /** Wraps a registered TConstruct effect as a holder for use in {@link MobEffectInstance} */
-  private static Holder<MobEffect> holder(Supplier<? extends TinkerEffect> effect) {
-    return BuiltInRegistries.MOB_EFFECT.wrapAsHolder(effect.get());
+  private static /*? if >=1.20.5 {*/Holder<MobEffect>/*?} else {*//*MobEffect*//*?}*/ holder(Supplier<? extends TinkerEffect> effect) {
+    return /*? if >=1.20.5 {*/BuiltInRegistries.MOB_EFFECT.wrapAsHolder(effect.get())/*?} else {*//*effect.get()*//*?}*/;
   }
 
   /** Bacon. What more is there to say? */

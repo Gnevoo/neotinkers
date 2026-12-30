@@ -55,11 +55,13 @@ public class ModifiableShurikenItem extends Item implements IModifiableDisplay {
   }
 
 
+  //? if >=1.20.5 {
   @Override
   public void verifyComponentsAfterLoad(ItemStack stack) {
     // tools saved by 1.20.1 come out of the world upgrade with their data in custom data
     LegacyData.migrateToolStack(stack);
   }
+  //?}
 
   /* Loading */
 

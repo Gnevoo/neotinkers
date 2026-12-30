@@ -70,7 +70,7 @@ public enum HarvestModule implements ModifierModule, BlockInteractionModifierHoo
    */
   private static boolean harvestInteract(UseOnContext context, ServerLevel world, BlockState state, BlockPos pos, Player player) {
     BlockHitResult trace = new BlockHitResult(context.getClickLocation(), context.getClickedFace(), pos, false);
-    InteractionResult result = state.useWithoutItem(world, player, trace);
+    InteractionResult result = /*? if <1.20.5 {*//*state.use(world, player, context.getHand(), trace)*//*?} else {*/state.useWithoutItem(world, player, trace)/*?}*/;
     return result.consumesAction();
   }
 

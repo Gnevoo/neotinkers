@@ -68,11 +68,21 @@ public class TankItem extends BlockTooltipItem {
 
   /** Updates the max stack size component when a stack-limited tank is filled or emptied */
   private static void updateMaxStackSize(ItemStack stack, boolean filled) {
+    //? if >=1.20.5 {
     if (stack.getItem() instanceof TankItem tankItem && tankItem.limitStackSize) {
       stack.set(DataComponents.MAX_STACK_SIZE, filled ? 16 : tankItem.getDefaultMaxStackSize());
     }
+    //?}
   }
 
+  //? if <1.20.5 {
+  /*/^* Gets the stack size, which the stack asks its item for as there are no components to save it in ^/
+  public int getMaxStackSize(ItemStack stack) {
+    return limitStackSize && isFilled(stack) ? Math.min(16, getMaxStackSize()) : getMaxStackSize();
+  }
+  *///?}
+
+  //? if >=1.20.5 {
   @Override
   public void verifyComponentsAfterLoad(ItemStack stack) {
     // tank items saved by 1.20.1 hold the fluid in the legacy format
@@ -89,6 +99,18 @@ public class TankItem extends BlockTooltipItem {
       }
     }
   }
+  //?} else {
+  /*@Override
+  public void verifyTagAfterLoad(CompoundTag tag) {
+    // tank items saved by 1.20.1 hold the fluid in the legacy format
+    if (tag.contains(NBTTags.TANK, Tag.TAG_COMPOUND)) {
+      CompoundTag tank = tag.getCompound(NBTTags.TANK);
+      if (LegacyData.isLegacyFluid(tank)) {
+        tag.put(NBTTags.TANK, LegacyData.upgradeTank(tank));
+      }
+    }
+  }
+  *///?}
 
   @Override
   public ItemStack getRecipeRemainder(ItemStack stack) {
