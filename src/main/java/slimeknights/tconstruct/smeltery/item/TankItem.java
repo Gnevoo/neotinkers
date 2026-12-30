@@ -60,8 +60,8 @@ public class TankItem extends BlockTooltipItem {
   private static boolean isFilled(ItemStack stack) {
     // has a container if not empty
     //? if >=1.21.5 {
-    /*return slimeknights.mantle.util.NbtCompat.contains(CustomDataHelper.read(stack), NBTTags.TANK, Tag.TAG_COMPOUND);*/
-    //?} else {
+    /*return slimeknights.mantle.util.NbtCompat.contains(CustomDataHelper.read(stack), NBTTags.TANK, Tag.TAG_COMPOUND);
+    *///?} else {
     return CustomDataHelper.read(stack).contains(NBTTags.TANK, Tag.TAG_COMPOUND);
     //?}
   }
@@ -95,6 +95,14 @@ public class TankItem extends BlockTooltipItem {
     return isFilled(stack) ? new ItemStack(this) : ItemStack.EMPTY;
   }
 
+  //? if >=1.21.5 {
+  /*@Override public void appendHoverText(ItemStack stack, Item.TooltipContext context, net.minecraft.world.item.component.TooltipDisplay display, java.util.function.Consumer<Component> consumer, TooltipFlag flag) {
+    List<Component> list = new java.util.ArrayList<>();
+    appendHoverTextList(stack, context, list, flag);
+    list.forEach(consumer);
+  }
+  *///?}
+  //? if <1.21.5
   @Override
   public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
     if (stack.has(DataComponents.CUSTOM_DATA)) {
@@ -109,7 +117,11 @@ public class TankItem extends BlockTooltipItem {
       }
     }
     else {
+      //? if >=1.21.5 {
+      /*super.appendHoverText(stack, context, net.minecraft.world.item.component.TooltipDisplay.DEFAULT, tooltip::add, flag);
+      *///?} else {
       super.appendHoverText(stack, context, tooltip, flag);
+      //?}
     }
   }
 
@@ -290,8 +302,8 @@ public class TankItem extends BlockTooltipItem {
   public static String getSubtype(ItemStack stack) {
     // fluid is stored under the "Fluid" sub-key with the fluid ID in "id" (FluidStack codec format)
     //? if >=1.21.5 {
-    /*return CustomDataHelper.read(stack).getCompoundOrEmpty(NBTTags.TANK).getCompoundOrEmpty(TAG_FLUID).getStringOr("id", "");*/
-    //?} else {
+    /*return CustomDataHelper.read(stack).getCompoundOrEmpty(NBTTags.TANK).getCompoundOrEmpty(TAG_FLUID).getStringOr("id", "");
+    *///?} else {
     return CustomDataHelper.read(stack).getCompound(NBTTags.TANK).getCompound(TAG_FLUID).getString("id");
     //?}
   }

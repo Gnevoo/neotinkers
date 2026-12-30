@@ -306,6 +306,8 @@ stonecutter.parameters {
             regex(true) {
                 replace('helper\\.assert(True|False)\\((.*), (".*)\\);', 'helper.assert$1($2, net.minecraft.network.chat.Component.literal($3));', '', '')
                 replace('\\bpart\\.(faces|from|to|rotation|shade|lightEmission)\\b(?!\\()', 'part.$1()', '', '')
+                // item tooltip methods take a list in 1.21.1; the real 1.21.5 override is the bridge
+                replace('void appendHoverText\\(ItemStack(?!.*TooltipDisplay)', 'void appendHoverTextList(ItemStack', '', '')
                 replace('CompoundTag::getInt\\b', '(tag, key) -> tag.getIntOr(key, 0)', '', '')
                 replace('CompoundTag::getBoolean\\b', '(tag, key) -> tag.getBooleanOr(key, false)', '', '')
                 replace('CompoundTag::getFloat\\b', '(tag, key) -> tag.getFloatOr(key, 0f)', '', '')

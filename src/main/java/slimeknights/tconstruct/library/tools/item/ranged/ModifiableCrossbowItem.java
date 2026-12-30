@@ -353,7 +353,11 @@ public class ModifiableCrossbowItem extends ModifiableLauncherItem {
         // copy the stack's tooltip if advanced
         if (tooltipFlag.isAdvanced()) {
           List<Component> nestedTooltip = new ArrayList<>();
+          //? if >=1.21.5 {
+          /*heldStack.getItem().appendHoverText(heldStack, context, net.minecraft.world.item.component.TooltipDisplay.DEFAULT, nestedTooltip::add, tooltipFlag);
+          *///?} else {
           heldStack.getItem().appendHoverText(heldStack, context, nestedTooltip, tooltipFlag);
+          //?}
           for (Component nested : nestedTooltip) {
             tooltips.add(Component.literal("  ").append(nested).withStyle(ChatFormatting.GRAY));
           }
