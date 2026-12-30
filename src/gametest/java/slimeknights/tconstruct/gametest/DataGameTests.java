@@ -99,7 +99,7 @@ public class DataGameTests implements FabricGameTest {
   @GameTest(template = EMPTY_STRUCTURE)
   public void recipeResultsHaveTheirData(GameTestHelper helper) {
     int forges = 0;
-    for (RecipeHolder<?> recipe : helper.getLevel()./*? if >=1.21.2 {*//*getServer().getRecipeManager().getRecipes()*//*?} else {*/getRecipeManager().getRecipes()/*?}*/) {
+    for (RecipeHolder<?> recipe : TestRecipes.all(helper)) {
       ResourceLocation id = recipe.id()/*? if >=1.21.2 {*//*.location()*//*?}*/;
       if (id.getNamespace().equals(TConstruct.MOD_ID) && id.getPath().matches("tables/.*_forge(_material)?") && recipe.value() instanceof net.minecraft.world.item.crafting.ShapedRecipe shaped) {
         net.minecraft.network.chat.Component name = shaped.result.getHoverName();
