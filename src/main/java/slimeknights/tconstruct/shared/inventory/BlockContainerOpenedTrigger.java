@@ -79,7 +79,7 @@ public class BlockContainerOpenedTrigger extends SimpleCriterionTrigger<BlockCon
   /*public static class Instance extends net.minecraft.advancements.critereon.AbstractCriterionTriggerInstance {
     private final BlockEntityType<?> type;
 
-    public Instance(/*? if <1.20 {*//*EntityPredicate.Composite*//*?} else {*/ContextAwarePredicate/*?}*/ player, BlockEntityType<?> type) {
+    public Instance(/^? if <1.20 {^//^EntityPredicate.Composite^//^?} else {^/ContextAwarePredicate/^?}^/ player, BlockEntityType<?> type) {
       super(ID, player);
       this.type = type;
     }
