@@ -2,6 +2,7 @@ package slimeknights.tconstruct.gametest;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
 import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
@@ -84,12 +85,15 @@ public class VisualTour implements ClientModInitializer {
   private final Minecraft client = Minecraft.getInstance();
   private final Queue<Step> steps = new ArrayDeque<>();
   private int waited = 0;
+  /** Frames drawn since the last step, a slow machine may draw none between two steps and repeat the last screenshot */
+  private int frames = 0;
   private boolean creating = false;
 
   @Override
   public void onInitializeClient() {
     if (System.getProperty(PROPERTY) != null) {
       ClientTickEvents.END_CLIENT_TICK.register(c -> tick());
+      WorldRenderEvents.START.register(context -> frames++);
     }
   }
 
@@ -106,9 +110,10 @@ public class VisualTour implements ClientModInitializer {
       return;
     }
     Step step = steps.peek();
-    if (step != null && waited++ >= step.delay) {
+    if (step != null && waited++ >= step.delay && frames > 2) {
       steps.remove();
       waited = 0;
+      frames = 0;
       try {
         step.action.run();
       } catch (RuntimeException e) {
@@ -118,7 +123,7 @@ public class VisualTour implements ClientModInitializer {
   }
 
   private void createWorld() {
-    LevelSettings settings = new LevelSettings("Visual tour", GameType.CREATIVE, false, Difficulty.PEACEFUL, true, new GameRules(), WorldDataConfiguration.DEFAULT);
+    LevelSettings settings = new LevelSettings("Visual tour", GameType.CREATIVE, false, Difficulty.PEACEFUL, true, new GameRules(/*? if >=1.21.2 {*//*WorldDataConfiguration.DEFAULT.enabledFeatures()*//*?}*/), WorldDataConfiguration.DEFAULT);
     client.createWorldOpenFlows().createFreshLevel("visual_tour_" + System.currentTimeMillis(), settings, new WorldOptions(0, false, false),
       registries -> registries.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(WorldPresets.FLAT).value().createWorldDimensions(), client.screen);
   }
@@ -169,7 +174,7 @@ public class VisualTour implements ClientModInitializer {
   private void plan() {
     step(0, () -> {
       commands("gamerule doDaylightCycle false", "gamerule doMobSpawning false", "gamerule sendCommandFeedback false", "gamerule randomTickSpeed 0", "time set noon", "gamemode creative @a");
-      client.getToasts().clear();
+      /*? if >=1.21.2 {*//*client.getToastManager()*//*?} else {*/client.getToasts()/*?}*/.clear();
       logMissingModels();
     });
     Map<String,Runnable> parts = new LinkedHashMap<>();
@@ -179,9 +184,10 @@ public class VisualTour implements ClientModInitializer {
     parts.put("smeltery", this::smeltery);
     parts.put("books", this::books);
     parts.put("equipment", this::equipment);
-    //? if >=1.21 {
+    //? if >=1.21 <1.21.2 {
     parts.put("jei", () -> recipeViewer("jei", () -> JeiTour.categories()));
     //?}
+    //? if <1.21.2
     parts.put("emi", () -> recipeViewer("emi", () -> EmiTour.categories()));
     List<String> wanted = List.of(System.getProperty(PROPERTY).split(","));
     parts.forEach((name, part) -> {
@@ -401,7 +407,7 @@ public class VisualTour implements ClientModInitializer {
       MinecraftServer server = client.getSingleplayerServer();
       server.execute(() -> {
         for (int i = 0; i < sets.length; i++) {
-          ArmorStand stand = EntityType.ARMOR_STAND.create(server.overworld());
+          ArmorStand stand = EntityType.ARMOR_STAND.create(server.overworld()/*? if >=1.21.2 {*//*, net.minecraft.world.entity.EntitySpawnReason.COMMAND*//*?}*/);
           stand.moveTo(start.getX() + 2 + i * 3, start.getY(), start.getZ(), 0, 0);
           String[] items = sets[i].split(" ");
           for (int j = 0; j < slots.length; j++) {

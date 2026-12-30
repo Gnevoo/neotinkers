@@ -19,6 +19,7 @@ import net.minecraft.world.inventory.ClickAction;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+//? if <1.21.2
 import net.minecraft.world.item.TieredItem;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.UseAnim;
@@ -63,7 +64,7 @@ import java.util.List;
  * A standard modifiable item which implements melee hooks
  * This class handles how all the modifier hooks and display data for items made out of different materials
  */
-public class ModifiableItem extends TieredItem implements DurableToolItem, EntityAttackItem {
+public class ModifiableItem extends /*? if >=1.21.2 {*//*Item*//*?} else {*/TieredItem/*?}*/ implements DurableToolItem, EntityAttackItem {
   /** Tool definition for the given tool */
   @Getter
   private final ToolDefinition toolDefinition;
@@ -79,7 +80,9 @@ public class ModifiableItem extends TieredItem implements DurableToolItem, Entit
   }
 
   public ModifiableItem(Properties properties, ToolDefinition toolDefinition, int maxStackSize) {
-    //? if >=1.21 {
+    //? if >=1.21.2 {
+    /*super(properties.durability(0).equipmentSlot((entity, stack) -> stack.is(TinkerTags.Items.HELD_ARMOR) ? EquipmentSlot.OFFHAND : EquipmentSlot.MAINHAND));
+    *///?} elif >=1.21 {
     super(TinkerTier.INSTANCE, properties.equipmentSlot((entity, stack) -> stack.is(TinkerTags.Items.HELD_ARMOR) ? EquipmentSlot.OFFHAND : EquipmentSlot.MAINHAND));
     //?} else {
     /*super(TinkerTier.INSTANCE, properties.equipmentSlot(stack -> stack.is(TinkerTags.Items.HELD_ARMOR) ? EquipmentSlot.OFFHAND : EquipmentSlot.MAINHAND));

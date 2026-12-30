@@ -310,7 +310,7 @@ public class ModifierClientEvents {
 
         // draw background
         int light = 0xF000F0;
-        MultiBufferSource buffer = graphics.bufferSource();
+        MultiBufferSource buffer = /*? if >=1.21.2 {*//*graphics.bufferSource*//*?} else {*/graphics.bufferSource()/*?}*/;
         VertexConsumer consumer = buffer.getBuffer(data == null ? ItemInHandRenderer.MAP_BACKGROUND : ItemInHandRenderer.MAP_BACKGROUND_CHECKERBOARD);
         Matrix4f matrix = poseStack.last().pose();
         //? if >=1.21 {
@@ -327,6 +327,11 @@ public class ModifierClientEvents {
 
         // draw map if present
         if (data != null && index != null) {
+          //? if >=1.21.2 {
+          /*net.minecraft.client.renderer.state.MapRenderState mapState = new net.minecraft.client.renderer.state.MapRenderState();
+          Minecraft.getInstance().getMapRenderer().extractRenderState(index, data, mapState);
+          Minecraft.getInstance().getMapRenderer().render(mapState, poseStack, buffer, false, light);
+          *///?} else
           Minecraft.getInstance().gameRenderer.getMapRenderer().render(poseStack, buffer, index, data, false, light);
         }
         poseStack.popPose();

@@ -11,7 +11,7 @@ import slimeknights.tconstruct.shared.TinkerAttributes;
 @Mixin(LivingEntity.class)
 abstract class LivingEntitySwimMixin {
   /** The first call is the movement in water */
-  @ModifyArg(method = "travel", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;moveRelative(FLnet/minecraft/world/phys/Vec3;)V", ordinal = 0), index = 0)
+  @ModifyArg(method = /*? if >=1.21.2 {*//*"travelInFluid"*//*?} else {*/"travel"/*?}*/, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;moveRelative(FLnet/minecraft/world/phys/Vec3;)V", ordinal = 0), index = 0)
   private float tconstruct$swimFaster(float speed) {
     return speed * (float) ((LivingEntity) (Object) this).getAttributeValue(TinkerAttributes.SWIM_SPEED.holder());
   }

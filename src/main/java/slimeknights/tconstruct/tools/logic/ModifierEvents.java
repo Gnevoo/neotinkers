@@ -452,11 +452,11 @@ public class ModifierEvents {
             arrow.piercedAndKilledEntities.add(target);
           }
 
-          if (!level.isClientSide && arrow.shotFromCrossbow() && owner instanceof ServerPlayer player) {
+          if (!level.isClientSide && /*? if <1.21.2 {*/arrow.shotFromCrossbow() && /*?}*/owner instanceof ServerPlayer player) {
             if (arrow.piercedAndKilledEntities != null) {
-              CriteriaTriggers.KILLED_BY_CROSSBOW.trigger(player, arrow.piercedAndKilledEntities);
+              /*? if >=1.21.2 {*//*CriteriaTriggers.KILLED_BY_ARROW*//*?} else {*/CriteriaTriggers.KILLED_BY_CROSSBOW/*?}*/.trigger(player, arrow.piercedAndKilledEntities/*? if >=1.21.2 {*//*, arrow.getWeaponItem()*//*?}*/);
             } else if (!target.isAlive()) {
-              CriteriaTriggers.KILLED_BY_CROSSBOW.trigger(player, List.of(target));
+              /*? if >=1.21.2 {*//*CriteriaTriggers.KILLED_BY_ARROW*//*?} else {*/CriteriaTriggers.KILLED_BY_CROSSBOW/*?}*/.trigger(player, List.of(target)/*? if >=1.21.2 {*//*, arrow.getWeaponItem()*//*?}*/);
             }
           }
 

@@ -61,7 +61,7 @@ public class ModifierCrystalItem extends Item {
       } else {
         modifierName = Component.translatable(Util.makeTranslationKey("modifier", id));
       }
-      return Component.translatable(getDescriptionId(stack) + ".format", modifierName).setStyle(modifierName.getStyle());
+      return Component.translatable(/*? if >=1.21.2 {*//*getDescriptionId()*//*?} else {*/getDescriptionId(stack)/*?}*/ + ".format", modifierName).setStyle(modifierName.getStyle());
     }
     return super.getName(stack);
   }
@@ -83,6 +83,7 @@ public class ModifierCrystalItem extends Item {
   }
 
   @Nullable
+  //? if >=1.21 <1.21.2
   @Override
   public String getCreatorNamespace(ItemStack stack) {
     ModifierId modifier = getModifier(stack);

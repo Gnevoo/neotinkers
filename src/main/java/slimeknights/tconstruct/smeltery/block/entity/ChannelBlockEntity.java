@@ -120,6 +120,13 @@ public class ChannelBlockEntity extends MantleBlockEntity implements IFluidPacke
 		neighborTanks.remove(side);
 	}
 
+	//? if >=1.21.2 {
+	/*/^* Removes all cached neighbors, the neighbor that changed is not known since Minecraft 1.21.2 ^/
+	public void removeCachedNeighbors() {
+		neighborTanks.clear();
+	}
+	*///?}
+
 	/**
 	 * Refreshes a neighbor based on the new connection
 	 * @param state  The state that will later be put in the world, may not be the state currently in the world

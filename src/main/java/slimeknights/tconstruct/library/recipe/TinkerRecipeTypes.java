@@ -58,11 +58,16 @@ public class TinkerRecipeTypes {
    * @return  Registered recipe type
    */
   static <T extends Recipe<?>> RegistryEntry<RecipeType<?>, RecipeType<T>> register(String name) {
-    return TYPES.register(name, () -> new RecipeType<T>() {
-      @Override
-      public String toString() {
-        return TConstruct.MOD_ID + ":" + name;
-      }
+    return TYPES.register(name, () -> {
+      RecipeType<T> type = new RecipeType<T>() {
+        @Override
+        public String toString() {
+          return TConstruct.MOD_ID + ":" + name;
+        }
+      };
+      //? if >=1.21.2
+      /*slimeknights.mantle.recipe.helper.RecipeSync.addType(type);*/
+      return type;
     });
   }
 }

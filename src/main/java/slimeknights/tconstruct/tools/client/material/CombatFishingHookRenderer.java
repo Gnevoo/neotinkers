@@ -31,7 +31,7 @@ import javax.annotation.Nullable;
 import java.util.Optional;
 
 /** Renderer for {@link CombatFishingHookRenderer}. Mostly a recreation of {@link net.minecraft.client.renderer.entity.FishingHookRenderer} */
-public class CombatFishingHookRenderer extends EntityRenderer<CombatFishingHook> {
+public class CombatFishingHookRenderer extends /*? if >=1.21.2 {*//*slimeknights.tconstruct.library.client.EntityRendererCompat*//*?} else {*/EntityRenderer/*?}*/<CombatFishingHook> {
   /** Texture under the local folder */
   private static final ResourceLocation LOCAL = TConstruct.getResource("fishing_hook/material");
   /** Easier to append material variants without root */

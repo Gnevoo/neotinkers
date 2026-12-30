@@ -15,7 +15,7 @@ import slimeknights.tconstruct.tools.entity.ThrownShuriken;
 import slimeknights.tconstruct.tools.entity.ToolProjectile;
 
 /** Renderer for {@link ThrownShuriken} */
-public class ThrownShurikenRenderer<T extends Projectile & ToolProjectile> extends EntityRenderer<T> {
+public class ThrownShurikenRenderer<T extends Projectile & ToolProjectile> extends /*? if >=1.21.2 {*//*slimeknights.tconstruct.library.client.EntityRendererCompat*//*?} else {*/EntityRenderer/*?}*/<T> {
   private final ItemRenderer itemRenderer;
   public ThrownShurikenRenderer(EntityRendererProvider.Context context) {
     super(context);

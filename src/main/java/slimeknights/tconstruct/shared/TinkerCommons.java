@@ -4,11 +4,7 @@ import net.fabricmc.fabric.api.registry.OxidizableBlocksRegistry;
 import slimeknights.mantle.data.loadable.Loadables;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
 import slimeknights.tconstruct.library.utils.PathTypeBlock;
-import net.minecraft.core.HolderLookup;
-import java.util.concurrent.CompletableFuture;
-import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
-import net.fabricmc.fabric.api.datagen.v1.FabricDataGenerator;
 import net.minecraft.core.Registry;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -46,11 +42,6 @@ import slimeknights.mantle.registration.object.EnumObject;
 import slimeknights.mantle.registration.object.ItemObject;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.common.TinkerModule;
-import slimeknights.tconstruct.common.data.model.ModelSpriteProvider;
-import slimeknights.tconstruct.common.data.model.TinkerModelProvider;
-import slimeknights.tconstruct.common.data.model.TinkerSpriteSourceProvider;
-import slimeknights.tconstruct.common.data.render.RenderFluidProvider;
-import slimeknights.tconstruct.common.data.render.RenderItemProvider;
 import slimeknights.tconstruct.common.json.BlockOrEntityCondition;
 import slimeknights.tconstruct.common.json.ConfigEnabledCondition;
 import slimeknights.tconstruct.common.recipe.RecipeCacheInvalidator;
@@ -73,7 +64,6 @@ import slimeknights.tconstruct.shared.block.SoulGlassPaneBlock;
 import slimeknights.tconstruct.shared.block.WaxedPlatformBlock;
 import slimeknights.tconstruct.shared.block.WeatheringPlatformBlock;
 import slimeknights.tconstruct.shared.command.TConstructCommand;
-import slimeknights.tconstruct.shared.data.CommonRecipeProvider;
 import slimeknights.tconstruct.shared.inventory.BlockContainerOpenedTrigger;
 import slimeknights.tconstruct.shared.item.CheeseBlockItem;
 import slimeknights.tconstruct.shared.item.CheeseItem;
@@ -82,6 +72,18 @@ import slimeknights.tconstruct.shared.item.TinkerBookItem.BookType;
 import slimeknights.tconstruct.shared.particle.FluidParticleData;
 import slimeknights.tconstruct.tables.TinkerTables;
 import slimeknights.tconstruct.tools.TinkerModifiers;
+//? if <1.21.2 {
+import net.minecraft.core.HolderLookup;
+import java.util.concurrent.CompletableFuture;
+import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
+import net.fabricmc.fabric.api.datagen.v1.FabricDataGenerator;
+import slimeknights.tconstruct.common.data.model.ModelSpriteProvider;
+import slimeknights.tconstruct.common.data.model.TinkerModelProvider;
+import slimeknights.tconstruct.common.data.model.TinkerSpriteSourceProvider;
+import slimeknights.tconstruct.common.data.render.RenderFluidProvider;
+import slimeknights.tconstruct.common.data.render.RenderItemProvider;
+import slimeknights.tconstruct.shared.data.CommonRecipeProvider;
+//?}
 
 import static slimeknights.tconstruct.TConstruct.getResource;
 
@@ -167,6 +169,8 @@ public final class TinkerCommons extends TinkerModule {
   protected void setup() {
     TConstructCommand.init();
     RecipeCacheInvalidator.init();
+    //? if >=1.21.2
+    /*slimeknights.mantle.recipe.helper.RecipeSync.addListener(() -> RecipeCacheInvalidator.reload(true));*/
     SlimeBounceHandler.init();
     CommonsEvents.init();
     PathTypeBlock.registerAll();
@@ -211,6 +215,7 @@ public final class TinkerCommons extends TinkerModule {
     FluidPredicate.LOADER.register(getResource("fuel"), TinkerPredicate.FUEL.getLoader());
   }
 
+  //? if <1.21.2 {
   @Override
   protected void generateData(FabricDataGenerator.Pack pack) {
     pack.addProvider((FabricDataOutput output) -> new ModelSpriteProvider(output));
@@ -220,6 +225,7 @@ public final class TinkerCommons extends TinkerModule {
     pack.addProvider((FabricDataOutput output) -> new RenderItemProvider(output));
     pack.addProvider((FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registries) -> new CommonRecipeProvider(output, registries));
   }
+  //?}
 
   /** Adds all relevant items to the creative tab */
   private static void addTabItems(ItemDisplayParameters itemDisplayParameters, CreativeModeTab.Output output) {

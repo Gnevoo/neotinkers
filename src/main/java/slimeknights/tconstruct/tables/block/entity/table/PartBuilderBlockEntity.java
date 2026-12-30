@@ -78,7 +78,7 @@ public class PartBuilderBlockEntity extends RetexturedTableBlockEntity implement
         // fetch all recipes that can match these inputs, the map ensures the patterns are unique
         recipes = level.getRecipeManager().getAllRecipesFor(TinkerRecipeTypes.PART_BUILDER.get()).stream()
                        .filter(r -> r.value().partialMatch(inventoryWrapper))
-                       .sorted(Comparator.comparing(RecipeHolder::id))
+                       .sorted(Comparator.comparing(/*? if >=1.21.2 {*//*(RecipeHolder<?> r) -> r.id().location()*//*?} else {*/RecipeHolder::id/*?}*/))
                        .flatMap(r -> r.value().getPatterns(inventoryWrapper).map(p -> new PatternRecipe(p, r.value())))
                        .collect(Collectors.toMap(PatternRecipe::pattern, PatternRecipe::recipe, (a, b) -> a));
         sortedButtons = recipes.entrySet()

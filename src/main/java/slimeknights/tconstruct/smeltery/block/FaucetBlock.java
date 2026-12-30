@@ -110,7 +110,7 @@ public class FaucetBlock extends Block implements EntityBlock {
   @Override
   public void neighborChanged(BlockState state, Level world, BlockPos pos, Block blockIn, BlockPos fromPos, boolean isMoving) {
     if (!world.isClientSide && world.getBlockEntity(pos) instanceof FaucetBlockEntity faucet) {
-      faucet.neighborChanged(fromPos);
+      /*? if >=1.21.2 {*//*faucet.neighborsChanged()*//*?} else {*/faucet.neighborChanged(fromPos)/*?}*/;
       faucet.handleRedstone(world.hasNeighborSignal(pos));
     }
   }
@@ -125,7 +125,7 @@ public class FaucetBlock extends Block implements EntityBlock {
 
   /* Display */
 
-  private static final Vector3f RED = new Vector3f(1.0F, 0.0F, 0.0F);
+  private static final /*? if >=1.21.2 {*//*int RED = 0xFF0000*//*?} else {*/Vector3f RED = new Vector3f(1.0F, 0.0F, 0.0F)/*?}*/;
 
   /**
    * Adds particles to the faucet

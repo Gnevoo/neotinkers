@@ -64,6 +64,12 @@ public interface IDisplayCraftingTinkering extends IDisplayToolTinkering, Crafti
     return false;
   }
 
+  //? if >=1.21.2 {
+  /*@Override
+  default net.minecraft.world.item.crafting.PlacementInfo placementInfo() {
+    return net.minecraft.world.item.crafting.PlacementInfo.NOT_PLACEABLE;
+  }
+  *///?} else
   @Override
   default ItemStack getResultItem(HolderLookup.Provider access) {
     return ItemStack.EMPTY;
@@ -75,7 +81,7 @@ public interface IDisplayCraftingTinkering extends IDisplayToolTinkering, Crafti
   }
 
   @Override
-  default RecipeSerializer<?> getSerializer() {
+  default /*? if >=1.21.2 {*//*RecipeSerializer<? extends net.minecraft.world.item.crafting.CraftingRecipe>*//*?} else {*/RecipeSerializer<?>/*?}*/ getSerializer() {
     throw new UnsupportedOperationException();
   }
 }

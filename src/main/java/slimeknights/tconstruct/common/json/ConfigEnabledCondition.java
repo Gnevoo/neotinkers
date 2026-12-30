@@ -51,7 +51,7 @@ public class ConfigEnabledCondition implements ResourceCondition {
   }
 
   @Override
-  public boolean test(@Nullable HolderLookup.Provider registries) {
+  public boolean test(/*? if >=1.21.2 {*//*@Nullable net.minecraft.resources.RegistryOps.RegistryInfoLookup*//*?} else {*/@Nullable HolderLookup.Provider/*?}*/ registries) {
     return supplier.getAsBoolean();
   }
 

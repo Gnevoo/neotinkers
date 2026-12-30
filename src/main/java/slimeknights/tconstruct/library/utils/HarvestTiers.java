@@ -8,6 +8,7 @@ import net.minecraft.network.chat.TextColor;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Tier;
+//? if <1.21.2
 import net.minecraft.world.item.TieredItem;
 import net.minecraft.world.item.Tiers;
 import net.minecraft.world.level.block.state.BlockState;
@@ -121,8 +122,13 @@ public class HarvestTiers {
     }
     for (String suffix : TOOL_SUFFIXES) {
       Item item = BuiltInRegistries.ITEM.getOptional(id.withSuffix(suffix)).orElse(null);
+      //? if >=1.21.2 {
+      /*Tier tier = item == null ? null : ItemTier.of(item);
+      if (tier != null) {
+      *///?} else {
       if (item instanceof TieredItem tiered) {
         Tier tier = tiered.getTier();
+      //?}
         TOOL_TIERS.put(id, tier);
         TOOL_TIER_IDS.putIfAbsent(tier, id);
         return tier;
@@ -229,4 +235,42 @@ public class HarvestTiers {
     // TODO(neoport): TierSortingRegistry removed in 1.21, the registry sorted list is gone so we default to the lowest vanilla tier
     return Tiers.WOOD;
   }
+
+  //? if >=1.21.2 {
+  /*/^* Tier of a tool from another mod, tools only say which blocks they can't harvest ^/
+  private record ItemTier(int getUses, float getSpeed, net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block> getIncorrectBlocksForDrops, int getEnchantmentValue, net.minecraft.world.item.crafting.Ingredient getRepairIngredient) implements Tier {
+    @Override
+    public float getAttackDamageBonus() {
+      return 0;
+    }
+
+    /^* Gets the tier of the item, or null if it does not have one ^/
+    @Nullable
+    private static ItemTier of(Item item) {
+      net.minecraft.core.component.DataComponentMap components = item.components();
+      net.minecraft.world.item.component.Tool tool = components.get(net.minecraft.core.component.DataComponents.TOOL);
+      if (tool == null) {
+        return null;
+      }
+      float speed = tool.defaultMiningSpeed();
+      net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block> incorrect = null;
+      for (net.minecraft.world.item.component.Tool.Rule rule : tool.rules()) {
+        if (incorrect == null && !rule.correctForDrops().orElse(true)) {
+          incorrect = rule.blocks().unwrapKey().orElse(null);
+        }
+        speed = Math.max(speed, rule.speed().orElse(0f));
+      }
+      if (incorrect == null) {
+        return null;
+      }
+      net.minecraft.world.item.enchantment.Enchantable enchantable = components.get(net.minecraft.core.component.DataComponents.ENCHANTABLE);
+      net.minecraft.world.item.enchantment.Repairable repairable = components.get(net.minecraft.core.component.DataComponents.REPAIRABLE);
+      return new ItemTier(
+        components.getOrDefault(net.minecraft.core.component.DataComponents.MAX_DAMAGE, 0), speed, incorrect,
+        enchantable == null ? 0 : enchantable.value(),
+        repairable == null ? slimeknights.mantle.recipe.helper.IngredientHelper.EMPTY : net.minecraft.world.item.crafting.Ingredient
+          .of(repairable.items()));
+    }
+  }
+  *///?}
 }

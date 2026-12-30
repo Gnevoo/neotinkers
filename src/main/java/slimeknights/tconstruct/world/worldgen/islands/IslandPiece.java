@@ -165,7 +165,7 @@ public class IslandPiece extends TemplateStructurePiece {
   private static <T> T find(Registry<T> registry, String key) {
     ResourceLocation id = ResourceLocation.tryParse(key);
     if (id != null) {
-      return registry.get(id);
+      return /*? if >=1.21.2 {*//*registry.getValue(id)*//*?} else {*/registry.get(id)/*?}*/;
     }
     return null;
   }

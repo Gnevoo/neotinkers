@@ -100,7 +100,7 @@ public record ShearsModule(float flatBonus, float perLevelBonus, float expandedB
     // fallback to vanilla shearing
     if (entity instanceof Shearable target && target.readyForShearing()) {
       if (!world.isClientSide) {
-        target.shear(SoundSource.PLAYERS);
+        /*? if >=1.21.2 {*//*target.shear((net.minecraft.server.level.ServerLevel) world, SoundSource.PLAYERS, itemStack)*//*?} else {*/target.shear(SoundSource.PLAYERS)/*?}*/;
       }
       return true;
     }

@@ -147,8 +147,13 @@ public abstract class ToolTableScreen<T extends BlockEntity, C extends TabbedCon
       if (!stack.isEmpty()) {
         ItemStack copy = stack.copy();
         Item item = stack.getItem();
+        //? if >=1.21.2 {
+        /*net.minecraft.world.item.equipment.Equippable armor = copy.get(net.minecraft.core.component.DataComponents.EQUIPPABLE);
+        if (armor != null && armor.slot().isArmor()) {
+        *///?} else {
         if (item instanceof ArmorItem armor) {
-          this.armorStandPreview.setItemSlot(armor.getEquipmentSlot(), copy);
+        //?}
+          this.armorStandPreview.setItemSlot(/*? if >=1.21.2 {*//*armor.slot()*//*?} else {*/armor.getEquipmentSlot()/*?}*/, copy);
         } else {
           this.armorStandPreview.setItemSlot(EquipmentSlot.OFFHAND, copy);
         }

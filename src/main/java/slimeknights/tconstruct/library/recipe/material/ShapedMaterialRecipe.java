@@ -45,7 +45,7 @@ public class ShapedMaterialRecipe extends ShapedRecipe {
   public MaterialValueIngredient getMaterial() {
     if (material == null) {
       // assume all material ingredients match the same stat type
-      for (Ingredient ingredient : getIngredients()) {
+      for (Ingredient ingredient : /*? if >=1.21.2 {*//*slimeknights.mantle.recipe.helper.RecipeHelper.getIngredients(this)*//*?} else {*/getIngredients()/*?}*/) {
         // collect all ingredients that match
         CustomIngredient custom = ingredient.getCustomIngredient();
         if (custom instanceof MaterialValueIngredient materialValue) {

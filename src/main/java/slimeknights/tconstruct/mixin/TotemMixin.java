@@ -1,3 +1,4 @@
+//? if <1.21.2 {
 package slimeknights.tconstruct.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -23,3 +24,4 @@ public abstract class TotemMixin {
     return false;
   }
 }
+//?}

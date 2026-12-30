@@ -56,7 +56,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.function.BiConsumer;
 
-public class ModifiableArmorItem extends ArmorItem implements DurableToolItem, EnderMaskItem {
+public class ModifiableArmorItem extends /*? if >=1.21.2 {*//*Item*//*?} else {*/ArmorItem/*?}*/ implements DurableToolItem, EnderMaskItem {
   /** Volatile modifier tag to make piglins neutal when worn */
   public static final ResourceLocation PIGLIN_NEUTRAL = TConstruct.getResource("piglin_neutral");
   /** Volatile modifier tag to make this item an elytra */
@@ -68,10 +68,22 @@ public class ModifiableArmorItem extends ArmorItem implements DurableToolItem, E
 
   @Getter
   private final ToolDefinition toolDefinition;
+  //? if >=1.21.2 {
+  /*@Getter
+  private final ArmorType type;
+  *///?}
   /** Cache of the tool built for rendering */
   private ItemStack toolForRendering = null;
   public ModifiableArmorItem(DummyArmorMaterial materialIn, ArmorItem.Type type, Properties builderIn, ToolDefinition toolDefinition) {
+    //? if >=1.21.2 {
+    /*// our renderers draw the armor, but without a model the game also shows helmets as an item over the head
+    super(slimeknights.mantle.util.RegistryCompat.copy(builderIn).component(
+      net.minecraft.core.component.DataComponents.EQUIPPABLE,
+      net.minecraft.world.item.equipment.Equippable.builder(type.getSlot()).setEquipSound(net.minecraft.core.Holder.direct(materialIn.getEquipSound())).setModel(slimeknights.tconstruct.TConstruct.getResource("modifiable")).build()));
+    this.type = type;
+    *///?} else {
     super(materialIn.getArmorMaterial(), type, builderIn);
+    //?}
     this.toolDefinition = toolDefinition;
   }
 
@@ -86,6 +98,13 @@ public class ModifiableArmorItem extends ArmorItem implements DurableToolItem, E
   }
 
   /* Basic properties */
+
+  //? if >=1.21.2 {
+  /*/^* Gets the slot to wear this in ^/
+  public EquipmentSlot getEquipmentSlot() {
+    return type.getSlot();
+  }
+  *///?}
 
   /** Checks if the wearer does not sink in powder snow */
   public boolean canWalkOnPowderedSnow(ItemStack stack) {

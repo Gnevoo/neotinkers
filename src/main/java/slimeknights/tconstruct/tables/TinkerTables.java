@@ -1,10 +1,6 @@
 package slimeknights.tconstruct.tables;
 
-import java.util.concurrent.CompletableFuture;
-import net.minecraft.core.HolderLookup;
-import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
-import net.fabricmc.fabric.api.datagen.v1.FabricDataGenerator;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.BlockItem;
@@ -57,7 +53,6 @@ import slimeknights.tconstruct.tables.block.entity.table.CraftingStationBlockEnt
 import slimeknights.tconstruct.tables.block.entity.table.ModifierWorktableBlockEntity;
 import slimeknights.tconstruct.tables.block.entity.table.PartBuilderBlockEntity;
 import slimeknights.tconstruct.tables.block.entity.table.TinkerStationBlockEntity;
-import slimeknights.tconstruct.tables.data.TableRecipeProvider;
 import slimeknights.tconstruct.tables.item.AnvilBlockItem;
 import slimeknights.tconstruct.tables.item.TinkersChestBlockItem;
 import slimeknights.tconstruct.tables.menu.CraftingStationContainerMenu;
@@ -75,6 +70,13 @@ import slimeknights.tconstruct.tools.TinkerToolParts;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
+//? if <1.21.2 {
+import java.util.concurrent.CompletableFuture;
+import net.minecraft.core.HolderLookup;
+import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
+import net.fabricmc.fabric.api.datagen.v1.FabricDataGenerator;
+import slimeknights.tconstruct.tables.data.TableRecipeProvider;
+//?}
 
 /**
  * Handles all the table for tool creation
@@ -173,10 +175,12 @@ public final class TinkerTables extends TinkerModule {
     loader.registerRequiredLayout(scorchedAnvil.getId());
   }
 
+  //? if <1.21.2 {
   @Override
   protected void generateData(FabricDataGenerator.Pack pack) {
     pack.addProvider((FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registries) -> new TableRecipeProvider(output, registries));
   }
+  //?}
 
   /** Adds all relevant items to the creative tab, called in the general tab */
   public static void addTabItems(ItemDisplayParameters itemDisplayParameters, CreativeModeTab.Output output) {

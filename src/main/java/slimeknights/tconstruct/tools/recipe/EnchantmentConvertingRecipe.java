@@ -6,6 +6,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+//? if <1.21.2
 import net.minecraft.world.item.EnchantedBookItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -126,7 +127,7 @@ public class EnchantmentConvertingRecipe extends AbstractWorktableRecipe {
       }
       // call the method directly on item as the method on itemstack conisiders if its current enchanted
       // we want to match even unenchanted items, better error
-    } else if (!tool.getItem().isEnchantable(tool)) {
+    } else if (!/*? if >=1.21.2 {*//*tool.has(DataComponents.ENCHANTABLE)*//*?} else {*/tool.getItem().isEnchantable(tool)/*?}*/) {
       return false;
     }
     return ModifierRecipe.checkMatch(inv, inputs);

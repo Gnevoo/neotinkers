@@ -141,7 +141,7 @@ public final class MaskedItemQuads {
     Map<Direction,BlockElementFace> faces = new EnumMap<>(Direction.class);
     faces.put(Direction.SOUTH, new BlockElementFace(null, tintIndex, "layer0", new BlockFaceUV(new float[]{u0, v0, u1, v1}, 0)));
     faces.put(Direction.NORTH, new BlockElementFace(null, tintIndex, "layer0", new BlockFaceUV(new float[]{u1, v0, u0, v1}, 0)));
-    return new BlockElement(from, to, faces, null, true);
+    return new BlockElement(from, to, faces, null, true/*? if >=1.21.2 {*//*, 0*//*?}*/);
   }
 
   /** Model state with a fixed transformation and UV lock */

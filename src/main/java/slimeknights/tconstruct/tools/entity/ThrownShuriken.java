@@ -161,7 +161,7 @@ public class ThrownShuriken extends Projectile implements AmmoProjectile, Projec
     }
 
     // update position
-    this.checkInsideBlocks();
+    /*? if >=1.21.2 {*//*this.applyEffectsFromBlocks()*//*?} else {*/this.checkInsideBlocks()/*?}*/;
     Vec3 movement = this.getDeltaMovement();
     double x = this.getX() + movement.x;
     double y = this.getY() + movement.y;

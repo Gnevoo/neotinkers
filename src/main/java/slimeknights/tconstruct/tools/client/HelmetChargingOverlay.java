@@ -43,6 +43,9 @@ public final class HelmetChargingOverlay {
     int height = duration < HelmetChargingEffect.EXTRA_TIME ? SIZE : (maxDuration - duration) * SIZE / drawtime;
     int top = SIZE - height;
     TextureAtlasSprite sprite = minecraft.getMobEffectTextures().getSprite(BAR);
+    //? if >=1.21.2 {
+    /*graphics.innerBlit(net.minecraft.client.renderer.RenderType::guiTextured, sprite.atlasLocation(), x, x + SIZE, y + top, y + SIZE, sprite.getU0(), sprite.getU1(), sprite.getV(top / (float) SIZE), sprite.getV1(), -1);
+    *///?} else
     graphics.innerBlit(sprite.atlasLocation(), x, x + SIZE, y + top, y + SIZE, 0, sprite.getU0(), sprite.getU1(), sprite.getV(top / (float) SIZE), sprite.getV1());
   }
 }

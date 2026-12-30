@@ -59,7 +59,7 @@ public enum StatLoadable implements Loadable<Stat<?>> {
     Registry<T> registry = statType.getRegistry();
     ResourceLocation name = Loadables.RESOURCE_LOCATION.convert(element, key, context);
     if (registry.containsKey(name)) {
-      T value = registry.get(name);
+      T value = /*? if >=1.21.2 {*//*registry.getValue(name)*//*?} else {*/registry.get(name)/*?}*/;
       if (value != null) {
         return statType.get(value);
       }
@@ -162,7 +162,7 @@ public enum StatLoadable implements Loadable<Stat<?>> {
     if (registry == BuiltInRegistries.BLOCK) {
       name = ((Block) value).getName();
     } else if (registry == BuiltInRegistries.ITEM) {
-      name = ((Item) value).getDescription();
+      name = /*? if >=1.21.2 {*//*((Item) value).getName()*//*?} else {*/((Item) value).getDescription()/*?}*/;
     } else if (registry == BuiltInRegistries.ENTITY_TYPE) {
       name = ((EntityType<?>) value).getDescription();
     // other useful registries - some mod might be using them

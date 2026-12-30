@@ -109,7 +109,7 @@ public class EntityMeltingModule {
    */
   private boolean canMeltEntity(LivingEntity entity) {
     // fire based mobs are absorbed instead of damaged
-    return !entity.isInvulnerableTo(entity.fireImmune() ? smelteryMagic() : smelteryHeat())
+    return !entity.isInvulnerableTo(/*? if >=1.21.2 {*//*(net.minecraft.server.level.ServerLevel) entity.level(), *//*?}*/entity.fireImmune() ? smelteryMagic() : smelteryHeat())
            // have to special case players because for some dumb reason creative players do not return true to invulnerable to
            && !(entity instanceof Player player && player.getAbilities().invulnerable)
            // also have to special case fire resistance, so a blaze with fire resistance is immune to the smeltery

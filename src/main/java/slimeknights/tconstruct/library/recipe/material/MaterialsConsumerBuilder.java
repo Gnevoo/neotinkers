@@ -62,6 +62,13 @@ public class MaterialsConsumerBuilder {
       return original.advancement();
     }
 
+    //? if >=1.21.2 {
+    /*@Override
+    public void includeRootAdvancement() {
+      original.includeRootAdvancement();
+    }
+    *///?}
+
     @Override
     public void accept(ResourceLocation id, Recipe<?> recipe, @Nullable AdvancementHolder advancement) {
       Recipe<?> wrapped;
@@ -70,14 +77,14 @@ public class MaterialsConsumerBuilder {
         if (recipe instanceof ShapelessRecipe shapeless) {
           wrapped = new ShapelessMaterialsRecipe(shapeless, partCount, materials);
         } else {
-          throw error(id, recipe, "shapeless");
+          throw error(/*? if >=1.21.2 {*//*id.location()*//*?} else {*/id/*?}*/, recipe, "shapeless");
         }
       } else {
         // shaped: wrap the vanilla shaped recipe, mapping the part pattern symbols to ingredients
         if (recipe instanceof ShapedRecipe shaped) {
           wrapped = new ShapedMaterialsRecipe(shaped, parts, materials);
         } else {
-          throw error(id, recipe, "shaped");
+          throw error(/*? if >=1.21.2 {*//*id.location()*//*?} else {*/id/*?}*/, recipe, "shaped");
         }
       }
       original.accept(id, wrapped, advancement);

@@ -27,8 +27,8 @@ public class EnderSlimeEntity extends TravelersPlateSlimeEntity {
   }
 
   @Override
-  public boolean doHurtTarget(Entity target) {
-    boolean result = super.doHurtTarget(target);
+  public boolean doHurtTarget(/*? if >=1.21.2 {*//*net.minecraft.server.level.ServerLevel serverLevel, Entity target*//*?} else {*/Entity target/*?}*/) {
+    boolean result = super.doHurtTarget(/*? if >=1.21.2 {*//*serverLevel, target*//*?} else {*/target/*?}*/);
     if (result && target instanceof LivingEntity living) {
       TeleportHelper.randomNearbyTeleport(living, teleportPredicate);
     }
@@ -36,9 +36,9 @@ public class EnderSlimeEntity extends TravelersPlateSlimeEntity {
   }
 
   @Override
-  protected void actuallyHurt(DamageSource damageSrc, float damageAmount) {
+  protected void actuallyHurt(/*? if >=1.21.2 {*//*net.minecraft.server.level.ServerLevel serverLevel, DamageSource*//*?} else {*/DamageSource/*?}*/ damageSrc, float damageAmount) {
     float oldHealth = getHealth();
-    super.actuallyHurt(damageSrc, damageAmount);
+    super.actuallyHurt(/*? if >=1.21.2 {*//*serverLevel, damageSrc*//*?} else {*/damageSrc/*?}*/, damageAmount);
     if (isAlive() && getHealth() < oldHealth) {
       TeleportHelper.randomNearbyTeleport(this, teleportPredicate);
     }

@@ -388,13 +388,13 @@ public class ToolEvents {
           for (EquipmentSlot slotType : ModifiableArmorMaterial.ARMOR_SLOTS) {
             // for our own armor, saves effort to damage directly with our utility
             IToolStackView tool = context.getToolInSlot(slotType);
-            if (tool != null && (!source.is(DamageTypeTags.IS_FIRE) || !entity.getItemBySlot(slotType).has(DataComponents.FIRE_RESISTANT))) {
+            if (tool != null && (!source.is(DamageTypeTags.IS_FIRE) || /*? if >=1.21.2 {*//*!entity.getItemBySlot(slotType).has(DataComponents.DAMAGE_RESISTANT) || !entity.getItemBySlot(slotType).get(DataComponents.DAMAGE_RESISTANT).isResistantTo(source)*//*?} else {*/!entity.getItemBySlot(slotType).has(DataComponents.FIRE_RESISTANT)/*?}*/)) {
               // mark this as protection (any valid modifier really would do) so tanned can reduce it to not count it as separate damage
               ToolDamageUtil.damageAnimated(tool, damageMissed, entity, slotType, ARMOR_DAMAGE);
             } else {
               // if not our armor, damage using vanilla like logic
               ItemStack armorStack = entity.getItemBySlot(slotType);
-              if (!armorStack.isEmpty() && (!source.is(DamageTypeTags.IS_FIRE) || !armorStack.has(DataComponents.FIRE_RESISTANT)) && armorStack.getItem() instanceof ArmorItem) {
+              if (!armorStack.isEmpty() && (!source.is(DamageTypeTags.IS_FIRE) || /*? if >=1.21.2 {*//*!armorStack.has(DataComponents.DAMAGE_RESISTANT) || !armorStack.get(DataComponents.DAMAGE_RESISTANT).isResistantTo(source)*//*?} else {*/!armorStack.has(DataComponents.FIRE_RESISTANT)/*?}*/) && armorStack.getItem() instanceof ArmorItem) {
                 armorStack.hurtAndBreak(damageMissed, entity, slotType);
               }
             }

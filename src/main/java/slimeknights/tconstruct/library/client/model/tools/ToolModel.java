@@ -117,7 +117,7 @@ public class ToolModel implements UnbakedGeometry {
     // TODO: reconsider material item colors, is there a usecase for dynamic colors as opposed to just an animated texture?
     if (index >= 0) {
       // for modifiers, we need the overrides instance to properly process
-      BakedModel itemModel = Minecraft.getInstance().getItemRenderer().getItemModelShaper().getItemModel(stack.getItem());
+      BakedModel itemModel = /*? if >=1.21.2 {*//*Minecraft.getInstance().getModelManager().getModel(net.minecraft.client.resources.model.ModelResourceLocation.inventory(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem())))*//*?} else {*/Minecraft.getInstance().getItemRenderer().getItemModelShaper().getItemModel(stack.getItem())/*?}*/;
       if (itemModel != null && itemModel.getOverrides() instanceof MaterialOverrideHandler overrides) {
         ToolStack tool = ToolStack.from(stack);
         // modifier model indexes start at the last part
@@ -731,7 +731,7 @@ public class ToolModel implements UnbakedGeometry {
           }
         }
         Direction direction = Direction.rotate(posMatrix, quad.getDirection());
-        result.add(new BakedQuad(vertices, quad.getTintIndex(), direction, quad.getSprite(), quad.isShade()));
+        result.add(new BakedQuad(vertices, quad.getTintIndex(), direction, quad.getSprite(), quad.isShade()/*? if >=1.21.2 {*//*, quad.getLightEmission()*//*?}*/));
       }
       return result;
     }
@@ -768,7 +768,7 @@ public class ToolModel implements UnbakedGeometry {
           ammoQuads = ammoQuads.stream().map(quad -> {
             if (quad.isTinted()) {
               int[] vertices = Arrays.copyOf(quad.getVertices(), quad.getVertices().length);
-              BakedQuad copy = new BakedQuad(vertices, -1, quad.getDirection(), quad.getSprite(), quad.isShade());
+              BakedQuad copy = new BakedQuad(vertices, -1, quad.getDirection(), quad.getSprite(), quad.isShade()/*? if >=1.21.2 {*//*, quad.getLightEmission()*//*?}*/);
               if (tints != null) {
                 QuadTransforms.setColor(copy, tints.computeIfAbsent(quad.getTintIndex(), colorGetter));
               }

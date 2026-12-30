@@ -10,6 +10,7 @@ import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.ingredients.IIngredientHelper;
 import mezz.jei.api.ingredients.subtypes.UidContext;
 import mezz.jei.api.runtime.IIngredientManager;
+import net.minecraft.client.Minecraft;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import slimeknights.mantle.fluid.FluidStack;
@@ -86,7 +87,7 @@ public class MeltingFuelHandler {
     itemHelper = ingredientManager.getIngredientHelper(VanillaTypes.ITEM_STACK);
     for (ItemStack stack : allStacks) {
       try {
-        int burnTime = SolidFuels.getBurnTime(stack.getItem());
+        int burnTime = SolidFuels.getBurnTime(stack.getItem(), Minecraft.getInstance().level);
         if (burnTime > 0) {
           fuels.add(stack);
           newFuels.put(itemHelper.getUid(stack, UidContext.Ingredient), burnTime);

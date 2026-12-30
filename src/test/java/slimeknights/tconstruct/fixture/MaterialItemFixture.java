@@ -22,11 +22,11 @@ public class MaterialItemFixture {
       return;
     }
     init = true;
-    MATERIAL_ITEM = new ToolPartItem(new Item.Properties(), MaterialStatsFixture.STATS_TYPE);
-    MATERIAL_ITEM_2 = new ToolPartItem(new Item.Properties(), MaterialStatsFixture.STATS_TYPE_2);
-    MATERIAL_ITEM_HEAD = new ToolPartItem(new Item.Properties(), HeadMaterialStats.ID);
-    MATERIAL_ITEM_HANDLE = new ToolPartItem(new Item.Properties(), HandleMaterialStats.ID);
-    MATERIAL_ITEM_EXTRA = new ToolPartItem(new Item.Properties(), StatlessMaterialStats.BINDING.getIdentifier());
+    MATERIAL_ITEM = new ToolPartItem(TestHelper.itemProperties("materialitemfixture_1"), MaterialStatsFixture.STATS_TYPE);
+    MATERIAL_ITEM_2 = new ToolPartItem(TestHelper.itemProperties("materialitemfixture_2"), MaterialStatsFixture.STATS_TYPE_2);
+    MATERIAL_ITEM_HEAD = new ToolPartItem(TestHelper.itemProperties("materialitemfixture_3"), HeadMaterialStats.ID);
+    MATERIAL_ITEM_HANDLE = new ToolPartItem(TestHelper.itemProperties("materialitemfixture_4"), HandleMaterialStats.ID);
+    MATERIAL_ITEM_EXTRA = new ToolPartItem(TestHelper.itemProperties("materialitemfixture_5"), StatlessMaterialStats.BINDING.getIdentifier());
     Registry.register(BuiltInRegistries.ITEM, TestHelper.id("test_material"), MATERIAL_ITEM);
     Registry.register(BuiltInRegistries.ITEM, TestHelper.id("test_material_2"), MATERIAL_ITEM_2);
     Registry.register(BuiltInRegistries.ITEM, TestHelper.id("test_head"), MATERIAL_ITEM_HEAD);

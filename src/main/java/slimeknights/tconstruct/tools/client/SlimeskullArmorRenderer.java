@@ -58,8 +58,8 @@ public class SlimeskullArmorRenderer extends MultilayerArmorRenderer {
   }
 
   @Override
-  public void render(PoseStack matrices, MultiBufferSource buffers, ItemStack stack, LivingEntity entity, EquipmentSlot slot, int light, HumanoidModel<LivingEntity> contextModel) {
-    HumanoidModel<LivingEntity> armorModel = getArmorModel(slot, contextModel);
+  public void render(PoseStack matrices, MultiBufferSource buffers, ItemStack stack, /*? if >=1.21.2 {*//*net.minecraft.client.renderer.entity.state.HumanoidRenderState*//*?} else {*/LivingEntity/*?}*/ entity, EquipmentSlot slot, int light, HumanoidModel</*? if >=1.21.2 {*//*net.minecraft.client.renderer.entity.state.HumanoidRenderState*//*?} else {*/LivingEntity/*?}*/> contextModel) {
+    HumanoidModel</*? if >=1.21.2 {*//*net.minecraft.client.renderer.entity.state.HumanoidRenderState*//*?} else {*/LivingEntity/*?}*/> armorModel = getArmorModel(slot, contextModel/*? if >=1.21.2 {*//*, entity.isBaby*//*?}*/);
     MaterialId head = MaterialIdNBT.getMaterial(stack, 0).getId();
     if (!head.equals(MaterialId.UNKNOWN)) {
       SkullModelBase skull = getHeadModel(head);
@@ -70,20 +70,20 @@ public class SlimeskullArmorRenderer extends MultilayerArmorRenderer {
     }
     // offset and resize helmet to be around head
     matrices.pushPose();
-    matrices.translate(0.0D, armorModel.young ? -0.09D : -0.025D, 0.0D);
+    matrices.translate(0.0D, /*? if >=1.21.2 {*//*entity.isBaby*//*?} else {*/armorModel.young/*?}*/ ? -0.09D : -0.025D, 0.0D);
     matrices.scale(1.1f, 1.1f, 1.1f);
     renderLayers(matrices, buffers, stack, entity, slot, light, armorModel);
     matrices.popPose();
   }
 
   /** Draws the skull inside the helmet */
-  private static void renderSkull(PoseStack matrices, MultiBufferSource buffers, ItemStack stack, LivingEntity entity, int light, HumanoidModel<LivingEntity> armorModel, SkullModelBase skull, ResourceLocation texture) {
+  private static void renderSkull(PoseStack matrices, MultiBufferSource buffers, ItemStack stack, /*? if >=1.21.2 {*//*net.minecraft.client.renderer.entity.state.HumanoidRenderState*//*?} else {*/LivingEntity/*?}*/ entity, int light, HumanoidModel</*? if >=1.21.2 {*//*net.minecraft.client.renderer.entity.state.HumanoidRenderState*//*?} else {*/LivingEntity/*?}*/> armorModel, SkullModelBase skull, ResourceLocation texture) {
     VertexConsumer buffer = ItemRenderer.getArmorFoilBuffer(buffers, RenderType.entityCutoutNoCullZOffset(texture), stack.hasFoil());
     matrices.pushPose();
-    if (armorModel.crouching) {
+    if (/*? if >=1.21.2 {*//*entity.isCrouching*//*?} else {*/armorModel.crouching/*?}*/) {
       matrices.translate(0, armorModel.head.y / 16.0F, 0);
     }
-    if (armorModel.young) {
+    if (/*? if >=1.21.2 {*//*entity.isBaby*//*?} else {*/armorModel.young/*?}*/) {
       matrices.scale(0.85F, 0.85F, 0.85F);
       matrices.translate(0.0D, 0.9D, 0.0D);
     } else {
@@ -92,9 +92,16 @@ public class SlimeskullArmorRenderer extends MultilayerArmorRenderer {
     // handle head rotation directly as it fixes issues with dragon heads
     // could fix it directly, but saves us some math to handle here
     matrices.mulPose((new Quaternionf()).rotationZYX(0, armorModel.head.yRot, armorModel.head.xRot));
+    //? if <1.21.2
     WalkAnimationState walkState = entity.getVehicle() instanceof LivingEntity vehicle ? vehicle.walkAnimation : entity.walkAnimation;
-    skull.setupAnim(walkState.position(), 0, 0);
-    //? if >=1.21 {
+    skull.setupAnim(/*? if >=1.21.2 {*//*entity.wornHeadAnimationPos*//*?} else {*/walkState.position()/*?}*/, 0, 0);
+    //? if >=1.21.2 {
+    /*if (skull instanceof slimeknights.tconstruct.world.client.CustomSkullModel custom) {
+      custom.renderSkull(matrices, buffer, light, OverlayTexture.NO_OVERLAY, getHeadColor(stack));
+    } else {
+      skull.renderToBuffer(matrices, buffer, light, OverlayTexture.NO_OVERLAY, getHeadColor(stack));
+    }
+    *///?} elif >=1.21 {
     skull.renderToBuffer(matrices, buffer, light, OverlayTexture.NO_OVERLAY, getHeadColor(stack));
     //?} else {
     /*slimeknights.tconstruct.library.client.ModelCompat.render(skull, matrices, buffer, light, OverlayTexture.NO_OVERLAY, getHeadColor(stack));

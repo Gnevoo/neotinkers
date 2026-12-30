@@ -18,13 +18,13 @@ public class ContainerFoodItem extends slimeknights.mantle.item.ContainerFoodIte
   }
 
   /** Adds effects to the tooltip */
-  public static void addEffectTooltip(FoodProperties food, List<Component> tooltip) {
+  public static void addEffectTooltip(/*? if >=1.21.2 {*//*net.minecraft.world.item.component.Consumable*//*?} else {*/FoodProperties/*?}*/ food, List<Component> tooltip) {
     slimeknights.mantle.item.ContainerFoodItem.addEffectTooltip(food, tooltip);
   }
 
   @Override
   public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flagIn) {
-    FoodProperties food = stack.get(DataComponents.FOOD);
+    /*? if >=1.21.2 {*//*var food = stack.get(DataComponents.CONSUMABLE);*//*?} else {*/FoodProperties food = stack.get(DataComponents.FOOD);/*?}*/
     if (food != null) {
       addEffectTooltip(food, tooltip);
     }

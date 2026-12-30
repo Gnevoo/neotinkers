@@ -296,7 +296,7 @@ public final class GuiUtil {
 
   /** Draws text at a position that is not aligned to the pixels, vanilla only supports whole positions */
   public static void drawString(GuiGraphics graphics, Font font, FormattedCharSequence text, float x, float y, int color, boolean shadow) {
-    font.drawInBatch(text, x, y, color, shadow, graphics.pose().last().pose(), graphics.bufferSource(), DisplayMode.NORMAL, 0, LightTexture.FULL_BRIGHT);
+    font.drawInBatch(text, x, y, color, shadow, graphics.pose().last().pose(), /*? if >=1.21.2 {*//*graphics.bufferSource*//*?} else {*/graphics.bufferSource()/*?}*/, DisplayMode.NORMAL, 0, LightTexture.FULL_BRIGHT);
     graphics.flush();
   }
 }

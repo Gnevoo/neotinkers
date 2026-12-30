@@ -6,14 +6,14 @@ import net.minecraft.client.model.PiglinHeadModel;
 import net.minecraft.client.model.geom.ModelPart;
 
 /** Extension of {@link PiglinHeadModel} to adjust scale for slimeskulls */
-public class PiglinSkullModel extends PiglinHeadModel {
+public class PiglinSkullModel extends PiglinHeadModel/*? if >=1.21.2 {*//* implements CustomSkullModel*//*?}*/ {
   public PiglinSkullModel(ModelPart pRoot) {
     super(pRoot);
   }
 
   @Override
   //? if >=1.21 {
-  public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int light, int overlay, int color) {
+  public void /*? if >=1.21.2 {*//*renderSkull*//*?} else {*/renderToBuffer/*?}*/(PoseStack poseStack, VertexConsumer buffer, int light, int overlay, int color) {
   //?} else {
   /*public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int light, int overlay, float red, float green, float blue, float alpha) {
   *///?}

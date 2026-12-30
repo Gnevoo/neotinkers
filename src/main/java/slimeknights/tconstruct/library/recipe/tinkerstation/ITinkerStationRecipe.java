@@ -78,6 +78,7 @@ public interface ITinkerStationRecipe extends ICommonRecipe<ITinkerStationContai
   }
 
   /** @deprecated use {@link #updateInputs(LazyToolStack, IMutableTinkerStationContainer, boolean)} */
+  //? if <1.21.2
   @Override
   @Deprecated
   default NonNullList<ItemStack> getRemainingItems(ITinkerStationContainer inv) {

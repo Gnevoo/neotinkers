@@ -22,11 +22,15 @@ public abstract class ShurikenEntityBase extends ThrowableItemProjectile impleme
   }
 
   public ShurikenEntityBase(EntityType<? extends ShurikenEntityBase> type, double x, double y, double z, Level worldIn) {
-    super(type, x, y, z, worldIn);
+    super(type, x, y, z, worldIn/*? if >=1.21.2 {*//*, net.minecraft.world.item.ItemStack.EMPTY*//*?}*/);
+    //? if >=1.21.2
+    /*setItem(new net.minecraft.world.item.ItemStack(getDefaultItem()));*/
   }
 
   public ShurikenEntityBase(EntityType<? extends ShurikenEntityBase> type, LivingEntity livingEntityIn, Level worldIn) {
-    super(type, livingEntityIn, worldIn);
+    super(type, livingEntityIn, worldIn/*? if >=1.21.2 {*//*, net.minecraft.world.item.ItemStack.EMPTY*//*?}*/);
+    //? if >=1.21.2
+    /*setItem(new net.minecraft.world.item.ItemStack(getDefaultItem()));*/
   }
 
     /**

@@ -56,7 +56,7 @@ public enum TrimModifierModel implements IBakedModifierModel {
 
   @Override
   public void addQuads(IToolStackView tool, ModifierEntry modifier, Function<Material,TextureAtlasSprite> spriteGetter, Transformation transforms, boolean isLarge, int startTintIndex, Consumer<Collection<BakedQuad>> quadConsumer, @Nullable ItemLayerPixels pixels) {
-    if (!isLarge && tool.getItem() instanceof ArmorItem armor) {
+    if (!isLarge && tool.getItem() instanceof /*? if >=1.21.2 {*//*slimeknights.tconstruct.library.tools.item.armor.ModifiableArmorItem*//*?} else {*/ArmorItem/*?}*/ armor) {
       int ordinal = armor.getType().ordinal();
       if (ordinal < 4) {
         Armor model = Armor.values()[ordinal];

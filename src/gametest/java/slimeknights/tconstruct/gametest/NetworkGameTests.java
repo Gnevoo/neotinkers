@@ -6,6 +6,10 @@ import io.netty.channel.embedded.EmbeddedChannel;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.fabricmc.fabric.impl.networking.RegistrationPayload;
+//? if >=1.21.2 {
+/*import net.fabricmc.fabric.api.recipe.v1.ingredient.DefaultCustomIngredients;
+import net.fabricmc.fabric.impl.recipe.ingredient.CustomIngredientSync;
+*///?}
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
@@ -35,6 +39,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Stream;
 
 /** Single player shares its objects with the server, so only these tests notice when something cannot be sent to a player on another PC */
@@ -94,8 +99,8 @@ public class NetworkGameTests implements FabricGameTest {
   public void recipesAreSent(GameTestHelper helper) {
     List<String> errors = new ArrayList<>();
     int count = 0;
-    for (RecipeHolder<?> recipe : helper.getLevel().getRecipeManager().getRecipes()) {
-      if (recipe.id().getNamespace().equals(TConstruct.MOD_ID)) {
+    for (RecipeHolder<?> recipe : helper.getLevel()./*? if >=1.21.2 {*//*getServer().getRecipeManager().getRecipes()*//*?} else {*/getRecipeManager().getRecipes()/*?}*/) {
+      if (recipe.id()/*? if >=1.21.2 {*//*.location()*//*?}*/.getNamespace().equals(TConstruct.MOD_ID)) {
         roundTrip(helper, errors, recipe.id().toString(), RecipeHolder.STREAM_CODEC, recipe);
         count++;
       }
@@ -132,6 +137,24 @@ public class NetworkGameTests implements FabricGameTest {
   }
 
   /** Mods adding a block without an item to an item tag leave air in the tag */
+  //? if >=1.21.2 {
+  /*/^* Clients of some versions never tell the server which custom ingredients they know, and Fabric API would send stone ^/
+  @GameTest(template = EMPTY_STRUCTURE)
+  public void customIngredientsAreAlwaysSent(GameTestHelper helper) {
+    Ingredient ingredient = DefaultCustomIngredients.any(Ingredient.of(Items.DIRT), Ingredient.of(Items.SAND));
+    RegistryFriendlyByteBuf buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), helper.getLevel().registryAccess());
+    CustomIngredientSync.CURRENT_SUPPORTED_INGREDIENTS.set(Set.of());
+    try {
+      Ingredient.CONTENTS_STREAM_CODEC.encode(buffer, ingredient);
+    } finally {
+      CustomIngredientSync.CURRENT_SUPPORTED_INGREDIENTS.remove();
+    }
+    Ingredient decoded = Ingredient.CONTENTS_STREAM_CODEC.decode(buffer);
+    helper.assertTrue(decoded.test(new ItemStack(Items.DIRT)) && decoded.test(new ItemStack(Items.SAND)), "The ingredient was read as " + decoded.items());
+    helper.succeed();
+  }
+  *///?}
+
   @GameTest(template = EMPTY_STRUCTURE)
   public void ingredientsSkipAirInTags(GameTestHelper helper) {
     Ingredient ingredient = Ingredient.of(TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("tconstruct-gametest", "with_air")));

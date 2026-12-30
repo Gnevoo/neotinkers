@@ -1,11 +1,7 @@
 package slimeknights.tconstruct.world;
 
-import java.util.concurrent.CompletableFuture;
-import net.minecraft.core.HolderLookup;
 import net.fabricmc.fabric.api.particle.v1.FabricParticleTypes;
-import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
-import net.fabricmc.fabric.api.datagen.v1.FabricDataGenerator;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.world.entity.SpawnPlacements;
 import com.google.common.collect.ImmutableSet;
@@ -88,8 +84,6 @@ import slimeknights.tconstruct.world.block.SlimeSaplingBlock;
 import slimeknights.tconstruct.world.block.SlimeTallGrassBlock;
 import slimeknights.tconstruct.world.block.SlimeVineBlock;
 import slimeknights.tconstruct.world.block.StickySlimeBlock;
-import slimeknights.tconstruct.world.data.MobEquipmentProvider;
-import slimeknights.tconstruct.world.data.WorldRecipeProvider;
 import slimeknights.tconstruct.world.entity.EnderSlimeEntity;
 import slimeknights.tconstruct.world.entity.SkySlimeEntity;
 import slimeknights.tconstruct.world.entity.SlimePlacementPredicate;
@@ -102,6 +96,14 @@ import java.util.EnumMap;
 import java.util.Map;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
+//? if <1.21.2 {
+import java.util.concurrent.CompletableFuture;
+import net.minecraft.core.HolderLookup;
+import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
+import net.fabricmc.fabric.api.datagen.v1.FabricDataGenerator;
+import slimeknights.tconstruct.world.data.MobEquipmentProvider;
+import slimeknights.tconstruct.world.data.WorldRecipeProvider;
+//?}
 
 /**
  * Contains blocks and items relevant to structures and world gen
@@ -347,12 +349,14 @@ public final class TinkerWorld extends TinkerModule {
     DispenseItemBehavior dispenseArmor = new OptionalDispenseItemBehavior() {
       @Override
       protected ItemStack execute(BlockSource source, ItemStack stack) {
-        this.setSuccess(ArmorItem.dispenseArmor(source, stack));
+        this.setSuccess(/*? if >=1.21.2 {*//*net.minecraft.core.dispenser.EquipmentDispenseItemBehavior.dispenseEquipment(*//*?} else {*/ArmorItem.dispenseArmor(/*?}*/source, stack));
         return stack;
       }
     };
     TinkerWorld.heads.forEach(head -> DispenserBlock.registerBehavior(head, dispenseArmor));
     // heads in firework stars
+    //? if >=1.21.2
+    /*FireworkStarRecipe.SHAPE_BY_ITEM = new java.util.HashMap<>(FireworkStarRecipe.SHAPE_BY_ITEM);*/
     TinkerWorld.heads.forEach(head -> FireworkStarRecipe.SHAPE_BY_ITEM.put(head.asItem(), FireworkExplosion.Shape.CREEPER));
     // inject heads into the tile entity type
     ImmutableSet.Builder<Block> builder = ImmutableSet.builder();
@@ -377,11 +381,13 @@ public final class TinkerWorld extends TinkerModule {
     fireblock.setFlammable(enderSlimeVine.get(), 15, 100);
   }
 
+  //? if <1.21.2 {
   @Override
   protected void generateData(FabricDataGenerator.Pack pack) {
     pack.addProvider((FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registries) -> new WorldRecipeProvider(output, registries));
     pack.addProvider((FabricDataOutput output) -> new MobEquipmentProvider(output));
   }
+  //?}
 
   /** Adds all relevant items to the creative tab */
   private static void addTabItems(ItemDisplayParameters itemDisplayParameters, Output output) {
@@ -480,7 +486,7 @@ public final class TinkerWorld extends TinkerModule {
 
   /** Creates a skull wall block for the given head type */
   private static WallSkullBlock makeWallHead(TinkerHeadType type) {
-    BlockBehaviour.Properties props = BlockBehaviour.Properties.of().strength(1.0F).dropsLike(heads.get(type));
+    BlockBehaviour.Properties props = BlockBehaviour.Properties.of().strength(1.0F)/*? if >=1.21.2 {*//*.overrideLootTable(heads.get(type).getLootTable()).overrideDescription(heads.get(type).getDescriptionId())*//*?} else {*/.dropsLike(heads.get(type))/*?}*/;
     if (type.isPiglin()) {
       return new PiglinWallHeadBlock(type, props);
     }
@@ -490,10 +496,12 @@ public final class TinkerWorld extends TinkerModule {
   /** Creates a skull wall block for the given head type */
   private static StandingAndWallBlockItem makeHeadItem(TinkerHeadType type) {
     Item.Properties properties = new Item.Properties().rarity(Rarity.UNCOMMON);
+    //? if >=1.21.2
+    /*properties.equippableUnswappable(net.minecraft.world.entity.EquipmentSlot.HEAD);*/
     if (type == TinkerHeadType.ENDERMAN) {
-      return new EndermanHeadItem(heads.get(type), wallHeads.get(type), properties, Direction.DOWN);
+      return new EndermanHeadItem(heads.get(type), wallHeads.get(type), /*? if >=1.21.2 {*//*Direction.DOWN, properties*//*?} else {*/properties, Direction.DOWN/*?}*/);
     }
-    return new StandingAndWallBlockItem(heads.get(type), wallHeads.get(type), properties, Direction.DOWN);
+    return new StandingAndWallBlockItem(heads.get(type), wallHeads.get(type), /*? if >=1.21.2 {*//*Direction.DOWN, properties*//*?} else {*/properties, Direction.DOWN/*?}*/);
   }
 
   /** Properties for a cluster of shards. */

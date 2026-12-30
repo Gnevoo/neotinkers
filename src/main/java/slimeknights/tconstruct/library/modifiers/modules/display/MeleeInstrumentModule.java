@@ -83,7 +83,7 @@ public record MeleeInstrumentModule(@Nullable MaterialId material, TagKey<Instru
             }
             ResourceLocation key = ResourceLocation.tryParse(variant);
             if (key != null) {
-              instrument = BuiltInRegistries.INSTRUMENT.get(key);
+              instrument = /*? if >=1.21.2 {*//*attacker.level().registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.INSTRUMENT)*//*?} else {*/BuiltInRegistries.INSTRUMENT/*?}*//*? if >=1.21.2 {*//*.getValue(*//*?} else {*/.get(/*?}*/key);
             }
             break;
           }
@@ -91,7 +91,7 @@ public record MeleeInstrumentModule(@Nullable MaterialId material, TagKey<Instru
       }
       // if we lacked a matching material, fetch a random instrument from the tag
       if (instrument == null) {
-        instrument = BuiltInRegistries.INSTRUMENT.getTag(tag).flatMap(tag -> tag.getRandomElement(attacker.getRandom())).map(Holder::value).orElse(null);
+        instrument = /*? if >=1.21.2 {*//*attacker.level().registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.INSTRUMENT)*//*?} else {*/BuiltInRegistries.INSTRUMENT/*?}*//*? if >=1.21.2 {*//*.get(tag)*//*?} else {*/.getTag(tag)/*?}*/.flatMap(tag -> tag.getRandomElement(attacker.getRandom())).map(Holder::value).orElse(null);
       }
       // may still have no instrument if the tag was empty
       if (instrument != null) {

@@ -20,7 +20,8 @@ import slimeknights.tconstruct.library.tools.nbt.ModDataNBT;
 public class PersistentDataCapability {
   private PersistentDataCapability() {}
 
-  //? if >=1.21 {
+  // Fabric API for 1.21.2 only has the older method
+  //? if >=1.21 <1.21.2 || >=1.21.4 {
   private static final AttachmentType<ModDataNBT> ATTACHMENT = AttachmentRegistry.create(TConstruct.getResource("persistent_data"), builder -> builder
     .initializer(ModDataNBT::new)
     .persistent(CompoundTag.CODEC.xmap(ModDataNBT::readFromNBT, ModDataNBT::getCopy))

@@ -15,7 +15,7 @@ public class SearedTintedGlassBlock extends SearedGlassBlock {
   }
 
   @Override
-  public int getLightBlock(BlockState state, BlockGetter world, BlockPos pos) {
-    return world.getMaxLightLevel();
+  public int getLightBlock(BlockState state/*? if <1.21.2 {*/, BlockGetter world, BlockPos pos/*?}*/) {
+    return /*? if >=1.21.2 {*//*15*//*?} else {*/world.getMaxLightLevel()/*?}*/;
   }
 }

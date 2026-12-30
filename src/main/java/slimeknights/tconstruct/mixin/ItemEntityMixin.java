@@ -38,8 +38,8 @@ public abstract class ItemEntityMixin {
     }
   }
 
-  @Inject(method = "hurt", at = @At("HEAD"), cancellable = true)
-  private void tconstruct$hurt(DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
+  @Inject(method = /*? if >=1.21.2 {*//*"hurtServer"*//*?} else {*/"hurt"/*?}*/, at = @At("HEAD"), cancellable = true)
+  private void tconstruct$hurt(/*? if >=1.21.2 {*//*net.minecraft.server.level.ServerLevel level, *//*?}*/DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
     // the void still destroys it
     if (!source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) && tconstruct$isIndestructible()) {
       cir.setReturnValue(false);

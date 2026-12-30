@@ -16,6 +16,6 @@ public class HeaterItemHandler extends SingleItemContainer<MantleBlockEntity> {
   @Override
   protected boolean isItemValid(ItemStack stack) {
     // fuel module divides by 4, so anything 3 or less is treated as 0
-    return SolidFuels.getBurnTime(stack.getItem()) > 3;
+    return SolidFuels.getBurnTime(stack.getItem(), parent.getLevel()) > 3;
   }
 }

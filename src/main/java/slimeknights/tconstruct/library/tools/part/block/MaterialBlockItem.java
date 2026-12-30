@@ -52,6 +52,7 @@ public class MaterialBlockItem extends BlockItem implements IMaterialItem {
     super.appendHoverText(stack, context, tooltip, flag);
   }
 
+  //? if >=1.21 <1.21.2
   @Override
   public String getCreatorNamespace(ItemStack stack) {
     return MaterialItem.getCreatorNamespace(this, stack);

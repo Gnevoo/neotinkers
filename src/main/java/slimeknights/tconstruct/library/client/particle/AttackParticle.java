@@ -27,7 +27,7 @@ public class AttackParticle extends TextureSheetParticle {
 
   @Override
   public ParticleRenderType getRenderType() {
-    return ParticleRenderType.PARTICLE_SHEET_LIT;
+    return ParticleRenderType./*? if >=1.21.2 {*//*PARTICLE_SHEET_OPAQUE*//*?} else {*/PARTICLE_SHEET_LIT/*?}*/;
   }
 
   @Override

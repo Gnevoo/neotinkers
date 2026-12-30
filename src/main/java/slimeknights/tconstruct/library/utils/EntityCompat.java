@@ -1,0 +1,53 @@
+//? if >=1.21.2 {
+/*package slimeknights.tconstruct.library.utils;
+
+import net.minecraft.core.Holder;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.alchemy.Potion;
+import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.level.Level;
+
+import javax.annotation.Nullable;
+import java.util.Optional;
+
+/^* Entity methods that need more context since Minecraft 1.21.2 ^/
+public final class EntityCompat {
+  private EntityCompat() {}
+
+  /^* Drops an item at the entity, does nothing on the client ^/
+  @Nullable
+  public static ItemEntity spawnAtLocation(Entity entity, ItemLike item) {
+    return spawnAtLocation(entity, new ItemStack(item));
+  }
+
+  /^* Drops an item at the entity, does nothing on the client ^/
+  @Nullable
+  public static ItemEntity spawnAtLocation(Entity entity, ItemStack stack) {
+    return entity.level() instanceof ServerLevel level ? entity
+      .spawnAtLocation(level, stack) : null;
+  }
+
+  /^* Drops an item at the given height from the entity, does nothing on the client ^/
+  @Nullable
+  public static ItemEntity spawnAtLocation(Entity entity, ItemStack stack, float height) {
+    return entity.level() instanceof ServerLevel level ? entity
+      .spawnAtLocation(level, stack, height) : null;
+  }
+
+  /^* Gets the translation key for a potion ^/
+  public static String potionName(Optional<Holder<Potion>> potion, String prefix) {
+    return prefix + potion.map(holder -> holder.value().name()).orElse("empty");
+  }
+
+  /^* Creates an entity for an event ^/
+  @Nullable
+  public static <T extends Entity> T create(EntityType<T> type, Level level) {
+    return type.create(level, EntitySpawnReason.EVENT);
+  }
+}
+*///?}

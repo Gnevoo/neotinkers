@@ -15,7 +15,7 @@ import slimeknights.tconstruct.tools.entity.FluidEffectProjectile;
 
 import java.util.List;
 
-public class FluidEffectProjectileRenderer extends EntityRenderer<FluidEffectProjectile> {
+public class FluidEffectProjectileRenderer extends /*? if >=1.21.2 {*//*slimeknights.tconstruct.library.client.EntityRendererCompat*//*?} else {*/EntityRenderer/*?}*/<FluidEffectProjectile> {
   private final List<FluidCuboid> fluids;
   public FluidEffectProjectileRenderer(Context context) {
     super(context);

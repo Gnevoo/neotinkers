@@ -58,19 +58,47 @@ public class FancyItemFrameRenderer<T extends FancyItemFrameEntity> extends Item
     return frame.getFrameType() == FrameType.MANYULLYN ? Math.max(7, baseLight) : baseLight;
   }
 
+  //? if >=1.21.2 {
+  /*/^* State that keeps the frame ^/
+  private static class State extends net.minecraft.client.renderer.entity.state.ItemFrameRenderState {
+    private FancyItemFrameEntity frame;
+  }
+
+  @Override
+  public net.minecraft.client.renderer.entity.state.ItemFrameRenderState createRenderState() {
+    return new State();
+  }
+
+  @Override
+  public void extractRenderState(T frame, net.minecraft.client.renderer.entity.state.ItemFrameRenderState state, float partialTicks) {
+    super.extractRenderState(frame, state, partialTicks);
+    ((State) state).frame = frame;
+  }
+
+  @Override
+  public void render(net.minecraft.client.renderer.entity.state.ItemFrameRenderState state, PoseStack matrices, MultiBufferSource bufferIn, int packedLight) {
+    FancyItemFrameEntity frame = ((State) state).frame;
+  *///?} else {
   @Override
   public void render(T frame, float entityYaw, float partialTicks, PoseStack matrices, MultiBufferSource bufferIn, int packedLight) {
+  //?}
     FrameType frameType = frame.getFrameType();
 
     // base entity rendering logic, since calling super gives us the item frame renderer that we are replacing
+    //? if >=1.21.2 {
+    /*if (state.nameTag != null) {
+      this.renderNameTag(state, state.nameTag, matrices, bufferIn, packedLight);
+    }
+    *///?} else {
     if (this.shouldShowName(frame)) {
       this.renderNameTag(frame, frame.getDisplayName(), matrices, bufferIn, packedLight, partialTicks);
     }
+    //?}
 
     // orient the renderer
     matrices.pushPose();
     Direction facing = frame.getDirection();
-    Vec3 offset = this.getRenderOffset(frame, partialTicks);
+    Vec3 offset = this.getRenderOffset(/*? if >=1.21.2 {*//*state*//*?} else {*/frame, partialTicks/*?}*/);
     matrices.translate(facing.getStepX() * 0.46875D - offset.x(), facing.getStepY() * 0.46875D - offset.y(), facing.getStepZ() * 0.46875D - offset.z());
     matrices.mulPose(Axis.XP.rotationDegrees(frame.getXRot()));
     matrices.mulPose(Axis.YP.rotationDegrees(180.0F - frame.getYRot()));
@@ -115,6 +143,9 @@ public class FancyItemFrameRenderer<T extends FancyItemFrameEntity> extends Item
         int light = frameType == FrameType.MANYULLYN ? 0x00F000F0 : packedLight;
         MapId mapId = stack.get(DataComponents.MAP_ID);
         assert mapId != null;
+        //? if >=1.21.2 {
+        /*Minecraft.getInstance().getMapRenderer().render(state.mapRenderState, matrices, bufferIn, true, light);
+        *///?} else
         Minecraft.getInstance().gameRenderer.getMapRenderer().render(matrices, bufferIn, mapId, mapdata, true, light);
       } else {
         float scale = frameType == FrameType.CLEAR ? 0.75f : 0.5f;

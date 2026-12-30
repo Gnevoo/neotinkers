@@ -1,3 +1,4 @@
+//? if <1.21.2 {
 package slimeknights.tconstruct.mixin.client;
 
 import net.minecraft.client.multiplayer.ClientPacketListener;
@@ -16,3 +17,4 @@ abstract class ClientPacketListenerMixin {
     RecipeCacheInvalidator.reload(true);
   }
 }
+//?}

@@ -312,7 +312,7 @@ public final class LegacyData {
     Optional<Integer> color = nbt.contains(POTION_COLOR, Tag.TAG_ANY_NUMERIC) ? Optional.of(nbt.getInt(POTION_COLOR)) : Optional.empty();
     nbt.remove(POTION);
     nbt.remove(POTION_COLOR);
-    return new PotionContents(potion, color, List.of());
+    return /*? if >=1.21.2 {*//*new PotionContents(potion, color, List.of(), Optional.empty())*//*?} else {*/new PotionContents(potion, color, List.of())/*?}*/;
   }
 
   /** Puts a potion into the NBT the 1.20.1 way. Custom effects are left out, no recipe output uses them. */

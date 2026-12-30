@@ -62,7 +62,7 @@ public class PunjiBlock extends Block implements PathTypeBlock {
   @Override
   public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor world, BlockPos pos, BlockPos facingPos) {
     if (state.getValue(WATERLOGGED)) {
-      world.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(world));
+      /*? if >=1.21.2 {*//*ticks*//*?} else {*/world/*?}*/.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(world));
     }
 
     // break if now invalid

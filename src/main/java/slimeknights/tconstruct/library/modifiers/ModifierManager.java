@@ -223,7 +223,7 @@ public class ModifierManager extends SimpleJsonResourceReloadListener {
     time = timeStep;
 
     // load modifier tags
-    TagLoader<Modifier> tagLoader = new TagLoader<>(id -> {
+    TagLoader<Modifier> tagLoader = new TagLoader<>(/*? if >=1.21.2 {*//*(id, required)*//*?} else {*/id/*?}*/ -> {
       Modifier modifier = ModifierManager.getValue(new ModifierId(id));
       // only allow the default modifier if it's explicitly set to empty
       if (modifier == defaultValue && !id.equals(EMPTY)) {
@@ -231,7 +231,7 @@ public class ModifierManager extends SimpleJsonResourceReloadListener {
       }
       return Optional.of(modifier);
     }, TAG_FOLDER);
-    this.tags = GenericTagUtil.mapLoaderResults(REGISTRY_KEY, tagLoader.loadAndBuild(pResourceManager));
+    this.tags = GenericTagUtil.mapLoaderResults(REGISTRY_KEY, /*? if >=1.21.2 {*//*tagLoader.build(tagLoader.load(pResourceManager))*//*?} else {*/tagLoader.loadAndBuild(pResourceManager)/*?}*/);
     this.reverseTags = GenericTagUtil.reverseTags(Modifier::getId, tags);
     timeStep = System.nanoTime();
     log.info("Loaded {} modifier tags for {} modifiers in {} ms", tags.size(), this.reverseTags.size(), (timeStep - time) / 1000000f);
@@ -317,7 +317,7 @@ public class ModifierManager extends SimpleJsonResourceReloadListener {
       if (json.has("redirects")) {
         for (JsonRedirect redirect : JsonHelper.parseList(json, "redirects", JsonRedirect::fromJson)) {
           ResourceCondition redirectCondition = redirect.getCondition();
-          if (redirectCondition == null || redirectCondition.test(registries)) {
+          if (redirectCondition == null || redirectCondition.test(/*? if >=1.21.2 {*//*slimeknights.mantle.util.RegistryCompat.lookup(registries)*//*?} else {*/registries/*?}*/)) {
             ModifierId redirectTarget = new ModifierId(redirect.getId());
             log.debug("Redirecting modifier {} to {}", key, redirectTarget);
             redirects.put(new ModifierId(key), redirectTarget);
@@ -327,7 +327,7 @@ public class ModifierManager extends SimpleJsonResourceReloadListener {
       }
 
       // conditions
-      if (json.has("condition") && !ResourceCondition.CODEC.parse(JsonOps.INSTANCE, GsonHelper.getAsJsonObject(json, "condition")).getOrThrow(JsonSyntaxException::new).test(registries)) {
+      if (json.has("condition") && !ResourceCondition.CODEC.parse(JsonOps.INSTANCE, GsonHelper.getAsJsonObject(json, "condition")).getOrThrow(JsonSyntaxException::new).test(/*? if >=1.21.2 {*//*slimeknights.mantle.util.RegistryCompat.lookup(registries)*//*?} else {*/registries/*?}*/)) {
         return null;
       }
 

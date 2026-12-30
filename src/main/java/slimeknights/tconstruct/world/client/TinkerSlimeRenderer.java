@@ -19,12 +19,30 @@ public class TinkerSlimeRenderer extends SlimeRenderer {
     super(context);
     this.slime = slime;
     this.metal = metal;
-    addLayer(new SlimeArmorLayer<>(this, new HumanoidModel<>(context.bakeLayer(ModelLayers.PLAYER_OUTER_ARMOR)), context.getModelSet(), false));
+    addLayer(/*? if >=1.21.2 {*//*new SlimeArmorLayer<>(this, context, false)*//*?} else {*/new SlimeArmorLayer<>(this, new HumanoidModel<>(context.bakeLayer(ModelLayers.PLAYER_OUTER_ARMOR)), context.getModelSet(), false)/*?}*/);
+  }
+
+  //? if >=1.21.2 {
+  /*/^* State that includes the type of slime ^/
+  private static class State extends net.minecraft.client.renderer.entity.state.SlimeRenderState {
+    private boolean metal;
   }
 
   @Override
-  public ResourceLocation getTextureLocation(Slime entity) {
-    if (slime != metal && ((ArmoredSlimeEntity) entity).isMetal()) {
+  public net.minecraft.client.renderer.entity.state.SlimeRenderState createRenderState() {
+    return new State();
+  }
+
+  @Override
+  public void extractRenderState(Slime entity, net.minecraft.client.renderer.entity.state.SlimeRenderState state, float partialTicks) {
+    super.extractRenderState(entity, state, partialTicks);
+    ((State) state).metal = ((ArmoredSlimeEntity) entity).isMetal();
+  }
+  *///?}
+
+  @Override
+  public ResourceLocation getTextureLocation(/*? if >=1.21.2 {*//*net.minecraft.client.renderer.entity.state.SlimeRenderState*//*?} else {*/Slime/*?}*/ entity) {
+    if (slime != metal && /*? if >=1.21.2 {*//*((State) entity).metal*//*?} else {*/((ArmoredSlimeEntity) entity).isMetal()/*?}*/) {
       return metal;
     }
     return slime;
@@ -36,7 +54,7 @@ public class TinkerSlimeRenderer extends SlimeRenderer {
     }
 
     @Override
-    public EntityRenderer<Slime> create(Context context) {
+    /*? if >=1.21.2 {*//*public EntityRenderer<Slime, ?>*//*?} else {*/public EntityRenderer<Slime>/*?}*/ create(Context context) {
       return new TinkerSlimeRenderer(context, slime, metal);
     }
   }

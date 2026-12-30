@@ -16,7 +16,7 @@ import slimeknights.tconstruct.tools.entity.ThrownTool;
 import slimeknights.tconstruct.tools.entity.ToolProjectile;
 
 /** Renderer for {@link ThrownTool} */
-public class ThrownToolRenderer<T extends AbstractArrow & ToolProjectile> extends EntityRenderer<T> {
+public class ThrownToolRenderer<T extends AbstractArrow & ToolProjectile> extends /*? if >=1.21.2 {*//*slimeknights.tconstruct.library.client.EntityRendererCompat*//*?} else {*/EntityRenderer/*?}*/<T> {
   protected final ItemRenderer itemRenderer;
   public ThrownToolRenderer(Context context) {
     super(context);

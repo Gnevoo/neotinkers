@@ -24,7 +24,7 @@ public abstract class AnvilMenuMixin extends ItemCombinerMenu {
   private DataSlot cost;
 
   private AnvilMenuMixin(@Nullable MenuType<?> type, int containerId, Inventory inventory, ContainerLevelAccess access) {
-    super(type, containerId, inventory, access);
+    super(type, containerId, inventory, access/*? if >=1.21.2 {*//*, null*//*?}*/);
   }
 
   @Inject(method = "createResult", at = @At("HEAD"), cancellable = true)
