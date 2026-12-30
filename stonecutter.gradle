@@ -90,14 +90,20 @@ stonecutter.parameters {
                 replace('net.minecraft.client.renderer.item.ItemPropertyFunction;', 'slimeknights.mantle.client.model.item.ItemPropertyFunction;')
                 replace('net.minecraft.client.color.item.ItemColor;', 'slimeknights.mantle.client.model.item.ItemColor;')
                 replace('ColorProviderRegistry.ITEM.', 'slimeknights.mantle.client.model.item.ItemColorRegistry.')
-                replace('Function<ResourceLocation,UnbakedModel>', 'UnbakedModel.Resolver')
-                replace('Function<ResourceLocation, UnbakedModel>', 'UnbakedModel.Resolver')
+                if (current.parsed.matches('<1.21.5')) {
+                    replace('Function<ResourceLocation,UnbakedModel>', 'UnbakedModel.Resolver')
+                }
+                if (current.parsed.matches('<1.21.5')) {
+                    replace('Function<ResourceLocation, UnbakedModel>', 'UnbakedModel.Resolver')
+                }
                 replace('context.getItemRenderer()', 'net.minecraft.client.Minecraft.getInstance().getItemRenderer()')
                 replace('ItemTags.TRIM_TEMPLATES', 'net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, net.minecraft.resources.ResourceLocation.withDefaultNamespace("trim_templates"))')
                 replace('getWrappedModel().getOverrides()', 'slimeknights.mantle.client.model.item.BakedOverrides.of(getWrappedModel())')
                 replace('InventoryMenu.BLOCK_ATLAS', 'net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS')
                 replace('BlockModel.FACE_BAKERY.', 'net.minecraft.client.renderer.block.model.FaceBakery.')
-                replace(' BlockModel.bakeFace(', ' SimpleBakedModel.bakeFace(')
+                if (current.parsed.matches('<1.21.5')) {
+                    replace(' BlockModel.bakeFace(', ' SimpleBakedModel.bakeFace(')
+                }
                 replace('import net.fabricmc.fabric.api.renderer.v1.model.ForwardingBakedModel;', 'import slimeknights.mantle.client.model.baked.ForwardingBakedModel;')
                 replace('import net.fabricmc.fabric.api.renderer.v1.RendererAccess;', 'import net.fabricmc.fabric.api.renderer.v1.Renderer;')
                 replace('RendererAccess.INSTANCE.getRenderer()', 'Renderer.get()')
@@ -275,7 +281,31 @@ stonecutter.parameters {
     }
     if (current.parsed.matches('>=1.21.5')) {
         replacements {
+            string(true) {
+                // the same as in Mantle, which keeps its own BakedModel as a layer over the models of 1.21.5
+                replace('import net.minecraft.gametest.framework.GameTest;', 'import net.fabricmc.fabric.api.gametest.v1.GameTest;')
+                replace('import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;', '')
+                replace(' implements FabricGameTest {', ' {')
+                replace('@GameTest(template = EMPTY_STRUCTURE)', '@GameTest')
+                replace('@GameTest(template = EMPTY_STRUCTURE, timeoutTicks = ', '@GameTest(maxTicks = ')
+                replace('.getInventory().offhand.set(0, ', '.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, ')
+                replace('net.minecraft.client.resources.model.BakedModel', 'slimeknights.mantle.client.model.baked.BakedModel')
+                replace('net.minecraft.client.resources.model.SimpleBakedModel.Builder', 'slimeknights.mantle.client.model.util.BakedModelBuilder')
+                replace('SimpleBakedModel.Builder', 'slimeknights.mantle.client.model.util.BakedModelBuilder')
+                replace(' BlockModel.bakeFace(', ' slimeknights.mantle.client.model.util.SimpleBlockModel.bakeFace(')
+                replace('Function<ResourceLocation,UnbakedModel>', 'slimeknights.mantle.client.model.geometry.ModelBaking.Resolver')
+                replace('Function<ResourceLocation, UnbakedModel>', 'slimeknights.mantle.client.model.geometry.ModelBaking.Resolver')
+                replace('.getRotation()', '.transformation()')
+                replace('.getVertices()', '.vertices()')
+                replace('.getTintIndex()', '.tintIndex()')
+                replace('TagParser.parseTag(', 'TagParser.parseCompoundFully(')
+                replace('ItemStack.parseOptional(', 'slimeknights.mantle.util.NbtCompat.parseOptional(')
+                replace('Tag.TAG_ANY_NUMERIC', 'slimeknights.mantle.util.NbtCompat.TAG_ANY_NUMERIC')
+                replace('new ResourceLocation.Serializer()', 'slimeknights.mantle.data.gson.ResourceLocationSerializer.resourceLocation(ResourceLocation.DEFAULT_NAMESPACE)')
+            }
             regex(true) {
+                replace('helper\\.assert(True|False)\\((.*), (".*)\\);', 'helper.assert$1($2, net.minecraft.network.chat.Component.literal($3));', '', '')
+                replace('\\bpart\\.(faces|from|to|rotation|shade|lightEmission)\\b(?!\\()', 'part.$1()', '', '')
                 replace('CompoundTag::getInt\\b', '(tag, key) -> tag.getIntOr(key, 0)', '', '')
                 replace('CompoundTag::getBoolean\\b', '(tag, key) -> tag.getBooleanOr(key, false)', '', '')
                 replace('CompoundTag::getFloat\\b', '(tag, key) -> tag.getFloatOr(key, 0f)', '', '')
