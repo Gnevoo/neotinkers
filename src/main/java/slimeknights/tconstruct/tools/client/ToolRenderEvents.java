@@ -42,11 +42,21 @@ import java.util.Iterator;
 public class ToolRenderEvents {
   /** Maximum number of blocks from the iterator to render */
   private static final int MAX_BLOCKS = 60;
+  /** True while drawing the outline of the extra blocks */
+  private static boolean highlighting = false;
 
   /** Registers the event listeners */
   public static void init() {
     WorldRenderEvents.BLOCK_OUTLINE.register((context, outline) -> {
-      renderBlockHighlights(context);
+      // the event also runs for each outline that we draw
+      if (!highlighting) {
+        highlighting = true;
+        try {
+          renderBlockHighlights(context);
+        } finally {
+          highlighting = false;
+        }
+      }
       return true;
     });
     // right after vanilla draws the damage of the main block
