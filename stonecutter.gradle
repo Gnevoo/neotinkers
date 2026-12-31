@@ -95,6 +95,42 @@ stonecutter.parameters {
             }
         }
     }
+    if (current.parsed.matches('<1.19.4')) {
+        replacements {
+            string(true) {
+                replace('DataResult.error(() -> ', 'DataResult.error(')
+                replace('DataResult.error(e::getMessage)', 'DataResult.error(e.getMessage())')
+                replace('import net.minecraft.world.item.ItemDisplayContext;', 'import net.minecraft.client.renderer.block.model.ItemTransforms.TransformType;')
+                replace('BlockPos.containing(', 'new BlockPos(')
+                replace('net.minecraft.world.damagesource.DamageType', 'slimeknights.mantle.compat.damage.DamageType')
+                replace('net.minecraft.tags.DamageTypeTags', 'slimeknights.mantle.compat.damage.DamageTypeTags')
+                replace('net.minecraft.world.level.block.state.properties.BlockSetType', 'slimeknights.mantle.compat.BlockSetType')
+                replace('import net.fabricmc.fabric.api.entity.FakePlayer;', '')
+                replace('ArmorItem.Type', 'slimeknights.mantle.compat.ArmorType')
+                replace('net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage', 'slimeknights.tconstruct.compat.SlottedStorage')
+                replace('net.minecraft.util.FastColor.ABGR32', 'slimeknights.tconstruct.compat.ABGR32')
+                replace('Registries.DAMAGE_TYPE', 'slimeknights.mantle.compat.damage.DamageType.REGISTRY')
+                replace('import net.minecraft.world.item.CreativeModeTab.ItemDisplayParameters;', 'import net.minecraft.world.flag.FeatureFlagSet;')
+                replace('level.damageSources().generic()', 'net.minecraft.world.damagesource.DamageSource.GENERIC')
+                replace('entityIn.damageSources().cactus()', 'net.minecraft.world.damagesource.DamageSource.CACTUS')
+                replace('worldIn.damageSources().fall()', 'net.minecraft.world.damagesource.DamageSource.FALL')
+                replace('projectile.damageSources().mobProjectile(', 'net.minecraft.world.damagesource.DamageSource.indirectMobAttack(')
+                replace('.getEquipmentSlot()', '.getSlot()')
+                replace('!effect.isInfiniteDuration() && ', '')
+                replace('!instance.isInfiniteDuration() && ', '')
+            }
+            regex(true) {
+                replace('(?<![\\w.)])((?:\\w+(?:\\(\\))?\\.)*\\w+(?:\\(\\))?)\\.withSuffix\\(', 'slimeknights.mantle.compat.CompatUtil.withSuffix($1, ', '', '')
+                replace('(?<![\\w.)])((?:\\w+(?:\\(\\))?\\.)*\\w+(?:\\(\\))?)\\.nonEmptyViews\\(\\)', 'slimeknights.mantle.compat.CompatUtil.nonEmptyViews($1)', '', '')
+                replace('\\b(\\w+)\\.is\\((DamageTypeTags|slimeknights\\.mantle\\.compat\\.damage\\.DamageTypeTags|TinkerTags\\.DamageTypes|TinkerDamageTypes)\\.', 'slimeknights.mantle.compat.damage.DamageTypeManager.is($1, $2.', '', '')
+                replace('(?:\\b\\w+\\.)?\\bdamageSources\\(\\)\\.(playerAttack|mobAttack|thrown)\\(', 'net.minecraft.world.damagesource.DamageSource.$1(', '', '')
+                replace('\\(ItemDisplayParameters itemDisplayParameters, ((?:CreativeModeTab\\.)?Output \\w+)\\)', '(FeatureFlagSet itemDisplayParameters, $1, boolean operator)', '', '')
+                replace('\\(itemDisplayParameters, (\\w+)\\)', '(itemDisplayParameters, $1, operator)', '', '')
+                replace('(?<!item\\.)\\bFastColor\\.ABGR32\\b', 'slimeknights.tconstruct.compat.ABGR32', '', '')
+                replace('(?<!item\\.)\\bItemDisplayContext\\b', 'TransformType', '', '')
+            }
+        }
+    }
     if (current.parsed.matches('<1.20.5')) {
         replacements {
             string(true) {
