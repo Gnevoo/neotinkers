@@ -5,15 +5,49 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for the report! Please [search existing issues](https://github.com/vancevoj/neotinkers/issues?q=is%3Aissue) first so we don't get duplicates.
+        Thanks for the report! Please [search existing issues](https://github.com/Gnevoo/neotinkers/issues?q=is%3Aissue) first so we don't get duplicates.
   - type: dropdown
     id: minecraft-version
     attributes:
       label: Minecraft version
       options:
-        - "1.21.1"
-        - "26.3"
+        - "26.4.1"
         - "26.4"
+        - "26.3"
+        - "26.2"
+        - "26.1.2"
+        - "26.1.1"
+        - "26.1"
+        - "1.21.11"
+        - "1.21.10"
+        - "1.21.9"
+        - "1.21.8"
+        - "1.21.7"
+        - "1.21.6"
+        - "1.21.5"
+        - "1.21.4"
+        - "1.21.3"
+        - "1.21.2"
+        - "1.21.1"
+        - "1.21"
+        - "1.20.6"
+        - "1.20.5"
+        - "1.20.4"
+        - "1.20.3"
+        - "1.20.2"
+        - "1.20.1"
+        - "1.20"
+        - "1.19.4"
+        - "1.19.3"
+        - "1.19.2"
+        - "1.19.1"
+        - "1.19"
+        - "1.18.2"
+        - "1.18.1"
+        - "1.18"
+        - "1.17.1"
+        - "1.17"
+        - "1.16.5"
     validations:
       required: true
   - type: dropdown
@@ -23,15 +57,15 @@ body:
       description: The release page and the jar name say which kind of build it is.
       options:
         - "Full release"
-        - "Dev / Beta release"
-        - "Experimental / Alpha build"
+        - "Beta release"
     validations:
       required: true
   - type: input
     id: neotinkers-version
     attributes:
       label: "Neo Tinkers' version"
-      description: From the mods list or the jar name.
+      description: From the jar name, or from the mods list if you use Mod Menu.
+      placeholder: "3.12.1-v42-fabric.0.2.0"
     validations:
       required: true
   - type: input
@@ -39,12 +73,21 @@ body:
     attributes:
       label: Neo Mantle version
       description: "Neo Tinkers' requires Neo Mantle. Which version is installed?"
+      placeholder: "1.21.0-v31-fabric.0.2.0"
     validations:
       required: true
   - type: input
-    id: neoforge-version
+    id: fabric-loader-version
     attributes:
-      label: NeoForge version
+      label: Fabric Loader version
+      description: From the launcher profile or the first lines of the log.
+    validations:
+      required: true
+  - type: input
+    id: fabric-api-version
+    attributes:
+      label: Fabric API version
+      description: From the jar name, or from the mods list if you use Mod Menu.
     validations:
       required: true
   - type: textarea
