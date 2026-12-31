@@ -2,7 +2,8 @@ package slimeknights.tconstruct.gametest;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.rendering.v1./*? if >=1.21.9 {*//*world.*//*?}*/WorldRenderEvents;
+//? if <1.21.9
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
 import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
@@ -89,17 +90,28 @@ public class VisualTour implements ClientModInitializer {
   private boolean floating;
   /** Frames drawn since the last step, a slow machine may draw none between two steps and repeat the last screenshot */
   private int frames = 0;
+  //? if >=1.21.9 {
+  /*/^* Time of the last frame seen, Fabric API has no events for frames on 1.21.9 ^/
+  private long lastFrame = 0;
+  *///?}
   private boolean creating = false;
 
   @Override
   public void onInitializeClient() {
     if (System.getProperty(PROPERTY) != null) {
       ClientTickEvents.END_CLIENT_TICK.register(c -> tick());
-      WorldRenderEvents./*? if >=1.21.9 {*//*START_MAIN*//*?} else {*/START/*?}*/.register(context -> frames++);
+      //? if <1.21.9
+      WorldRenderEvents.START.register(context -> frames++);
     }
   }
 
   private void tick() {
+    //? if >=1.21.9 {
+    /*if (client.level != null && client.getOverlay() == null && client.getFrameTimeNs() != lastFrame) {
+      lastFrame = client.getFrameTimeNs();
+      frames++;
+    }
+    *///?}
     if (!creating) {
       if (client.screen instanceof TitleScreen && client.getOverlay() == null) {
         creating = true;
@@ -194,7 +206,7 @@ public class VisualTour implements ClientModInitializer {
     parts.put("smeltery", this::smeltery);
     parts.put("books", this::books);
     parts.put("equipment", this::equipment);
-    //? if >=1.21 <1.21.2 {
+    //? if >=1.21 <1.21.2 || >=1.21.5 <1.21.9 {
     parts.put("jei", () -> recipeViewer("jei", () -> JeiTour.categories()));
     //?}
     //? if >=1.20.3 <1.21.2
