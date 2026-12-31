@@ -102,8 +102,12 @@ public enum TippedModule implements ModifierModule, ProjectileLaunchModifierHook
         Potion potion = BuiltInRegistries.POTION.get(id);
         if (potion == null) return false;
         for (MobEffectInstance instance : potion.getEffects()) {
+          //? if >=1.20.5 {
           Holder<MobEffect> effectHolder = instance.getEffect();
           MobEffect effect = effectHolder.value();
+          //?} else {
+          /*MobEffect effect = instance.getEffect();
+          *///?}
           if (effect.isInstantenous()) {
             effect.applyInstantenousEffect(/*? if >=1.21.2 {*//*(net.minecraft.server.level.ServerLevel) target.level(), *//*?}*/projectile, projectile.getOwner(), target, instance.getAmplifier(), 1f / (divisor * 0.75f));
           } else {

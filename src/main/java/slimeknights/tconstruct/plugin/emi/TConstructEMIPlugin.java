@@ -465,7 +465,7 @@ public class TConstructEMIPlugin implements EmiPlugin {
       registry.setDefaultComparison(item.value(), firstMaterial);
     }
     // potions compare by their potion
-    Comparison potion = Comparison.compareData(stack -> stack.getComponentChanges().get(DataComponents.POTION_CONTENTS));
+    Comparison potion = Comparison.compareData(stack -> /*? if >=1.20.5 {*/stack.getComponentChanges().get(DataComponents.POTION_CONTENTS)/*?} else {*//*stack.getNbt()*//*?}*/);
     registry.setDefaultComparison(TinkerFluids.potion.asItem(), potion);
     registry.setDefaultComparison(TinkerFluids.potion.get(), potion);
     // fluid containers compare by fluid
@@ -589,10 +589,10 @@ public class TConstructEMIPlugin implements EmiPlugin {
     }
 
     // potion fluids for each potion, replacing the variantless potion fluid
-    registry.removeEmiStacks(stack -> stack.getKey() == TinkerFluids.potion.get() && stack.getComponentChanges().isEmpty());
+    registry.removeEmiStacks(stack -> stack.getKey() == TinkerFluids.potion.get() && /*? if >=1.20.5 {*/stack.getComponentChanges().isEmpty()/*?} else {*//*!stack.hasNbt()*//*?}*/);
     if (Config.CLIENT.showPotionFluidInJEI.get()) {
       BuiltInRegistries.POTION.holders()
-        .filter(holder -> !holder.is(Potions.WATER) && !holder.is(TinkerTags.Potions.HIDDEN_FLUID))
+        .filter(holder -> /*? if >=1.20.5 {*/!holder.is(Potions.WATER)/*?} else {*//*holder.value() != Potions.WATER*//*?}*/ && !holder.is(TinkerTags.Potions.HIDDEN_FLUID))
         .map(holder -> PotionFluidType.potionFluid(holder.key(), FluidStack.BUCKET))
         .forEach(fluid -> registry.addEmiStack(TConstructEmiHelper.fluid(fluid)));
     }

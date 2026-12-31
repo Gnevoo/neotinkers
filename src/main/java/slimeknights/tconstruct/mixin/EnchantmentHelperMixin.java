@@ -30,17 +30,32 @@ public abstract class EnchantmentHelperMixin {
     }
   }
 
+  //? if >=1.21 {
   @ModifyExpressionValue(method = {
-    //? if >=1.21 {
     "runIterationOnItem(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/enchantment/EnchantmentHelper$EnchantmentVisitor;)V",
     "hasTag"
-    //?} else {
-    /*"runIterationOnItem"
-    *///?}
   }, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;getOrDefault(Lnet/minecraft/core/component/DataComponentType;Ljava/lang/Object;)Ljava/lang/Object;"))
   private static Object tconstruct$getEnchantments(Object original, @Local(argsOnly = true) ItemStack stack) {
     return stack.getItem() instanceof DurableToolItem tool ? tool.getAllEnchantments(stack) : original;
   }
+  //?} elif >=1.20.5 {
+  /*@ModifyExpressionValue(method = "runIterationOnItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;getOrDefault(Lnet/minecraft/core/component/DataComponentType;Ljava/lang/Object;)Ljava/lang/Object;"))
+  private static Object tconstruct$getEnchantments(Object original, @Local(argsOnly = true) ItemStack stack) {
+    return stack.getItem() instanceof DurableToolItem tool ? tool.getAllEnchantments(stack) : original;
+  }
+  *///?} else {
+  /*@ModifyExpressionValue(method = "runIterationOnItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;getEnchantmentTags()Lnet/minecraft/nbt/ListTag;"))
+  private static net.minecraft.nbt.ListTag tconstruct$getEnchantments(net.minecraft.nbt.ListTag original, @Local(argsOnly = true) ItemStack stack) {
+    if (stack.getItem() instanceof DurableToolItem tool) {
+      net.minecraft.nbt.ListTag list = new net.minecraft.nbt.ListTag();
+      for (it.unimi.dsi.fastutil.objects.Object2IntMap.Entry<Holder<Enchantment>> entry : tool.getAllEnchantments(stack).entrySet()) {
+        list.add(EnchantmentHelper.storeEnchantment(EnchantmentHelper.getEnchantmentId(entry.getKey().value()), entry.getIntValue()));
+      }
+      return list;
+    }
+    return original;
+  }
+  *///?}
 
   //? if >=1.21 {
   @ModifyExpressionValue(

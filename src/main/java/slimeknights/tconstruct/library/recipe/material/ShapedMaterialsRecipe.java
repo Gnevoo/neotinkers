@@ -271,10 +271,17 @@ public class ShapedMaterialsRecipe extends ShapedRecipe implements MaterialsCraf
       return new ShapedMaterialsRecipe(recipe.getGroup(), recipe.category(), recipe.pattern, recipe.result, recipe.showNotification(), List.copyOf(parts), recipe.extraMaterials);
     }
 
+    //? if >=1.20.5 {
     @Override
     public MapCodec<ShapedMaterialsRecipe> codec() {
       return CODEC;
     }
+    //?} else {
+    /*@Override
+    public Codec<ShapedMaterialsRecipe> codec() {
+      return CODEC.codec();
+    }
+    *///?}
 
     /* Network: like 1.20.1, each distinct ingredient is sent once and the grid slots and parts refer to it by index, so parts keep sharing instances with the grid on the client */
 

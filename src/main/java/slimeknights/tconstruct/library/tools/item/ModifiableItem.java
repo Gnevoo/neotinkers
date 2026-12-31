@@ -84,23 +84,36 @@ public class ModifiableItem extends /*? if >=1.21.2 {*//*Item*//*?} else {*/Tier
     /*super(properties.durability(0).equipmentSlot((entity, stack) -> stack.is(TinkerTags.Items.HELD_ARMOR) ? EquipmentSlot.OFFHAND : EquipmentSlot.MAINHAND));
     *///?} elif >=1.21 {
     super(TinkerTier.INSTANCE, properties.equipmentSlot((entity, stack) -> stack.is(TinkerTags.Items.HELD_ARMOR) ? EquipmentSlot.OFFHAND : EquipmentSlot.MAINHAND));
-    //?} else {
+    //?} elif >=1.20.5 {
     /*super(TinkerTier.INSTANCE, properties.equipmentSlot(stack -> stack.is(TinkerTags.Items.HELD_ARMOR) ? EquipmentSlot.OFFHAND : EquipmentSlot.MAINHAND));
+    *///?} else {
+    /*super(TinkerTier.INSTANCE, withEquipmentSlot(properties));
     *///?}
     this.toolDefinition = toolDefinition;
     this.maxStackSize = maxStackSize;
   }
+
+  //? if <1.20.5 {
+  /*private static Properties withEquipmentSlot(Properties properties) {
+    net.fabricmc.fabric.impl.item.FabricItemInternals.computeExtraData(properties)
+      .equipmentSlot(stack -> stack.is(TinkerTags.Items.HELD_ARMOR) ? EquipmentSlot.OFFHAND : EquipmentSlot.MAINHAND);
+    // vanilla keeps a zero as not damageable, the real durability comes from the tool
+    return properties.durability(-1);
+  }
+  *///?}
 
   @Override
   public int getMaxStackSize(ItemStack stack) {
     return stack.isDamaged() ? 1 : maxStackSize;
   }
 
+  //? if >=1.20.5 {
   @Override
   public void verifyComponentsAfterLoad(ItemStack stack) {
     // tools saved by 1.20.1 come out of the world upgrade with their data in custom data
     LegacyData.migrateToolStack(stack);
   }
+  //?}
 
   /* Basic properties */
 
@@ -189,7 +202,11 @@ public class ModifiableItem extends /*? if >=1.21.2 {*//*Item*//*?} else {*/Tier
   /* Harvest logic */
 
   @Override
+  //? if >=1.20.5 {
   public boolean isCorrectToolForDrops(ItemStack stack, BlockState state) {
+  //?} else {
+  /*public boolean isSuitableFor(ItemStack stack, BlockState state) {
+  *///?}
     return IsEffectiveToolHook.isEffective(ToolStack.from(stack), state);
   }
 

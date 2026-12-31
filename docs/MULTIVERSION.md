@@ -5,6 +5,7 @@ puede compartir jar es un proyecto de Gradle con el nombre de la más nueva:
 
 | Proyecto | Minecraft | Notas |
 |---|---|---|
+| `1.20.4` | 1.20.3 y 1.20.4 | Java 17. Los componentes, los `StreamCodec` y los atributos de alcance, altura y gravedad no existen: los imitan `slimeknights.mantle.compat` y los mixins `*Reach*` y `LivingEntityStepHeight`. Sin JEI y sin los nombres antiguos de objetos, igual que en 1.20.6; las recetas se ven con EMI. En 1.20.3 hace falta la Fabric API de 1.20.4. |
 | `1.20.6` | 1.20.5 y 1.20.6 | Sin JEI, porque su API para 1.20.6 es anterior a la que usa el mod; las recetas se ven con EMI. Sin los nombres antiguos de objetos (`LegacyIds`): Minecraft no tiene alias de registro hasta 1.21. |
 | `1.21.1` | 1.21 y 1.21.1 | La versión en la que está escrito el código. |
 | `1.21.3` | 1.21.2 y 1.21.3 | Sin JEI ni EMI, no existen para estas versiones: las recetas se ven en los libros. En 1.21.2 los nombres antiguos de objetos tampoco funcionan. |

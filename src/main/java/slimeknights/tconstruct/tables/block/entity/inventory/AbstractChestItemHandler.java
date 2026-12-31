@@ -93,7 +93,14 @@ public abstract class AbstractChestItemHandler implements IChestItemHandler {
     if (slot < 0 || slot >= items.size()) {
       return;
     }
+    //? if >=1.20.5 {
     stack.limitSize(getMaxStackSize(stack));
+    //?} else {
+    /*int limit = Math.min(getMaxStackSize(), stack.getMaxStackSize());
+    if (stack.getCount() > limit) {
+      stack.setCount(limit);
+    }
+    *///?}
     items.set(slot, stack);
     setChanged();
   }
@@ -104,7 +111,7 @@ public abstract class AbstractChestItemHandler implements IChestItemHandler {
       return false;
     }
     ItemStack existing = items.get(slot);
-    return existing.isEmpty() || stack.getCount() + existing.getCount() <= getMaxStackSize(stack);
+    return existing.isEmpty() || stack.getCount() + existing.getCount() <= /*? if >=1.20.5 {*/getMaxStackSize(stack)/*?} else {*//*Math.min(getMaxStackSize(), stack.getMaxStackSize())*//*?}*/;
   }
 
   @Override
@@ -138,7 +145,7 @@ public abstract class AbstractChestItemHandler implements IChestItemHandler {
       if (!stack.isEmpty()) {
         CompoundTag slotTag = new CompoundTag();
         slotTag.putInt(TAG_SLOT, i);
-        itemsTag.add(stack.save(registries, slotTag));
+        itemsTag.add(stack.save(/*? if >=1.20.5 {*/registries, /*?}*/slotTag));
       }
     }
     tag.put(TAG_ITEMS, itemsTag);
@@ -158,7 +165,7 @@ public abstract class AbstractChestItemHandler implements IChestItemHandler {
       CompoundTag itemTag = itemsTag.getCompound(i);
       int slot = itemTag.getInt(TAG_SLOT);
       if (slot >= 0 && slot < items.size()) {
-        items.set(slot, ItemStack.parseOptional(registries, itemTag));
+        items.set(slot, /*? if >=1.20.5 {*/ItemStack.parseOptional(registries, itemTag)/*?} else {*//*ItemStack.of(itemTag)*//*?}*/);
       }
     }
     onLoad();

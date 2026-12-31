@@ -24,7 +24,7 @@ import slimeknights.tconstruct.world.worldgen.trees.config.SlimeFungusConfig;
 import slimeknights.tconstruct.world.worldgen.trees.config.SlimeTreeConfig;
 import slimeknights.tconstruct.world.worldgen.trees.feature.SlimeFungusFeature;
 import slimeknights.tconstruct.world.worldgen.trees.feature.SlimeTreeFeature;
-//? if <1.21.2 {
+//? if >=1.20.5 && <1.21.2 {
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataGenerator;
 import slimeknights.tconstruct.world.data.StructureRepalleter;
@@ -46,8 +46,8 @@ public final class TinkerStructures extends TinkerModule {
   /*
    * Misc
    */
-  public static final RegistryEntry<TreeDecoratorType<?>, TreeDecoratorType<LeaveVineDecorator>> leaveVineDecorator = TREE_DECORATORS.register("leave_vines", () -> new TreeDecoratorType<>(LeaveVineDecorator.CODEC));
-  public static final RegistryEntry<RootPlacerType<?>, RootPlacerType<ExtraRootVariantPlacer>> extraRootVariantPlacer = ROOT_PLACERS.register("extra_root_variants", () -> new RootPlacerType<>(ExtraRootVariantPlacer.CODEC));
+  public static final RegistryEntry<TreeDecoratorType<?>, TreeDecoratorType<LeaveVineDecorator>> leaveVineDecorator = TREE_DECORATORS.register("leave_vines", () -> new TreeDecoratorType<>(LeaveVineDecorator.CODEC/*? if <1.20.5 {*//*.codec()*//*?}*/));
+  public static final RegistryEntry<RootPlacerType<?>, RootPlacerType<ExtraRootVariantPlacer>> extraRootVariantPlacer = ROOT_PLACERS.register("extra_root_variants", () -> new RootPlacerType<>(ExtraRootVariantPlacer.CODEC/*? if <1.20.5 {*//*.codec()*//*?}*/));
 
   /*
    * Features
@@ -79,7 +79,7 @@ public final class TinkerStructures extends TinkerModule {
    * Structures
    */
   public static final RegistryEntry<StructurePieceType, StructurePieceType> islandPiece = STRUCTURE_PIECE.register("island", () -> IslandPiece::new);
-  public static final RegistryEntry<StructureType<?>, StructureType<IslandStructure>> island = STRUCTURE_TYPE.register("island", () -> () -> IslandStructure.CODEC);
+  public static final RegistryEntry<StructureType<?>, StructureType<IslandStructure>> island = STRUCTURE_TYPE.register("island", () -> () -> IslandStructure.CODEC/*? if <1.20.5 {*//*.codec()*//*?}*/);
 
 
   // island structures - TODO 1.21: rename to better match placement?
@@ -97,7 +97,7 @@ public final class TinkerStructures extends TinkerModule {
   public static final ResourceKey<StructureSet> endSkyIsland = key(Registries.STRUCTURE_SET, "end_sky_island");
 
 
-  //? if <1.21.2 {
+  //? if >=1.20.5 && <1.21.2 {
   @Override
   protected void generateData(FabricDataGenerator.Pack pack) {
     pack.addProvider((FabricDataOutput output) -> new StructureRepalleter(output));

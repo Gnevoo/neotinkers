@@ -33,12 +33,23 @@ public class TinkerEffect extends MobEffect {
   @Override
   public TinkerEffect addAttributeModifier(Holder<Attribute> pAttribute, ResourceLocation pId, double pAmount, Operation pOperation) {
     super.addAttributeModifier(pAttribute, pId, pAmount, pOperation);
-  //?} else {
-  /*public TinkerEffect addAttributeModifier(Holder<Attribute> pAttribute, ResourceLocation pId, double pAmount, Operation pOperation) {
-    super.addAttributeModifier(pAttribute, slimeknights.mantle.util.AttributeIds.uuid(pId).toString(), pAmount, pOperation);
-  *///?}
     return this;
   }
+  //?} elif >=1.20.5 {
+  /*public TinkerEffect addAttributeModifier(Holder<Attribute> pAttribute, ResourceLocation pId, double pAmount, Operation pOperation) {
+    super.addAttributeModifier(pAttribute, slimeknights.mantle.util.AttributeIds.uuid(pId).toString(), pAmount, pOperation);
+    return this;
+  }
+  *///?} else {
+  /*public TinkerEffect addAttributeModifier(Attribute pAttribute, ResourceLocation pId, double pAmount, Operation pOperation) {
+    super.addAttributeModifier(pAttribute, slimeknights.mantle.util.AttributeIds.uuid(pId).toString(), pAmount, pOperation);
+    return this;
+  }
+
+  public TinkerEffect addAttributeModifier(Holder<Attribute> pAttribute, ResourceLocation pId, double pAmount, Operation pOperation) {
+    return addAttributeModifier(pAttribute.value(), pId, pAmount, pOperation);
+  }
+  *///?}
 
   /* Visibility */
 
@@ -126,7 +137,11 @@ public class TinkerEffect extends MobEffect {
    */
   @Deprecated
   public MobEffectInstance apply(LivingEntity entity, int duration, int amplifier, boolean showIcon) {
+    //? if >=1.20.5 {
     MobEffectInstance effect = new MobEffectInstance(BuiltInRegistries.MOB_EFFECT.wrapAsHolder(this), duration, amplifier, false, false, showIcon);
+    //?} else {
+    /*MobEffectInstance effect = new MobEffectInstance(this, duration, amplifier, false, false, showIcon);
+    *///?}
     entity.addEffect(effect);
     return effect;
   }
@@ -164,7 +179,7 @@ public class TinkerEffect extends MobEffect {
    * @return  Amplifier, or -1 if inactive
    */
   public static int getAmplifier(LivingEntity entity, Holder<MobEffect> effect) {
-    MobEffectInstance instance = entity.getEffect(effect);
+    MobEffectInstance instance = entity.getEffect(effect/*? if <1.20.5 {*//*.value()*//*?}*/);
     if (instance != null) {
       return instance.getAmplifier();
     }

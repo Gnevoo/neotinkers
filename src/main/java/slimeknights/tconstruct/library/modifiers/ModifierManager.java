@@ -327,7 +327,11 @@ public class ModifierManager extends SimpleJsonResourceReloadListener {
       }
 
       // conditions
+      //? if >=1.20.5 {
       if (json.has("condition") && !ResourceCondition.CODEC.parse(JsonOps.INSTANCE, GsonHelper.getAsJsonObject(json, "condition")).getOrThrow(JsonSyntaxException::new).test(/*? if >=1.21.2 {*//*slimeknights.mantle.util.RegistryCompat.lookup(registries)*//*?} else {*/registries/*?}*/)) {
+      //?} else {
+      /*if (json.has("condition") && !net.minecraft.Util.getOrThrow(ResourceCondition.CODEC.parse(JsonOps.INSTANCE, GsonHelper.getAsJsonObject(json, "condition")), JsonSyntaxException::new).test(registries)) {
+      *///?}
         return null;
       }
 

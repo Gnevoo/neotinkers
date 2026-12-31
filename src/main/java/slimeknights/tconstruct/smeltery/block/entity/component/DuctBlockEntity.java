@@ -33,7 +33,7 @@ import javax.annotation.Nullable;
 /**
  * Filtered drain tile entity
  */
-public class DuctBlockEntity extends SmelteryFluidIO implements ExtendedScreenHandlerFactory<BlockPos>, InventorySlotSyncPacket.Target {
+public class DuctBlockEntity extends SmelteryFluidIO implements ExtendedScreenHandlerFactory/*? if >=1.20.5 {*/<BlockPos>/*?}*/, InventorySlotSyncPacket.Target {
   private static final String TAG_ITEM = "item";
   private static final Component TITLE = TConstruct.makeTranslation("gui", "duct");
 
@@ -56,10 +56,17 @@ public class DuctBlockEntity extends SmelteryFluidIO implements ExtendedScreenHa
     return TITLE;
   }
 
+  //? if >=1.20.5 {
   @Override
   public BlockPos getScreenOpeningData(ServerPlayer player) {
     return getBlockPos();
   }
+  //?} else {
+  /*@Override
+  public void writeScreenOpeningData(ServerPlayer player, net.minecraft.network.FriendlyByteBuf buf) {
+    buf.writeBlockPos(getBlockPos());
+  }
+  *///?}
 
   @Nullable
   @Override

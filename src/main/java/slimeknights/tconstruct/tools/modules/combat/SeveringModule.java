@@ -50,7 +50,11 @@ public enum SeveringModule implements ModifierModule, ProcessLootModifierHook {
     Entity entity = context.getParamOrNull(LootContextParams.THIS_ENTITY);
     if (entity != null) {
       // ensure no head so far
+      //? if >=1.20.5 {
       if (generatedLoot.stream().noneMatch(stack -> stack.is(ItemTags.SKULLS))) {
+      //?} else {
+      /*if (generatedLoot.stream().noneMatch(stack -> stack.getItem() instanceof net.minecraft.world.item.BlockItem blockItem && blockItem.getBlock() instanceof net.minecraft.world.level.block.AbstractSkullBlock)) {
+      *///?}
         // find proper recipe
         Level world = context.getLevel();
         List<SeveringRecipe> recipes = SeveringRecipeCache.findRecipe(world.getRecipeManager(), entity.getType());

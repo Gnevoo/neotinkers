@@ -130,7 +130,7 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
-//? if <1.21.2 {
+//? if >=1.20.5 && <1.21.2 {
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.core.HolderLookup;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
@@ -468,7 +468,7 @@ public final class TinkerSmeltery extends TinkerModule {
     FluidContainerTransferManager.TRANSFER_LOADERS.registerDeserializer(EmptyPotionTransfer.ID, EmptyPotionTransfer.DESERIALIZER);
   }
 
-  //? if <1.21.2 {
+  //? if >=1.20.5 && <1.21.2 {
   @Override
   protected void generateData(FabricDataGenerator.Pack pack) {
     pack.addProvider((FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registries) -> new SmelteryRecipeProvider(output, registries));

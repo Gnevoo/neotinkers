@@ -30,7 +30,7 @@ public class CheeseItem extends Item {
       Collection<MobEffectInstance> effects = living.getActiveEffects();
       if (!effects.isEmpty()) {
         // don't remove effects that are not milk removable
-        List<Holder<MobEffect>> removable = effects.stream().filter(effect -> TinkerEffectCures.isCuredBy(effect, Items.MILK_BUCKET)).map(MobEffectInstance::getEffect).toList();
+        List</*? if >=1.20.5 {*/Holder<MobEffect>/*?} else {*//*MobEffect*//*?}*/> removable = effects.stream().filter(effect -> TinkerEffectCures.isCuredBy(effect, Items.MILK_BUCKET)).map(MobEffectInstance::getEffect).toList();
         if (!removable.isEmpty()) {
           living.removeEffect(removable.get(living.getRandom().nextInt(removable.size())));
         }

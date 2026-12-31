@@ -122,7 +122,7 @@ public class CopperCanItem extends Item {
     if (patch.isEmpty()) {
       return null;
     }
-    Tag encoded = DataComponentPatch.CODEC.encodeStart(TagUtil.registryAccess().createSerializationContext(NbtOps.INSTANCE), patch)
+    Tag encoded = DataComponentPatch.CODEC.encodeStart(/*? if >=1.20.5 {*/TagUtil.registryAccess().createSerializationContext(NbtOps.INSTANCE)/*?} else {*//*net.minecraft.resources.RegistryOps.create(NbtOps.INSTANCE, TagUtil.registryAccess())*//*?}*/, patch)
       .resultOrPartial(error -> TConstruct.LOG.error("Failed to save copper can fluid components: {}", error))
       .orElse(null);
     if (encoded instanceof CompoundTag compound && !compound.isEmpty()) {
@@ -135,7 +135,7 @@ public class CopperCanItem extends Item {
   private static DataComponentPatch deserializeComponents(ItemStack stack) {
     CompoundTag fluidTag = getFluidTag(stack);
     if (fluidTag != null) {
-      return DataComponentPatch.CODEC.parse(TagUtil.registryAccess().createSerializationContext(NbtOps.INSTANCE), fluidTag)
+      return DataComponentPatch.CODEC.parse(/*? if >=1.20.5 {*/TagUtil.registryAccess().createSerializationContext(NbtOps.INSTANCE)/*?} else {*//*net.minecraft.resources.RegistryOps.create(NbtOps.INSTANCE, TagUtil.registryAccess())*//*?}*/, fluidTag)
         .resultOrPartial(error -> TConstruct.LOG.error("Failed to read copper can fluid components: {}", error))
         .orElse(DataComponentPatch.EMPTY);
     }

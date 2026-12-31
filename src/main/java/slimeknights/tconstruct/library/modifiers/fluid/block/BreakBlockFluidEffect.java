@@ -97,7 +97,11 @@ public record BreakBlockFluidEffect(float hardness, Map<Holder<Enchantment>,Inte
             /*builder.set(entry.getKey().value(), entry.getValue());
             *///?}
           }
+          //? if >=1.20.5 {
           EnchantmentHelper.setEnchantments(fakeTool, builder.toImmutable());
+          //?} else {
+          /*fakeTool.set(slimeknights.mantle.compat.component.DataComponents.ENCHANTMENTS, builder.toImmutable());
+          *///?}
         }
 
         // ensures tile entity is fetched so its around for afterBlockBreak

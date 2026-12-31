@@ -69,11 +69,17 @@ public class ToolAttackUtil {
    * @param attribute  Attribute to fetch
    * @return  Base value of the attribute
    */
+  //? if <1.20.5 {
+  /*public static float getToolAttribute(IToolStackView tool, LivingEntity holder, Attribute attribute, float toolValue) {
+    return getToolAttribute(tool, holder, net.minecraft.core.registries.BuiltInRegistries.ATTRIBUTE.wrapAsHolder(attribute), toolValue);
+  }
+  *///?}
+
   public static float getToolAttribute(IToolStackView tool, LivingEntity holder, Holder<Attribute> attribute, float toolValue) {
     // fetch attribute instance
-    AttributeInstance instance = holder.getAttribute(attribute);
+    AttributeInstance instance = holder.getAttribute(attribute/*? if <1.20.5 {*//*.value()*//*?}*/);
     if (instance == null) {
-      return (float) holder.getAttributeBaseValue(attribute);
+      return (float) holder.getAttributeBaseValue(attribute/*? if <1.20.5 {*//*.value()*//*?}*/);
     }
 
     // Mantle optimizes this method by skipping if the mainhand and offhand have no attributes

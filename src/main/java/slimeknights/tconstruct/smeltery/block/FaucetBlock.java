@@ -95,7 +95,19 @@ public class FaucetBlock extends Block implements EntityBlock {
     return BlockEntityHelper.serverTicker(pLevel, type, TinkerSmeltery.faucet.get(), FaucetBlockEntity.SERVER_TICKER);
   }
 
+  //? if <1.20.5 {
+  /*@Override
+  public InteractionResult use(BlockState state, Level world, BlockPos pos, Player player, net.minecraft.world.InteractionHand hand, BlockHitResult hit) {
+    if (hand == net.minecraft.world.InteractionHand.MAIN_HAND) {
+      return this.useWithoutItem(state, world, pos, player, hit);
+    }
+    return InteractionResult.PASS;
+  }
+  *///?}
+
+  //? if >=1.20.5 {
   @Override
+  //?}
   protected InteractionResult useWithoutItem(BlockState state, Level world, BlockPos pos, Player player, BlockHitResult hit) {
     if (player.isShiftKeyDown()) {
       return InteractionResult.PASS;

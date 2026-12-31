@@ -513,6 +513,7 @@ public class ToolInventoryCapability extends InventoryModifierHookIterator<Modif
     if (handler.getContainerSize() > 0 || ModifierUtil.checkVolatileFlag(stack, CRAFTING_TABLE) || ModifierUtil.checkVolatileFlag(stack, INVENTORY_CRAFTING)) {
       if (player instanceof ServerPlayer serverPlayer) {
         Component title = ToolNameHook.getName(definition, stack, tool);
+        //? if >=1.20.5 {
         serverPlayer.openMenu(new ExtendedScreenHandlerFactory<ToolContainerMenu.OpenData>() {
           @Override
           public Component getDisplayName() {
@@ -529,6 +530,24 @@ public class ToolInventoryCapability extends InventoryModifierHookIterator<Modif
             return ToolContainerMenu.OpenData.fromStack(stack, slotIndex);
           }
         });
+        //?} else {
+        /*serverPlayer.openMenu(new ExtendedScreenHandlerFactory() {
+          @Override
+          public Component getDisplayName() {
+            return title;
+          }
+
+          @Override
+          public AbstractContainerMenu createMenu(int id, Inventory inventory, Player p) {
+            return new ToolContainerMenu(id, inventory, stack, handler, slotIndex);
+          }
+
+          @Override
+          public void writeScreenOpeningData(ServerPlayer p, net.minecraft.network.FriendlyByteBuf buf) {
+            ToolContainerMenu.OpenData.STREAM_CODEC.encode(slimeknights.mantle.compat.network.RegistryFriendlyByteBuf.wrap(buf), ToolContainerMenu.OpenData.fromStack(stack, slotIndex));
+          }
+        });
+        *///?}
       }
       return InteractionResult.sidedSuccess(player.level().isClientSide);
     }
@@ -540,7 +559,11 @@ public class ToolInventoryCapability extends InventoryModifierHookIterator<Modif
     if (!entity.level().isClientSide) {
       ToolInventoryCapability handler = find(entity.getItem());
       if (handler != null && handler.getContainerSize() > 0) {
+        //? if >=1.20.5 {
         ItemUtils.onContainerDestroyed(entity, IntStream.range(0, handler.getContainerSize()).mapToObj(handler::getItem).filter(stack -> !stack.isEmpty()).toList());
+        //?} else {
+        /*ItemUtils.onContainerDestroyed(entity, IntStream.range(0, handler.getContainerSize()).mapToObj(handler::getItem).filter(stack -> !stack.isEmpty()));
+        *///?}
       }
     }
   }

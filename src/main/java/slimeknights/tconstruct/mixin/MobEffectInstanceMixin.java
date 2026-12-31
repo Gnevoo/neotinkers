@@ -56,8 +56,8 @@ public abstract class MobEffectInstanceMixin implements TinkerEffectCures.Curabl
   }
 
   @ModifyReturnValue(method = "save", at = @At("RETURN"))
-  private Tag tconstruct$saveCures(Tag original) {
-    if (this.tconstruct$cures != null && original instanceof CompoundTag tag) {
+  private /*? if >=1.20.5 {*/Tag/*?} else {*//*CompoundTag*//*?}*/ tconstruct$saveCures(/*? if >=1.20.5 {*/Tag/*?} else {*//*CompoundTag*//*?}*/ original) {
+    if (this.tconstruct$cures != null && (Tag) original instanceof CompoundTag tag) {
       ListTag list = new ListTag();
       for (Item item : this.tconstruct$cures) {
         list.add(StringTag.valueOf(BuiltInRegistries.ITEM.getKey(item).toString()));

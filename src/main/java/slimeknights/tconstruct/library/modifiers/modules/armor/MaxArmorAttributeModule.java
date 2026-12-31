@@ -77,7 +77,7 @@ public record MaxArmorAttributeModule(String unique, Attribute attribute, Operat
 
   @Override
   public void updateValue(IToolStackView tool, ModifierEntry modifier, EquipmentChangeContext context, Holder data, float newLevel, float oldLevel) {
-    AttributeInstance instance = context.getEntity().getAttribute(BuiltInRegistries.ATTRIBUTE.wrapAsHolder(attribute));
+    AttributeInstance instance = context.getEntity().getAttribute(/*? if >=1.20.5 {*/BuiltInRegistries.ATTRIBUTE.wrapAsHolder(attribute)/*?} else {*//*attribute*//*?}*/);
     if (instance != null) {
       instance.removeModifier(id);
       float attributeValue = amount.computeForLevel(newLevel);

@@ -253,11 +253,19 @@ public class ThrownShuriken extends Projectile implements AmmoProjectile, Projec
 
   /* Client */
 
+  //? if >=1.20.5 {
   @Override
   protected void defineSynchedData(SynchedEntityData.Builder builder) {
     builder.define(STACK, ItemStack.EMPTY);
     builder.define(WATER_INERTIA, 0.8f);
   }
+  //?} else {
+  /*@Override
+  protected void defineSynchedData() {
+    this.entityData.define(STACK, ItemStack.EMPTY);
+    this.entityData.define(WATER_INERTIA, 0.8f);
+  }
+  *///?}
 
   @Override
   public ItemStack getDisplayTool() {
@@ -289,7 +297,7 @@ public class ThrownShuriken extends Projectile implements AmmoProjectile, Projec
   @Override
   public void addAdditionalSaveData(CompoundTag tag) {
     super.addAdditionalSaveData(tag);
-    tag.put(KEY_STACK, this.stack.saveOptional(this.registryAccess()));
+    tag.put(KEY_STACK, this.stack.saveOptional(/*? if >=1.20.5 {*/this.registryAccess()/*?} else {*//*this.level().registryAccess()*//*?}*/));
     tag.putFloat(KEY_WATER_INERTIA, this.entityData.get(WATER_INERTIA));
     if (!this.tasks.isEmpty()) {
       tag.put(KEY_TASKS, this.tasks.serialize());
@@ -300,7 +308,7 @@ public class ThrownShuriken extends Projectile implements AmmoProjectile, Projec
   public void readAdditionalSaveData(CompoundTag tag) {
     super.readAdditionalSaveData(tag);
     if (tag.contains(KEY_STACK, CompoundTag.TAG_COMPOUND)) {
-      setStack(LegacyData.parseItem(this.registryAccess(), tag.getCompound(KEY_STACK)));
+      setStack(LegacyData.parseItem(/*? if >=1.20.5 {*/this.registryAccess()/*?} else {*//*this.level().registryAccess()*//*?}*/, tag.getCompound(KEY_STACK)));
     }
     this.entityData.set(WATER_INERTIA, tag.getFloat(KEY_WATER_INERTIA));
     if (tag.contains(KEY_TASKS, CompoundTag.TAG_LIST)) {

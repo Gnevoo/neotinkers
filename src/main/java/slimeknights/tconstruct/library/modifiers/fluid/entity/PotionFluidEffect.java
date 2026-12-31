@@ -71,13 +71,19 @@ public record PotionFluidEffect(float scale, TagPredicate predicate) implements 
         // report whichever effect used the most
         float used = 0;
         for (MobEffectInstance instance : effects) {
+          //? if >=1.20.5 {
           Holder<MobEffect> effect = instance.getEffect();
-          if (effect.value().isInstantenous()) {
+          MobEffect mobEffect = effect.value();
+          //?} else {
+          /*MobEffect effect = instance.getEffect();
+          MobEffect mobEffect = effect;
+          *///?}
+          if (mobEffect.isInstantenous()) {
             // instant effects just apply full value always
             used = level.value();
             if (action.execute()) {
               target.invulnerableTime = 0;
-              effect.value().applyInstantenousEffect(/*? if >=1.21.2 {*//*(net.minecraft.server.level.ServerLevel) target.level(), *//*?}*/directSource, attacker, target, instance.getAmplifier(), used * scale);
+              mobEffect.applyInstantenousEffect(/*? if >=1.21.2 {*//*(net.minecraft.server.level.ServerLevel) target.level(), *//*?}*/directSource, attacker, target, instance.getAmplifier(), used * scale);
             }
           } else {
             // if the potion already exists, we scale up the existing time

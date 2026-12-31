@@ -74,12 +74,28 @@ public class SearedTankBlock extends SearedBlock implements ITankBlock, EntityBl
     return new TankBlockEntity(pPos, pState, this);
   }
 
+  //? if <1.20.5 {
+  /*@Override
+  public InteractionResult use(BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+    if (hand == InteractionHand.MAIN_HAND) {
+      return this.useWithoutItem(state, world, pos, player, hit);
+    }
+    return InteractionResult.PASS;
+  }
+  *///?}
+
+  //? if >=1.20.5 {
   @Override
+  //?}
   protected InteractionResult useWithoutItem(BlockState state, Level world, BlockPos pos, Player player, BlockHitResult hit) {
     if (FluidTransferHelper.interactWithTank(world, pos, player, InteractionHand.MAIN_HAND, hit)) {
       return InteractionResult.SUCCESS;
     }
+    //? if >=1.20.5 {
     return super.useWithoutItem(state, world, pos, player, hit);
+    //?} else {
+    /*return InteractionResult.PASS;
+    *///?}
   }
 
   /** Helper for setting the light level on placement */

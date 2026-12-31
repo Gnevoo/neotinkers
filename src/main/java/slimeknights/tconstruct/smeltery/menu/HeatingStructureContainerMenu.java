@@ -88,7 +88,7 @@ public class HeatingStructureContainerMenu extends TriggeringMultiModuleContaine
    * @param structure  Structure to open
    */
   public static void open(ServerPlayer player, HeatingStructureBlockEntity structure) {
-    player.openMenu(new ExtendedScreenHandlerFactory<OpenData>() {
+    player.openMenu(new ExtendedScreenHandlerFactory/*? if >=1.20.5 {*/<OpenData>/*?}*/() {
       @Override
       public Component getDisplayName() {
         return structure.getDisplayName();
@@ -100,10 +100,18 @@ public class HeatingStructureContainerMenu extends TriggeringMultiModuleContaine
         return structure.createMenu(id, inventory, p);
       }
 
+      //? if >=1.20.5 {
       @Override
       public OpenData getScreenOpeningData(ServerPlayer p) {
         return new OpenData(structure.getBlockPos(), structure.getMeltingInventory().getContainerSize());
       }
+      //?} else {
+      /*@Override
+      public void writeScreenOpeningData(ServerPlayer p, net.minecraft.network.FriendlyByteBuf buf) {
+        buf.writeBlockPos(structure.getBlockPos());
+        buf.writeVarInt(structure.getMeltingInventory().getContainerSize());
+      }
+      *///?}
     });
     if (player.containerMenu instanceof BaseContainerMenu<?> menu) {
       menu.syncOnOpen(player);

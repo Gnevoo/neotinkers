@@ -84,7 +84,19 @@ public class CastingTankBlock extends InventoryBlock implements ITankBlock, Enti
     return new CastingTankBlockEntity(pPos, pState, this);
   }
 
+  //? if <1.20.5 {
+  /*@Override
+  public InteractionResult use(BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+    if (hand == InteractionHand.MAIN_HAND) {
+      return this.useWithoutItem(state, world, pos, player, hit);
+    }
+    return InteractionResult.PASS;
+  }
+  *///?}
+
+  //? if >=1.20.5 {
   @Override
+  //?}
   protected InteractionResult useWithoutItem(BlockState state, Level world, BlockPos pos, Player player, BlockHitResult hit) {
     if (world.getBlockEntity(pos) instanceof CastingTankBlockEntity tank) {
       tank.interact(player, InteractionHand.MAIN_HAND, hit.getLocation().y - pos.getY() < 0.6875);

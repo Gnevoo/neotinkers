@@ -58,7 +58,9 @@ public class ModifierWorktableContainerMenu extends TabbedContainerMenu<Modifier
 
     // add armor and offhand slots, for convenience
     for (ArmorItem.Type slotType : ArmorItem.Type.values()) {
+      //? if >=1.20.5 {
       if (slotType == ArmorItem.Type.BODY) continue; // players have no BODY (animal armor) slot; skip 1.21's 5th type
+      //?}
       this.addSlot(new ArmorSlot(inv, slotType.getSlot(), 152, 16 + slotType.ordinal() * 18));
     }
     this.addSlot(new OffhandSlot(inv, 132, 70));

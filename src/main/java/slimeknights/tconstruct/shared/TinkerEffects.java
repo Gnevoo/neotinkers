@@ -1,7 +1,9 @@
 package slimeknights.tconstruct.shared;
 
 import net.minecraft.world.effect.MobEffect;
+//? if >=1.20.5 {
 import net.fabricmc.fabric.api.registry.FabricBrewingRecipeRegistryBuilder;
+//?}
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -69,9 +71,33 @@ public class TinkerEffects extends TinkerModule {
   public static final EnumObject<PotionType,Potion> enderferencePotion = POTIONS.registerTypes("enderference", enderference, 90 * 20, 0).withLong().build();
 
   public TinkerEffects() {
+    //? if >=1.20.5 {
     FabricBrewingRecipeRegistryBuilder.BUILD.register(TinkerEffects::registerBrewingRecipes);
+    //?}
   }
 
+  //? if <1.20.5 {
+  /*@Override
+  protected void setup() {
+    brewing(experiencedPotion,  Potions.AWKWARD, Ingredient.of(TinkerWorld.congealedSlime.get(SlimeType.EARTH)));
+    brewing(ricochetPotion,     Potions.AWKWARD, Ingredient.of(TinkerWorld.congealedSlime.get(SlimeType.SKY)));
+    brewing(levitationPotion,   Potions.AWKWARD, Ingredient.of(TinkerWorld.congealedSlime.get(SlimeType.ICHOR)));
+    brewing(enderferencePotion, Potions.AWKWARD, Ingredient.of(TinkerWorld.congealedSlime.get(SlimeType.ENDER)));
+  }
+
+  private static void brewing(EnumObject<PotionType,Potion> potion, Potion base, Ingredient ingredient) {
+    Potion normal = potion.get(PotionType.NORMAL);
+    net.fabricmc.fabric.api.registry.FabricBrewingRecipeRegistry.registerPotionRecipe(base, ingredient, normal);
+    Potion longer = potion.getOrNull(PotionType.LONG);
+    if (longer != null) {
+      PotionBrewing.addMix(normal, Items.REDSTONE, longer);
+    }
+    Potion strong = potion.getOrNull(PotionType.STRONG);
+    if (strong != null) {
+      PotionBrewing.addMix(normal, Items.GLOWSTONE_DUST, strong);
+    }
+  }
+  *///?} else {
   private static void registerBrewingRecipes(PotionBrewing.Builder builder) {
     brewing(builder, experiencedPotion,  Potions.AWKWARD, Ingredient.of(TinkerWorld.congealedSlime.get(SlimeType.EARTH)));
     brewing(builder, ricochetPotion,     Potions.AWKWARD, Ingredient.of(TinkerWorld.congealedSlime.get(SlimeType.SKY)));
@@ -98,10 +124,11 @@ public class TinkerEffects extends TinkerModule {
       builder.addMix(normal, Items.GLOWSTONE_DUST, holder(strong));
     }
   }
+  //?}
 
   /** Gets the enderference effect as a {@link Holder} of {@link net.minecraft.world.effect.MobEffect} for the 1.21 effect API */
-  private static Holder<net.minecraft.world.effect.MobEffect> enderferenceHolder() {
-    return BuiltInRegistries.MOB_EFFECT.wrapAsHolder(enderference.get());
+  private static /*? if >=1.20.5 {*/Holder<net.minecraft.world.effect.MobEffect>/*?} else {*//*net.minecraft.world.effect.MobEffect*//*?}*/ enderferenceHolder() {
+    return /*? if >=1.20.5 {*/BuiltInRegistries.MOB_EFFECT.wrapAsHolder(enderference.get())/*?} else {*//*enderference.get()*//*?}*/;
   }
 
   /** Checks if the given entity can be hit considering enderman enderference */

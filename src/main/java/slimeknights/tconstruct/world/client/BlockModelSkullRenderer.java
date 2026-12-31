@@ -47,7 +47,7 @@ public class BlockModelSkullRenderer extends SkullModelBase/*? if >=1.21.2 {*//*
   public void /*? if >=1.21.2 {*//*renderSkull*//*?} else {*/renderToBuffer/*?}*/(PoseStack poseStack, VertexConsumer buffer, int light, int overlay, int color) {
   //?} else {
   /*public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int light, int overlay, float redF, float greenF, float blueF, float alphaF) {
-    int color = net.minecraft.util.FastColor.ARGB32.colorFromFloat(alphaF, redF, greenF, blueF);
+    int color = net.minecraft.util.FastColor.ARGB32.color((int)(alphaF * 255.0F), (int)(redF * 255.0F), (int)(greenF * 255.0F), (int)(blueF * 255.0F));
   *///?}
     poseStack.pushPose();
 

@@ -38,6 +38,11 @@ public abstract class ItemStackMixin {
     if (getItem() instanceof DurableToolItem tool) {
       cir.setReturnValue(tool.getMaxStackSize(tconstruct$self()));
     }
+    //? if <1.20.5 {
+    /*else if (getItem() instanceof slimeknights.tconstruct.smeltery.item.TankItem tank) {
+      cir.setReturnValue(tank.getMaxStackSize(tconstruct$self()));
+    }
+    *///?}
   }
 
   @Inject(method = "getMaxDamage", at = @At("HEAD"), cancellable = true)
@@ -62,6 +67,7 @@ public abstract class ItemStackMixin {
     }
   }
 
+  //? if >=1.21 {
   @Inject(method = "hurtAndBreak(ILnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/EquipmentSlot;)V", at = @At("HEAD"), cancellable = true)
   private void tconstruct$hurtAndBreak(int amount, LivingEntity entity, EquipmentSlot slot, CallbackInfo ci) {
     // vanilla forgets the entity if it is not a player, while modifiers need it
@@ -73,24 +79,62 @@ public abstract class ItemStackMixin {
     }
   }
 
-  //? if >=1.21 {
   @Inject(method = "hurtAndBreak(ILnet/minecraft/server/level/ServerLevel;Lnet/minecraft/server/level/ServerPlayer;Ljava/util/function/Consumer;)V", at = @At("HEAD"), cancellable = true)
   private void tconstruct$hurtAndBreak(int amount, ServerLevel level, @Nullable ServerPlayer player, Consumer<Item> onBreak, CallbackInfo ci) {
-  //?} else {
-  /*@Inject(method = "hurtAndBreak(ILnet/minecraft/util/RandomSource;Lnet/minecraft/server/level/ServerPlayer;Ljava/lang/Runnable;)V", at = @At("HEAD"), cancellable = true)
-  private void tconstruct$hurtAndBreak(int amount, net.minecraft.util.RandomSource random, @Nullable ServerPlayer player, Runnable onBreak, CallbackInfo ci) {
-  *///?}
     if (getItem() instanceof DurableToolItem tool) {
       if (amount > 0 && (player == null || !player.hasInfiniteMaterials()) && tool.damageTool(tconstruct$self(), amount, player)) {
-        //? if >=1.21 {
         onBreak.accept(getItem());
-        //?} else {
-        /*onBreak.run();
-        *///?}
       }
       ci.cancel();
     }
   }
+  //?} elif >=1.20.5 {
+  /*@Inject(method = "hurtAndBreak(ILnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/EquipmentSlot;)V", at = @At("HEAD"), cancellable = true)
+  private void tconstruct$hurtAndBreak(int amount, LivingEntity entity, EquipmentSlot slot, CallbackInfo ci) {
+    if (getItem() instanceof DurableToolItem tool) {
+      if (amount > 0 && !entity.level().isClientSide && !entity.hasInfiniteMaterials() && tool.damageTool(tconstruct$self(), amount, entity)) {
+        entity.onEquippedItemBroken(getItem(), slot);
+      }
+      ci.cancel();
+    }
+  }
+
+  @Inject(method = "hurtAndBreak(ILnet/minecraft/util/RandomSource;Lnet/minecraft/server/level/ServerPlayer;Ljava/lang/Runnable;)V", at = @At("HEAD"), cancellable = true)
+  private void tconstruct$hurtAndBreak(int amount, net.minecraft.util.RandomSource random, @Nullable ServerPlayer player, Runnable onBreak, CallbackInfo ci) {
+    if (getItem() instanceof DurableToolItem tool) {
+      if (amount > 0 && (player == null || !player.hasInfiniteMaterials()) && tool.damageTool(tconstruct$self(), amount, player)) {
+        onBreak.run();
+      }
+      ci.cancel();
+    }
+  }
+  *///?} else {
+  /*@Inject(method = "isDamageableItem", at = @At("HEAD"), cancellable = true)
+  private void tconstruct$isDamageableItem(CallbackInfoReturnable<Boolean> cir) {
+    if (getItem() instanceof DurableToolItem tool) {
+      ItemStack self = tconstruct$self();
+      net.minecraft.nbt.CompoundTag tag = self.getTag();
+      cir.setReturnValue(!self.isEmpty() && (tag == null || !tag.getBoolean("Unbreakable")));
+    }
+  }
+
+  @Inject(method = "hurtAndBreak(ILnet/minecraft/world/entity/LivingEntity;Ljava/util/function/Consumer;)V", at = @At("HEAD"), cancellable = true)
+  private <T extends LivingEntity> void tconstruct$hurtAndBreak(int amount, T entity, Consumer<T> onBreak, CallbackInfo ci) {
+    if (getItem() instanceof DurableToolItem tool) {
+      if (amount > 0 && !entity.level().isClientSide && (!(entity instanceof net.minecraft.world.entity.player.Player player) || !player.getAbilities().instabuild) && tool.damageTool(tconstruct$self(), amount, entity)) {
+        onBreak.accept(entity);
+      }
+      ci.cancel();
+    }
+  }
+
+  @Inject(method = "hurt(ILnet/minecraft/util/RandomSource;Lnet/minecraft/server/level/ServerPlayer;)Z", at = @At("HEAD"), cancellable = true)
+  private void tconstruct$hurt(int amount, net.minecraft.util.RandomSource random, @Nullable ServerPlayer player, CallbackInfoReturnable<Boolean> cir) {
+    if (getItem() instanceof DurableToolItem tool) {
+      cir.setReturnValue(amount > 0 && (player == null || !player.getAbilities().instabuild) && tool.damageTool(tconstruct$self(), amount, player));
+    }
+  }
+  *///?}
 
   //? if >=1.21.2 {
   /*@ModifyExpressionValue(method = {
@@ -101,7 +145,7 @@ public abstract class ItemStackMixin {
     return original instanceof ItemAttributeModifiers modifiers && modifiers.modifiers().isEmpty() && getItem() instanceof DurableToolItem tool
       ? tool.getDefaultAttributeModifiers(tconstruct$self()) : original;
   }
-  *///?} else {
+  *///?} elif >=1.20.5 {
   @ModifyExpressionValue(method = {
     //? if >=1.21 {
     "forEachModifier(Lnet/minecraft/world/entity/EquipmentSlotGroup;Ljava/util/function/BiConsumer;)V",
@@ -113,9 +157,11 @@ public abstract class ItemStackMixin {
   }
   //?}
 
+  //? if >=1.20.5 {
   /** Makes dropped dragon scales survive explosions */
   @ModifyReturnValue(method = "canBeHurtBy", at = @At("RETURN"))
   private boolean tconstruct$explosionImmune(boolean original, DamageSource source) {
     return original && !(getItem() instanceof DragonScaleItem && source.is(DamageTypeTags.IS_EXPLOSION));
   }
+  //?}
 }

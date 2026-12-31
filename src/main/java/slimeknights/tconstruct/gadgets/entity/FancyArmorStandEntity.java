@@ -34,12 +34,21 @@ public class FancyArmorStandEntity extends ArmorStand {
 
   /* Data */
 
+  //? if >=1.20.5 {
   @Override
   protected void defineSynchedData(SynchedEntityData.Builder builder) {
     super.defineSynchedData(builder);
     builder.define(VARIANT, 0);
     builder.define(LEFT_HANDED, false);
   }
+  //?} else {
+  /*@Override
+  protected void defineSynchedData() {
+    super.defineSynchedData();
+    this.entityData.define(VARIANT, 0);
+    this.entityData.define(LEFT_HANDED, false);
+  }
+  *///?}
 
   @Override
   public void addAdditionalSaveData(CompoundTag compound) {

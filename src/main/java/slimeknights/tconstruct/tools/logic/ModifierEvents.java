@@ -271,7 +271,7 @@ public class ModifierEvents {
   public static float bounceOnFall(LivingEntity living) {
     // using fall distance as the distance of the fall could be reduced by jump boost
     // the smallest falls are ignored, based on a step height of 0.6 for most entities
-    if ((living.fallDistance < 3 && living.getDeltaMovement().y > -0.3) || living.fallDistance <= living.getAttributeValue(Attributes.STEP_HEIGHT) - 0.1f) {
+    if ((living.fallDistance < 3 && living.getDeltaMovement().y > -0.3) || living.fallDistance <= /*? if >=1.20.5 {*/living.getAttributeValue(Attributes.STEP_HEIGHT)/*?} else {*//*living.maxUpStep()*//*?}*/ - 0.1f) {
       return 1;
     }
     // can the entity bounce?
@@ -287,7 +287,7 @@ public class ModifierEvents {
     Vec3 motion = living.getDeltaMovement();
     if (living instanceof ServerPlayer) {
       // velocity is lost on server players, but we dont have to defer the bounce
-      double gravity = living.getAttributeValue(Attributes.GRAVITY);
+      double gravity = /*? if >=1.20.5 {*/living.getAttributeValue(Attributes.GRAVITY)/*?} else {*//*living.getAttributeValue(slimeknights.tconstruct.shared.TinkerAttributes.GRAVITY.get())*//*?}*/;
       double time = Math.sqrt(living.fallDistance / gravity);
       double velocity = gravity * time;
       living.setDeltaMovement(motion.x / 0.975f, velocity, motion.z / 0.975f);
@@ -487,7 +487,7 @@ public class ModifierEvents {
 
   /** Checks if enderference prevents the entity from teleporting */
   public static boolean preventsTeleport(LivingEntity living) {
-    return living.hasEffect(TinkerEffects.enderference.holder());
+    return living.hasEffect(TinkerEffects.enderference/*? if >=1.20.5 {*/.holder()/*?} else {*//*.get()*//*?}*/);
   }
 
   /** Called to perform the magnet for armor */

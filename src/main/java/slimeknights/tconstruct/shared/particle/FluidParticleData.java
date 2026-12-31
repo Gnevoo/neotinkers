@@ -23,6 +23,22 @@ public class FluidParticleData implements ParticleOptions {
     return type;
   }
 
+  //? if <1.20.5 {
+  /*@Override
+  public void writeToNetwork(net.minecraft.network.FriendlyByteBuf buf) {
+    streamCodec().encode(buf instanceof RegistryFriendlyByteBuf r ? r : new RegistryFriendlyByteBuf(buf, net.minecraft.core.RegistryAccess.EMPTY), this);
+  }
+
+  @Override
+  public String writeToString() {
+    return net.minecraft.core.registries.BuiltInRegistries.PARTICLE_TYPE.getKey(type) + " " + net.minecraft.core.registries.BuiltInRegistries.FLUID.getKey(fluid.getFluid());
+  }
+
+  private StreamCodec<RegistryFriendlyByteBuf, FluidParticleData> streamCodec() {
+    return ((Type) type).streamCodec;
+  }
+  *///?}
+
   /** Particle type for a fluid particle */
   public static class Type extends ParticleType<FluidParticleData> {
     private final MapCodec<FluidParticleData> codec = RecordCodecBuilder.mapCodec(inst -> inst.group(
@@ -31,6 +47,7 @@ public class FluidParticleData implements ParticleOptions {
     private final StreamCodec<RegistryFriendlyByteBuf, FluidParticleData> streamCodec = FluidStack.OPTIONAL_STREAM_CODEC.map(
       fluid -> new FluidParticleData(this, fluid), data -> data.fluid);
 
+    //? if >=1.20.5 {
     public Type() {
       super(false);
     }
@@ -44,5 +61,32 @@ public class FluidParticleData implements ParticleOptions {
     public StreamCodec<? super RegistryFriendlyByteBuf, FluidParticleData> streamCodec() {
       return streamCodec;
     }
+    //?} else {
+    /*public Type() {
+      super(false, new Deserializer<>() {
+        @Override
+        public FluidParticleData fromCommand(ParticleType<FluidParticleData> particleType, com.mojang.brigadier.StringReader reader) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+          reader.expect(' ');
+          net.minecraft.resources.ResourceLocation id = net.minecraft.resources.ResourceLocation.read(reader);
+          java.util.Optional<net.minecraft.world.level.material.Fluid> fluid = net.minecraft.core.registries.BuiltInRegistries.FLUID.getOptional(id);
+          if (fluid.isEmpty()) {
+            throw new com.mojang.brigadier.exceptions.SimpleCommandExceptionType(net.minecraft.network.chat.Component.literal("Unknown fluid: " + id)).create();
+          }
+          return new FluidParticleData(particleType, new FluidStack(fluid.get(), 1000));
+        }
+
+        @Override
+        public FluidParticleData fromNetwork(ParticleType<FluidParticleData> particleType, net.minecraft.network.FriendlyByteBuf buf) {
+          RegistryFriendlyByteBuf rbuf = buf instanceof RegistryFriendlyByteBuf r ? r : new RegistryFriendlyByteBuf(buf, net.minecraft.core.RegistryAccess.EMPTY);
+          return ((Type) particleType).streamCodec.decode(rbuf);
+        }
+      });
+    }
+
+    @Override
+    public com.mojang.serialization.Codec<FluidParticleData> codec() {
+      return codec.codec();
+    }
+    *///?}
   }
 }

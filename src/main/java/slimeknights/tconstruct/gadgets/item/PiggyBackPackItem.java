@@ -142,7 +142,7 @@ public class PiggyBackPackItem extends TooltipItem {
   public void inventoryTick(ItemStack stack, Level worldIn, Entity entityIn, int itemSlot, boolean isSelected) {
     if (entityIn instanceof LivingEntity livingEntity && livingEntity.getItemBySlot(EquipmentSlot.CHEST) == stack && entityIn.isVehicle()) {
       int amplifier = this.getEntitiesCarriedCount(livingEntity) - 1;
-      livingEntity.addEffect(new MobEffectInstance(BuiltInRegistries.MOB_EFFECT.wrapAsHolder(TinkerGadgets.carryEffect.get()), 2, amplifier, true, false, true));
+      livingEntity.addEffect(new MobEffectInstance(/*? if >=1.20.5 {*/BuiltInRegistries.MOB_EFFECT.wrapAsHolder(TinkerGadgets.carryEffect.get())/*?} else {*//*TinkerGadgets.carryEffect.get()*//*?}*/, 2, amplifier, true, false, true));
     }
   }
 
@@ -162,8 +162,13 @@ public class PiggyBackPackItem extends TooltipItem {
       return true; // check every tick
     }
 
+    //? if >=1.20.5 {
     @Override
     public boolean applyEffectTick(@Nonnull LivingEntity livingEntityIn, int p_76394_2_) {
+    //?} else {
+    /*@Override
+    public void applyEffectTick(@Nonnull LivingEntity livingEntityIn, int p_76394_2_) {
+    *///?}
       ItemStack chestArmor = livingEntityIn.getItemBySlot(EquipmentSlot.CHEST);
       if (chestArmor.isEmpty() || chestArmor.getItem() != TinkerGadgets.piggyBackpack.get()) {
         TinkerGadgets.piggyBackpack.get().matchCarriedEntitiesToCount(livingEntityIn, 0);
@@ -173,7 +178,9 @@ public class PiggyBackPackItem extends TooltipItem {
           PiggybackCapability.get(player).updatePassengers(player);
         }
       }
+      //? if >=1.20.5 {
       return true;
+      //?}
     }
 
   }
