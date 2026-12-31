@@ -54,6 +54,11 @@ import slimeknights.tconstruct.shared.TinkerEffects;
 import slimeknights.tconstruct.tools.TinkerTools;
 import slimeknights.tconstruct.tools.data.ModifierIds;
 import slimeknights.tconstruct.tools.modifiers.effect.MagneticEffect;
+//? if >=1.21.6 {
+/*import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import slimeknights.tconstruct.library.utils.EntityData;
+*///?}
 
 import javax.annotation.Nullable;
 
@@ -411,9 +416,35 @@ public class ThrownTool extends ThrownTrident implements ToolProjectile {
   private static final String KEY_HIT_BLOCK = "hit_block";
   private static final String KEY_TASKS = "tasks";
 
+  //? if >=1.21.6 {
+  /*@Override
+  public void addAdditionalSaveData(ValueOutput output) {
+    super.addAdditionalSaveData(output);
+    CompoundTag tag = new CompoundTag();
+    writeData(tag);
+    EntityData.write(output, tag);
+  }
+
+  @Override
+  public void readAdditionalSaveData(ValueInput input) {
+    super.readAdditionalSaveData(input);
+    readData(EntityData.read(input));
+  }
+  *///?} else {
   @Override
   public void addAdditionalSaveData(CompoundTag tag) {
     super.addAdditionalSaveData(tag);
+    writeData(tag);
+  }
+
+  @Override
+  public void readAdditionalSaveData(CompoundTag tag) {
+    super.readAdditionalSaveData(tag);
+    readData(tag);
+  }
+  //?}
+
+  private void writeData(CompoundTag tag) {
     tag.putFloat(KEY_CHARGE, this.charge);
     tag.putFloat(KEY_MULTIPLIER, this.multiplier);
     tag.putFloat(KEY_WATER_INERTIA, this.entityData.get(WATER_INERTIA));
@@ -426,9 +457,7 @@ public class ThrownTool extends ThrownTrident implements ToolProjectile {
     }
   }
 
-  @Override
-  public void readAdditionalSaveData(CompoundTag tag) {
-    super.readAdditionalSaveData(tag);
+  private void readData(CompoundTag tag) {
     // update the tool to sync to client, if its set
     String stackKey = /*? if >=1.20.3 {*/"item"/*?} else {*//*"Trident"*//*?}*/;
     if (tag.contains(stackKey, CompoundTag.TAG_COMPOUND)) {

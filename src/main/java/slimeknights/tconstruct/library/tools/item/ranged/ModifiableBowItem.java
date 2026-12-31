@@ -124,7 +124,7 @@ public class ModifiableBowItem extends ModifiableLauncherItem {
     // store either ammo or boolean as requested
     if (!ammo.isEmpty()) {
       if (storeDrawingItem) {
-        tool.getPersistentData().put(KEY_DRAWBACK_AMMO, ammo.save(level.registryAccess()));
+        tool.getPersistentData().put(KEY_DRAWBACK_AMMO, /*? if >=1.21.6 {*//*slimeknights.mantle.util.NbtCompat.save(level.registryAccess(), ammo, new net.minecraft.nbt.CompoundTag())*//*?} else {*/ammo.save(level.registryAccess())/*?}*/);
       } else {
         // boolean is enough to get detected by the property override, but won't bother the model
         tool.getPersistentData().putBoolean(KEY_DRAWBACK_AMMO, true);

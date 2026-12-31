@@ -72,6 +72,7 @@ public class MaterialIngredientHelper implements IIngredientHelper<MaterialVaria
 
   /* IDs */
 
+  //? if <1.21.2 {
   @Override
   public String getUniqueId(MaterialVariant material, UidContext context) {
     if (context == UidContext.Recipe) {
@@ -79,6 +80,7 @@ public class MaterialIngredientHelper implements IIngredientHelper<MaterialVaria
     }
     return material.getVariant().toString();
   }
+  //?}
 
   @Override
   public Object getUid(MaterialVariant material, UidContext context) {
@@ -88,10 +90,12 @@ public class MaterialIngredientHelper implements IIngredientHelper<MaterialVaria
     return material.getVariant();
   }
 
+  //? if <1.21.2 {
   @Override
   public String getWildcardId(MaterialVariant material) {
     return material.getId().toString();
   }
+  //?}
 
   @Override
   public ResourceLocation getResourceLocation(MaterialVariant material) {

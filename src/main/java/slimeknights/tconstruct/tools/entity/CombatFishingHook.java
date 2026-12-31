@@ -46,6 +46,11 @@ import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 import slimeknights.tconstruct.library.tools.nbt.ToolStack;
 import slimeknights.tconstruct.shared.TinkerEffects;
 import slimeknights.tconstruct.tools.TinkerTools;
+//? if >=1.21.6 {
+/*import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import slimeknights.tconstruct.library.utils.EntityData;
+*///?}
 
 import java.util.Objects;
 
@@ -402,15 +407,39 @@ public class CombatFishingHook extends FishingHook implements ProjectileWithKnoc
   /* NBT */
   private static final String TAG_MATERIAL = "material";
 
+  //? if >=1.21.6 {
+  /*@Override
+  public void addAdditionalSaveData(ValueOutput output) {
+    super.addAdditionalSaveData(output);
+    CompoundTag tag = new CompoundTag();
+    writeData(tag);
+    EntityData.write(output, tag);
+  }
+
+  @Override
+  public void readAdditionalSaveData(ValueInput input) {
+    super.readAdditionalSaveData(input);
+    readData(EntityData.read(input));
+  }
+  *///?} else {
   @Override
   public void addAdditionalSaveData(CompoundTag tag) {
     super.addAdditionalSaveData(tag);
-    tag.putString(TAG_MATERIAL, getMaterial().toString());
+    writeData(tag);
   }
 
   @Override
   public void readAdditionalSaveData(CompoundTag tag) {
     super.readAdditionalSaveData(tag);
+    readData(tag);
+  }
+  //?}
+
+  private void writeData(CompoundTag tag) {
+    tag.putString(TAG_MATERIAL, getMaterial().toString());
+  }
+
+  private void readData(CompoundTag tag) {
     if (tag.contains(TAG_MATERIAL)) {
       setMaterial(Objects.requireNonNullElse(MaterialVariantId.tryParse(tag.getString(TAG_MATERIAL)), MaterialId.UNKNOWN));
     }

@@ -11,7 +11,8 @@
     "1.21.1": { "minecraft": ["1.21", "1.21.1"], "java": 21 },
     "1.21.3": { "minecraft": ["1.21.2", "1.21.3"], "java": 21, "without": ["jei", "emi"] },
     "1.21.4": { "minecraft": ["1.21.4"], "java": 21, "without": ["jei", "emi"] },
-    "1.21.5": { "minecraft": ["1.21.5"], "java": 21, "without": ["jei", "emi"] }
+    "1.21.5": { "minecraft": ["1.21.5"], "java": 21, "without": ["emi"] },
+    "1.21.8": { "minecraft": ["1.21.6", "1.21.7", "1.21.8"], "java": 21, "without": ["emi"] }
   },
   "dependencies": [
     { "modrinth": "IqiHlIEY", "curseforge": "neo-mantle-for-fabric", "type": "required" },

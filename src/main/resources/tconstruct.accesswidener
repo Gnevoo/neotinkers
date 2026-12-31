@@ -111,7 +111,9 @@ accessible method net/minecraft/client/gui/Gui renderSlot (Lnet/minecraft/client
 #?} else {
 #accessible method net/minecraft/client/gui/Gui renderSlot (Lnet/minecraft/client/gui/GuiGraphics;IIFLnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/ItemStack;I)V
 #?}
-#? if >=1.21.2 {
+#? if >=1.21.6 {
+#accessible method net/minecraft/client/gui/GuiGraphics innerBlit (Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/ResourceLocation;IIIIFFFFI)V
+#?} elif >=1.21.2 {
 #accessible method net/minecraft/client/gui/GuiGraphics innerBlit (Ljava/util/function/Function;Lnet/minecraft/resources/ResourceLocation;IIIIFFFFI)V
 #?} else {
 accessible method net/minecraft/client/gui/GuiGraphics innerBlit (Lnet/minecraft/resources/ResourceLocation;IIIIIFFFF)V
@@ -192,7 +194,9 @@ extendable method net/minecraft/client/gui/Gui renderSlot (Lnet/minecraft/client
 #?} else {
 #extendable method net/minecraft/client/gui/Gui renderSlot (Lnet/minecraft/client/gui/GuiGraphics;IIFLnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/ItemStack;I)V
 #?}
-#? if >=1.21.2 {
+#? if >=1.21.6 {
+#extendable method net/minecraft/client/gui/GuiGraphics innerBlit (Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/ResourceLocation;IIIIFFFFI)V
+#?} elif >=1.21.2 {
 #extendable method net/minecraft/client/gui/GuiGraphics innerBlit (Ljava/util/function/Function;Lnet/minecraft/resources/ResourceLocation;IIIIFFFFI)V
 #?} else {
 extendable method net/minecraft/client/gui/GuiGraphics innerBlit (Lnet/minecraft/resources/ResourceLocation;IIIIIFFFF)V
@@ -248,7 +252,9 @@ accessible method net/minecraft/world/entity/ai/attributes/AttributeSupplier <in
 accessible field net/minecraft/client/renderer/block/model/BlockModel transforms Lnet/minecraft/client/renderer/block/model/ItemTransforms;
 #? if <1.21.4
 accessible field net/minecraft/client/renderer/block/model/BlockModel parent Lnet/minecraft/client/renderer/block/model/BlockModel;
-#? if >=1.21.2 {
+#? if >=1.21.6 {
+#accessible method net/minecraft/client/gui/GuiGraphics innerBlit (Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/ResourceLocation;IIIIFFFFI)V
+#?} elif >=1.21.2 {
 #accessible method net/minecraft/client/gui/GuiGraphics innerBlit (Ljava/util/function/Function;Lnet/minecraft/resources/ResourceLocation;IIIIFFFFI)V
 #?} else {
 accessible method net/minecraft/client/gui/GuiGraphics innerBlit (Lnet/minecraft/resources/ResourceLocation;IIIIIFFFF)V
@@ -294,7 +300,7 @@ accessible method net/minecraft/world/level/block/TntBlock explode (Lnet/minecra
 #accessible method com/mojang/blaze3d/platform/NativeImage getPixelABGR (II)I
 #accessible method com/mojang/blaze3d/platform/NativeImage setPixelABGR (III)V
 #?}
-#? if >=1.21.2
+#? if >=1.21.2 <1.21.6
 #accessible field net/minecraft/client/gui/GuiGraphics bufferSource Lnet/minecraft/client/renderer/MultiBufferSource$BufferSource;
 #? if >=1.20.3 <1.20.5
 #accessible field net/minecraft/world/entity/projectile/AbstractArrow pickupItemStack Lnet/minecraft/world/item/ItemStack;

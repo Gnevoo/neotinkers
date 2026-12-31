@@ -14,6 +14,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.level.block.state.BlockState;
+//? if >=1.21.6 {
+/*import net.minecraft.world.level.storage.ValueOutput;
+*///?}
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.tables.TinkerTables;
 import slimeknights.tconstruct.tables.block.entity.inventory.AbstractChestItemHandler;
@@ -102,11 +105,19 @@ public class TinkersChestBlockEntity extends AbstractChestBlockEntity {
   }
 
   @SuppressWarnings("deprecation")
+  //? if >=1.21.6 {
+  /*@Override
+  public void removeComponentsFromTag(ValueOutput output) {
+    super.removeComponentsFromTag(output);
+    output.discard(TAG_CHEST_COLOR);
+  }
+  *///?} else {
   @Override
   public void removeComponentsFromTag(CompoundTag tag) {
     super.removeComponentsFromTag(tag);
     tag.remove(TAG_CHEST_COLOR);
   }
+  //?}
   //?}
 
   /** Item handler for tinkers chests */

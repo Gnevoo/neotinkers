@@ -162,7 +162,7 @@ public class VisualTour implements ClientModInitializer {
   }
 
   private void screenshot(int wait, String name) {
-    step(wait, () -> Screenshot.grab(client.gameDirectory, name + ".png", client.getMainRenderTarget(), message -> {}));
+    step(wait, () -> Screenshot.grab(client.gameDirectory, name + ".png", client.getMainRenderTarget(), /*? if >=1.21.6 {*//*1, *//*?}*/message -> {}));
   }
 
   private void look(double x, double y, double z, float yaw, float pitch) {
@@ -194,7 +194,7 @@ public class VisualTour implements ClientModInitializer {
     parts.put("smeltery", this::smeltery);
     parts.put("books", this::books);
     parts.put("equipment", this::equipment);
-    //? if >=1.21 <1.21.2 {
+    //? if >=1.21 <1.21.2 || >=1.21.5 <1.21.9 {
     parts.put("jei", () -> recipeViewer("jei", () -> JeiTour.categories()));
     //?}
     //? if >=1.20.3 <1.21.2

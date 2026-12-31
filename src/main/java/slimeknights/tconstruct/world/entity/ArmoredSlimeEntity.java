@@ -29,6 +29,11 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import slimeknights.tconstruct.TConstruct;
+//? if >=1.21.6 {
+/*import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import slimeknights.tconstruct.library.utils.EntityData;
+*///?}
 import org.jetbrains.annotations.Nullable;
 
 import java.time.LocalDate;
@@ -243,15 +248,39 @@ public abstract class ArmoredSlimeEntity extends Slime {
     this.brain.clearMemories();
   }
 
+  //? if >=1.21.6 {
+  /*@Override
+  public void addAdditionalSaveData(ValueOutput output) {
+    super.addAdditionalSaveData(output);
+    CompoundTag tag = new CompoundTag();
+    writeData(tag);
+    EntityData.write(output, tag);
+  }
+
+  @Override
+  public void readAdditionalSaveData(ValueInput input) {
+    super.readAdditionalSaveData(input);
+    readData(EntityData.read(input));
+  }
+  *///?} else {
   @Override
   public void addAdditionalSaveData(CompoundTag tag) {
     super.addAdditionalSaveData(tag);
-    tag.putBoolean(TAG_METAL, this.isMetal());
+    writeData(tag);
   }
 
   @Override
   public void readAdditionalSaveData(CompoundTag tag) {
     super.readAdditionalSaveData(tag);
+    readData(tag);
+  }
+  //?}
+
+  private void writeData(CompoundTag tag) {
+    tag.putBoolean(TAG_METAL, this.isMetal());
+  }
+
+  private void readData(CompoundTag tag) {
     this.setMetal(tag.getBoolean(TAG_METAL));
   }
 }

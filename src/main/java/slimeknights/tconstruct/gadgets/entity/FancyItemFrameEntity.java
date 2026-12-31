@@ -25,6 +25,11 @@ import net.minecraft.world.level.block.state.BlockState;
 import slimeknights.tconstruct.common.Sounds;
 import slimeknights.tconstruct.gadgets.TinkerGadgets;
 import slimeknights.tconstruct.library.utils.Util;
+//? if >=1.21.6 {
+/*import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import slimeknights.tconstruct.library.utils.EntityData;
+*///?}
 
 public class FancyItemFrameEntity extends ItemFrame {
   private static final int DIAMOND_TIMER = 300;
@@ -60,11 +65,11 @@ public class FancyItemFrameEntity extends ItemFrame {
   @Override
   public InteractionResult interact(Player player, InteractionHand hand) {
     if (!player.isShiftKeyDown() && getFrameId() == FrameType.CLEAR.getId() && !getItem().isEmpty()) {
-      BlockPos behind = blockPosition().relative(direction.getOpposite());
+      BlockPos behind = blockPosition().relative(getDirection().getOpposite());
       Level level = level();
       BlockState state = level.getBlockState(behind);
       if (!state.isAir()) {
-        InteractionResult result = /*? if >=1.20.5 {*/state.useWithoutItem(level, player, Util.createTraceResult(behind, direction, false))/*?} else {*//*state.use(level, player, hand, Util.createTraceResult(behind, direction, false))*//*?}*/;
+        InteractionResult result = /*? if >=1.20.5 {*/state.useWithoutItem(level, player, Util.createTraceResult(behind, getDirection(), false))/*?} else {*//*state.use(level, player, hand, Util.createTraceResult(behind, getDirection(), false))*//*?}*/;
         if (result.consumesAction()) {
           return result;
         }
@@ -224,9 +229,35 @@ public class FancyItemFrameEntity extends ItemFrame {
   }
 
 
+  //? if >=1.21.6 {
+  /*@Override
+  public void addAdditionalSaveData(ValueOutput output) {
+    super.addAdditionalSaveData(output);
+    CompoundTag compound = new CompoundTag();
+    writeData(compound);
+    EntityData.write(output, compound);
+  }
+
+  @Override
+  public void readAdditionalSaveData(ValueInput input) {
+    super.readAdditionalSaveData(input);
+    readData(EntityData.read(input));
+  }
+  *///?} else {
   @Override
   public void addAdditionalSaveData(CompoundTag compound) {
     super.addAdditionalSaveData(compound);
+    writeData(compound);
+  }
+
+  @Override
+  public void readAdditionalSaveData(CompoundTag compound) {
+    super.readAdditionalSaveData(compound);
+    readData(compound);
+  }
+  //?}
+
+  private void writeData(CompoundTag compound) {
     int frameId = this.getFrameId();
     compound.putInt(TAG_VARIANT, frameId);
     if (doesRotate(frameId)) {
@@ -234,9 +265,7 @@ public class FancyItemFrameEntity extends ItemFrame {
     }
   }
 
-  @Override
-  public void readAdditionalSaveData(CompoundTag compound) {
-    super.readAdditionalSaveData(compound);
+  private void readData(CompoundTag compound) {
     int frameId = compound.getInt(TAG_VARIANT);
     this.entityData.set(VARIANT, frameId);
     if (doesRotate(frameId)) {
@@ -251,7 +280,7 @@ public class FancyItemFrameEntity extends ItemFrame {
   /*public Packet<ClientGamePacketListener> getAddEntityPacket() {
   *///?}
     // the spawn data holds the frame type in the high bits and the facing direction in the low 3 bits
-    return new ClientboundAddEntityPacket(this, (getFrameId() << DIRECTION_BITS) | this.direction.get3DDataValue(), this.getPos());
+    return new ClientboundAddEntityPacket(this, (getFrameId() << DIRECTION_BITS) | getDirection().get3DDataValue(), this.getPos());
   }
 
   @Override

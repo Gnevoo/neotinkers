@@ -184,7 +184,11 @@ public class TinkerTabsWidget implements Renderable, GuiEventListener, Narratabl
       }
 
       // TODO: renderComponentTooltip->renderTooltip
+      //? if >=1.21.6 {
+      /*slimeknights.mantle.client.GuiCompat.renderTooltip(graphics, parent.font, Lists.newArrayList(title), java.util.Optional.empty(), mouseX, mouseY);
+      *///?} else {
       graphics.renderComponentTooltip(parent.font, Lists.newArrayList(title), mouseX, mouseY);
+      //?}
     }
   }
 

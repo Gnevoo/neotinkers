@@ -28,6 +28,14 @@ public class GuiMixin {
     return TinkerEffect.removeHidden(original);
   }
 
+  //? if >=1.21.6 {
+  /*@Inject(method = "renderEffects", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;blitSprite(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/ResourceLocation;IIIII)V", shift = At.Shift.AFTER))
+  private void tconstruct$renderHelmetCharge(GuiGraphics graphics, DeltaTracker delta, CallbackInfo ci, @Local MobEffectInstance effect, @Local(ordinal = 2) int x, @Local(ordinal = 3) int y) {
+    if (effect.getEffect().value() instanceof HelmetChargingEffect) {
+      HelmetChargingOverlay.render(graphics, effect.getDuration(), x + 3, y + 3);
+    }
+  }
+  *///?} else {
   @Inject(method = "renderEffects", at = @At(value = "INVOKE", target = "Ljava/util/List;add(Ljava/lang/Object;)Z", shift = At.Shift.AFTER))
   //? if >=1.21 {
   private void tconstruct$renderHelmetCharge(GuiGraphics graphics, DeltaTracker delta, CallbackInfo ci, @Local MobEffectInstance effect, @Local List<Runnable> icons, @Local(ordinal = 2) int x, @Local(ordinal = 3) int y) {
@@ -40,6 +48,7 @@ public class GuiMixin {
       icons.add(() -> HelmetChargingOverlay.render(graphics, effect.getDuration(), x + 3, y + 3));
     }
   }
+  //?}
 
   //? if >=1.21 {
   @Inject(method = "renderItemHotbar", at = @At("TAIL"))

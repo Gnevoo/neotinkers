@@ -12,6 +12,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import slimeknights.tconstruct.plugin.jei.util.RecipeCompat;
 import slimeknights.mantle.plugin.jei.MantleJEIConstants;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.common.TinkerTags;
@@ -37,6 +38,13 @@ import static slimeknights.tconstruct.library.recipe.modifiers.adding.IDisplayMo
 public class OverslimeRecipeExtension implements ICraftingCategoryExtension<OverslimeCraftingTableRecipe> {
   private static final String KEY_AMOUNT = TConstruct.makeTranslationKey("recipe", "modifier.amount");
   private static final String KEY_TOOLTIP = TConstruct.makeTranslationKey("recipe", "overslime.tooltip");
+
+  //? if >=1.21.2 {
+  /*@Override
+  public List<net.minecraft.world.item.crafting.display.SlotDisplay> getIngredients(RecipeHolder<OverslimeCraftingTableRecipe> holder) {
+    return RecipeCompat.getDisplays(holder.value());
+  }
+  *///?}
 
   @Override
   public void setRecipe(RecipeHolder<OverslimeCraftingTableRecipe> holder, IRecipeLayoutBuilder builder, ICraftingGridHelper craftingGridHelper, IFocusGroup focuses) {
@@ -92,7 +100,9 @@ public class OverslimeRecipeExtension implements ICraftingCategoryExtension<Over
   public void createRecipeExtras(RecipeHolder<OverslimeCraftingTableRecipe> holder, IRecipeExtrasBuilder builder, ICraftingGridHelper craftingGridHelper, IFocusGroup focuses) {
     int restoreAmount = holder.value().getRestoreAmount();
     builder.addText(Component.translatable(KEY_AMOUNT, restoreAmount), 57, 9)
-      .setPosition(60, 44).setColor(Color.GRAY.getRGB())
-      .setTooltip(Component.translatable(KEY_TOOLTIP, restoreAmount));
+      .setPosition(60, 44).setColor(Color.GRAY.getRGB())/*? if <1.21.2 {*/
+      .setTooltip(Component.translatable(KEY_TOOLTIP, restoreAmount))/*?}*/;
+    //? if >=1.21.2
+    /*slimeknights.tconstruct.plugin.jei.util.RecipeWidget.addTooltip(builder, 60, 44, 57, 9, tooltip -> tooltip.add(Component.translatable(KEY_TOOLTIP, restoreAmount)));*/
   }
 }

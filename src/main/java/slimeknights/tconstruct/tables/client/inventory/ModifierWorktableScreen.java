@@ -99,7 +99,11 @@ public class ModifierWorktableScreen extends ToolTableScreen<ModifierWorktableBl
     // determine which button we are hovering
     int index = this.buttons.getButtonAt(mouseX - this.cornerX, mouseY - this.cornerY);
     if (tile != null && index >= 0) {
+      //? if >=1.21.6 {
+      /*slimeknights.mantle.client.GuiCompat.renderTooltip(graphics, this.font, tile.getCurrentButtons().get(index).getDisplayName(), mouseX, mouseY);
+      *///?} else {
       graphics.renderTooltip(this.font, tile.getCurrentButtons().get(index).getDisplayName(), mouseX, mouseY);
+      //?}
     }
   }
 

@@ -30,7 +30,7 @@ public class JeiTour implements IModPlugin {
     if (runtime != null) {
       IJeiRuntime runtime = JeiTour.runtime;
       runtime.getRecipeManager().createRecipeCategoryLookup().get().forEach(category -> {
-        RecipeType<?> type = category.getRecipeType();
+        /*? if >=1.21.2 {*//*mezz.jei.api.recipe.types.IRecipeType*//*?} else {*/RecipeType/*?}*/<?> type = category.getRecipeType();
         if (type.getUid().getNamespace().equals(TConstruct.MOD_ID)) {
           categories.put(type.getUid().getPath(), () -> runtime.getRecipesGui().showTypes(List.of(type)));
         }

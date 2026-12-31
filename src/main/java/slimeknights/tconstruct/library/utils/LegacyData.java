@@ -65,7 +65,7 @@ public final class LegacyData {
     }
     try {
       Tag fixed = DataFixers.getDataFixer().update(References.ITEM_STACK, new Dynamic<>(NbtOps.INSTANCE, tag.copy()),
-        DATA_VERSION_1_20_1, SharedConstants.getCurrentVersion().getDataVersion().getVersion()).getValue();
+        DATA_VERSION_1_20_1, /*? if >=1.21.6 {*//*SharedConstants.getCurrentVersion().dataVersion().version()*//*?} else {*/SharedConstants.getCurrentVersion().getDataVersion().getVersion()/*?}*/).getValue();
       if (fixed instanceof CompoundTag compound) {
         migrateToolTag(compound);
         return compound;

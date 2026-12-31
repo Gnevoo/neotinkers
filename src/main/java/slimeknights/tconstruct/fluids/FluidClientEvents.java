@@ -2,7 +2,7 @@ package slimeknights.tconstruct.fluids;
 
 import slimeknights.tconstruct.fluids.client.PotionFluidRenderHandler;
 import net.fabricmc.fabric.api.transfer.v1.client.fluid.FluidVariantRendering;
-import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
+import /*? if >=1.21.6 {*//*net.fabricmc.fabric.api.client.rendering.v1*//*?} else {*/net.fabricmc.fabric.api.blockrenderlayer.v1/*?}*/.BlockRenderLayerMap;
 import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.component.DataComponents;
@@ -46,6 +46,9 @@ public class FluidClientEvents {
 
   /** Sets the still and flowing fluids of the object to render translucent */
   private static void setTranslucent(FlowingFluidObject<?> fluid) {
+    //? if >=1.21.6 {
+    /*BlockRenderLayerMap.putFluids(net.minecraft.client.renderer.chunk.ChunkSectionLayer.TRANSLUCENT, fluid.getStill(), fluid.getFlowing());
+    *///?} else
     BlockRenderLayerMap.INSTANCE.putFluids(RenderType.translucent(), fluid.getStill(), fluid.getFlowing());
   }
 }

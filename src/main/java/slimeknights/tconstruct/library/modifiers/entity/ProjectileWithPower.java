@@ -18,7 +18,13 @@ public interface ProjectileWithPower {
   void setPower(float power);
 
   /** Reads the base damage of an arrow. 1.21.5 removed the getter, so read it from the saved data. */
-  //? if >=1.21.5 {
+  //? if >=1.21.6 {
+  /*static double getBaseDamage(AbstractArrow arrow) {
+    net.minecraft.world.level.storage.TagValueOutput output = net.minecraft.world.level.storage.TagValueOutput.createWithContext(net.minecraft.util.ProblemReporter.DISCARDING, arrow.registryAccess());
+    arrow.saveWithoutId(output);
+    return output.buildResult().getDoubleOr("damage", 2.0);
+  }
+  *///?} elif >=1.21.5 {
   /*static double getBaseDamage(AbstractArrow arrow) {
     net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
     arrow.addAdditionalSaveData(tag);

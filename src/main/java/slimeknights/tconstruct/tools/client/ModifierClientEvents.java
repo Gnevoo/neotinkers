@@ -330,12 +330,33 @@ public class ModifierClientEvents {
         }
 
         // setup renderer
+        //? if >=1.21.6 {
+        /*slimeknights.mantle.client.GuiPose poseStack = slimeknights.mantle.client.GuiPose.of(graphics);
+        *///?} else {
         PoseStack poseStack = graphics.pose();
+        //?}
         poseStack.pushPose();
         float padding = MAP_PADDING * mapScale;
         poseStack.translate(xStart + padding, yStart + padding, 0);
         poseStack.scale(mapScale, mapScale, -1);
 
+        //? if >=1.21.6 {
+        /*// draw background
+        // the texture includes the 7 pixel border around the map on each side
+        slimeknights.mantle.client.GuiCompat.setColor(graphics, 1.0F, 1.0F, 1.0F, 1.0F);
+        net.minecraft.resources.ResourceLocation background = net.minecraft.resources.ResourceLocation.withDefaultNamespace(data == null ? "textures/map/map_background.png" : "textures/map/map_background_checkerboard.png");
+        com.mojang.blaze3d.textures.GpuTexture backgroundTexture = Minecraft.getInstance().getTextureManager().getTexture(background).getTexture();
+        int texWidth = backgroundTexture.getWidth(0);
+        int texHeight = backgroundTexture.getHeight(0);
+        slimeknights.mantle.client.GuiCompat.blit(graphics, background, -MAP_PADDING, -MAP_PADDING, MAP_SIZE, MAP_SIZE, 0, 0, texWidth, texHeight, texWidth, texHeight);
+
+        // draw map if present
+        if (data != null && index != null) {
+          net.minecraft.client.renderer.state.MapRenderState mapState = new net.minecraft.client.renderer.state.MapRenderState();
+          Minecraft.getInstance().getMapRenderer().extractRenderState(index, data, mapState);
+          graphics.submitMapRenderState(mapState);
+        }
+        *///?} else {
         // draw background
         int light = 0xF000F0;
         MultiBufferSource buffer = /*? if >=1.21.2 {*//*graphics.bufferSource*//*?} else {*/graphics.bufferSource()/*?}*/;
@@ -365,6 +386,7 @@ public class ModifierClientEvents {
           /*Minecraft.getInstance().gameRenderer.getMapRenderer().render(poseStack, buffer, index.id(), data, false, light);
           *///?}
         }
+        //?}
         poseStack.popPose();
       }
 

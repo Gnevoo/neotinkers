@@ -20,6 +20,7 @@ import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import org.jetbrains.annotations.ApiStatus.Internal;
 import org.jetbrains.annotations.Nullable;
+import slimeknights.tconstruct.plugin.jei.util.RecipeCompat;
 import slimeknights.tconstruct.tools.TinkerTools;
 import slimeknights.tconstruct.tools.menu.ReadOnlySlot;
 import slimeknights.tconstruct.tools.menu.ToolContainerMenu;
@@ -52,7 +53,7 @@ public class ToolInventoryTransferInfo implements IRecipeTransferHandler<ToolCon
   }
 
   @Override
-  public RecipeType<RecipeHolder<CraftingRecipe>> getRecipeType() {
+  public /*? if >=1.21.2 {*//*mezz.jei.api.recipe.types.IRecipeType*//*?} else {*/RecipeType/*?}*/<RecipeHolder<CraftingRecipe>> getRecipeType() {
     return RecipeTypes.CRAFTING;
   }
 
@@ -93,7 +94,7 @@ public class ToolInventoryTransferInfo implements IRecipeTransferHandler<ToolCon
   @Override
   public boolean canHandle(ToolContainerMenu container, RecipeHolder<CraftingRecipe> recipe) {
     CraftingContainer craftingContainer = container.getCraftingContainer();
-    return craftingContainer != null && recipe.value().canCraftInDimensions(craftingContainer.getWidth(), craftingContainer.getHeight());
+    return craftingContainer != null && RecipeCompat.fits(recipe.value(), craftingContainer.getWidth(), craftingContainer.getHeight());
   }
 
   @Override

@@ -114,14 +114,25 @@ public abstract class ToolTableScreen<T extends BlockEntity, C extends TabbedCon
   /** Base armor stand orientation, matching vanilla {@code SmithingScreen.ARMOR_STAND_ANGLE} (private in 1.21) */
   private static final Quaternionf ARMOR_STAND_ANGLE = new Quaternionf().rotationXYZ(0.43633232f, 0.0f, 3.1415927f);
   /** Base armor stand translation, matching vanilla {@code SmithingScreen.ARMOR_STAND_TRANSLATION} (private in 1.21) */
-  private static final Vector3f ARMOR_STAND_TRANSLATION = new Vector3f();
+  private static final Vector3f ARMOR_STAND_TRANSLATION = /*? if >=1.21.6 {*//*new Vector3f(0.0f, 1.0f, 0.0f)*//*?} else {*/new Vector3f()/*?}*/;
 
   protected void renderArmorStand(GuiGraphics graphics) {
     if (this.armorStandPreview != null) {
       Quaternionf pose = new Quaternionf(ARMOR_STAND_ANGLE).rotateY(this.armorStandAngle);
+      //? if >=1.21.6 {
+      /*// drawing happens in call order: the icon goes below the stand, which was drawn at depth 50 before
+      graphics.blit(ICON_TEXTURE, armorStandX - 16, armorStandY - 16, 0, 184, 32, 32);
+      // the preview takes the screen rectangle it occupies: 1.6 blocks wide and 2.4 blocks tall, the feet are 0.2 blocks above the bottom
+      int scale = this.armorStandScale;
+      InventoryScreen.renderEntityInInventory(graphics,
+        this.armorStandX - scale * 4 / 5, this.armorStandY - scale * 11 / 5,
+        this.armorStandX + scale * 4 / 5, this.armorStandY + scale / 5,
+        scale, ARMOR_STAND_TRANSLATION, pose, null, this.armorStandPreview);
+      *///?} else {
       InventoryScreen.renderEntityInInventory(graphics, this.armorStandX, this.armorStandY, this.armorStandScale, /*? if >=1.20.2 {*/ARMOR_STAND_TRANSLATION, /*?}*/pose, null, this.armorStandPreview);
 
       graphics.blit(ICON_TEXTURE, armorStandX - 16, armorStandY - 16, 0, 184, 32, 32);
+      //?}
     }
   }
 

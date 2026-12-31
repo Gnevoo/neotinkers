@@ -215,13 +215,13 @@ public class JEIPlugin implements IModPlugin {
     if (Config.CLIENT.showModifiersInJEI.get()) {
       modifiers = ModifierRecipeLookup.getRecipeModifierList();
     }
-    registration.register(TConstructJEIConstants.MODIFIER_TYPE, modifiers, new ModifierIngredientHelper(), ModifierBookmarkIngredientRenderer.INSTANCE);
-    registration.register(TConstructJEIConstants.MATERIAL_TYPE, List.of(), new MaterialIngredientHelper(), MaterialIconIngredientRenderer.INSTANCE);
-    registration.register(TConstructJEIConstants.PATTERN_TYPE, List.of(), new PatternIngredientHelper(), PatternIngredientRenderer.INSTANCE);
+    registration.register(TConstructJEIConstants.MODIFIER_TYPE, modifiers, new ModifierIngredientHelper(), ModifierBookmarkIngredientRenderer.INSTANCE/*? if >=1.21.2 {*//*, new slimeknights.mantle.data.loadable.LoadableCodec<>(ModifierEntry.LOADABLE)*//*?}*/);
+    registration.register(TConstructJEIConstants.MATERIAL_TYPE, List.of(), new MaterialIngredientHelper(), MaterialIconIngredientRenderer.INSTANCE/*? if >=1.21.2 {*//*, new slimeknights.mantle.data.loadable.LoadableCodec<>(slimeknights.tconstruct.library.materials.definition.MaterialVariantId.LOADABLE).xmap(slimeknights.tconstruct.library.materials.definition.MaterialVariant::of, slimeknights.tconstruct.library.materials.definition.MaterialVariant::getVariant)*//*?}*/);
+    registration.register(TConstructJEIConstants.PATTERN_TYPE, List.of(), new PatternIngredientHelper(), PatternIngredientRenderer.INSTANCE/*? if >=1.21.2 {*//*, new slimeknights.mantle.data.loadable.LoadableCodec<>(slimeknights.tconstruct.library.recipe.partbuilder.Pattern.PARSER)*//*?}*/);
     List<SlotCount> slots = SlotType.getAllSlotTypes().stream().map(type -> new SlotCount(type, 1)).toList();
     SlotDisplay.clearCache();
     MaterialDisplay.clearCache();
-    registration.register(TConstructJEIConstants.SLOT_TYPE, slots, new SlotIngredientHelper(), SlotIngredientRenderer.INGREDIENT);
+    registration.register(TConstructJEIConstants.SLOT_TYPE, slots, new SlotIngredientHelper(), SlotIngredientRenderer.INGREDIENT/*? if >=1.21.2 {*//*, new slimeknights.mantle.data.loadable.LoadableCodec<>(SlotCount.LOADABLE)*//*?}*/);
   }
 
   @SuppressWarnings("deprecation")
@@ -255,9 +255,16 @@ public class JEIPlugin implements IModPlugin {
     return holder == null ? null : clazz.cast(holder.value());
   }
 
+  //? if >=1.21.2 {
+  /*/^* Gets the key of a recipe from its ID ^/
+  private static net.minecraft.resources.ResourceKey<Recipe<?>> recipeKey(ResourceLocation id) {
+    return net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.RECIPE, id);
+  }
+  *///?}
+
   /** Wraps the given display recipes in holders using their crafting table ID, as the 1.21 JEI crafting category works on holders. */
   private static <T extends IDisplayCraftingTinkering> List<RecipeHolder<T>> toHolders(List<T> recipes) {
-    return recipes.stream().map(recipe -> new RecipeHolder<>(recipe.getId(), recipe)).toList();
+    return recipes.stream().map(recipe -> new RecipeHolder<>(/*? if >=1.21.2 {*//*recipeKey(recipe.getId())*//*?} else {*/recipe.getId()/*?}*/, recipe)).toList();
   }
 
   @Override
@@ -344,13 +351,13 @@ public class JEIPlugin implements IModPlugin {
     RecipeHolder<CraftingRecipe> craftingRepair = findFirstHolder(manager, RecipeType.CRAFTING, CraftingTableRepairKitRecipe.class);
     TinkerStationRepairRecipe tinkerRepair = findFirst(manager, TinkerRecipeTypes.TINKER_STATION.get(), TinkerStationRepairRecipe.class);
     if (craftingRepair != null && tinkerRepair != null) {
-      ResourceLocation id = craftingRepair.id();
+      ResourceLocation id = craftingRepair.id()/*? if >=1.21.2 {*//*.location()*//*?}*/;
       List<IDisplayCraftingTinkering> recipes = tinkerRepair.getRecipes(access);
       List<RecipeHolder<CraftingRecipe>> newRecipes = new ArrayList<>();
       TinkerStationRepairRecipe.setCraftingId(recipes, id);
       for (IDisplayCraftingTinkering recipe : recipes) {
         if (!recipe.isFiltered()) {
-          newRecipes.add(new RecipeHolder<>(recipe.getId(), recipe));
+          newRecipes.add(new RecipeHolder<>(/*? if >=1.21.2 {*//*recipeKey(recipe.getId())*//*?} else {*/recipe.getId()/*?}*/, recipe));
         }
       }
       if (!newRecipes.isEmpty()) {
@@ -410,9 +417,14 @@ public class JEIPlugin implements IModPlugin {
       list.add(stack);
       return false;
     }, table, tag);
+    //? if <1.21.2
     Consumer<IIngredientAcceptor<?>> ingredientAdder = acceptor -> acceptor.addItemStacks(list);
     for (mezz.jei.api.recipe.RecipeType<?> type : types) {
+      //? if >=1.21.2 {
+      /*registry.addCraftingStations(type, VanillaTypes.ITEM_STACK, list);
+      *///?} else {
       registry.addRecipeCatalyst(type, ingredientAdder);
+      //?}
     }
   }
 
@@ -425,8 +437,9 @@ public class JEIPlugin implements IModPlugin {
    */
   private static void addCastingCatalyst(IRecipeCatalystRegistration registry, ItemLike item, mezz.jei.api.recipe.RecipeType<IDisplayableCastingRecipe> ownCategory, RecipeType<MoldingRecipe> type) {
     registry.addRecipeCatalyst(item, ownCategory);
-    assert Minecraft.getInstance().level != null;
-    if (!Minecraft.getInstance().level.getRecipeManager().getAllRecipesFor(type).isEmpty()) {
+    Level level = Minecraft.getInstance().level;
+    assert level != null;
+    if (!level.getRecipeManager().getAllRecipesFor(type).isEmpty()) {
       registry.addRecipeCatalyst(item, TConstructJEIConstants.MOLDING);
     }
   }
@@ -450,7 +463,7 @@ public class JEIPlugin implements IModPlugin {
 
     // smeltery
     registry.addRecipeCatalyst(TinkerSmeltery.searedMelter, TConstructJEIConstants.MELTING, TConstructJEIConstants.FUEL);
-    registry.addRecipeCatalyst(TinkerSmeltery.searedHeater, RecipeTypes.FUELING, TConstructJEIConstants.FUEL);
+    registry.addRecipeCatalyst(TinkerSmeltery.searedHeater, RecipeTypes./*? if >=1.21.2 {*//*SMELTING_FUEL*//*?} else {*/FUELING/*?}*/, TConstructJEIConstants.FUEL);
     addCastingCatalyst(registry, TinkerSmeltery.searedTable, TConstructJEIConstants.CASTING_TABLE, TinkerRecipeTypes.MOLDING_TABLE.get());
     addCastingCatalyst(registry, TinkerSmeltery.searedBasin, TConstructJEIConstants.CASTING_BASIN, TinkerRecipeTypes.MOLDING_BASIN.get());
     addTableCatalyst(registry, TinkerSmeltery.smelteryController, TinkerTags.Items.SMELTERY_BRICKS, false, TConstructJEIConstants.MELTING, TConstructJEIConstants.ALLOY, TConstructJEIConstants.ENTITY_MELTING, TConstructJEIConstants.FUEL);
@@ -522,7 +535,7 @@ public class JEIPlugin implements IModPlugin {
         if (!name.isEmpty()) {
           return '#' + name;
         }
-        return ToolPartSubtypeInterpreter.INSTANCE.apply(stack, UidContext.Ingredient);
+        return ToolPartSubtypeInterpreter.INSTANCE./*? if >=1.21.2 {*//*getSubtypeData*//*?} else {*/apply/*?}*/(stack, UidContext.Ingredient);
       }
       return IIngredientSubtypeInterpreter.NONE;
     };
@@ -706,12 +719,22 @@ public class JEIPlugin implements IModPlugin {
     if (!addItems.isEmpty()) {
       manager.addIngredientsAtRuntime(VanillaTypes.ITEM_STACK, addItems);
     }
+    // JEI no longer hides items only in its list, so there they are removed from it
+    //? if <1.21.2
     IIngredientVisibility visibility = jeiRuntime.getJeiHelpers().getIngredientVisibility();
     if (!hideItems.isEmpty()) {
+      //? if >=1.21.2 {
+      /*manager.removeIngredientsAtRuntime(VanillaTypes.ITEM_STACK, hideItems);
+      *///?} else {
       visibility.hideIngredients(VanillaTypes.ITEM_STACK, hideItems, Set.of(UidContext.Ingredient));
+      //?}
     }
     if (!showItems.isEmpty()) {
+      //? if >=1.21.2 {
+      /*manager.addIngredientsAtRuntime(VanillaTypes.ITEM_STACK, showItems);
+      *///?} else {
       visibility.unhideIngredients(VanillaTypes.ITEM_STACK, showItems, Set.of(UidContext.Ingredient));
+      //?}
     }
     manager.removeIngredientsAtRuntime(JeiFluids.TYPE, JeiFluids.of(removeFluids));
 
@@ -721,7 +744,7 @@ public class JEIPlugin implements IModPlugin {
       RecipeManager recipes = level.getRecipeManager();
       @SuppressWarnings("unchecked")
       List<RecipeHolder<CraftingRecipe>> easterEggs = Arrays.stream(EASTER_EGG_RECIPES)
-        .flatMap(id -> recipes.byKey(id).stream())
+        .flatMap(id -> /*? if >=1.21.2 {*//*Stream.ofNullable(recipes.byKey(recipeKey(id)))*//*?} else {*/recipes.byKey(id).stream()/*?}*/)
         .filter(holder -> holder.value() instanceof CraftingRecipe)
         .map(holder -> (RecipeHolder<CraftingRecipe>) holder)
         .toList();

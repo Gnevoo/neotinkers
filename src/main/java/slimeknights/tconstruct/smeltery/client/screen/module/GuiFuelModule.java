@@ -186,7 +186,11 @@ public class GuiFuelModule implements IScreenWithFluidTank, ClickableTankModule 
         tooltip = hasTank ? TOOLTIP_NO_FUEL : TOOLTIP_NO_TANK;
       }
 
+      //? if >=1.21.6 {
+      /*slimeknights.mantle.client.GuiCompat.renderTooltip(graphics, screen.font, tooltip, java.util.Optional.empty(), mouseX, mouseY);
+      *///?} else {
       graphics.renderComponentTooltip(screen.font, tooltip, mouseX, mouseY);
+      //?}
     }
   }
 
