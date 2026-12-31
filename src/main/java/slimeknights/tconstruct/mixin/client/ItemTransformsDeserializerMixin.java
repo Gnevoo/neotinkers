@@ -29,7 +29,7 @@ abstract class ItemTransformsDeserializerMixin {
       }
     }
     if (!custom.isEmpty()) {
-      ((CustomItemTransforms) original).tconstruct$setCustomTransforms(custom);
+      ((CustomItemTransforms) (Object) original).tconstruct$setCustomTransforms(custom);
     }
     return original;
   }

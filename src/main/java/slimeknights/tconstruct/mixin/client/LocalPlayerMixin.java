@@ -15,7 +15,7 @@ public abstract class LocalPlayerMixin {
   @Shadow
   public /*? if >=1.21.2 {*//*ClientInput*//*?} else {*/Input/*?}*/ input;
 
-  @Inject(method = "aiStep", at = @At(value = "INVOKE", target = /*? if >=1.21.2 {*//*"Lnet/minecraft/client/player/ClientInput;tick(ZF)V"*//*?} else {*/"Lnet/minecraft/client/player/Input;tick(ZF)V"/*?}*/, shift = At.Shift.AFTER))
+  @Inject(method = "aiStep", at = @At(value = "INVOKE", target = /*? if >=1.21.4 {*//*"Lnet/minecraft/client/player/ClientInput;tick()V"*//*?} elif >=1.21.2 {*//*"Lnet/minecraft/client/player/ClientInput;tick(ZF)V"*//*?} else {*/"Lnet/minecraft/client/player/Input;tick(ZF)V"/*?}*/, shift = At.Shift.AFTER))
   private void tconstruct$useItemSpeed(CallbackInfo ci) {
     ToolClientEvents.handleInput((LocalPlayer)(Object)this, input);
   }

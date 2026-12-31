@@ -27,6 +27,8 @@ public enum TinkerHeadType implements Type, StringRepresentable {
 
   TinkerHeadType(Supplier<EntityType<?>> type) {
     this.type = type;
+    //? if >=1.21.4
+    /*TYPES.put(getSerializedName(), this);*/
   }
 
   /** Gets the associated entity type */

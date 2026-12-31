@@ -19,6 +19,16 @@ import java.util.Map;
 /** Adds the model for each of our skull types to the skull block entity renderer */
 @Mixin(SkullBlockRenderer.class)
 abstract class SkullBlockRendererMixin {
+  //? if >=1.21.4 {
+  /*@ModifyReturnValue(method = "createModel", at = @At("RETURN"))
+  private static SkullModelBase tconstruct$addSkullModels(SkullModelBase model, EntityModelSet modelSet, SkullBlock.Type type) {
+    if (type instanceof TinkerHeadType head) {
+      ModelLayerLocation layer = SkullModelHelper.HEAD_LAYERS.get(head);
+      return head.isPiglin() ? new PiglinHeadModel(modelSet.bakeLayer(layer)) : new SkullModel(modelSet.bakeLayer(layer));
+    }
+    return model;
+  }
+  *///?} else {
   @ModifyReturnValue(method = "createSkullRenderers", at = @At("RETURN"))
   private static Map<SkullBlock.Type, SkullModelBase> tconstruct$addSkullModels(Map<SkullBlock.Type, SkullModelBase> models, EntityModelSet modelSet) {
     Map<SkullBlock.Type, SkullModelBase> result = new HashMap<>(models);
@@ -28,4 +38,5 @@ abstract class SkullBlockRendererMixin {
     }
     return result;
   }
+  //?}
 }

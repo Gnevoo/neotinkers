@@ -79,7 +79,7 @@ public class ModifiableArmorItem extends /*? if >=1.21.2 {*//*Item*//*?} else {*
     /*// our renderers draw the armor, but without a model the game also shows helmets as an item over the head
     super(slimeknights.mantle.util.RegistryCompat.copy(builderIn).component(
       net.minecraft.core.component.DataComponents.EQUIPPABLE,
-      net.minecraft.world.item.equipment.Equippable.builder(type.getSlot()).setEquipSound(net.minecraft.core.Holder.direct(materialIn.getEquipSound())).setModel(slimeknights.tconstruct.TConstruct.getResource("modifiable")).build()));
+      net.minecraft.world.item.equipment.Equippable.builder(type.getSlot()).setEquipSound(net.minecraft.core.Holder.direct(materialIn.getEquipSound()))./^? if >=1.21.4 {^//^setAsset(net.minecraft.resources.ResourceKey.create(net.minecraft.world.item.equipment.EquipmentAssets.ROOT_ID, slimeknights.tconstruct.TConstruct.getResource("modifiable")))^//^?} else {^/setModel(slimeknights.tconstruct.TConstruct.getResource("modifiable"))/^?}^/.build()));
     this.type = type;
     *///?} else {
     super(materialIn.getArmorMaterial(), type, builderIn);

@@ -42,7 +42,7 @@ public final class SlotDisplay {
   private static final Function<SlotType, TextureAtlasSprite> SLOT_LOOKUP = slotType -> {
     Minecraft minecraft = Minecraft.getInstance();
     ModelManager modelManager = minecraft.getModelManager();
-    BakedModel model = /*? if >=1.21.2 {*//*minecraft.getModelManager().getModel(net.minecraft.client.resources.model.ModelResourceLocation.inventory(TinkerModifiers.creativeSlotItem.getId()))*//*?} else {*/minecraft.getItemRenderer().getItemModelShaper().getItemModel(TinkerModifiers.creativeSlotItem.get())/*?}*/;
+    BakedModel model = /*? if >=1.21.4 {*//*slimeknights.mantle.client.model.item.OverridesItemModel.getDefaultModel(new net.minecraft.world.item.ItemStack(TinkerModifiers.creativeSlotItem.get()))*//*?} elif >=1.21.2 {*//*minecraft.getModelManager().getModel(net.minecraft.client.resources.model.ModelResourceLocation.inventory(TinkerModifiers.creativeSlotItem.getId()))*//*?} else {*/minecraft.getItemRenderer().getItemModelShaper().getItemModel(TinkerModifiers.creativeSlotItem.get())/*?}*/;
     if (model != null && model.getOverrides() instanceof NBTKeyModel.Overrides overrides) {
       Material material = overrides.getTexture(slotType == null ? "slotless" : slotType.getName());
       return modelManager.getAtlas(material.atlasLocation()).getSprite(material.texture());

@@ -13,7 +13,7 @@ public class OffhandSlot extends Slot {
   }
 
   @Override
-  public Pair<ResourceLocation,ResourceLocation> getNoItemIcon() {
-    return Pair.of(InventoryMenu.BLOCK_ATLAS, InventoryMenu.EMPTY_ARMOR_SLOT_SHIELD);
+  public /*? if >=1.21.4 {*//*ResourceLocation*//*?} else {*/Pair<ResourceLocation,ResourceLocation>/*?}*/ getNoItemIcon() {
+    return /*? if >=1.21.4 {*//**//*?} else {*/Pair.of(InventoryMenu.BLOCK_ATLAS, /*?}*/InventoryMenu.EMPTY_ARMOR_SLOT_SHIELD/*? if >=1.21.4 {*//**//*?} else {*/)/*?}*/;
   }
 }

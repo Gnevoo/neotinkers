@@ -3,6 +3,7 @@ package slimeknights.tconstruct.library.client;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat.Mode;
+import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.client.renderer.RenderType;
 import slimeknights.mantle.client.render.MantleRenderTypes;
 import slimeknights.tconstruct.TConstruct;
@@ -30,7 +31,7 @@ public class TinkerRenderTypes extends RenderType {
 
   /** Render type for fluids, like {@link slimeknights.mantle.client.render.MantleRenderTypes#FLUID}, but disables cull so both sides show */
   //? if >=1.21.2 {
-  /*public static final RenderType SMELTERY_FLUID = RenderType.entityTranslucent(net.minecraft.world.inventory.InventoryMenu.BLOCK_ATLAS);
+  /*public static final RenderType SMELTERY_FLUID = RenderType.entityTranslucent(InventoryMenu.BLOCK_ATLAS);
   *///?} else {
   public static final RenderType SMELTERY_FLUID = RenderType.create(
     TConstruct.resourceString("smeltery_fluid"), DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP, VertexFormat.Mode.QUADS, 256, false, true,
