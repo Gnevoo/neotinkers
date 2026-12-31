@@ -45,6 +45,10 @@ Con la variable `MINECRAFT_VERSIONS=1.20.6` Gradle solo prepara esa versión y l
 `release.yml`, con un trabajo por versión. Solo se ejecuta al subir una etiqueta `fabric-X`: ni las ramas ni los pull requests compilan en
 Actions. Antes de publicar, prueba en local con los comandos de arriba.
 
+Actions no compila Neo Mantle: usa los jar ya publicados de `mantle_minimum`. Si hace falta uno más nuevo, publica antes Neo Mantle y
+sube `mantle_minimum`; si no cambia, basta con publicar Neo Tinkers'. Para hacer lo mismo en local, pon en `NEO_MANTLE_JARS` la carpeta
+con los jar de Neo Mantle de la versión y de 1.21.1.
+
 ## Dónde va cada diferencia
 
 1. **Números de versión y dependencias**: `versions/<proyecto>/gradle.properties`.
