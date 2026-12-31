@@ -99,7 +99,7 @@ public class ToolGameTests implements FabricGameTest {
       EquipmentSlot slot = type.getSlot();
       for (IModifiable armor : List.of(TinkerTools.travelersGear.get(type), TinkerTools.plateArmor.get(type), TinkerTools.slimesuit.get(type))) {
         ItemStack stack = ToolBuildHandler.buildItemRandomMaterials(armor, RandomSource.create());
-        helper.assertTrue(stack.isDamageableItem(), stack + " has no durability");
+        helper.assertTrue(stack.isDamageableItem(), "No durability in " + stack);
 
         player.setItemInHand(InteractionHand.MAIN_HAND, stack);
         player.gameMode.useItem(player, helper.getLevel(), stack, InteractionHand.MAIN_HAND);
@@ -108,9 +108,9 @@ public class ToolGameTests implements FabricGameTest {
         // slots 5 to 8 are the armor from the head to the feet
         int index = 8 - slot.getIndex();
         player.inventoryMenu.clicked(index, 0, ClickType.PICKUP, player);
-        helper.assertTrue(player.getItemBySlot(slot).isEmpty() && player.inventoryMenu.getCarried().getItem() == armor, armor + " cannot be taken off");
+        helper.assertTrue(player.getItemBySlot(slot).isEmpty() && player.inventoryMenu.getCarried().getItem() == armor, "Cannot take off " + armor);
         player.inventoryMenu.clicked(index, 0, ClickType.PICKUP, player);
-        helper.assertTrue(player.getItemBySlot(slot).getItem() == armor && player.inventoryMenu.getCarried().isEmpty(), armor + " does not go in the slot");
+        helper.assertTrue(player.getItemBySlot(slot).getItem() == armor && player.inventoryMenu.getCarried().isEmpty(), "The slot does not take " + armor);
         player.setItemSlot(slot, ItemStack.EMPTY);
       }
     }
