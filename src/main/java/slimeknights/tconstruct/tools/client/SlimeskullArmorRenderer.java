@@ -90,7 +90,7 @@ public class SlimeskullArmorRenderer extends MultilayerArmorRenderer {
   /** Draws the skull inside the helmet */
   private static void renderSkull(PoseStack matrices, MultiBufferSource buffers, ItemStack stack, /*? if >=1.21.2 {*//*net.minecraft.client.renderer.entity.state.HumanoidRenderState*//*?} else {*/LivingEntity/*?}*/ entity, int light, HumanoidModel</*? if >=1.21.2 {*//*net.minecraft.client.renderer.entity.state.HumanoidRenderState*//*?} else {*/LivingEntity/*?}*/> armorModel, SkullModelBase skull, ResourceLocation texture) {
     //? if >=1.21.9 {
-    /*RenderType skullType = RenderType.entityCutoutNoCullZOffset(texture);
+    /*RenderType skullType = /^? if >=26.1 {^//^net.minecraft.client.renderer.rendertype.RenderTypes.entityCutoutZOffset(texture)^//^?} else {^/RenderType.entityCutoutNoCullZOffset(texture)/^?}^/;
     VertexConsumer buffer = stack.hasFoil() ? com.mojang.blaze3d.vertex.VertexMultiConsumer.create(buffers.getBuffer(RenderType.armorEntityGlint()), buffers.getBuffer(skullType)) : buffers.getBuffer(skullType);
     *///?} else {
     VertexConsumer buffer = ItemRenderer.getArmorFoilBuffer(buffers, RenderType.entityCutoutNoCullZOffset(texture), stack.hasFoil());

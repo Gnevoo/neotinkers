@@ -29,7 +29,12 @@ public class SlimeParticle extends BreakingItemParticle {
   private static net.minecraft.client.renderer.texture.TextureAtlasSprite sprite(ClientLevel level, ItemStack stack, net.minecraft.util.RandomSource random) {
     var state = new net.minecraft.client.renderer.item.ItemStackRenderState();
     net.minecraft.client.Minecraft.getInstance().getItemModelResolver().updateForTopItem(state, stack, net.minecraft.world.item.ItemDisplayContext.GROUND, level, null, 0);
+    /^? if >=26.1 {^/
+    /^var material = state.pickParticleMaterial(random);
+    net.minecraft.client.renderer.texture.TextureAtlasSprite sprite = material == null ? null : material.sprite();
+    ^//^?} else {^/
     net.minecraft.client.renderer.texture.TextureAtlasSprite sprite = state.pickParticleIcon(random);
+    /^?}^/
     return sprite != null ? sprite : slimeknights.mantle.client.AtlasCompat.manager().getAtlasOrThrow(net.minecraft.data.AtlasIds.BLOCKS).missingSprite();
   }
   *///?} elif >=1.21.4 {

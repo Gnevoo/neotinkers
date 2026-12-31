@@ -69,10 +69,17 @@ public class ModifierBonusLootFunction extends LootItemConditionalFunction {
     return builder(modifier, new UniformBonusCount(bonusMultiplier), includeBase);
   }
 
+  //? if >=26.1 {
+  /*@Override
+  public MapCodec<ModifierBonusLootFunction> codec() {
+    return CODEC;
+  }
+  *///?} else {
   @Override
   public LootItemFunctionType<ModifierBonusLootFunction> getType() {
     return TinkerModifiers.modifierBonusFunction.get();
   }
+  //?}
 
   @Override
   public Set<LootContextParam<?>> getReferencedContextParams() {
@@ -81,7 +88,7 @@ public class ModifierBonusLootFunction extends LootItemConditionalFunction {
 
   @Override
   protected ItemStack run(ItemStack stack, LootContext context) {
-    int level = ModifierUtil.getModifierLevel(context.getParam(LootContextParams.TOOL), modifier);
+    int level = ModifierUtil.getModifierLevel(/*? if >=26.1 {*//*slimeknights.tconstruct.library.utils.ItemCompat.getTool(context)*//*?} else {*/context.getParam(LootContextParams.TOOL)/*?}*/, modifier);
     if (!includeBase) {
       level--;
     }

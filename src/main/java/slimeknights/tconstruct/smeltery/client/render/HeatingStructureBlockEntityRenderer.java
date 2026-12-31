@@ -84,6 +84,7 @@ public class HeatingStructureBlockEntityRenderer implements DirectBlockEntityRen
     Quaternionf itemRotation = Axis.YP.rotationDegrees(-90.0F * (float)facing.get2DDataValue());
     MeltingModuleInventory inventory = smeltery.getMeltingInventory();
     Minecraft mc = Minecraft.getInstance();
+    //? if <1.21.4
     ItemRenderer itemRenderer = mc.getItemRenderer();
     int max = Config.CLIENT.maxSmelteryItemQuads.get();
     if (max != 0) {

@@ -122,7 +122,7 @@ public class InteractionHandler {
     ToolStack tool = ToolStack.from(chestplate);
 
     // initial entity interaction
-    InteractionResult result = target.interact(player, hand);
+    InteractionResult result = target.interact(player, hand/*? if >=26.1 {*//*, hit != null ? hit.getLocation().subtract(target.position()) : net.minecraft.world.phys.Vec3.ZERO*//*?}*/);
     if (result.consumesAction()) {
       return result;
     }

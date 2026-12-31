@@ -54,6 +54,18 @@ public interface IDisplayCraftingTinkering extends IDisplayToolTinkering, Crafti
 
   /* Implement various methods that don't matter. Can always be overridden on an actual crafting recipe. */
 
+  //? if >=26.1 {
+  /*@Override
+  default String group() {
+    return "";
+  }
+
+  @Override
+  default boolean showNotification() {
+    return false;
+  }
+  *///?}
+
   @Override
   default CraftingBookCategory category() {
     return CraftingBookCategory.MISC;
@@ -76,7 +88,7 @@ public interface IDisplayCraftingTinkering extends IDisplayToolTinkering, Crafti
   }
 
   @Override
-  default ItemStack assemble(CraftingInput container, HolderLookup.Provider access) {
+  /*? if >=26.1 {*//*default ItemStack assemble(CraftingInput container)*//*?} else {*/default ItemStack assemble(CraftingInput container, HolderLookup.Provider access)/*?}*/ {
     return ItemStack.EMPTY;
   }
 

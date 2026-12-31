@@ -13,7 +13,9 @@ import slimeknights.tconstruct.world.TinkerWorld;
 /** Update of fungus that grows on slime soil instead */
 public class SlimeFungusBlock extends FungusBlock {
   public SlimeFungusBlock(Properties properties, ResourceKey<ConfiguredFeature<?,?>> fungusFeature) {
-    //? if >=1.20.3 {
+    //? if >=26.1 {
+    /*super(fungusFeature, TinkerWorld.slimeDirt.get(DirtType.ICHOR), TinkerTags.Blocks.SLIMY_SOIL, properties);
+    *///?} elif >=1.20.3 {
     super(fungusFeature, TinkerWorld.slimeDirt.get(DirtType.ICHOR), properties);
     //?} else {
     /*super(properties, fungusFeature, TinkerWorld.slimeDirt.get(DirtType.ICHOR));

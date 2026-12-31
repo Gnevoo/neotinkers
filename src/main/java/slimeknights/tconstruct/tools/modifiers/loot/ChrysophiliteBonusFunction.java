@@ -105,8 +105,15 @@ public class ChrysophiliteBonusFunction extends LootItemConditionalFunction {
     return ImmutableSet.of(LootContextParams.THIS_ENTITY);
   }
 
+  //? if >=26.1 {
+  /*@Override
+  public MapCodec<ChrysophiliteBonusFunction> codec() {
+    return CODEC;
+  }
+  *///?} else {
   @Override
   public LootItemFunctionType<ChrysophiliteBonusFunction> getType() {
     return TinkerModifiers.chrysophiliteBonusFunction.get();
   }
+  //?}
 }

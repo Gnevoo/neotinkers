@@ -112,10 +112,17 @@ public class TankItem extends BlockTooltipItem {
   }
   *///?}
 
+  //? if >=26.1 {
+  /*@Override
+  public net.minecraft.world.item.ItemStackTemplate getCraftingRemainder(ItemStack stack) {
+    return isFilled(stack) ? new net.minecraft.world.item.ItemStackTemplate(this) : null;
+  }
+  *///?} else {
   @Override
   public ItemStack getRecipeRemainder(ItemStack stack) {
     return isFilled(stack) ? new ItemStack(this) : ItemStack.EMPTY;
   }
+  //?}
 
   //? if >=1.21.5 {
   /*@Override public void appendHoverText(ItemStack stack, Item.TooltipContext context, net.minecraft.world.item.component.TooltipDisplay display, java.util.function.Consumer<Component> consumer, TooltipFlag flag) {

@@ -14,10 +14,17 @@ public class BlockOrEntityCondition implements LootItemCondition {
   /** Unit codec always returning the singleton instance */
   public static final MapCodec<BlockOrEntityCondition> CODEC = MapCodec.unit(INSTANCE);
 
+  //? if >=26.1 {
+  /*@Override
+  public MapCodec<BlockOrEntityCondition> codec() {
+    return CODEC;
+  }
+  *///?} else {
   @Override
   public LootItemConditionType getType() {
     return TinkerCommons.lootBlockOrEntity.get();
   }
+  //?}
 
   @Override
   public boolean test(LootContext lootContext) {

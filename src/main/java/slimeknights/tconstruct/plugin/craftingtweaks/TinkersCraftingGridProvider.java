@@ -21,7 +21,7 @@ public class TinkersCraftingGridProvider implements CraftingGridProvider {
 
   @Override
   public void buildCraftingGrids(CraftingGridBuilder builder, AbstractContainerMenu menu) {
-    builder.addGrid(0,9).setButtonAlignment(ButtonAlignment.LEFT);
+    builder.addGrid(/*? if >=26.1 {*//*0, 3, 3*//*?} else {*/0, 9/*?}*/).setButtonAlignment(ButtonAlignment.LEFT);
   }
 
   @Override

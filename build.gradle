@@ -3,20 +3,23 @@ import net.fabricmc.loom.task.prod.ClientProductionRunTask
 import net.fabricmc.loom.task.prod.ServerProductionRunTask
 
 plugins {
-    id 'net.fabricmc.fabric-loom-remap'
     id 'maven-publish'
 }
 
+// Minecraft is not obfuscated since 26.1, so nothing has to be remapped
+def isUnobfuscated = stonecutter.eval(stonecutter.current.version, '>=26.1')
+apply plugin: isUnobfuscated ? 'net.fabricmc.fabric-loom' : 'net.fabricmc.fabric-loom-remap'
+
 def minecraft_version = stonecutter.current.version
 def isLegacy = stonecutter.eval(minecraft_version, '<1.20.5')
-def java_version = isLegacy ? 17 : 21
+def java_version = isUnobfuscated ? 25 : isLegacy ? 17 : 21
 
 group = 'slimeknights.tconstruct'
 version = "${minecraft_version}-${mod_version}-v${upstream_version}-fabric.${fabric_revision}"
 base { archivesName = 'NeoTinkers' }
 
 java {
-    toolchain.languageVersion = JavaLanguageVersion.of(21)
+    toolchain.languageVersion = JavaLanguageVersion.of(Math.max(java_version, 21))
     withSourcesJar()
 }
 
@@ -35,6 +38,10 @@ repositories {
 
 loom {
     accessWidenerPath = stonecutter.process(rootProject.file('src/main/resources/tconstruct.accesswidener'), 'build/processed.accesswidener')
+    if (isUnobfuscated) {
+        def widener = accessWidenerPath.get().asFile
+        widener.text = widener.text.replaceFirst('named', 'official')
+    }
 }
 
 // The data of the version in version control is kept there. Older versions generate their own when building,
@@ -104,41 +111,51 @@ configurations { compatMods { transitive = false } }
 
 dependencies {
     minecraft "com.mojang:minecraft:${minecraft_version}"
-    mappings loom.layered {
-        officialMojangMappings()
-        if (project.hasProperty('parchment_version')) {
-            parchment "org.parchmentmc.data:parchment-${minecraft_version}:${parchment_version}@zip"
+    // mods are remapped too in the versions that need it
+    def modImplementation = isUnobfuscated ? 'implementation' : 'modImplementation'
+    def modCompileOnly = isUnobfuscated ? 'compileOnly' : 'modCompileOnly'
+    def modLocalRuntime = isUnobfuscated ? 'localRuntime' : 'modLocalRuntime'
+    if (!isUnobfuscated) {
+        mappings loom.layered {
+            officialMojangMappings()
+            if (project.hasProperty('parchment_version')) {
+                parchment "org.parchmentmc.data:parchment-${minecraft_version}:${parchment_version}@zip"
+            }
         }
     }
-    modImplementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
-    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+    add modImplementation, "net.fabricmc:fabric-loader:${fabric_loader_version}"
+    add modImplementation, "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
 
     // built from ../Mantle
-    implementation("slimeknights.mantle:${stonecutter.current.project}") { targetConfiguration = 'namedElements' }
+    implementation("slimeknights.mantle:${stonecutter.current.project}") {
+        if (!isUnobfuscated) {
+            targetConfiguration = 'namedElements'
+        }
+    }
 
     if (project.hasProperty('jei_version')) {
-        modCompileOnly "mezz.jei:jei-${minecraft_version}-fabric-api:${jei_version}"
+        add modCompileOnly, "mezz.jei:jei-${minecraft_version}-fabric-api:${jei_version}"
     }
     if (project.hasProperty('emi_version')) {
-        modCompileOnly "dev.emi:emi-fabric:${emi_version}:api"
+        add modCompileOnly, "dev.emi:emi-fabric:${emi_version}:api"
     }
-    modCompileOnly "maven.modrinth:crafting-tweaks:${crafting_tweaks_version}"
+    add modCompileOnly, "maven.modrinth:crafting-tweaks:${crafting_tweaks_version}"
     if (project.hasProperty('dummmmmmy_version')) {
-        modCompileOnly "maven.modrinth:mmmmmmmmmmmm:${dummmmmmy_version}"
+        add modCompileOnly, "maven.modrinth:mmmmmmmmmmmm:${dummmmmmy_version}"
     }
     // recipe viewer for the development runs, for example ./gradlew runClient -Precipe_viewer=jei
     switch (findProperty('recipe_viewer')) {
         case 'jei' -> {
-            modLocalRuntime "mezz.jei:jei-${minecraft_version}-fabric:${jei_version}"
+            add modLocalRuntime, "mezz.jei:jei-${minecraft_version}-fabric:${jei_version}"
             // JEI includes it in its jar, which does not work in development
             if (project.hasProperty('mezz_config_version')) {
-                modLocalRuntime "net.mezzdev.config:mezz_config-${minecraft_version}-fabric:${mezz_config_version}"
+                add modLocalRuntime, "net.mezzdev.config:mezz_config-${minecraft_version}-fabric:${mezz_config_version}"
             }
         }
         case 'emi' -> {
             // some versions do not have it
             if (project.hasProperty('emi_version')) {
-                modLocalRuntime "dev.emi:emi-fabric:${emi_version}"
+                add modLocalRuntime, "dev.emi:emi-fabric:${emi_version}"
             }
         }
     }
@@ -209,6 +226,7 @@ if (stonecutter.eval(stonecutter.current.version, '<1.21')) {
 if (convertsResources) {
     sourceSets.main.resources.srcDir generatedResources
     apply from: rootProject.file('gradle/convert-resources.gradle')
+    apply from: rootProject.file('gradle/convert-loot.gradle')
 }
 
 // some mixins only exist in some versions
@@ -216,6 +234,11 @@ processResources {
     dependsOn compileJava
     def classes = compileJava.destinationDirectory
     doLast {
+        if (isUnobfuscated) {
+            // there are no other names since Minecraft 26.1
+            def widener = new File(destinationDir, 'tconstruct.accesswidener')
+            widener.text = widener.text.replaceFirst('named', 'official')
+        }
         def file = new File(destinationDir, 'tconstruct.mixins.json')
         def config = new groovy.json.JsonSlurper().parse(file)
         def folder = config.package.replace('.', '/')
@@ -263,7 +286,7 @@ def gametestJar = tasks.register('gametestJar', Jar) {
     archiveClassifier = 'gametest-dev'
     destinationDirectory = layout.buildDirectory.dir('devlibs')
 }
-def remapGametestJar = tasks.register('remapGametestJar', RemapJarTask) {
+def finalGametestJar = isUnobfuscated ? gametestJar : tasks.register('remapGametestJar', RemapJarTask) {
     inputFile = gametestJar.flatMap { it.archiveFile }
     classpath.from sourceSets.gametest.compileClasspath
     addNestedDependencies = false
@@ -276,7 +299,7 @@ tasks.register('runCompatGameTest', ServerProductionRunTask) {
     installerVersion = '1.1.0'
     // some of the mods need a newer one than we do
     loaderVersion = findProperty('compat_loader_version') ?: fabric_loader_version
-    mods.from remapGametestJar
+    mods.from finalGametestJar
     runDir = layout.buildDirectory.dir('run/compatGameTest')
     jvmArgs.addAll '-Dfabric-api.gametest', '-Dtconstruct.compat_test=true', '-Xmx3G'
     doFirst { runDir.get().asFile.mkdirs() }
@@ -294,7 +317,7 @@ jar {
 // same as runVisualTour, with the jars that players use
 tasks.register('runFinalVisualTour', ClientProductionRunTask) {
     group = 'verification'
-    mods.from remapGametestJar
+    mods.from finalGametestJar
     runDir = layout.buildDirectory.dir('run/finalVisualTour')
     jvmArgs.addAll '-Dtconstruct.visual_tour=true', '-Xmx3G'
     doFirst { runDir.get().asFile.mkdirs() }

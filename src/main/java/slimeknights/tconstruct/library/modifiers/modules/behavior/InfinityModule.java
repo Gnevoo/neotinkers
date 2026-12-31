@@ -8,7 +8,7 @@ import net.minecraft.world.entity.projectile.AbstractArrow.Pickup;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
-import slimeknights.mantle.data.loadable.common.ItemStackLoadable;
+import slimeknights.mantle.recipe.helper.ItemOutput;
 import slimeknights.mantle.data.loadable.primitive.BooleanLoadable;
 import slimeknights.mantle.data.loadable.primitive.IntLoadable;
 import slimeknights.mantle.data.loadable.primitive.StringLoadable;
@@ -38,12 +38,12 @@ import java.util.function.Predicate;
  * @param durabilityUsage      Amount of extra durability consumed when using this module.
  * @param checkStandardArrows  If true, won't fire infinite arrows if there are standard arrows.
  */
-public record InfinityModule(ItemStack ammo, String variantTag, int durabilityUsage, boolean checkStandardArrows) implements ModifierModule, BowAmmoModifierHook, ModifierRemovalHook, ProjectileLaunchModifierHook.NoShooter {
+public record InfinityModule(ItemOutput ammo, String variantTag, int durabilityUsage, boolean checkStandardArrows) implements ModifierModule, BowAmmoModifierHook, ModifierRemovalHook, ProjectileLaunchModifierHook.NoShooter {
   /** NBT marking the stack as infinity to set arrow pickup */
   private static final String INFINITY = "tic_infinity";
   private static final List<ModuleHook<?>> DEFAULT_HOOKS = HookProvider.<InfinityModule>defaultHooks(ModifierHooks.BOW_AMMO, ModifierHooks.PROJECTILE_LAUNCH, ModifierHooks.PROJECTILE_SHOT, ModifierHooks.REMOVE);
   public static final RecordLoadable<InfinityModule> LOADER = RecordLoadable.create(
-    ItemStackLoadable.REQUIRED_ITEM_NBT.requiredField("ammo", InfinityModule::ammo),
+    ItemOutput.Loadable.REQUIRED_ITEM.requiredField("ammo", InfinityModule::ammo),
     StringLoadable.DEFAULT.defaultField("variant_tag", "", InfinityModule::variantTag),
     IntLoadable.FROM_ZERO.requiredField("durability_usage", InfinityModule::durabilityUsage),
     BooleanLoadable.INSTANCE.defaultField("check_standard_arrows", true, InfinityModule::checkStandardArrows),
@@ -67,7 +67,7 @@ public record InfinityModule(ItemStack ammo, String variantTag, int durabilityUs
     }
     // our available count is based on how many arrows we can create from the remaining durability, though round up to be nice
     int count = durabilityUsage <= 0 ? 64 : Math.min(64, (tool.getCurrentDurability() + durabilityUsage - 1) / durabilityUsage);
-    ItemStack ammo = this.ammo.copyWithCount(count);
+    ItemStack ammo = this.ammo.get().copyWithCount(count);
     CustomData.update(DataComponents.CUSTOM_DATA, ammo, tag -> {
       // mark the arrow as infinity for the projectile launch hook
       tag.putBoolean(INFINITY, true);

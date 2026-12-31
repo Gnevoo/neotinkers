@@ -56,8 +56,13 @@ public class ShapedMaterialsRecipe extends ShapedRecipe implements MaterialsCraf
   //? if <1.20.3 {
   /*private final ShapedRecipePattern pattern;
   *///?}
-  public ShapedMaterialsRecipe(String group, CraftingBookCategory category, ShapedRecipePattern pattern, ItemStack result, boolean showNotification, List<Ingredient> parts, List<MaterialVariantId> extraMaterials) {
-    //? if >=1.20.3 {
+  public ShapedMaterialsRecipe(String group, CraftingBookCategory category, ShapedRecipePattern pattern, /*? if >=26.1 {*//*net.minecraft.world.item.ItemStackTemplate*//*?} else {*/ItemStack/*?}*/ result, boolean showNotification, List<Ingredient> parts, List<MaterialVariantId> extraMaterials) {
+    //? if >=26.1 {
+    /*super(new net.minecraft.world.item.crafting.Recipe.CommonInfo(showNotification), new net.minecraft.world.item.crafting.CraftingRecipe.CraftingBookInfo(category, group), pattern, result);
+    this.parts = parts;
+    this.checkRepeats = parts.stream().unordered().distinct().count() == parts.size();
+    this.extraMaterials = extraMaterials;
+    *///?} elif >=1.20.3 {
     super(group, category, pattern, result, showNotification);
     this.parts = parts;
     this.checkRepeats = parts.stream().unordered().distinct().count() == parts.size();
@@ -215,8 +220,8 @@ public class ShapedMaterialsRecipe extends ShapedRecipe implements MaterialsCraf
   }
 
   @Override
-  public ItemStack assemble(CraftingInput inventory, HolderLookup.Provider registryAccess) {
-    return assemble(super.assemble(inventory, registryAccess), inventory, parts, parts.size(), checkRepeats, extraMaterials);
+  /*? if >=26.1 {*//*public ItemStack assemble(CraftingInput inventory)*//*?} else {*/public ItemStack assemble(CraftingInput inventory, HolderLookup.Provider registryAccess)/*?}*/ {
+    return assemble(super.assemble(inventory/*? if <26.1 {*/, registryAccess/*?}*/), inventory, parts, parts.size(), checkRepeats, extraMaterials);
   }
 
   @Override
@@ -238,7 +243,7 @@ public class ShapedMaterialsRecipe extends ShapedRecipe implements MaterialsCraf
       Codec.STRING.optionalFieldOf("group", "").forGetter(ShapedRecipe::getGroup),
       CraftingBookCategory.CODEC.fieldOf("category").orElse(CraftingBookCategory.MISC).forGetter(ShapedRecipe::category),
       ShapedRecipePattern.MAP_CODEC.forGetter(r -> r.pattern),
-      /*? if >=1.20.5 {*/ItemStack.STRICT_CODEC/*?} elif >=1.20.3 {*//*ItemStack.ITEM_WITH_COUNT_CODEC*//*?} else {*//*slimeknights.mantle.compat.recipe.ShapedRecipePattern.ITEM_WITH_COUNT_CODEC*//*?}*/.fieldOf("result").forGetter(r -> r.result),
+      /*? if >=26.1 {*//*net.minecraft.world.item.ItemStackTemplate.CODEC*//*?} elif >=1.20.5 {*/ItemStack.STRICT_CODEC/*?} elif >=1.20.3 {*//*ItemStack.ITEM_WITH_COUNT_CODEC*//*?} else {*//*slimeknights.mantle.compat.recipe.ShapedRecipePattern.ITEM_WITH_COUNT_CODEC*//*?}*/.fieldOf("result").forGetter(r -> r.result),
       Codec.BOOL.optionalFieldOf("show_notification", true).forGetter(ShapedRecipe::showNotification),
       /*? if >=1.20.2 {*/Ingredient.CODEC/*?} else {*//*slimeknights.mantle.data.MantleCodecs.INGREDIENT*//*?}*/.listOf().fieldOf("parts").forGetter(r -> r.parts),
       EXTRA_MATERIALS.optionalFieldOf(EXTRA_MATERIALS_KEY, List.of()).forGetter(r -> r.extraMaterials)
@@ -358,7 +363,7 @@ public class ShapedMaterialsRecipe extends ShapedRecipe implements MaterialsCraf
       *///?} else {
       ShapedRecipePattern pattern = new ShapedRecipePattern(width, height, ingredients, Optional.empty());
       //?}
-      ItemStack result = ItemStack.STREAM_CODEC.decode(buffer);
+      /*? if >=26.1 {*//*net.minecraft.world.item.ItemStackTemplate result = net.minecraft.world.item.ItemStackTemplate.STREAM_CODEC*//*?} else {*/ItemStack result = ItemStack.STREAM_CODEC/*?}*/.decode(buffer);
       boolean showNotification = buffer.readBoolean();
       int partCount = buffer.readVarInt();
       List<Ingredient> parts = new ArrayList<>(partCount);
@@ -397,7 +402,7 @@ public class ShapedMaterialsRecipe extends ShapedRecipe implements MaterialsCraf
       for (Ingredient ingredient : ingredients) {
         buffer.writeVarInt(indices.get(ingredient));
       }
-      ItemStack.STREAM_CODEC.encode(buffer, recipe.result);
+      /*? if >=26.1 {*//*net.minecraft.world.item.ItemStackTemplate.STREAM_CODEC*//*?} else {*/ItemStack.STREAM_CODEC/*?}*/.encode(buffer, recipe.result);
       buffer.writeBoolean(recipe.showNotification());
       buffer.writeVarInt(recipe.parts.size());
       for (Ingredient part : recipe.parts) {

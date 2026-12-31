@@ -54,10 +54,10 @@ public class ExtraRootVariantPlacer extends MangroveRootPlacer {
   }
 
   @Override
-  protected void placeRoot(LevelSimulatedReader level, BiConsumer<BlockPos,BlockState> placer, RandomSource pRandom, BlockPos pos, TreeConfiguration pTreeConfig) {
+  protected void placeRoot(/*? if >=26.1 {*//*net.minecraft.world.level.WorldGenLevel*//*?} else {*/LevelSimulatedReader/*?}*/ level, BiConsumer<BlockPos,BlockState> placer, RandomSource pRandom, BlockPos pos, TreeConfiguration pTreeConfig) {
     for (RootVariant variant : rootVariants) {
       if (level.isStateAtPosition(pos, variant)) {
-        placer.accept(pos, this.getPotentiallyWaterloggedState(level, pos, variant.state.getState(pRandom, pos)));
+        placer.accept(pos, this.getPotentiallyWaterloggedState(level, pos, variant.state.getState(/*? if >=26.1 {*//*level, *//*?}*/pRandom, pos)));
         return;
       }
     }

@@ -75,11 +75,11 @@ public class ModifiableItem extends /*? if >=1.21.2 {*//*Item*//*?} else {*/Tier
   /** Cached tool for rendering on UIs */
   private ItemStack toolForRendering;
 
-  public ModifiableItem(Properties properties, ToolDefinition toolDefinition) {
+  public ModifiableItem(Item.Properties properties, ToolDefinition toolDefinition) {
     this(properties, toolDefinition, 1);
   }
 
-  public ModifiableItem(Properties properties, ToolDefinition toolDefinition, int maxStackSize) {
+  public ModifiableItem(Item.Properties properties, ToolDefinition toolDefinition, int maxStackSize) {
     //? if >=1.21.2 {
     /*super(properties.durability(0).equipmentSlot((entity, stack) -> stack.is(TinkerTags.Items.HELD_ARMOR) ? EquipmentSlot.OFFHAND : EquipmentSlot.MAINHAND));
     *///?} elif >=1.21 {
@@ -94,7 +94,7 @@ public class ModifiableItem extends /*? if >=1.21.2 {*//*Item*//*?} else {*/Tier
   }
 
   //? if <1.20.5 {
-  /*private static Properties withEquipmentSlot(Properties properties) {
+  /*private static Item.Properties withEquipmentSlot(Item.Properties properties) {
     net.fabricmc.fabric.impl.item.FabricItemInternals.computeExtraData(properties)
       .equipmentSlot(stack -> stack.is(TinkerTags.Items.HELD_ARMOR) ? EquipmentSlot.OFFHAND : EquipmentSlot.MAINHAND);
     // vanilla keeps a zero as not damageable, the real durability comes from the tool

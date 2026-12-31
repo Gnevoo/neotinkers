@@ -116,9 +116,16 @@ public class ConfigEnabledCondition implements ResourceCondition {
       return condition.supplier.getAsBoolean();
     }
 
+    //? if >=26.1 {
+    /*@Override
+    public MapCodec<Loot> codec() {
+      return CODEC;
+    }
+    *///?} else {
     @Override
     public LootItemConditionType getType() {
       return TinkerCommons.lootConfig.get();
     }
+    //?}
   }
 }

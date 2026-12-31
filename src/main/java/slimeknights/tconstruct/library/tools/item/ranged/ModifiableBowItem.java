@@ -13,6 +13,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.ArrowItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ProjectileWeaponItem;
@@ -58,12 +59,12 @@ public class ModifiableBowItem extends ModifiableLauncherItem {
   /** If true, adds the item data to the drawback model. It's a bit less efficient but produces better models. False will just set a boolean. */
   private final boolean storeDrawingItem;
 
-  public ModifiableBowItem(Properties properties, ToolDefinition toolDefinition, boolean storeDrawingItem) {
+  public ModifiableBowItem(Item.Properties properties, ToolDefinition toolDefinition, boolean storeDrawingItem) {
     super(properties, toolDefinition);
     this.storeDrawingItem = storeDrawingItem;
   }
 
-  public ModifiableBowItem(Properties properties, ToolDefinition toolDefinition) {
+  public ModifiableBowItem(Item.Properties properties, ToolDefinition toolDefinition) {
     this(properties, toolDefinition, false);
   }
 

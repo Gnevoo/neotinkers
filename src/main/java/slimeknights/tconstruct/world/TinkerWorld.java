@@ -116,6 +116,9 @@ import slimeknights.tconstruct.world.data.WorldRecipeProvider;
  */
 @SuppressWarnings("unused")
 public final class TinkerWorld extends TinkerModule {
+  //? if >=26.1 {
+  /*public static final Object ancientToolTrade = LOOT_FUNCTIONS.register("ancient_tool_trade", () -> slimeknights.tconstruct.world.logic.AncientToolItemListing.CODEC);
+  *///?}
   public TinkerWorld() {
     MobEquipmentManager.init();
   }
@@ -339,6 +342,7 @@ public final class TinkerWorld extends TinkerModule {
     SpawnPlacements.register(enderSlimeEntity.get(), /*? if >=1.20.5 {*/SpawnPlacementTypes.ON_GROUND/*?} else {*//*SpawnPlacements.Type.ON_GROUND*//*?}*/, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new SlimePlacementPredicate<>(TinkerTags.Blocks.ENDER_SLIME_SPAWN));
     SpawnPlacements.register(terracubeEntity.get(),  /*? if >=1.20.5 {*/SpawnPlacementTypes.ON_GROUND/*?} else {*//*SpawnPlacements.Type.ON_GROUND*//*?}*/, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, TerracubeEntity::canSpawnHere);
     BiomeContents.init();
+    //? if <26.1
     WorldEvents.init();
 
     // compostables
@@ -361,9 +365,11 @@ public final class TinkerWorld extends TinkerModule {
     };
     TinkerWorld.heads.forEach(head -> DispenserBlock.registerBehavior(head, dispenseArmor));
     // heads in firework stars
-    //? if >=1.21.2
+    //? if >=1.21.2 <26.1
     /*FireworkStarRecipe.SHAPE_BY_ITEM = new java.util.HashMap<>(FireworkStarRecipe.SHAPE_BY_ITEM);*/
+    //? if <26.1 {
     TinkerWorld.heads.forEach(head -> FireworkStarRecipe.SHAPE_BY_ITEM.put(head.asItem(), /*? if >=1.20.5 {*/FireworkExplosion.Shape.CREEPER/*?} else {*//*net.minecraft.world.item.FireworkRocketItem.Shape.CREEPER*//*?}*/));
+    //?}
     // inject heads into the tile entity type
     ImmutableSet.Builder<Block> builder = ImmutableSet.builder();
     builder.addAll(BlockEntityType.SKULL.validBlocks);

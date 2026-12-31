@@ -46,6 +46,7 @@ public class ContainerFillingRecipe implements ICastingRecipe, IMultiRecipe<IDis
     Loadables.ITEM.requiredField("container", r -> r.container),
     ContainerFillingRecipe::new);
 
+  //? if <26.1
   @Getter
   private final TypeAwareRecipeSerializer<?> serializer;
   @Getter
@@ -54,6 +55,13 @@ public class ContainerFillingRecipe implements ICastingRecipe, IMultiRecipe<IDis
   private final String group;
   private final int fluidAmount;
   private final Item container;
+
+  //? if >=26.1 {
+  /*@Override
+  public net.minecraft.world.item.crafting.RecipeSerializer<? extends net.minecraft.world.item.crafting.Recipe<ICastingContainer>> getSerializer() {
+    return serializer.toSerializer();
+  }
+  *///?}
 
   @Override
   public RecipeType<?> getType() {

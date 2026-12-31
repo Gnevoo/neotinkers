@@ -15,6 +15,7 @@
     "EnderManMixin",
     "EntityAttachmentsMixin",
     "MobConversionMixin",
+    "FireworkStarRecipeMixin",
     "GrindstoneMenuMixin",
     "IngredientTagValueMixin",
     "InventoryMixin",

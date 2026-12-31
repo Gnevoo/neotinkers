@@ -56,10 +56,14 @@ public enum EntityInteractFluidEffect implements FluidEffect<FluidEffectContext.
         // skipped: never spectator mode if we made it this far
         if (result == InteractionResult.PASS) {
           // no override, so find first success from vanilla hooks
+          //? if >=26.1 {
+          /*result = player.interactOn(context.getTarget(), hand, hit);
+          *///?} else {
           result = target.interactAt(player, hit, hand);
           if (!result.consumesAction()) {
             result = player.interactOn(context.getTarget(), hand);
           }
+          //?}
         }
         // long range arm swinging
         if (result != InteractionResult.PASS) {

@@ -41,7 +41,9 @@ public class OverslimeCraftingTableRecipe extends CustomRecipe {
   private final int restoreAmount;
 
   public OverslimeCraftingTableRecipe(ResourceLocation id, Ingredient tools, Ingredient ingredient, int restoreAmount) {
-    //? if >=1.20.2 {
+    //? if >=26.1 {
+    /*super();
+    *///?} elif >=1.20.2 {
     super(CraftingBookCategory.EQUIPMENT);
     //?} else {
     /*super(id, CraftingBookCategory.EQUIPMENT);
@@ -106,7 +108,7 @@ public class OverslimeCraftingTableRecipe extends CustomRecipe {
   }
 
   @Override
-  public ItemStack assemble(CraftingInput inv, HolderLookup.Provider registryAccess) {
+  /*? if >=26.1 {*//*public ItemStack assemble(CraftingInput inv)*//*?} else {*/public ItemStack assemble(CraftingInput inv, HolderLookup.Provider registryAccess)/*?}*/ {
     ToolFound match = findTool(inv, tools, ingredient);
     if (match == null) {
       TConstruct.LOG.error("Overslime crafting table recipe {} failed to find tool after matching", getId());

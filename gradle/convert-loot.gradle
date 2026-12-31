@@ -1,0 +1,172 @@
+// Loot tables, advancements and entity predicates in the format of Minecraft 26.2 and newer.
+// Runs after convert-resources.gradle.
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+
+// the parts of entity predicates are named like components since this version
+def hasPredicateParts = stonecutter.eval(stonecutter.current.version, '>=26.2')
+// conditions and functions of loot are values with a type, no longer lists
+def hasLootTypes = stonecutter.eval(stonecutter.current.version, '>=26.3')
+// the trades of villagers are data since this version
+def hasTradeData = stonecutter.eval(stonecutter.current.version, '>=26.1')
+
+def upgradeEntity
+upgradeEntity = { Map predicate ->
+    def result = [:]
+    predicate.each { key, value ->
+        def id = key.contains(':') ? key : "minecraft:$key".toString()
+        if (id == 'minecraft:type') {
+            result['minecraft:entity_type'] = value
+        } else if (id == 'minecraft:type_specific') {
+            def name = value.type - 'minecraft:'
+            result["minecraft:type_specific/${name == 'slime' ? 'cube_mob' : name}".toString()] = value.findAll { it.key != 'type' }
+        } else if (id in ['minecraft:vehicle', 'minecraft:passenger', 'minecraft:targeted_entity']) {
+            result[id] = upgradeEntity(value)
+        } else {
+            result[id] = value
+        }
+    }
+    return result
+}
+
+def upgradePredicates
+upgradePredicates = { node ->
+    if (node instanceof List) {
+        node.each { upgradePredicates(it) }
+    } else if (node instanceof Map) {
+        if (node.condition == 'minecraft:entity_properties' && node.predicate) {
+            node.predicate = upgradeEntity(node.predicate)
+        } else if (node.condition == 'minecraft:damage_source_properties') {
+            ['source_entity', 'direct_entity'].findAll { node.predicate[it] }.each { node.predicate[it] = upgradeEntity(node.predicate[it]) }
+        }
+        node.values().each { upgradePredicates(it) }
+    }
+}
+
+// these belong to Mantle, which still reads lists
+def keepsLists = { Map node -> node.type == 'mantle:tag_preference' || node.function?.toString()?.startsWith('mantle:') }
+def isLootList = { value, String key -> value instanceof List && value && value.every { it instanceof Map && it[key] instanceof String } }
+
+def upgradeLoot
+upgradeLoot = { node, boolean isRoot = false ->
+    if (node instanceof List) {
+        return node.collect { upgradeLoot(it) }
+    }
+    if (!(node instanceof Map)) {
+        return node
+    }
+    def keepLists = isRoot || keepsLists(node)
+    def isBlockState = node.condition == 'minecraft:block_state_property'
+    def result = [:]
+    // the type goes first, and replaces the name that says what it is
+    ['condition', 'function'].findAll { node[it] instanceof String }.each {
+        result.type = isBlockState ? 'minecraft:match_block' : node[it]
+    }
+    node.each { key, value ->
+        if (key == 'fabric:load_conditions') {
+            result[key] = value
+        } else if (key in ['condition', 'function'] && value instanceof String) {
+            return
+        } else if (isBlockState && key == 'block') {
+            result.blocks = value
+        } else if (isBlockState && key == 'properties') {
+            result.state = value
+        } else if (key == 'conditions' && value instanceof List && !keepLists) {
+            def terms = upgradeLoot(value)
+            if (terms) {
+                result.condition = terms.size() == 1 ? terms[0] : [type: 'minecraft:all_of', terms: terms]
+            }
+        } else if (key == 'functions' && value instanceof List && !keepLists) {
+            def functions = upgradeLoot(value)
+            if (functions) {
+                result.modifier = functions.size() == 1 ? functions[0] : functions
+            }
+        } else {
+            result[key] = upgradeLoot(value)
+        }
+    }
+    return result
+}
+
+def upgradeAdvancement = { Map advancement ->
+    advancement.criteria.values().each { criterion ->
+        def conditions = criterion.conditions
+        if (!(conditions instanceof Map)) {
+            return
+        }
+        conditions.findAll { isLootList(it.value, 'condition') }.keySet().each { key ->
+            def terms = upgradeLoot(conditions[key])
+            conditions[key] = terms.size() == 1 ? terms[0] : [type: 'minecraft:all_of', terms: terms]
+        }
+        if (criterion.trigger == 'minecraft:recipe_unlocked') {
+            conditions.recipes = conditions.remove('recipe')
+        }
+    }
+    return advancement
+}
+
+tasks.named('processResources') {
+    inputs.file(rootProject.file('gradle/convert-loot.gradle'))
+    if (hasTradeData) {
+        doLast {
+            // the function of the trade turns off the copies above the weight of the config
+            def names = (1..16).collect { index ->
+                def modifier = hasLootTypes ? [given_item_modifier: [type: 'tconstruct:ancient_tool_trade', index: index]]
+                    : [given_item_modifiers: [[function: 'tconstruct:ancient_tool_trade', index: index]]]
+                def trade = [wants: [id: 'minecraft:emerald', count: 0], gives: [id: 'tconstruct:pickaxe'], max_uses: 1, reputation_discount: 1.0, xp: 15] + modifier
+                def file = new File(destinationDir, "data/tconstruct/villager_trade/wandering_trader/ancient_tool_${index}.json")
+                file.parentFile.mkdirs()
+                file.setText(JsonOutput.prettyPrint(JsonOutput.toJson(trade)), 'UTF-8')
+                return "tconstruct:wandering_trader/ancient_tool_$index".toString()
+            }
+            def tag = new File(destinationDir, 'data/minecraft/tags/villager_trade/wandering_trader/uncommon.json')
+            tag.parentFile.mkdirs()
+            tag.setText(JsonOutput.prettyPrint(JsonOutput.toJson([values: names])), 'UTF-8')
+        }
+    }
+    if (hasPredicateParts) {
+        doLast {
+            fileTree(destinationDir).matching {
+                include 'data/*/advancement/**/*.json', 'data/*/loot_table/**/*.json', 'data/*/mantle/loot_injectors/**/*.json', 'data/*/mantle/loot_modifiers/**/*.json'
+            }.each { file ->
+                def path = destinationDir.toPath().relativize(file.toPath()).toString().replace('\\', '/')
+                def json = new JsonSlurper().parse(file)
+                upgradePredicates(json)
+                if (hasLootTypes) {
+                    // the modifiers of Mantle keep the names of their own lists
+                    json = path.contains('/advancement/') ? upgradeAdvancement(json) : upgradeLoot(json, path.contains('/loot_modifiers/'))
+                }
+                file.setText(JsonOutput.prettyPrint(JsonOutput.toJson(json)), 'UTF-8')
+            }
+            if (hasLootTypes) {
+                fileTree(destinationDir).matching { include 'data/*/recipe/smeltery/casting/water/mud.json' }.each { file ->
+                    file.setText(file.getText('UTF-8').replace('minecraft:convertable_to_mud', 'minecraft:convertible_to_mud'), 'UTF-8')
+                }
+                fileTree(destinationDir).matching { include 'data/*/worldgen/structure/*.json' }.each { file ->
+                    def json = new JsonSlurper().parse(file)
+                    json.spawn_overrides?.values()?.each { override ->
+                        override.spawns.each {
+                            def min = it.remove('minCount')
+                            def max = it.remove('maxCount')
+                            it.count = min == max ? min : [type: 'minecraft:uniform', min_inclusive: min, max_inclusive: max]
+                        }
+                    }
+                    file.setText(JsonOutput.prettyPrint(JsonOutput.toJson(json)), 'UTF-8')
+                }
+                // the colors of trims are found by the name of their file, without an atlas
+                fileTree(destinationDir).matching { include 'data/*/trim_material/*.json' }.each { file ->
+                    def json = new JsonSlurper().parse(file)
+                    def namespace = file.parentFile.parentFile.name
+                    json.palette_id = "$namespace:trim/${file.name - '.json'}".toString()
+                    ['asset_name', 'item_model_index', 'override_armor_assets'].each { json.remove(it) }
+                    file.setText(JsonOutput.prettyPrint(JsonOutput.toJson(json)), 'UTF-8')
+                }
+                fileTree(destinationDir).matching { include 'assets/*/textures/trims/color_palettes/*.png' }.each { file ->
+                    def target = new File(file.parentFile.parentFile.parentFile, "palettes/trim/$file.name")
+                    target.parentFile.mkdirs()
+                    file.renameTo(target)
+                }
+            }
+        }
+    }
+}

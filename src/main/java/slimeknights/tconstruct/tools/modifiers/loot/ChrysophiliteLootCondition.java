@@ -31,8 +31,15 @@ public class ChrysophiliteLootCondition implements LootItemCondition {
     return ImmutableSet.of(LootContextParams.THIS_ENTITY);
   }
 
+  //? if >=26.1 {
+  /*@Override
+  public MapCodec<ChrysophiliteLootCondition> codec() {
+    return CODEC;
+  }
+  *///?} else {
   @Override
   public LootItemConditionType getType() {
     return TinkerModifiers.chrysophiliteLootCondition.get();
   }
+  //?}
 }

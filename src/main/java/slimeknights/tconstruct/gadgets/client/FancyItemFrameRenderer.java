@@ -136,7 +136,12 @@ public class FancyItemFrameRenderer<T extends FancyItemFrameEntity> extends Item
     if (frameVisible) {
       matrices.pushPose();
       matrices.translate(-0.5D, -0.5D, -0.5D);
-      //? if >=1.21.5 {
+      //? if >=26.1 {
+      /*List<net.minecraft.client.renderer.block.model.BlockModelPart> parts = new ArrayList<>();
+      Minecraft.getInstance().getModelManager().getModel(slimeknights.tconstruct.gadgets.GadgetClientEvents.FRAME_MODEL_KEYS.get(isMap ? LOCATIONS_MODEL_MAP.get(frameType) : LOCATIONS_MODEL.get(frameType)))
+        .collectParts(net.minecraft.util.RandomSource.create(42), parts);
+      currentCollector.submitBlockModel(matrices, Sheets.cutoutBlockSheet(), parts, new int[0], packedLight, OverlayTexture.NO_OVERLAY, state.outlineColor);
+      *///?} elif >=1.21.5 {
       /*net.minecraft.client.renderer.block.ModelBlockRenderer.renderModel(
         matrices.last(), bufferIn.getBuffer(Sheets.cutoutBlockSheet()),
         blockRenderer.getBlockModelShaper().getModelManager().getModel(slimeknights.tconstruct.gadgets.GadgetClientEvents.FRAME_MODEL_KEYS.get(isMap ? LOCATIONS_MODEL_MAP.get(frameType) : LOCATIONS_MODEL.get(frameType))),

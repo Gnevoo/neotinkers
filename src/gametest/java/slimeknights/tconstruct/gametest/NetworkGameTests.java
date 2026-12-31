@@ -209,11 +209,11 @@ public class NetworkGameTests implements FabricGameTest {
   public void customIngredientsAreAlwaysSent(GameTestHelper helper) {
     Ingredient ingredient = DefaultCustomIngredients.any(Ingredient.of(Items.DIRT), Ingredient.of(Items.SAND));
     RegistryFriendlyByteBuf buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), helper.getLevel().registryAccess());
-    CustomIngredientSync.CURRENT_SUPPORTED_INGREDIENTS.set(Set.of());
+    /^? if <26.1 {^/CustomIngredientSync.CURRENT_SUPPORTED_INGREDIENTS.set(Set.of());/^?}^/
     try {
       Ingredient.CONTENTS_STREAM_CODEC.encode(buffer, ingredient);
     } finally {
-      CustomIngredientSync.CURRENT_SUPPORTED_INGREDIENTS.remove();
+      /^? if <26.1 {^/CustomIngredientSync.CURRENT_SUPPORTED_INGREDIENTS.remove();/^?}^/
     }
     Ingredient decoded = Ingredient.CONTENTS_STREAM_CODEC.decode(buffer);
     helper.assertTrue(decoded.test(new ItemStack(Items.DIRT)) && decoded.test(new ItemStack(Items.SAND)), "The ingredient was read as " + decoded.items());

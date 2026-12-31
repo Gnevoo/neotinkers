@@ -8,6 +8,7 @@ import net.minecraft.resources.ResourceLocation;
 *///?} else {
 import net.minecraft.world.item.ArmorItem;
 //?}
+import net.minecraft.world.item.Item;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.tools.definition.ModifiableArmorMaterial;
 import slimeknights.tconstruct.library.tools.item.armor.ModifiableArmorItem;
@@ -22,12 +23,12 @@ public class SlimeskullItem extends ModifiableArmorItem {
   @Getter
   private final ResourceLocation modelName;
 
-  public SlimeskullItem(ModifiableArmorMaterial material, ResourceLocation name, Properties properties) {
+  public SlimeskullItem(ModifiableArmorMaterial material, ResourceLocation name, Item.Properties properties) {
     super(material, ArmorItem.Type.HELMET, properties);
     this.modelName = name;
   }
 
-  public SlimeskullItem(ModifiableArmorMaterial material, Properties properties) {
+  public SlimeskullItem(ModifiableArmorMaterial material, Item.Properties properties) {
     this(material, material.getId(), properties);
   }
 }

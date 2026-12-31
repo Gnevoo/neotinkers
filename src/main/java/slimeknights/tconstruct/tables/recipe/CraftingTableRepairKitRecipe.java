@@ -35,7 +35,9 @@ public class CraftingTableRepairKitRecipe extends CustomRecipe {
   @Getter
   private final ResourceLocation id;
   public CraftingTableRepairKitRecipe(ResourceLocation id) {
-    //? if >=1.20.2 {
+    //? if >=26.1 {
+    /*super();
+    *///?} elif >=1.20.2 {
     super(CraftingBookCategory.EQUIPMENT);
     //?} else {
     /*super(id, CraftingBookCategory.EQUIPMENT);
@@ -115,7 +117,7 @@ public class CraftingTableRepairKitRecipe extends CustomRecipe {
   }
 
   @Override
-  public ItemStack assemble(CraftingInput inv, /*? if >=1.20.5 {*/HolderLookup.Provider/*?} else {*//*net.minecraft.core.RegistryAccess*//*?}*/ access) {
+  public ItemStack assemble(CraftingInput inv/*? if >=1.20.5 <26.1 {*/, HolderLookup.Provider access/*?} elif <1.20.5 {*//*, net.minecraft.core.RegistryAccess access*//*?}*/) {
     ToolRepair inputs = getRelevantInputs(inv);
     if (inputs == null) {
       TConstruct.LOG.error("Recipe repair on {} failed to find items after matching", getId());

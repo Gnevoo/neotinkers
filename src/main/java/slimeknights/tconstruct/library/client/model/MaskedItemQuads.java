@@ -42,11 +42,17 @@ public final class MaskedItemQuads {
       bakeFaces(quads, part, sprite, state, color, luminosity);
     }
 
+    //? if >=26.1 {
+    /*for (BlockElement part : createMaskSides(contents, tintIndex)) {
+      bakeFaces(quads, part, sprite, state, color, luminosity);
+    }
+    *///?} else {
     // sides come from the mask edges, skipping the first element which covers the whole sprite
     List<BlockElement> elements = new ItemModelGenerator().processFrames(tintIndex, "layer0", contents);
     for (int i = 1; i < elements.size(); i++) {
       bakeFaces(quads, elements.get(i), sprite, state, color, luminosity);
     }
+    //?}
     return List.copyOf(quads);
   }
 
@@ -86,6 +92,63 @@ public final class MaskedItemQuads {
     }
     return elements;
   }
+
+  //? if >=26.1 {
+  /*/^*
+   * Creates the elements of the edges between opaque and transparent pixels, which the item model generator no longer offers as elements.
+   * Edges of consecutive pixels are merged.
+   ^/
+  private static List<BlockElement> createMaskSides(SpriteContents contents, int tintIndex) {
+    List<BlockElement> elements = new ArrayList<>();
+    // same directions as the item model generator, with the sides swapped
+    for (Direction side : new Direction[]{Direction.UP, Direction.DOWN, Direction.EAST, Direction.WEST}) {
+      boolean horizontal = side.getAxis() == Direction.Axis.Y;
+      int offset = side == Direction.UP || side == Direction.EAST ? -1 : 1;
+      int anchors = horizontal ? contents.height() : contents.width();
+      int length = horizontal ? contents.width() : contents.height();
+      for (int anchor = 0; anchor < anchors; anchor++) {
+        int start = -1;
+        for (int i = 0; i <= length; i++) {
+          boolean edge = i < length && (horizontal
+            ? isOpaque(contents, i, anchor) && !isOpaque(contents, i, anchor + offset)
+            : isOpaque(contents, anchor, i) && !isOpaque(contents, anchor + offset, i));
+          if (edge && start < 0) {
+            start = i;
+          } else if (!edge && start >= 0) {
+            elements.add(createSide(side, anchor, start, i, contents.width(), contents.height(), tintIndex));
+            start = -1;
+          }
+        }
+      }
+    }
+    return elements;
+  }
+
+  /^* Checks if the pixel is inside the sprite and not transparent ^/
+  private static boolean isOpaque(SpriteContents contents, int x, int y) {
+    return x >= 0 && y >= 0 && x < contents.width() && y < contents.height() && !contents.isTransparent(0, x, y);
+  }
+
+  /^* Creates the element of an edge, the anchor is the row or column of its pixels ^/
+  private static BlockElement createSide(Direction side, int anchor, int start, int end, int width, int height, int tintIndex) {
+    float scaleX = 16f / width;
+    float scaleY = 16f / height;
+    boolean horizontal = side.getAxis() == Direction.Axis.Y;
+    float edge = side == Direction.UP || side == Direction.EAST ? anchor : anchor + 1;
+    Vector3f from, to;
+    BlockElementFace.UVs uvs;
+    if (horizontal) {
+      from = new Vector3f(start * scaleX, 16f - edge * scaleY, 7.5f);
+      to = new Vector3f(end * scaleX, 16f - edge * scaleY, 8.5f);
+      uvs = new BlockElementFace.UVs(start * scaleX, anchor * scaleY, end * scaleX, (anchor + 1) * scaleY);
+    } else {
+      from = new Vector3f(edge * scaleX, 16f - end * scaleY, 7.5f);
+      to = new Vector3f(edge * scaleX, 16f - start * scaleY, 8.5f);
+      uvs = new BlockElementFace.UVs(anchor * scaleX, start * scaleY, (anchor + 1) * scaleX, end * scaleY);
+    }
+    return new BlockElement(from, to, Map.of(side, new BlockElementFace(null, tintIndex, "layer0", uvs, com.mojang.math.Quadrant.R0)), null, true, 0);
+  }
+  *///?}
 
   /** Gets the horizontal runs of opaque pixels in the given mask row, each as {@code [x0, x1)} */
   private static List<int[]> getRowRuns(SpriteContents contents, int y, int width) {

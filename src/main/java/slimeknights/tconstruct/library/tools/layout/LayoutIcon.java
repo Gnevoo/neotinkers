@@ -54,7 +54,7 @@ public abstract class LayoutIcon {
 
   /** Creates a stack icon */
   public static LayoutIcon ofItem(ItemStack stack) {
-    return new ItemStackIcon(stack);
+    return new ItemStackIcon(() -> stack);
   }
 
   /** Creates an icon from a pattern */
@@ -73,7 +73,7 @@ public abstract class LayoutIcon {
       case EMPTY: return EMPTY;
       case ITEM: {
         ItemStack stack = ItemStack.OPTIONAL_STREAM_CODEC.decode(buffer);
-        return new ItemStackIcon(stack);
+        return new ItemStackIcon(() -> stack);
       }
       case PATTERN: {
         Pattern pattern = new Pattern(buffer.readResourceLocation());
@@ -92,7 +92,8 @@ public abstract class LayoutIcon {
   /** Icon drawing an item stack */
   @RequiredArgsConstructor @VisibleForTesting
   protected static class ItemStackIcon extends LayoutIcon {
-    private final ItemStack stack;
+    /** Stacks cannot be made while data loads since 26.1, so there it is made on first use */
+    private final java.util.function.Supplier<ItemStack> stack;
     /** Stack to draw, see {@link #displayStack(ItemStack)} */
     @Nullable
     private ItemStack display;
@@ -103,7 +104,7 @@ public abstract class LayoutIcon {
       if (clazz == ItemStack.class) {
         // created lazily, the display tool needs loaded tool definitions
         if (display == null) {
-          display = displayStack(stack);
+          display = displayStack(stack.get());
         }
         return (T) display;
       }
@@ -122,13 +123,14 @@ public abstract class LayoutIcon {
     @Override
     public void write(RegistryFriendlyByteBuf buffer) {
       buffer.writeEnum(Type.ITEM);
-      ItemStack.OPTIONAL_STREAM_CODEC.encode(buffer, stack);
+      ItemStack.OPTIONAL_STREAM_CODEC.encode(buffer, stack.get());
     }
 
     @Override
     public JsonObject toJson() {
       // Mantle's item stack loadable writes custom data as the NBT and nothing else, so tool data goes in the NBT
       // the same as 1.20.1 layouts, the serializer moves it back to the tool data component
+      ItemStack stack = this.stack.get();
       ItemStack legacy = stack;
       CompoundTag tool = stack.get(ToolDataComponents.TOOL_DATA.get());
       if (tool != null && !tool.isEmpty()) {
@@ -188,32 +190,42 @@ public abstract class LayoutIcon {
         return new PatternIcon(pattern);
       }
       if (object.has("item")) {
-        ItemStack stack;
-        JsonElement nbt = object.get("nbt");
-        if (nbt != null && nbt.isJsonPrimitive()) {
-          // 1.20.1 layouts write the NBT as a string, which Forge's item parser read but Mantle's does not
-          JsonObject withoutNbt = object.deepCopy();
-          withoutNbt.remove("nbt");
-          stack = ItemStackLoadable.OPTIONAL_ITEM_NBT.deserialize(withoutNbt);
-          if (!stack.isEmpty()) {
-            try {
-              stack.set(DataComponents.CUSTOM_DATA, CustomData.of(TagParser.parseTag(nbt.getAsString())));
-            } catch (CommandSyntaxException e) {
-              throw new JsonSyntaxException("Invalid NBT in layout icon: " + e.getMessage(), e);
-            }
-          }
-        } else {
-          stack = ItemStackLoadable.OPTIONAL_ITEM_NBT.deserialize(object);
-        }
-        // tool data in the NBT (our layouts, layouts from 1.20.1) loads as custom data
-        LegacyData.migrateToolStack(stack);
-        return new ItemStackIcon(stack);
+        //? if >=26.1 {
+        /*return new ItemStackIcon(com.google.common.base.Suppliers.memoize(() -> parseStack(object)));
+        *///?} else {
+        ItemStack stack = parseStack(object);
+        return new ItemStackIcon(() -> stack);
+        //?}
       }
       // not sure why this would be needed, but might as well
       if (object.entrySet().isEmpty()) {
         return EMPTY;
       }
       throw new JsonSyntaxException("LayoutButtonIcon must have either pattern or item");
+    }
+
+    /** Reads the stack of an item icon */
+    private static ItemStack parseStack(JsonObject object) {
+      ItemStack stack;
+      JsonElement nbt = object.get("nbt");
+      if (nbt != null && nbt.isJsonPrimitive()) {
+        // 1.20.1 layouts write the NBT as a string, which Forge's item parser read but Mantle's does not
+        JsonObject withoutNbt = object.deepCopy();
+        withoutNbt.remove("nbt");
+        stack = ItemStackLoadable.OPTIONAL_ITEM_NBT.deserialize(withoutNbt);
+        if (!stack.isEmpty()) {
+          try {
+            stack.set(DataComponents.CUSTOM_DATA, CustomData.of(TagParser.parseTag(nbt.getAsString())));
+          } catch (CommandSyntaxException e) {
+            throw new JsonSyntaxException("Invalid NBT in layout icon: " + e.getMessage(), e);
+          }
+        }
+      } else {
+        stack = ItemStackLoadable.OPTIONAL_ITEM_NBT.deserialize(object);
+      }
+      // tool data in the NBT (our layouts, layouts from 1.20.1) loads as custom data
+      LegacyData.migrateToolStack(stack);
+      return stack;
     }
 
     @Override

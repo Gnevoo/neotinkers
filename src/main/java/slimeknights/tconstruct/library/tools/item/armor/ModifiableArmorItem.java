@@ -78,7 +78,7 @@ public class ModifiableArmorItem extends /*? if >=1.21.2 {*//*Item*//*?} else {*
   *///?}
   /** Cache of the tool built for rendering */
   private ItemStack toolForRendering = null;
-  public ModifiableArmorItem(DummyArmorMaterial materialIn, ArmorItem.Type type, Properties builderIn, ToolDefinition toolDefinition) {
+  public ModifiableArmorItem(DummyArmorMaterial materialIn, ArmorItem.Type type, Item.Properties builderIn, ToolDefinition toolDefinition) {
     //? if >=1.21.2 {
     /*// our renderers draw the armor, but without a model the game also shows helmets as an item over the head
     super(slimeknights.mantle.util.RegistryCompat.copy(builderIn).component(
@@ -91,7 +91,7 @@ public class ModifiableArmorItem extends /*? if >=1.21.2 {*//*Item*//*?} else {*
     this.toolDefinition = toolDefinition;
   }
 
-  public ModifiableArmorItem(ModifiableArmorMaterial material, ArmorItem.Type type, Properties properties) {
+  public ModifiableArmorItem(ModifiableArmorMaterial material, ArmorItem.Type type, Item.Properties properties) {
     this(material, type, properties, Objects.requireNonNull(material.getArmorDefinition(type), "Missing tool definition for " + type.getName()));
   }
 

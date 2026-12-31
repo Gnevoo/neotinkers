@@ -46,6 +46,13 @@ public class ItemCastingRecipe extends AbstractCastingRecipe implements IDisplay
     CastingRecipeLookup.registerCastable(result);
   }
 
+  //? if >=26.1 {
+  /*@Override
+  public net.minecraft.world.item.crafting.RecipeSerializer<? extends net.minecraft.world.item.crafting.Recipe<ICastingContainer>> getSerializer() {
+    return serializer.toSerializer();
+  }
+  *///?}
+
   @Override
   public int getFluidAmount(ICastingContainer inv) {
     return this.fluid.getAmount(inv.getFluid());

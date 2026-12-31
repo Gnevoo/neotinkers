@@ -2,7 +2,8 @@ package slimeknights.tconstruct.gametest;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.rendering.v1./*? if >=1.21.9 {*//*world.*//*?}*/WorldRenderEvents;
+//? if <1.21.9
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
 import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
@@ -89,17 +90,28 @@ public class VisualTour implements ClientModInitializer {
   private boolean floating;
   /** Frames drawn since the last step, a slow machine may draw none between two steps and repeat the last screenshot */
   private int frames = 0;
+  //? if >=1.21.9 {
+  /*/^* Time of the last frame seen, Fabric API has no events for frames on 1.21.9 ^/
+  private long lastFrame = 0;
+  *///?}
   private boolean creating = false;
 
   @Override
   public void onInitializeClient() {
     if (System.getProperty(PROPERTY) != null) {
       ClientTickEvents.END_CLIENT_TICK.register(c -> tick());
-      WorldRenderEvents./*? if >=1.21.9 {*//*START_MAIN*//*?} else {*/START/*?}*/.register(context -> frames++);
+      //? if <1.21.9
+      WorldRenderEvents.START.register(context -> frames++);
     }
   }
 
   private void tick() {
+    //? if >=1.21.9 {
+    /*if (client.level != null && client.getOverlay() == null && client.getFrameTimeNs() != lastFrame) {
+      lastFrame = client.getFrameTimeNs();
+      frames++;
+    }
+    *///?}
     if (!creating) {
       if (client.screen instanceof TitleScreen && client.getOverlay() == null) {
         creating = true;
@@ -129,7 +141,11 @@ public class VisualTour implements ClientModInitializer {
   }
 
   private void createWorld() {
+    //? if >=26.1 {
+    /*LevelSettings settings = new LevelSettings("Visual tour", GameType.CREATIVE, new LevelSettings.DifficultySettings(Difficulty.PEACEFUL, false, false), true, WorldDataConfiguration.DEFAULT);
+    *///?} else {
     LevelSettings settings = new LevelSettings("Visual tour", GameType.CREATIVE, false, Difficulty.PEACEFUL, true, new GameRules(/*? if >=1.21.2 {*//*WorldDataConfiguration.DEFAULT.enabledFeatures()*//*?}*/), WorldDataConfiguration.DEFAULT);
+    //?}
     client.createWorldOpenFlows().createFreshLevel("visual_tour_" + System.currentTimeMillis(), settings, new WorldOptions(0, false, false),
       registries -> registries.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(WorldPresets.FLAT).value().createWorldDimensions()/*? if >=1.20.3 {*/, client.screen/*?}*/);
   }
@@ -190,6 +206,7 @@ public class VisualTour implements ClientModInitializer {
     Map<String,Runnable> parts = new LinkedHashMap<>();
     parts.put("items", this::items);
     parts.put("blocks", this::blocks);
+    parts.put("fluids", this::fluids);
     parts.put("tables", this::tables);
     parts.put("smeltery", this::smeltery);
     parts.put("books", this::books);
@@ -278,6 +295,23 @@ public class VisualTour implements ClientModInitializer {
       step(0, () -> LOG.info("VISUAL TOUR: blocks {}", shown));
     }
     step(0, () -> commands("gamemode creative @a"));
+  }
+
+  /** Draws some fluids in holes of the ground, starting with those of the game to compare */
+  private void fluids() {
+    String[] fluids = {"minecraft:lava", "minecraft:water", "tconstruct:molten_iron_fluid", "tconstruct:blazing_blood_fluid", "tconstruct:earth_slime_fluid", "tconstruct:sky_slime_fluid", "tconstruct:honey_fluid", "tconstruct:molten_diamond_fluid"};
+    BlockPos start = ORIGIN.offset(0, -1, 40);
+    step(0, () -> look(start.getX() + 7.5, start.getY() + 7, start.getZ() - 4, 0, 50));
+    step(40, () -> {
+      for (int i = 0; i < fluids.length; i++) {
+        commands(place(start.offset(i * 2, 0, 0), fluids[i]));
+        // without a hole they flow over the ground
+        if (i % 4 == 2) {
+          commands(place(start.offset(i * 2, 1, 7), fluids[i]));
+        }
+      }
+    });
+    screenshot(60, "fluids");
   }
 
   /** Clicks the south side of a block */

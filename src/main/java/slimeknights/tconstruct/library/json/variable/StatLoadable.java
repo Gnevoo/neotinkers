@@ -162,7 +162,7 @@ public enum StatLoadable implements Loadable<Stat<?>> {
     if (registry == BuiltInRegistries.BLOCK) {
       name = ((Block) value).getName();
     } else if (registry == BuiltInRegistries.ITEM) {
-      name = /*? if >=1.21.2 {*//*((Item) value).getName()*//*?} else {*/((Item) value).getDescription()/*?}*/;
+      name = /*? if >=26.1 {*//*((Item) value).getName(new net.minecraft.world.item.ItemStack((Item) value))*//*?} elif >=1.21.2 {*//*((Item) value).getName()*//*?} else {*/((Item) value).getDescription()/*?}*/;
     } else if (registry == BuiltInRegistries.ENTITY_TYPE) {
       name = ((EntityType<?>) value).getDescription();
     // other useful registries - some mod might be using them

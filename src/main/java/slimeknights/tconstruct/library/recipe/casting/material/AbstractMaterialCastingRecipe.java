@@ -24,8 +24,9 @@ public abstract class AbstractMaterialCastingRecipe extends AbstractCastingRecip
   protected static final LoadableField<Integer,AbstractMaterialCastingRecipe> ITEM_COST_FIELD = IntLoadable.FROM_ONE.requiredField("item_cost", r -> r.itemCost);
   protected static final LoadableField<IJsonPredicate<MaterialVariantId>,AbstractMaterialCastingRecipe> MATERIALS_FIELD = MaterialPredicate.LOADER.defaultField("allowed_materials", r -> r.materials);
 
+  //? if <26.1
   @Getter
-  private final RecipeSerializer<?> serializer;
+  private final TypeAwareRecipeSerializer<?> serializer;
   protected final int itemCost;
   protected final IJsonPredicate<MaterialVariantId> materials;
 
@@ -40,6 +41,13 @@ public abstract class AbstractMaterialCastingRecipe extends AbstractCastingRecip
   protected MaterialFluidRecipe getFluidRecipe(ICastingContainer inv) {
     return MaterialCastingLookup.getCastingFluid(inv.getFluid(), materials);
   }
+
+  //? if >=26.1 {
+  /*@Override
+  public net.minecraft.world.item.crafting.RecipeSerializer<? extends net.minecraft.world.item.crafting.Recipe<ICastingContainer>> getSerializer() {
+    return serializer.toSerializer();
+  }
+  *///?}
 
   @Override
   public int getCoolingTime(ICastingContainer inv) {

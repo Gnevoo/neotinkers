@@ -15,6 +15,7 @@ import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+//? if <26.1
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.core.BlockPos;
@@ -130,7 +131,7 @@ public class ToolRenderEvents {
   }
 
   /** Renders the block damage process on the extra blocks */
-  public static void renderBlockDamageProgress(LevelRenderer worldRender, PoseStack matrices) {
+  public static void renderBlockDamageProgress(LevelRenderer worldRender, PoseStack matrices/*? if >=26.1 {*//*, net.minecraft.client.renderer.SubmitNodeCollector collector*//*?}*/) {
 
     // validate required variables are set
     MultiPlayerGameMode controller = Minecraft.getInstance().gameMode;
@@ -184,32 +185,43 @@ public class ToolRenderEvents {
 
     // set up buffers
     matrices.pushPose();
+    //? if <26.1 {
     MultiBufferSource.BufferSource vertices = worldRender.renderBuffers.crumblingBufferSource();
     VertexConsumer vertexBuilder = vertices.getBuffer(ModelBakery.DESTROY_TYPES.get(progress.getProgress()));
+    //?}
 
     // finally, render the blocks
     Camera renderInfo = Minecraft.getInstance().gameRenderer.getMainCamera();
     double x = renderInfo.getPosition().x;
     double y = renderInfo.getPosition().y;
     double z = renderInfo.getPosition().z;
+    //? if <26.1
     BlockRenderDispatcher dispatcher = Minecraft.getInstance().getBlockRenderer();
     int rendered = 0;
     do {
       BlockPos pos = extraBlocks.next();
       matrices.pushPose();
       matrices.translate(pos.getX() - x, pos.getY() - y, pos.getZ() - z);
+      //? if <26.1
       PoseStack.Pose entry = matrices.last();
-      //? if >=1.20.5 {
+      //? if >=26.1 {
+      /*BlockState extra = world.getBlockState(pos);
+      if (extra.getRenderShape() == net.minecraft.world.level.block.RenderShape.MODEL) {
+        collector.submitBreakingBlockModel(matrices, Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(extra), extra.getSeed(pos), progress.getProgress());
+      }
+      *///?} elif >=1.20.5 {
       VertexConsumer blockBuilder = new SheetedDecalTextureGenerator(vertexBuilder, entry, 1);
       //?} else {
       /*VertexConsumer blockBuilder = new SheetedDecalTextureGenerator(vertexBuilder, entry.pose(), entry.normal(), 1);
       *///?}
+      //? if <26.1
       dispatcher.renderBreakingTexture(world.getBlockState(pos), pos, world, matrices, blockBuilder);
       matrices.popPose();
       rendered++;
     } while (rendered < MAX_BLOCKS && extraBlocks.hasNext());
     // finish rendering
     matrices.popPose();
+    //? if <26.1
     vertices.endBatch();
   }
 }

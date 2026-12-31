@@ -34,9 +34,16 @@ public final class DyeTags {
   /** Gets the color of the dye, null if the stack is not a dye */
   @Nullable
   public static DyeColor getColor(ItemStack stack) {
+    //? if >=26.1 {
+    /*DyeColor color = stack.get(net.minecraft.core.component.DataComponents.DYE);
+    if (color != null) {
+      return color;
+    }
+    *///?} else {
     if (stack.getItem() instanceof DyeItem dye) {
       return dye.getDyeColor();
     }
+    //?}
     for (Map.Entry<DyeColor,TagKey<Item>> entry : TAGS.entrySet()) {
       if (stack.is(entry.getValue())) {
         return entry.getKey();

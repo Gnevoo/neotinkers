@@ -69,21 +69,21 @@ public class ModifiableCrossbowItem extends ModifiableLauncherItem {
   /** If true, adds the item data to the drawback model. Its a bit less efficient but produces better models. False will just set a boolean. */
   private final boolean storeDrawingItem;
 
-  public ModifiableCrossbowItem(Properties properties, ToolDefinition toolDefinition, Predicate<ItemStack> supportedHeldProjectiles, boolean storeDrawingItem) {
+  public ModifiableCrossbowItem(Item.Properties properties, ToolDefinition toolDefinition, Predicate<ItemStack> supportedHeldProjectiles, boolean storeDrawingItem) {
     super(properties, toolDefinition);
     this.supportedHeldProjectiles = supportedHeldProjectiles;
     this.storeDrawingItem = storeDrawingItem;
   }
 
-  public ModifiableCrossbowItem(Properties properties, ToolDefinition toolDefinition, Predicate<ItemStack> supportedHeldProjectiles) {
+  public ModifiableCrossbowItem(Item.Properties properties, ToolDefinition toolDefinition, Predicate<ItemStack> supportedHeldProjectiles) {
     this(properties, toolDefinition, supportedHeldProjectiles, false);
   }
 
-  public ModifiableCrossbowItem(Properties properties, ToolDefinition toolDefinition, boolean storeDrawingItem) {
+  public ModifiableCrossbowItem(Item.Properties properties, ToolDefinition toolDefinition, boolean storeDrawingItem) {
     this(properties, toolDefinition, ARROW_OR_FIREWORK, storeDrawingItem);
   }
 
-  public ModifiableCrossbowItem(Properties properties, ToolDefinition toolDefinition) {
+  public ModifiableCrossbowItem(Item.Properties properties, ToolDefinition toolDefinition) {
     this(properties, toolDefinition, ARROW_OR_FIREWORK);
   }
 

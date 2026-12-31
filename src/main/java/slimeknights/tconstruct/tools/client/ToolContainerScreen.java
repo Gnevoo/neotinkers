@@ -114,7 +114,21 @@ public class ToolContainerScreen extends AbstractContainerScreen<ToolContainerMe
     this.renderTooltip(graphics, mouseX, mouseY);
   }
 
-  @Override
+  //? if >=26.4 {
+  /*@Override
+  public void extractBackground(GuiGraphics graphics) {
+    super.extractBackground(graphics);
+    this.renderBg(graphics, graphics.partialTicks(), graphics.mouseX(), graphics.mouseY());
+  }
+  *///?} elif >=26.1 {
+  /*@Override
+  public void extractBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+    super.extractBackground(graphics, mouseX, mouseY, partialTicks);
+    this.renderBg(graphics, partialTicks, mouseX, mouseY);
+  }
+  *///?}
+
+  /*? if <26.1 {*/@Override/*?}*/
   protected void renderBg(GuiGraphics graphics, float partialTicks, int x, int y) {
     int xStart = (this.width - this.imageWidth) / 2;
     int yStart = (this.height - this.imageHeight) / 2;

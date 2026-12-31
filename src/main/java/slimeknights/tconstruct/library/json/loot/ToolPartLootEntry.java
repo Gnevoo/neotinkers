@@ -54,10 +54,17 @@ public class ToolPartLootEntry extends LootPoolSingletonContainer {
     this.material = material;
   }
 
+  //? if >=26.1 {
+  /*@Override
+  public MapCodec<ToolPartLootEntry> codec() {
+    return CODEC;
+  }
+  *///?} else {
   @Override
   public LootPoolEntryType getType() {
     return TinkerToolParts.toolPartLootEntry.get();
   }
+  //?}
 
   @SuppressWarnings("deprecation")
   @Override

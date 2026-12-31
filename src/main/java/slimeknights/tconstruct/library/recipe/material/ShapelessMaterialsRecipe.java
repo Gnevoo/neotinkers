@@ -38,8 +38,12 @@ public class ShapelessMaterialsRecipe extends ShapelessRecipe implements Materia
   private final NonNullList<Ingredient> ingredients;
   *///?}
 
-  public ShapelessMaterialsRecipe(String group, CraftingBookCategory category, ItemStack result, NonNullList<Ingredient> ingredients, int partCount, List<MaterialVariantId> extraMaterials) {
-    //? if >=1.20.2 {
+  public ShapelessMaterialsRecipe(String group, CraftingBookCategory category, /*? if >=26.1 {*//*net.minecraft.world.item.ItemStackTemplate*//*?} else {*/ItemStack/*?}*/ result, NonNullList<Ingredient> ingredients, int partCount, List<MaterialVariantId> extraMaterials) {
+    //? if >=26.1 {
+    /*super(new net.minecraft.world.item.crafting.Recipe.CommonInfo(true), new net.minecraft.world.item.crafting.CraftingRecipe.CraftingBookInfo(category, group), result, ingredients);
+    this.partCount = partCount;
+    this.extraMaterials = extraMaterials;
+    *///?} elif >=1.20.2 {
     super(group, category, result, ingredients);
     this.partCount = partCount;
     this.extraMaterials = extraMaterials;
@@ -88,8 +92,8 @@ public class ShapelessMaterialsRecipe extends ShapelessRecipe implements Materia
   }
 
   @Override
-  public ItemStack assemble(CraftingInput inventory, HolderLookup.Provider registryAccess) {
-    return ShapedMaterialsRecipe.assemble(super.assemble(inventory, registryAccess), inventory, getIngredients(), partCount, false, extraMaterials);
+  /*? if >=26.1 {*//*public ItemStack assemble(CraftingInput inventory)*//*?} else {*/public ItemStack assemble(CraftingInput inventory, HolderLookup.Provider registryAccess)/*?}*/ {
+    return ShapedMaterialsRecipe.assemble(super.assemble(inventory/*? if <26.1 {*/, registryAccess/*?}*/), inventory, getIngredients(), partCount, false, extraMaterials);
   }
 
   @Override
@@ -104,7 +108,7 @@ public class ShapelessMaterialsRecipe extends ShapelessRecipe implements Materia
     private static final MapCodec<ShapelessMaterialsRecipe> CODEC = RecordCodecBuilder.mapCodec(inst -> inst.group(
       Codec.STRING.optionalFieldOf("group", "").forGetter(ShapelessRecipe::getGroup),
       CraftingBookCategory.CODEC.fieldOf("category").orElse(CraftingBookCategory.MISC).forGetter(ShapelessRecipe::category),
-      /*? if >=1.20.5 {*/ItemStack.STRICT_CODEC/*?} elif >=1.20.3 {*//*ItemStack.ITEM_WITH_COUNT_CODEC*//*?} else {*//*slimeknights.mantle.compat.recipe.ShapedRecipePattern.ITEM_WITH_COUNT_CODEC*//*?}*/.fieldOf("result").forGetter(r -> r.result),
+      /*? if >=26.1 {*//*net.minecraft.world.item.ItemStackTemplate.CODEC*//*?} elif >=1.20.5 {*/ItemStack.STRICT_CODEC/*?} elif >=1.20.3 {*//*ItemStack.ITEM_WITH_COUNT_CODEC*//*?} else {*//*slimeknights.mantle.compat.recipe.ShapedRecipePattern.ITEM_WITH_COUNT_CODEC*//*?}*/.fieldOf("result").forGetter(r -> r.result),
       /*? if >=1.21.2 {*//*Ingredient.CODEC*//*?} elif >=1.20.2 {*/Ingredient.CODEC_NONEMPTY/*?} else {*//*slimeknights.mantle.data.MantleCodecs.INGREDIENT_NONEMPTY*//*?}*/.listOf().fieldOf("ingredients").xmap(
         ingredients -> {
           NonNullList<Ingredient> list = NonNullList.create();
@@ -150,7 +154,7 @@ public class ShapelessMaterialsRecipe extends ShapelessRecipe implements Materia
     public ShapelessMaterialsRecipe fromNetworkSafe(RegistryFriendlyByteBuf buffer) {
       String group = buffer.readUtf();
       CraftingBookCategory category = buffer.readEnum(CraftingBookCategory.class);
-      ItemStack result = ItemStack.STREAM_CODEC.decode(buffer);
+      /*? if >=26.1 {*//*net.minecraft.world.item.ItemStackTemplate result = net.minecraft.world.item.ItemStackTemplate.STREAM_CODEC*//*?} else {*/ItemStack result = ItemStack.STREAM_CODEC/*?}*/.decode(buffer);
       List<Ingredient> ingredientList = INGREDIENTS_STREAM.decode(buffer);
       NonNullList<Ingredient> ingredients = NonNullList.create();
       ingredients.addAll(ingredientList);
@@ -163,7 +167,7 @@ public class ShapelessMaterialsRecipe extends ShapelessRecipe implements Materia
     public void toNetworkSafe(RegistryFriendlyByteBuf buffer, ShapelessMaterialsRecipe recipe) {
       buffer.writeUtf(recipe.getGroup());
       buffer.writeEnum(recipe.category());
-      ItemStack.STREAM_CODEC.encode(buffer, recipe.result);
+      /*? if >=26.1 {*//*net.minecraft.world.item.ItemStackTemplate.STREAM_CODEC*//*?} else {*/ItemStack.STREAM_CODEC/*?}*/.encode(buffer, recipe.result);
       INGREDIENTS_STREAM.encode(buffer, recipe.getIngredients());
       buffer.writeByte(recipe.partCount);
       EXTRA_MATERIALS_STREAM.encode(buffer, recipe.extraMaterials);

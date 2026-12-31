@@ -7,6 +7,7 @@ import net.minecraft.resources.ResourceLocation;
 *///?} else {
 import net.minecraft.world.item.ArmorItem;
 //?}
+import net.minecraft.world.item.Item;
 import slimeknights.tconstruct.library.tools.definition.ModifiableArmorMaterial;
 import slimeknights.tconstruct.library.tools.definition.ToolDefinition;
 
@@ -17,20 +18,20 @@ public class MultilayerArmorItem extends ModifiableArmorItem {
   @Getter
   private final ResourceLocation modelName;
 
-  public MultilayerArmorItem(ModifiableArmorMaterial material, ArmorItem.Type slot, Properties properties) {
+  public MultilayerArmorItem(ModifiableArmorMaterial material, ArmorItem.Type slot, Item.Properties properties) {
     this(material, slot, properties, material.getId());
   }
 
-  public MultilayerArmorItem(ModifiableArmorMaterial material, ArmorItem.Type slot, Properties properties, ResourceLocation name) {
+  public MultilayerArmorItem(ModifiableArmorMaterial material, ArmorItem.Type slot, Item.Properties properties, ResourceLocation name) {
     super(material, slot, properties);
     this.modelName = name;
   }
 
-  public MultilayerArmorItem(DummyArmorMaterial material, ArmorItem.Type slot, Properties properties, ToolDefinition toolDefinition) {
+  public MultilayerArmorItem(DummyArmorMaterial material, ArmorItem.Type slot, Item.Properties properties, ToolDefinition toolDefinition) {
     this(material, slot, properties, toolDefinition, material.getId());
   }
 
-  public MultilayerArmorItem(DummyArmorMaterial material, ArmorItem.Type slot, Properties properties, ToolDefinition toolDefinition, ResourceLocation name) {
+  public MultilayerArmorItem(DummyArmorMaterial material, ArmorItem.Type slot, Item.Properties properties, ToolDefinition toolDefinition, ResourceLocation name) {
     super(material, slot, properties, toolDefinition);
     this.modelName = name;
   }

@@ -563,7 +563,7 @@ public class ToolInventoryCapability extends InventoryModifierHookIterator<Modif
     if (!entity.level().isClientSide) {
       ToolInventoryCapability handler = find(entity.getItem());
       if (handler != null && handler.getContainerSize() > 0) {
-        //? if >=1.20.5 {
+        //? if >=1.20.5 <26.1 {
         ItemUtils.onContainerDestroyed(entity, IntStream.range(0, handler.getContainerSize()).mapToObj(handler::getItem).filter(stack -> !stack.isEmpty()).toList());
         //?} else {
         /*ItemUtils.onContainerDestroyed(entity, IntStream.range(0, handler.getContainerSize()).mapToObj(handler::getItem).filter(stack -> !stack.isEmpty()));

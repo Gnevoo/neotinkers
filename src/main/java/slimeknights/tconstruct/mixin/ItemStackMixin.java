@@ -33,17 +33,25 @@ public abstract class ItemStackMixin {
     return (ItemStack)(Object)this;
   }
 
+  //? if >=26.1 {
+  /*// the game has it in an interface since this version, there is nothing to inject into
+  public int getMaxStackSize() {
+    ItemStack self = tconstruct$self();
+    return getItem() instanceof DurableToolItem tool ? tool.getMaxStackSize(self) : self.getOrDefault(net.minecraft.core.component.DataComponents.MAX_STACK_SIZE, 1);
+  }
+  *///?} else {
   @Inject(method = "getMaxStackSize", at = @At("HEAD"), cancellable = true)
   private void tconstruct$getMaxStackSize(CallbackInfoReturnable<Integer> cir) {
     if (getItem() instanceof DurableToolItem tool) {
       cir.setReturnValue(tool.getMaxStackSize(tconstruct$self()));
     }
-    //? if <1.20.5 {
+    /*? if <1.20.5 {*/
     /*else if (getItem() instanceof slimeknights.tconstruct.smeltery.item.TankItem tank) {
       cir.setReturnValue(tank.getMaxStackSize(tconstruct$self()));
     }
-    *///?}
+    *//*?}*/
   }
+  //?}
 
   @Inject(method = "getMaxDamage", at = @At("HEAD"), cancellable = true)
   private void tconstruct$getMaxDamage(CallbackInfoReturnable<Integer> cir) {
@@ -167,7 +175,7 @@ public abstract class ItemStackMixin {
 
   //? if >=1.21.9 {
   /*@Inject(method = {
-    "<init>(Lnet/minecraft/world/level/ItemLike;ILnet/minecraft/core/component/PatchedDataComponentMap;)V",
+    /^? if >=26.1 {^//^"<init>(Lnet/minecraft/core/Holder;ILnet/minecraft/core/component/PatchedDataComponentMap;)V",^//^?} else {^/"<init>(Lnet/minecraft/world/level/ItemLike;ILnet/minecraft/core/component/PatchedDataComponentMap;)V",/^?}^/
     "applyComponents(Lnet/minecraft/core/component/DataComponentMap;)V",
     "applyComponents(Lnet/minecraft/core/component/DataComponentPatch;)V",
     "applyComponentsAndValidate"

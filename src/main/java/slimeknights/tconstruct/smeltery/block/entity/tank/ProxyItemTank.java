@@ -74,7 +74,7 @@ public class ProxyItemTank<T extends MantleBlockEntity & IFluidTankUpdater> exte
     // can only store items that provide a fluid storage, though allow blacklist in case something is broken
     // blacklist is mostly used for items that don't support incremental filling, as this block really isn't good at working with them
     // we check the container item so we don't have to put every bucket in the tag
-    Item craftRemainingItem = /*? if >=1.21.2 {*//*stack.getItem().getCraftingRemainder().isEmpty() ? null : stack.getItem().getCraftingRemainder().getItem()*//*?} else {*/stack.getItem().getCraftingRemainingItem()/*?}*/;
+    Item craftRemainingItem = /*? if >=26.1 {*//*stack.getItem().getCraftingRemainder() == null ? null : stack.getItem().getCraftingRemainder().item().value()*//*?} elif >=1.21.2 {*//*stack.getItem().getCraftingRemainder().isEmpty() ? null : stack.getItem().getCraftingRemainder().getItem()*//*?} else {*/stack.getItem().getCraftingRemainingItem()/*?}*/;
     return !stack.is(TinkerTags.Items.PROXY_TANK_BLACKLIST)
       && (craftRemainingItem == null || !RegistryHelper.contains(TinkerTags.Items.PROXY_TANK_BLACKLIST, craftRemainingItem))
       && ContainerItemContext.withConstant(stack).find(FluidStorage.ITEM) != null;
