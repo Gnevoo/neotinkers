@@ -5,7 +5,6 @@ import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
 import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
-import net.fabricmc.fabric.api.transfer.v1.storage.StorageUtil;
 import net.fabricmc.fabric.api.transfer.v1.storage.StorageView;
 import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
 import net.minecraft.core.BlockPos;
@@ -101,8 +100,13 @@ public class SolidFuelModule extends FuelModule {
             world.addFreshEntity(itementity);
           }
           return solid.getTemperature();
-        } else if (StorageUtil.simulateExtract(view, variant, 1, null) == 1) {
-          return solid.getTemperature();
+        } else {
+          // the method of the API for this changed its parameters, so older versions do not have it
+          try (Transaction transaction = Transaction.openOuter()) {
+            if (view.extract(variant, 1, transaction) == 1) {
+              return solid.getTemperature();
+            }
+          }
         }
       }
     }

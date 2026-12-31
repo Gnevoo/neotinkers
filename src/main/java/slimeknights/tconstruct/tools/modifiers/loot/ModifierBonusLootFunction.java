@@ -43,7 +43,7 @@ public class ModifierBonusLootFunction extends LootItemConditionalFunction {
   private final boolean includeBase;
 
   protected ModifierBonusLootFunction(List<LootItemCondition> conditions, ModifierId modifier, Formula formula, boolean includeBase) {
-    super(conditions);
+    super(conditions/*? if <1.20.2 {*//*.toArray(new LootItemCondition[0])*//*?}*/);
     this.modifier = modifier;
     this.formula = formula;
     this.includeBase = includeBase;
@@ -51,7 +51,7 @@ public class ModifierBonusLootFunction extends LootItemConditionalFunction {
 
   /** Creates a generic builder */
   public static Builder<?> builder(ModifierId modifier, Formula formula, boolean includeBase) {
-    return simpleBuilder(conditions -> new ModifierBonusLootFunction(conditions, modifier, formula, includeBase));
+    return simpleBuilder(conditions -> new ModifierBonusLootFunction(/*? if >=1.20.2 {*/conditions/*?} else {*//*List.of(conditions)*//*?}*/, modifier, formula, includeBase));
   }
 
   /** Creates a builder for the binomial with bonus formula */

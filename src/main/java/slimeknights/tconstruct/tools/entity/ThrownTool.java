@@ -101,8 +101,10 @@ public class ThrownTool extends ThrownTrident implements ToolProjectile {
     // trident - stack constructor
     //? if >=1.20.5 {
     this.setPickupItemStack(stack.copyWithCount(1));
-    //?} else {
+    //?} elif >=1.20.3 {
     /*this.pickupItemStack = stack.copyWithCount(1);
+    *///?} else {
+    /*this.tridentItem = stack.copyWithCount(1);
     *///?}
     this.charge = charge;
     this.multiplier = multiplier;
@@ -457,7 +459,8 @@ public class ThrownTool extends ThrownTrident implements ToolProjectile {
 
   private void readData(CompoundTag tag) {
     // update the tool to sync to client, if its set
-    if (tag.contains("Trident", CompoundTag.TAG_COMPOUND)) {
+    String stackKey = /*? if >=1.20.3 {*/"item"/*?} else {*//*"Trident"*//*?}*/;
+    if (tag.contains(stackKey, CompoundTag.TAG_COMPOUND)) {
       updateFromStack();
     }
     this.charge = tag.getFloat(KEY_CHARGE);

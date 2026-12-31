@@ -27,18 +27,29 @@ import java.util.stream.Stream;
 /** Entry for a random tool part from a list with a random material */
 public class ToolPartLootEntry extends LootPoolSingletonContainer {
   /** Codec for this entry */
+  //? if >=1.20.2 {
   public static final MapCodec<ToolPartLootEntry> CODEC = RecordCodecBuilder.mapCodec(inst ->
     inst.group(
         TagKey.codec(Registries.ITEM).fieldOf("tag").forGetter(e -> e.tag),
         new LoadableCodec<>(RandomMaterial.LOADER).fieldOf("material").forGetter(e -> e.material))
       .and(singletonFields(inst))
       .apply(inst, ToolPartLootEntry::new));
+  //?} else {
+  /*public static final MapCodec<ToolPartLootEntry> CODEC = RecordCodecBuilder.mapCodec(inst -> inst.group(
+    TagKey.codec(Registries.ITEM).fieldOf("tag").forGetter(e -> e.tag),
+    new LoadableCodec<>(RandomMaterial.LOADER).fieldOf("material").forGetter(e -> e.material),
+    com.mojang.serialization.Codec.INT.optionalFieldOf("weight", DEFAULT_WEIGHT).forGetter(e -> e.weight),
+    com.mojang.serialization.Codec.INT.optionalFieldOf("quality", DEFAULT_QUALITY).forGetter(e -> e.quality),
+    slimeknights.mantle.compat.loot.LootCompat.LOOT_CONDITION_CODEC.listOf().optionalFieldOf("conditions", List.of()).forGetter(e -> List.of(e.conditions)),
+    slimeknights.mantle.compat.loot.LootCompat.LOOT_FUNCTION_CODEC.listOf().optionalFieldOf("functions", List.of()).forGetter(e -> List.of(e.functions))
+  ).apply(inst, ToolPartLootEntry::new));
+  *///?}
 
   private final TagKey<Item> tag;
   private final RandomMaterial material;
 
   protected ToolPartLootEntry(TagKey<Item> tag, RandomMaterial material, int weight, int quality, List<LootItemCondition> conditions, List<LootItemFunction> functions) {
-    super(weight, quality, conditions, functions);
+    super(weight, quality, conditions/*? if <1.20.2 {*//*.toArray(new LootItemCondition[0])*//*?}*/, functions/*? if <1.20.2 {*//*.toArray(new LootItemFunction[0])*//*?}*/);
     this.tag = tag;
     this.material = material;
   }
@@ -68,7 +79,7 @@ public class ToolPartLootEntry extends LootPoolSingletonContainer {
 
   /** Creates a builder with the given material */
   public static LootPoolSingletonContainer.Builder<?> entry(TagKey<Item> tag, RandomMaterial material) {
-    return simpleBuilder((weight, quality, conditions, functions) -> new ToolPartLootEntry(tag, material, weight, quality, conditions, functions));
+    return simpleBuilder((weight, quality, conditions, functions) -> new ToolPartLootEntry(tag, material, weight, quality, /*? if >=1.20.2 {*/conditions/*?} else {*//*List.of(conditions)*//*?}*/, /*? if >=1.20.2 {*/functions/*?} else {*//*List.of(functions)*//*?}*/));
   }
 
   /** Creates a builder for a fixed material */

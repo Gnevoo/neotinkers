@@ -11,7 +11,7 @@ import slimeknights.tconstruct.world.TinkerWorld;
 
 public class SlimeSaplingBlock extends SaplingBlock {
   private final FoliageType foliageType;
-  public SlimeSaplingBlock(TreeGrower treeIn, FoliageType foliageType, Properties properties) {
+  public SlimeSaplingBlock(/*? if >=1.20.3 {*/TreeGrower/*?} else {*//*AbstractTreeGrower*//*?}*/ treeIn, FoliageType foliageType, Properties properties) {
     super(treeIn, properties);
     this.foliageType = foliageType;
   }
