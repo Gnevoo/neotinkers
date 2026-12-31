@@ -78,7 +78,7 @@ public class VisualTour implements ClientModInitializer {
   /** Enables the tour, the value is {@code true} for everything, or the names of the parts split by commas */
   private static final String PROPERTY = "tconstruct.visual_tour";
   /** Position of the first block, far from the spawn so no slime islands or structures are around */
-  private static final BlockPos ORIGIN = new BlockPos(1000, -60, 1000);
+  private static final BlockPos ORIGIN = new BlockPos(1000, /*? if <1.18 {*//*4*//*?} else {*/-60/*?}*/, 1000);
   /** Blocks per side in each block screenshot */
   private static final int GRID = 9;
   /** Items per row and rows in each item screenshot */
@@ -158,7 +158,14 @@ public class VisualTour implements ClientModInitializer {
     *///?} else {
     LevelSettings settings = new LevelSettings("Visual tour", GameType.CREATIVE, false, Difficulty.PEACEFUL, true, new GameRules(/*? if >=1.21.2 {*//*WorldDataConfiguration.DEFAULT.enabledFeatures()*//*?}*/), /*? if <1.19.3 {*//*net.minecraft.world.level.DataPackConfig.DEFAULT*//*?} else {*/WorldDataConfiguration.DEFAULT/*?}*/);
     //?}
-    //? if <1.19 {
+    //? if <1.18.2 {
+    /*var registries = net.minecraft.core.RegistryAccess.builtin();
+    var types = registries.registryOrThrow(net.minecraft.core.Registry.DIMENSION_TYPE_REGISTRY);
+    var biomes = registries.registryOrThrow(net.minecraft.core.Registry.BIOME_REGISTRY);
+    var flat = new net.minecraft.world.level.levelgen.FlatLevelSource(net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings.getDefault(biomes));
+    client.createLevel("visual_tour_" + System.currentTimeMillis(), settings, registries, new net.minecraft.world.level.levelgen.WorldGenSettings(0, false, false,
+      net.minecraft.world.level.levelgen.WorldGenSettings.withOverworld(types, net.minecraft.world.level.dimension.DimensionType.defaultDimensions(types, biomes, registries.registryOrThrow(net.minecraft.core.Registry.NOISE_GENERATOR_SETTINGS_REGISTRY), 0), flat)));
+    *///?} elif <1.19 {
     /*net.minecraft.core.RegistryAccess registries = net.minecraft.core.RegistryAccess.BUILTIN.get();
     var structures = registries.registryOrThrow(net.minecraft.core.Registry.STRUCTURE_SET_REGISTRY);
     var flat = new net.minecraft.world.level.levelgen.FlatLevelSource(structures, net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings.getDefault(registries.registryOrThrow(net.minecraft.core.Registry.BIOME_REGISTRY), structures));

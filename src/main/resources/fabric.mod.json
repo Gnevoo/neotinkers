@@ -41,7 +41,7 @@
     "fabricloader": ">=0.18.4",
     "minecraft": "${minecraft}",
     "java": ">=${java_version}",
-    "fabric-api": ">=${fabric_api}",
+    "${fabric_api_id}": ">=${fabric_api}",
     "mantle": ">=${mantle}"
   },
   "breaks": {

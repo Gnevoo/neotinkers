@@ -181,7 +181,8 @@ public enum HarvestModule implements ModifierModule, BlockInteractionModifierHoo
   private static boolean harvest(UseOnContext context, IToolStackView tool, ServerLevel world, BlockState state, BlockPos pos, InteractionSource source) {
     Player player = context.getPlayer();
     // first, check main harvestable tag
-    Holder<Block> holder = state.getBlock().builtInRegistryHolder();
+    Block block = state.getBlock();
+    Holder<Block> holder = block.builtInRegistryHolder();
     if (!holder.is(TinkerTags.Blocks.HARVESTABLE)) {
       return false;
     }

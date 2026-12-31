@@ -143,7 +143,7 @@ public class FluidEffectProjectile extends Projectile implements ProjectileWithK
   /** Gets the cannon that shot this, or null if there is none or it no longer exists */
   @Nullable
   private FluidCannonBlockEntity getCannon() {
-    Level level = /*? if <1.20 {*//*getLevel()*//*?} else {*/level()/*?}*/;
+    Level level = /*? if <1.20 {*//*getCommandSenderWorld()*//*?} else {*/level()/*?}*/;
     if (this.cannon != null && level.isLoaded(this.cannon) && level.getBlockEntity(this.cannon) instanceof FluidCannonBlockEntity blockEntity) {
       return blockEntity;
     }
@@ -152,7 +152,7 @@ public class FluidEffectProjectile extends Projectile implements ProjectileWithK
 
   /** Creates a context builder prepared with the owner and projectile information */
   private FluidEffectContext.Builder buildContext() {
-    Level level = /*? if <1.20 {*//*getLevel()*//*?} else {*/level()/*?}*/;
+    Level level = /*? if <1.20 {*//*getCommandSenderWorld()*//*?} else {*/level()/*?}*/;
     FluidEffectContext.Builder builder = FluidEffectContext.builder(level).projectile(this);
     Entity owner = getOwner();
     if (owner != null) {
@@ -212,7 +212,7 @@ public class FluidEffectProjectile extends Projectile implements ProjectileWithK
     //? if >=1.21.2 {
     /*if (getY() > level().getMaxY() + 1 + 64) {
     *///?} elif <1.20 {
-    /*if (getY() > getLevel().getMaxBuildHeight() + 64) {
+    /*if (getY() > getCommandSenderWorld().getMaxBuildHeight() + 64) {
     *///?} else {
     if (getY() > level().getMaxBuildHeight() + 64) {
     //?}
@@ -231,7 +231,7 @@ public class FluidEffectProjectile extends Projectile implements ProjectileWithK
       }
     }
     FluidStack fluid = getFluid();
-    Level level = /*? if <1.20 {*//*getLevel()*//*?} else {*/level()/*?}*/;
+    Level level = /*? if <1.20 {*//*getCommandSenderWorld()*//*?} else {*/level()/*?}*/;
     if (!level.isClientSide && !fluid.isEmpty()) {
       FluidEffects recipe = FluidEffectManager.INSTANCE.find(fluid.getFluid());
       if (recipe.hasEntityEffects()) {
@@ -273,7 +273,7 @@ public class FluidEffectProjectile extends Projectile implements ProjectileWithK
 
     // hit the block
     // handle the fluid
-    Level level = /*? if <1.20 {*//*getLevel()*//*?} else {*/level()/*?}*/;
+    Level level = /*? if <1.20 {*//*getCommandSenderWorld()*//*?} else {*/level()/*?}*/;
     if (!level.isClientSide) {
       FluidStack fluid = getFluid();
       if (!fluid.isEmpty()) {

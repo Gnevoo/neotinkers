@@ -66,26 +66,33 @@ public class OldWorldGameTests implements FabricGameTest {
     ServerLevel level = helper.getLevel();
     ChunkGenerator generator = level.getChunkSource().getGenerator();
     int row = 0;
+    /^? if >=1.18.2 {^/
     for (String name : new String[]{"blood_island", "clay_island", "earth_slime_island", "end_slime_island", "ocean_skyslime_island", "sky_slime_island"}) {
+    /^?} else {^/
+    /^String[][] places = {{"blood_island", "nether_wastes"}, {"earth_slime_island", "ocean"}, {"ocean_skyslime_island", "ocean"}, {"end_slime_island", "end_highlands"}, {"sky_slime_island", "forest"}, {"clay_island", "river"}};
+    for (String[] place : places) {
+      String name = place[0];
+      var biome = level.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY).get(new ResourceLocation(place[1]));
+    ^//^?}^/
       var island = level.registryAccess().registryOrThrow(Registry.CONFIGURED_STRUCTURE_FEATURE_REGISTRY).get(new ResourceLocation(TConstruct.MOD_ID, name));
       OldChecks.assertTrue(helper, island != null, "Missing structure " + name);
       int valid = 0;
-      net.minecraft.world.level.levelgen.structure.StructureStart start = null;
+      net.minecraft.world.level.levelgen.structure.StructureStart/^? if <1.18.2 {^//^<?>^//^?}^/ start = null;
       row += 20;
       for (int x = 0; x < 200; x++) {
-        var candidate = island.generate(level.registryAccess(), generator, generator.getBiomeSource(), level.getStructureManager(), level.getSeed(), new ChunkPos(200 + x, 200 + row), 0, level, biome -> true);
+        var candidate = island.generate(level.registryAccess(), generator, generator.getBiomeSource(), level.getStructureManager(), level.getSeed(), new ChunkPos(200 + x, 200 + row), /^? if >=1.18.2 {^/0, level, biome -> true/^?} else {^//^biome, 0, new net.minecraft.world.level.levelgen.feature.configurations.StructureFeatureConfiguration(1, 0, 0), level^//^?}^/);
         if (candidate.isValid()) {
           valid++;
           start = candidate;
         }
       }
-      OldChecks.assertTrue(helper, valid > 60 && valid < 140, "Wrong number of islands of " + name + ": " + valid + " of 200");
+      OldChecks.assertTrue(helper, /^? if >=1.18.2 {^/valid > 60 && valid < 140/^?} else {^//^valid > 5 && valid < 140^//^?}^/, "Wrong number of islands of " + name + ": " + valid + " of 200");
       var box = start.getBoundingBox();
       // the world of the last run may still have its island
       for (BlockPos pos : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
         level.setBlock(pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2 | 16);
       }
-      start.placeInChunk(level, level.structureFeatureManager(), generator, new Random(0), box.inflatedBy(16), start.getChunkPos());
+      start.placeInChunk(level, level.structureFeatureManager(), generator, new Random(0), box./^? if >=1.18.2 {^/inflatedBy/^?} else {^//^inflate^//^?}^/(16), start.getChunkPos());
       int placed = blocks(level, box);
       OldChecks.assertTrue(helper, placed > 1000, "Only " + placed + " blocks in " + name);
     }

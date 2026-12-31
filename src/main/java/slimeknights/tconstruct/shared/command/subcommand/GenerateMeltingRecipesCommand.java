@@ -101,7 +101,7 @@ public class GenerateMeltingRecipesCommand {
     long startTime = System.nanoTime();
     //? if <1.19.3 {
     /*net.minecraft.resources.ResourceLocation typeId = ResourceLocationArgument.getId(context, "recipe_type");
-    Holder<RecipeType<?>> recipeType = net.minecraft.core.registries.BuiltInRegistries.RECIPE_TYPE.getHolder(net.minecraft.resources.ResourceKey.create(Registries.RECIPE_TYPE, typeId))
+    Holder<RecipeType<?>> recipeType = slimeknights.mantle.compat.CompatUtil.getHolder(slimeknights.mantle.compat.registry.BuiltInRegistries.RECIPE_TYPE, typeId)
       .orElseThrow(() -> new com.mojang.brigadier.exceptions.SimpleCommandExceptionType(Component.literal("Unknown recipe type " + typeId)).create());
     *///?} else {
     Holder<RecipeType<?>> recipeType = ResourceArgument.getResource(context, "recipe_type", Registries.RECIPE_TYPE);

@@ -9,16 +9,18 @@ import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.rootplacers.RootPlacerType;
 import net.minecraft.world.level.levelgen.feature.treedecorators.TreeDecoratorType;
 import net.minecraft.world.level.levelgen.structure.Structure;
-import net.minecraft.world.level.levelgen.structure.StructureSet;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 //?} else {
 /*import net.minecraft.core.Registry;
 import net.minecraft.world.level.levelgen.feature.ConfiguredStructureFeature;
 import net.minecraft.world.level.levelgen.feature.StructureFeature;
 import net.minecraft.world.level.levelgen.feature.treedecorators.TreeDecoratorType;
-import net.minecraft.world.level.levelgen.structure.StructureSet;
 *///?}
+//? if >=1.18.2 {
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
+//?} else {
+/*import net.minecraft.world.level.levelgen.feature.StructurePieceType;
+*///?}
 import org.apache.logging.log4j.Logger;
 import slimeknights.mantle.registration.RegistryEntry;
 import slimeknights.tconstruct.TConstruct;
@@ -57,7 +59,7 @@ public final class TinkerStructures extends TinkerModule {
   /*private static final SynchronizedDeferredRegister<StructureFeature<?>> STRUCTURE_FEATURE = SynchronizedDeferredRegister.create(Registry.STRUCTURE_FEATURE_REGISTRY, TConstruct.MOD_ID);
   private static final SynchronizedDeferredRegister<net.minecraft.world.level.levelgen.feature.trunkplacers.TrunkPlacerType<?>> TRUNK_PLACERS = SynchronizedDeferredRegister.create(Registry.TRUNK_PLACER_TYPE_REGISTRY, TConstruct.MOD_ID);
   *///?}
-  private static final SynchronizedDeferredRegister<StructurePieceType> STRUCTURE_PIECE = SynchronizedDeferredRegister.create(Registries.STRUCTURE_PIECE, TConstruct.MOD_ID);
+  private static final SynchronizedDeferredRegister<StructurePieceType> STRUCTURE_PIECE = SynchronizedDeferredRegister.create(/*? if <1.18.2 {*//*Registry.STRUCTURE_PIECE_REGISTRY*//*?} else {*/Registries.STRUCTURE_PIECE/*?}*/, TConstruct.MOD_ID);
   private static final SynchronizedDeferredRegister<TreeDecoratorType<?>> TREE_DECORATORS = SynchronizedDeferredRegister.create(Registries.TREE_DECORATOR_TYPE, TConstruct.MOD_ID);
   //? if >=1.19 {
   private static final SynchronizedDeferredRegister<RootPlacerType<?>> ROOT_PLACERS = SynchronizedDeferredRegister.create(Registries.ROOT_PLACER_TYPE, TConstruct.MOD_ID);
@@ -123,7 +125,7 @@ public final class TinkerStructures extends TinkerModule {
   public static final ResourceKey<Structure> clayIsland = key(Registries.STRUCTURE, "clay_island");
   public static final ResourceKey<Structure> bloodIsland = key(Registries.STRUCTURE, "blood_island");
   public static final ResourceKey<Structure> endSlimeIsland = key(Registries.STRUCTURE, "end_slime_island");
-  //?} else {
+  //?} elif >=1.18.2 {
   /*public static final RegistryEntry<StructureFeature<?>, IslandStructure> island = STRUCTURE_FEATURE.register("island", IslandStructure::new);
 
 
@@ -137,10 +139,12 @@ public final class TinkerStructures extends TinkerModule {
   *///?}
 
   // island structure sets
-  public static final ResourceKey<StructureSet> overworldOceanIsland = key(Registries.STRUCTURE_SET, "overworld_ocean_island");
-  public static final ResourceKey<StructureSet> overworldSkyIsland = key(Registries.STRUCTURE_SET, "overworld_sky_island");
-  public static final ResourceKey<StructureSet> netherOceanIsland = key(Registries.STRUCTURE_SET, "nether_ocean_island");
-  public static final ResourceKey<StructureSet> endSkyIsland = key(Registries.STRUCTURE_SET, "end_sky_island");
+  //? if >=1.18.2 {
+  public static final ResourceKey<net.minecraft.world.level.levelgen.structure.StructureSet> overworldOceanIsland = key(Registries.STRUCTURE_SET, "overworld_ocean_island");
+  public static final ResourceKey<net.minecraft.world.level.levelgen.structure.StructureSet> overworldSkyIsland = key(Registries.STRUCTURE_SET, "overworld_sky_island");
+  public static final ResourceKey<net.minecraft.world.level.levelgen.structure.StructureSet> netherOceanIsland = key(Registries.STRUCTURE_SET, "nether_ocean_island");
+  public static final ResourceKey<net.minecraft.world.level.levelgen.structure.StructureSet> endSkyIsland = key(Registries.STRUCTURE_SET, "end_sky_island");
+  //?}
 
 
   //? if >=1.20.5 && <1.21.2 {

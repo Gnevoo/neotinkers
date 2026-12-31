@@ -33,7 +33,7 @@ public abstract class MinecraftMixin {
   }
 
   @Inject(method = "startAttack", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;resetAttackStrengthTicker()V", shift = At.Shift.AFTER))
-  private void tconstruct$attackAir(CallbackInfoReturnable<Boolean> cir) {
+  private void tconstruct$attackAir(/*? if <1.18 {*//*CallbackInfo ci*//*?} else {*/CallbackInfoReturnable<Boolean> cir/*?}*/) {
     if (player != null) {
       ClientInteractionHandler.leftClickAir(player);
     }

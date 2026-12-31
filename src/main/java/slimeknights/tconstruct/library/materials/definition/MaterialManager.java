@@ -63,6 +63,20 @@ public class MaterialManager extends SimpleJsonResourceReloadListener {
   public static final Gson GSON = (new GsonBuilder())
     .registerTypeAdapter(ResourceLocation.class, new ResourceLocation.Serializer())
     .registerTypeHierarchyAdapter(ResourceCondition.class, ConditionSerializer.INSTANCE)
+    //? if <1.18 {
+    /*// the Gson of these versions looks for the fields of the enum, which have other names outside of development
+    .registerTypeAdapter(net.minecraft.world.item.Rarity.class, new com.google.gson.TypeAdapter<net.minecraft.world.item.Rarity>() {
+      @Override
+      public void write(com.google.gson.stream.JsonWriter out, net.minecraft.world.item.Rarity value) throws java.io.IOException {
+        out.value(value.name());
+      }
+
+      @Override
+      public net.minecraft.world.item.Rarity read(com.google.gson.stream.JsonReader in) throws java.io.IOException {
+        return net.minecraft.world.item.Rarity.valueOf(in.nextString());
+      }
+    }.nullSafe())
+    *///?}
     .setPrettyPrinting()
     .disableHtmlEscaping()
     .create();

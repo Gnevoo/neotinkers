@@ -342,7 +342,7 @@ public class ModifiableCrossbowItem extends ModifiableLauncherItem {
     CompoundTag heldAmmo = tool.getPersistentData().getCompound(KEY_CROSSBOW_AMMO);
     if (!heldAmmo.isEmpty() && player != null) {
       //? if <1.20 {
-      /*net.minecraft.world.level.Level context = player.getLevel();
+      /*net.minecraft.world.level.Level context = player.getCommandSenderWorld();
       *///?} else {
       Item.TooltipContext context = Item.TooltipContext.of(player.level());
       //?}

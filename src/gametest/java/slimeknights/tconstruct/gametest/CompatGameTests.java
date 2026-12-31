@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.gametest;
 
+//? if >=1.18
 import net.blay09.mods.craftingtweaks.CraftingTweaksProviderManager;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.fabricmc.loader.api.FabricLoader;
@@ -87,11 +88,11 @@ public class CompatGameTests implements FabricGameTest {
           continue;
         }
         for (Holder<Item> holder : BuiltInRegistries.ITEM.getTagOrEmpty(tag)) {
-          ItemStack stack = new ItemStack(holder);
+          ItemStack stack = new ItemStack(holder.value());
           if (!BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace().equals("minecraft")) {
             items++;
             metals.add(metal);
-            if (recipes.stream().noneMatch(recipe -> recipe.getInput().test(stack) && recipe.getOutput().getFluid().builtInRegistryHolder().is(molten))) {
+            if (recipes.stream().map(recipe -> recipe.getInput().test(stack) ? recipe.getOutput().getFluid() : net.minecraft.world.level.material.Fluids.EMPTY).noneMatch(fluid -> fluid.builtInRegistryHolder().is(molten))) {
               errors.add(stack.getItem() + " from " + tag.location());
             }
           }
@@ -177,6 +178,7 @@ public class CompatGameTests implements FabricGameTest {
     helper.succeed();
   }
 
+  //? if >=1.18 {
   @GameTest(template = EMPTY_STRUCTURE)
   public void craftingTweaks(GameTestHelper helper) {
     if (skip(helper, "craftingtweaks")) {
@@ -191,6 +193,7 @@ public class CompatGameTests implements FabricGameTest {
     helper.assertTrue(menu.getSlot(0).getItem().isEmpty(), "The grid was not cleared");
     helper.succeed();
   }
+  //?}
 
   /** Our throwing weapons disable the shield of the dummy */
   @GameTest(template = EMPTY_STRUCTURE)
@@ -210,6 +213,7 @@ public class CompatGameTests implements FabricGameTest {
     helper.succeed();
   }
 
+  //? if >=1.18 {
   /** Separate class as it can only be loaded if the mod is present */
   private static class CraftingTweaks {
     /** Clears the grid as the button does, returning false if the menu has no grid */
@@ -220,4 +224,5 @@ public class CompatGameTests implements FabricGameTest {
       }).orElse(false);
     }
   }
+  //?}
 }

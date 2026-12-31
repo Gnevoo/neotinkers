@@ -28,7 +28,11 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.TemplateStructurePiece;
+//? if >=1.18.2 {
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
+//?} else {
+/*import net.minecraft.server.level.ServerLevel;
+*///?}
 import net.minecraft.world.level.levelgen.structure.templatesystem.BlockIgnoreProcessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 //? if >=1.19 {
@@ -72,7 +76,7 @@ public class IslandPiece extends TemplateStructurePiece {
     this.tree = find(access.registryOrThrow(Registries.CONFIGURED_FEATURE), nbt.getString("Tree"));
     this.numberOfTreesPlaced = nbt.getInt("NumberOfTreesPlaced");
   }
-  //?} else {
+  //?} elif >=1.18.2 {
   /*public IslandPiece(StructureManager manager, IslandStructure.Config structure, ResourceLocation templateName, BlockPos templatePos, @Nullable ConfiguredFeature<?,?> tree, Rotation rotation, Mirror mirror) {
     super(TinkerStructures.islandPiece.get(), 0, manager, templateName, templateName.toString(), makeSettings(rotation, mirror), templatePos);
     this.structure = structure;
@@ -92,6 +96,27 @@ public class IslandPiece extends TemplateStructurePiece {
     this.tree = find(access.registryOrThrow(Registries.CONFIGURED_FEATURE), nbt.getString("Tree"));
     this.numberOfTreesPlaced = nbt.getInt("NumberOfTreesPlaced");
   }
+  *///?} else {
+  /*public IslandPiece(StructureManager manager, IslandStructure.Config structure, ResourceLocation templateName, BlockPos templatePos, @Nullable ConfiguredFeature<?,?> tree, Rotation rotation, Mirror mirror) {
+    super(TinkerStructures.islandPiece.get(), 0, manager, templateName, templateName.toString(), makeSettings(rotation, mirror), templatePos);
+    this.structure = structure;
+    this.numberOfTreesPlaced = 0;
+    this.tree = tree;
+  }
+
+  public IslandPiece(ServerLevel level, CompoundTag nbt) {
+    super(TinkerStructures.islandPiece.get(), nbt, level, id -> makeSettings(Rotation.valueOf(nbt.getString("Rot")), Mirror.valueOf(nbt.getString("Mi"))));
+    this.structure = slimeknights.tconstruct.compat.OldWorldgen.getIsland(ResourceLocation.tryParse(nbt.getString("Structure")));
+    this.tree = find(level.registryAccess().registryOrThrow(Registries.CONFIGURED_FEATURE), nbt.getString("Tree"));
+    this.numberOfTreesPlaced = nbt.getInt("NumberOfTreesPlaced");
+  }
+  *///?}
+
+  //? if <1.18.2 {
+  /*@Nullable
+  public IslandStructure.Config getIsland() {
+    return this.structure;
+  }
   *///?}
 
   private static StructurePlaceSettings makeSettings(Rotation rotation, Mirror mirror) {
@@ -99,15 +124,25 @@ public class IslandPiece extends TemplateStructurePiece {
   }
 
   @Override
+  //? if >=1.18.2 {
   protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
     super.addAdditionalSaveData(context, tag);
     RegistryAccess access = context.registryAccess();
+  //?} else {
+  /*protected void addAdditionalSaveData(ServerLevel level, CompoundTag tag) {
+    super.addAdditionalSaveData(level, tag);
+    RegistryAccess access = level.registryAccess();
+  *///?}
     //? if >=1.19 {
     ResourceLocation structure = access.registryOrThrow(Registries.STRUCTURE).getKey(this.structure);
     if (structure != null) {
       tag.putString("Structure", structure.toString());
     }
-    //?} else {
+    //?} elif <1.18.2 {
+    /*if (this.structure != null) {
+      tag.putString("Structure", this.structure.id().toString());
+    }
+    *///?} else {
     /*if (this.structure != null) {
       Registry<ConfiguredStructureFeature<?,?>> structureRegistry = access.registryOrThrow(Registry.CONFIGURED_STRUCTURE_FEATURE_REGISTRY);
       for (var entry : structureRegistry.entrySet()) {
@@ -186,7 +221,9 @@ public class IslandPiece extends TemplateStructurePiece {
   @Override
   //? if >=1.19 {
   public void postProcess(WorldGenLevel world, StructureManager manager, ChunkGenerator generator, RandomSource rand, BoundingBox bounds, ChunkPos chunk, BlockPos pos) {
-  //?} else {
+  //?} elif <1.18.2 {
+  /*public boolean postProcess(WorldGenLevel world, StructureFeatureManager manager, ChunkGenerator generator, RandomSource rand, BoundingBox bounds, ChunkPos chunk, BlockPos pos) {
+  *///?} else {
   /*public void postProcess(WorldGenLevel world, StructureFeatureManager manager, ChunkGenerator generator, RandomSource rand, BoundingBox bounds, ChunkPos chunk, BlockPos pos) {
   *///?}
     this.chunkGenerator = generator;
@@ -194,13 +231,14 @@ public class IslandPiece extends TemplateStructurePiece {
     // TODO: previously sea islands canceled if not enough water, but that leads to undesirable behavior as the structure "exists" but has no pieces
     // find if there is another place that can handle the check or ditch it
 //    if (true || this.structure.getPlacement().isPositionValid(world, this.templatePosition, generator)) {
-    super.postProcess(world, manager, generator, rand, bounds, chunk, pos);
+    /*? if <1.18.2 {*//*return *//*?}*/super.postProcess(world, manager, generator, rand, bounds, chunk, pos);
 //    }
   }
 
 
   /* Registry helpers, perhaps put somewhere better? */
 
+  //? if >=1.18.2 {
   /** Gets a registry, or falls back to builtin */
   private static <T> Registry<T> getRegistry(ResourceKey<? extends Registry<T>> registryKey, Registry<T> builtIn, StructurePieceSerializationContext context) {
     Optional<? extends Registry<T>> registry = context.registryAccess().registry(registryKey);
@@ -210,6 +248,7 @@ public class IslandPiece extends TemplateStructurePiece {
       return builtIn;
     }
   }
+  //?}
 
   /** Finds a registry object */
   @Nullable

@@ -220,7 +220,7 @@ public class ThrownShuriken extends Projectile implements AmmoProjectile, Projec
       }
     }
 
-    Level level = /*? if <1.20 {*//*getLevel()*//*?} else {*/level()/*?}*/;
+    Level level = /*? if <1.20 {*//*getCommandSenderWorld()*//*?} else {*/level()/*?}*/;
     if (!level.isClientSide) {
       if ((!hit || reclaim) && !this.isRemoved()) {
         this.spawnAtLocation(stack.copy());

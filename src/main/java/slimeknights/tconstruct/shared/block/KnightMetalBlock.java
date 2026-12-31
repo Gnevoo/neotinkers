@@ -55,7 +55,7 @@ public class KnightMetalBlock extends Block implements SimpleWaterloggedBlock, P
   @Override
   public BlockState updateShape(BlockState state, Direction pDirection, BlockState pNeighborState, LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
     if (state.getValue(WATERLOGGED)) {
-      /*? if >=1.21.2 {*//*ticks*//*?} else {*/level/*?}*/.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+      /*? if >=1.21.2 {*//*ticks.scheduleTick(*//*?} else {*/level.scheduleTick(/*?}*/pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
     }
     return super.updateShape(state, pDirection, pNeighborState, level, pos, neighborPos);
   }

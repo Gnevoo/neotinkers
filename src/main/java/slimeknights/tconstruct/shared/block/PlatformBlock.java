@@ -158,7 +158,7 @@ public class PlatformBlock extends Block implements SimpleWaterloggedBlock {
   @Override
   public BlockState updateShape(BlockState state, Direction direction, BlockState neighbor, LevelAccessor level, BlockPos selfPos, BlockPos neighborPos) {
     if (state.getValue(WATERLOGGED)) {
-      /*? if >=1.21.2 {*//*ticks*//*?} else {*/level/*?}*/.scheduleTick(selfPos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+      /*? if >=1.21.2 {*//*ticks.scheduleTick(*//*?} else {*/level.scheduleTick(/*?}*/selfPos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
     }
 
     if (direction == Direction.UP) {

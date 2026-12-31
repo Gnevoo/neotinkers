@@ -119,9 +119,13 @@ public class ProxyItemTank<T extends MantleBlockEntity & IFluidTankUpdater> exte
     }
     super.setChanged();
     // InventoryStorage calls setChanged() in its outer close callback after committing item transfers
+    //? if >=1.18 {
     if (Transaction.getLifecycle() == Transaction.Lifecycle.OUTER_CLOSING) {
       syncContents();
     }
+    //?} else {
+    /*syncContents();
+    *///?}
   }
 
   /** Gets the first fluid in the stored item, for display */
