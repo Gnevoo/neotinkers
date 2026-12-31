@@ -94,6 +94,10 @@ def convertData = { String path, String text ->
         }
     }
     if (isUpgrade1215) {
+        // the background of the advancements has no folder nor extension
+        if (path ==~ /data\/[^\/]+\/advancement\/.*/) {
+            text = text.replaceAll(/("background":\s*"\w+:)textures\/([^"]+)\.png"/, '$1$2"')
+        }
         if (path ==~ /data\/[^\/]+\/trim_material\/.*/) {
             def trim = parsed ?: new JsonSlurper().parseText(text)
             if (trim instanceof Map && trim.remove('ingredient') != null) {
