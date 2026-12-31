@@ -52,7 +52,7 @@ public class ModifiableArrow extends AbstractArrow implements AmmoProjectile, Re
   private Schedule tasks = Schedule.EMPTY;
 
   public ModifiableArrow(EntityType<? extends AbstractArrow> type, Level level) {
-    //? if >=1.20.5 {
+    //? if >=1.20.5 || <1.20.3 {
     super(type, level);
     //?} else {
     /*super(type, level, new ItemStack(TinkerTools.arrow));
@@ -62,8 +62,10 @@ public class ModifiableArrow extends AbstractArrow implements AmmoProjectile, Re
   public ModifiableArrow(Level level, double pX, double pY, double pZ) {
     //? if >=1.21 {
     super(TinkerTools.materialArrow.get(), pX, pY, pZ, level, ItemStack.EMPTY, null);
-    //?} else {
+    //?} elif >=1.20.3 {
     /*super(TinkerTools.materialArrow.get(), pX, pY, pZ, level, ItemStack.EMPTY);
+    *///?} else {
+    /*super(TinkerTools.materialArrow.get(), pX, pY, pZ, level);
     *///?}
   }
 
@@ -78,8 +80,10 @@ public class ModifiableArrow extends AbstractArrow implements AmmoProjectile, Re
   public ModifiableArrow(Level level, LivingEntity shooter, @Nullable ItemStack weapon) {
     //? if >=1.21 {
     super(TinkerTools.materialArrow.get(), shooter, level, ItemStack.EMPTY, weapon == null || weapon.isEmpty() ? null : weapon);
-    //?} else {
+    //?} elif >=1.20.3 {
     /*super(TinkerTools.materialArrow.get(), shooter, level, ItemStack.EMPTY);
+    *///?} else {
+    /*super(TinkerTools.materialArrow.get(), shooter, level);
     *///?}
   }
 
@@ -108,7 +112,7 @@ public class ModifiableArrow extends AbstractArrow implements AmmoProjectile, Re
     // keep vanilla's pickup stack in sync, it is what vanilla saves and copies on dimension changes (#33)
     //? if >=1.20.5 {
     this.setPickupItemStack(getDefaultPickupItem());
-    //?} else {
+    //?} elif >=1.20.3 {
     /*this.pickupItemStack = getDefaultPickupItem();
     *///?}
   }

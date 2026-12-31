@@ -57,5 +57,91 @@ public class ShapedMaterialConsumerBuilder {
         throw new IllegalStateException("Shaped material consumer builder for " + id + " expected a shaped recipe");
       }
     }
+
+    //? if <1.20.2 {
+    /*@Override
+    public void accept(net.minecraft.data.recipes.FinishedRecipe finished) {
+      net.fabricmc.fabric.api.resource.conditions.v1.ConditionJsonProvider[] conditions = net.fabricmc.fabric.impl.datagen.FabricDataGenHelper.consumeConditions(finished);
+      net.minecraft.data.recipes.FinishedRecipe wrapped = new net.minecraft.data.recipes.FinishedRecipe() {
+        @Override
+        public void serializeRecipeData(com.google.gson.JsonObject json) {
+          finished.serializeRecipeData(json);
+          // extra materials list, omitted when empty like the codec
+          if (!materials.isEmpty()) {
+            com.google.gson.JsonArray extra = new com.google.gson.JsonArray();
+            for (MaterialVariantId material : materials) {
+              extra.add(new com.google.gson.JsonPrimitive(material.toString()));
+            }
+            json.add("extra_materials", extra);
+          }
+        }
+
+        @Override
+        public ResourceLocation getId() {
+          return finished.getId();
+        }
+
+        @Override
+        public net.minecraft.world.item.crafting.RecipeSerializer<?> getType() {
+          return slimeknights.tconstruct.tables.TinkerTables.shapedMaterialRecipeSerializer.get();
+        }
+
+        @Nullable
+        @Override
+        public com.google.gson.JsonObject serializeAdvancement() {
+          return finished.serializeAdvancement();
+        }
+
+        @Nullable
+        @Override
+        public ResourceLocation getAdvancementId() {
+          return finished.getAdvancementId();
+        }
+      };
+      if (conditions != null) {
+        net.fabricmc.fabric.impl.datagen.FabricDataGenHelper.addConditions(wrapped, conditions);
+      }
+      original.accept(wrapped);
+    }
+    *///?} elif <1.20.3 {
+    /*@Override
+    public void accept(net.minecraft.data.recipes.FinishedRecipe finished) {
+      net.fabricmc.fabric.api.resource.conditions.v1.ConditionJsonProvider[] conditions = net.fabricmc.fabric.impl.datagen.FabricDataGenHelper.consumeConditions(finished);
+      net.minecraft.data.recipes.FinishedRecipe wrapped = new net.minecraft.data.recipes.FinishedRecipe() {
+        @Override
+        public void serializeRecipeData(com.google.gson.JsonObject json) {
+          finished.serializeRecipeData(json);
+          // extra materials list, omitted when empty like the codec
+          if (!materials.isEmpty()) {
+            com.google.gson.JsonArray extra = new com.google.gson.JsonArray();
+            for (MaterialVariantId material : materials) {
+              extra.add(new com.google.gson.JsonPrimitive(material.toString()));
+            }
+            json.add("extra_materials", extra);
+          }
+        }
+
+        @Override
+        public ResourceLocation id() {
+          return finished.id();
+        }
+
+        @Override
+        public net.minecraft.world.item.crafting.RecipeSerializer<?> type() {
+          return slimeknights.tconstruct.tables.TinkerTables.shapedMaterialRecipeSerializer.get();
+        }
+
+        @Nullable
+        @Override
+        public AdvancementHolder advancement() {
+          return finished.advancement();
+        }
+      };
+      if (conditions != null) {
+        net.fabricmc.fabric.impl.datagen.FabricDataGenHelper.addConditions(wrapped, conditions);
+      }
+      original.accept(wrapped);
+    }
+    *///?}
   }
 }

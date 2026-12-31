@@ -206,8 +206,8 @@ public class FancyItemFrameEntity extends ItemFrame {
   }
 
   @Override
-  public boolean ignoreExplosion(Explosion explosion) {
-    return super.ignoreExplosion(explosion) || getFrameId() == FrameType.NETHERITE.getId();
+  public boolean ignoreExplosion(/*? if >=1.20.3 {*/Explosion explosion/*?}*/) {
+    return super.ignoreExplosion(/*? if >=1.20.3 {*/explosion/*?}*/) || getFrameId() == FrameType.NETHERITE.getId();
   }
 
   @Override

@@ -2,7 +2,11 @@ package slimeknights.tconstruct.tables.client.inventory;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+//? if >=1.20.3 {
 import net.minecraft.network.chat.contents.PlainTextContents;
+//?} else {
+/*import net.minecraft.network.chat.ComponentContents;
+*///?}
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.world.entity.player.Inventory;
 import slimeknights.tconstruct.TConstruct;
@@ -46,7 +50,7 @@ public class PartInfoPanelScreen extends InfoPanelScreen<PartBuilderScreen,PartB
 
   /** If true, has pattern cost text */
   private boolean hasPatternCost() {
-    return this.patternCost != null && this.patternCost.getContents() != PlainTextContents.EMPTY;
+    return this.patternCost != null && this.patternCost.getContents() != /*? if >=1.20.3 {*/PlainTextContents.EMPTY/*?} else {*//*ComponentContents.EMPTY*//*?}*/;
   }
 
   /* Material value */
@@ -70,7 +74,7 @@ public class PartInfoPanelScreen extends InfoPanelScreen<PartBuilderScreen,PartB
 
   /** If true, has material value text */
   private boolean hasMaterialValue() {
-    return this.materialValue != null && this.materialValue.getContents() != PlainTextContents.EMPTY;
+    return this.materialValue != null && this.materialValue.getContents() != /*? if >=1.20.3 {*/PlainTextContents.EMPTY/*?} else {*//*ComponentContents.EMPTY*//*?}*/;
   }
 
   @Override

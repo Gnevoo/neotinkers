@@ -121,7 +121,7 @@ public class FluidCannonBlockEntity extends TankBlockEntity implements ITankInve
             level.sendParticles(new FluidParticleData(TinkerCommons.fluidParticle.get(), fluid), location.x(), location.y(), location.z(), 10, 0.1, 0.2, 0.1, 0.2);
             tank.drain(consumed, FluidAction.EXECUTE);
             itemHandler.setStack(stack);
-            level.levelEvent(LevelEvent.PARTICLES_SHOOT_SMOKE, worldPosition, facing.get3DDataValue());
+            level.levelEvent(LevelEvent./*? if >=1.20.3 {*/PARTICLES_SHOOT_SMOKE/*?} else {*//*PARTICLES_SHOOT*//*?}*/, worldPosition, facing.get3DDataValue());
             return;
           }
         }
@@ -141,7 +141,7 @@ public class FluidCannonBlockEntity extends TankBlockEntity implements ITankInve
           level.playSound(null, projectile.getX(), projectile.getY(), projectile.getZ(), SoundEvents.LLAMA_SPIT, SoundSource.BLOCKS, 1.0F, 1.0F / (random.nextFloat() * 0.4F + 1.2F) + 0.5F);
 
           tank.drain(amount, FluidAction.EXECUTE);
-          level.levelEvent(LevelEvent.PARTICLES_SHOOT_SMOKE, worldPosition, facing.get3DDataValue());
+          level.levelEvent(LevelEvent./*? if >=1.20.3 {*/PARTICLES_SHOOT_SMOKE/*?} else {*//*PARTICLES_SHOOT*//*?}*/, worldPosition, facing.get3DDataValue());
           return;
         }
       }

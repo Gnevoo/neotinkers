@@ -69,7 +69,7 @@ public abstract class AbstractStructureRepalleter extends GenericNBTProvider {
       ResourceLocation original = entry.getKey();
 
       try (InputStream io = STRUCTURES.open(original)) {
-        CompoundTag inputNBT = NbtIo.readCompressed(io, net.minecraft.nbt.NbtAccounter.unlimitedHeap());
+        CompoundTag inputNBT = NbtIo.readCompressed(io/*? if >=1.20.3 {*/, net.minecraft.nbt.NbtAccounter.unlimitedHeap()/*?}*/);
         for (RepaletteTask task : entry.getValue()) {
           // start by fetching the palette, we assume its not randomized
           CompoundTag newStructure = inputNBT.copy();

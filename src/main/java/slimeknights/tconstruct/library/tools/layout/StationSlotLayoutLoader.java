@@ -140,8 +140,10 @@ public class StationSlotLayoutLoader extends SimpleJsonResourceReloadListener {
       // 1.21: Ingredient#fromJson is gone, parse via the vanilla codec
       //? if >=1.20.5 {
       return Ingredient.CODEC.parse(JsonOps.INSTANCE, /*? if >=1.21.2 {*//*slimeknights.mantle.recipe.helper.IngredientHelper.fixJson(json)*//*?} else {*/json/*?}*/).getOrThrow(JsonParseException::new);
-      //?} else {
+      //?} elif >=1.20.2 {
       /*return net.minecraft.Util.getOrThrow(Ingredient.CODEC.parse(JsonOps.INSTANCE, json), JsonParseException::new);
+      *///?} else {
+      /*return Ingredient.fromJson(json);
       *///?}
     }
 
@@ -150,8 +152,10 @@ public class StationSlotLayoutLoader extends SimpleJsonResourceReloadListener {
       // 1.21: Ingredient#toJson is gone, encode via the vanilla codec
       //? if >=1.20.5 {
       return Ingredient.CODEC.encodeStart(JsonOps.INSTANCE, ingredient).getOrThrow(JsonParseException::new);
-      //?} else {
+      //?} elif >=1.20.2 {
       /*return net.minecraft.Util.getOrThrow(Ingredient.CODEC.encodeStart(JsonOps.INSTANCE, ingredient), JsonParseException::new);
+      *///?} else {
+      /*return ingredient.toJson();
       *///?}
     }
   }

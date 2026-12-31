@@ -17,8 +17,13 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
+//? if >=1.20.2 {
 import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
 import net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket;
+//?} else {
+/*import net.minecraft.network.protocol.game.ClientboundCustomPayloadPacket;
+import net.minecraft.network.protocol.game.ServerboundCustomPayloadPacket;
+*///?}
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -50,13 +55,17 @@ public class NetworkGameTests implements FabricGameTest {
 
   //? if <1.20.5 {
   /*/^* The way Minecraft sends each recipe ^/
-  private static final StreamCodec<RegistryFriendlyByteBuf,RecipeHolder<?>> RECIPE_CODEC = StreamCodec.of(net.minecraft.network.protocol.game.ClientboundUpdateRecipesPacket::toNetwork, buffer -> {
+  private static final StreamCodec<RegistryFriendlyByteBuf,RecipeHolder<?>> RECIPE_CODEC = StreamCodec.of((buffer, recipe) -> net.minecraft.network.protocol.game.ClientboundUpdateRecipesPacket.toNetwork(buffer, recipe/^? if <1.20.2 {^//^.value()^//^?}^/), buffer -> {
     // the packet only reads a list, so give it a list of one recipe
     net.minecraft.network.FriendlyByteBuf list = new net.minecraft.network.FriendlyByteBuf(Unpooled.wrappedBuffer(Unpooled.wrappedBuffer(new byte[] {1}), buffer.slice()));
-    RecipeHolder<?> recipe = new net.minecraft.network.protocol.game.ClientboundUpdateRecipesPacket(list).getRecipes().get(0);
+    RecipeHolder<?> recipe = /^? if <1.20.2 {^//^RecipeHolder.of(^//^?}^/new net.minecraft.network.protocol.game.ClientboundUpdateRecipesPacket(list).getRecipes().get(0)/^? if <1.20.2 {^//^)^//^?}^/;
     buffer.skipBytes(list.readerIndex() - 1);
     return recipe;
   });
+
+  private static net.minecraft.network.FriendlyByteBuf channelList(List<ResourceLocation> channels) {
+    return new net.minecraft.network.FriendlyByteBuf(Unpooled.wrappedBuffer(String.join("\0", channels.stream().map(ResourceLocation::toString).toList()).getBytes(StandardCharsets.US_ASCII)));
+  }
 
   /^* Encodes and decodes a packet that the player received ^/
   private static <T extends slimeknights.mantle.network.packet.ISimplePacket> void roundTrip(GameTestHelper helper, List<String> errors, CustomPacketPayload payload, java.util.function.Function<net.minecraft.network.FriendlyByteBuf,T> decoder) {
@@ -129,7 +138,7 @@ public class NetworkGameTests implements FabricGameTest {
   public void recipesAreSent(GameTestHelper helper) {
     List<String> errors = new ArrayList<>();
     int count = 0;
-    for (RecipeHolder<?> recipe : helper.getLevel()./*? if >=1.21.2 {*//*getServer().getRecipeManager().getRecipes()*//*?} else {*/getRecipeManager().getRecipes()/*?}*/) {
+    for (RecipeHolder<?> recipe : TestRecipes.all(helper)) {
       if (recipe.id()/*? if >=1.21.2 {*//*.location()*//*?}*/.getNamespace().equals(TConstruct.MOD_ID)) {
         roundTrip(helper, errors, recipe.id().toString(), /*? if >=1.20.5 {*/RecipeHolder.STREAM_CODEC/*?} else {*//*RECIPE_CODEC*//*?}*/, recipe);
         count++;
@@ -149,10 +158,11 @@ public class NetworkGameTests implements FabricGameTest {
     // tell the server which packets the client knows, as a client with the mod does
     //? if >=1.20.5 {
     player.connection.handleCustomPayload(new ServerboundCustomPayloadPacket(new RegistrationPayload(RegistrationPayload.REGISTER, expected)));
-    //?} else {
-    /*byte[] channels = String.join("\0", expected.stream().map(ResourceLocation::toString).toList()).getBytes(StandardCharsets.US_ASCII);
-    player.connection.handleCustomPayload(new ServerboundCustomPayloadPacket(new net.fabricmc.fabric.impl.networking.payload.UntypedPayload(
-      net.fabricmc.fabric.impl.networking.NetworkingImpl.REGISTER_CHANNEL, new net.minecraft.network.FriendlyByteBuf(Unpooled.wrappedBuffer(channels)))));
+    //?} elif >=1.20.2 {
+    /*player.connection.handleCustomPayload(new ServerboundCustomPayloadPacket(new net.fabricmc.fabric.impl.networking.payload.UntypedPayload(
+      net.fabricmc.fabric.impl.networking.NetworkingImpl.REGISTER_CHANNEL, channelList(expected))));
+    *///?} else {
+    /*player.connection.handleCustomPayload(new ServerboundCustomPayloadPacket(net.fabricmc.fabric.impl.networking.NetworkingImpl.REGISTER_CHANNEL, channelList(expected)));
     *///?}
     channel.runPendingTasks();
     channel.releaseOutbound();
@@ -166,9 +176,23 @@ public class NetworkGameTests implements FabricGameTest {
       if (message instanceof ClientboundCustomPayloadPacket packet && missing.remove(packet.payload().type().id())) {
         roundTrip(helper, errors, packet.payload().type().id().toString(), ClientboundCustomPayloadPacket.GAMEPLAY_STREAM_CODEC, packet);
       }
-      //?} else {
+      //?} elif >=1.20.2 {
       /*if (message instanceof ClientboundCustomPayloadPacket packet && missing.remove(packet.payload().id())) {
         roundTrip(helper, errors, packet.payload(), slimeknights.tconstruct.common.network.TinkerNetwork.getInstance().getClientboundDecoders().get(packet.payload().id()));
+      }
+      *///?} else {
+      /*if (message instanceof ClientboundCustomPayloadPacket packet && missing.remove(packet.getIdentifier())) {
+        roundTrip(helper, errors, new CustomPacketPayload() {
+          @Override
+          public void write(net.minecraft.network.FriendlyByteBuf buffer) {
+            buffer.writeBytes(packet.getData());
+          }
+
+          @Override
+          public ResourceLocation id() {
+            return packet.getIdentifier();
+          }
+        }, slimeknights.tconstruct.common.network.TinkerNetwork.getInstance().getClientboundDecoders().get(packet.getIdentifier()));
       }
       *///?}
     }

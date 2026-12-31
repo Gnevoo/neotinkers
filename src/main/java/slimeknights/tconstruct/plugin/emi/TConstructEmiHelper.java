@@ -139,7 +139,7 @@ public final class TConstructEmiHelper {
   public static <I extends RecipeInput, T extends Recipe<I>, C> List<Display<C>> getDisplays(RegistryAccess access, RecipeManager manager, RecipeType<T> type, Class<C> clazz, @Nullable String prefix) {
     List<Display<C>> displays = new ArrayList<>();
     String path = prefix != null ? prefix : type.toString().replace(':', '_');
-    manager.getAllRecipesFor(type).stream()
+    manager.getAllRecipesFor(type).stream()/*? if <1.20.2 {*//*.map(RecipeHolder::of)*//*?}*/
       .sorted(Comparator.<RecipeHolder<T>,Boolean>comparing(holder -> holder.value() instanceof IMultiRecipe<?>).thenComparing(RecipeHolder::id))
       .forEach(holder -> {
         Recipe<?> recipe = holder.value();
