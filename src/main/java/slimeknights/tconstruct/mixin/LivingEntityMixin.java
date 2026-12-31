@@ -108,9 +108,9 @@ public abstract class LivingEntityMixin {
   *///?} else {
   //? if >=1.21.2 {
   /*/^* Vanilla only blocks with its own shield class, whatever the animation of the item is ^/
-  @ModifyExpressionValue(method = "isDamageSourceBlocked", at = @At(value = "CONSTANT", args = "classValue=net/minecraft/world/item/ShieldItem"))
-  private boolean tconstruct$isShield(boolean original) {
-    return original || tconstruct$self().getUseItem().getItem() instanceof slimeknights.tconstruct.library.tools.item.IModifiable;
+  @WrapOperation(method = "isDamageSourceBlocked", constant = @org.spongepowered.asm.mixin.injection.Constant(classValue = net.minecraft.world.item.ShieldItem.class))
+  private boolean tconstruct$isShield(Object item, Operation<Boolean> original) {
+    return original.call(item) || item instanceof slimeknights.tconstruct.library.tools.item.IModifiable;
   }
   *///?}
 
