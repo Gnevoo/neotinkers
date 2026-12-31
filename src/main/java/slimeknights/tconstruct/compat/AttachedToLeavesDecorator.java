@@ -30,7 +30,7 @@ public class AttachedToLeavesDecorator extends TreeDecorator {
     Codec.intRange(0, 16).fieldOf("exclusion_radius_y").forGetter(decorator -> decorator.exclusionY),
     BlockStateProvider.CODEC.fieldOf("block_provider").forGetter(decorator -> decorator.block),
     Codec.intRange(1, 16).fieldOf("required_empty_blocks").forGetter(decorator -> decorator.emptyBlocks),
-    ExtraCodecs.nonEmptyList(Direction.CODEC.listOf()).fieldOf("directions").forGetter(decorator -> decorator.directions)
+    /^? if <1.17 {^//^net.minecraft.util.StringRepresentable.fromEnum(Direction::values, Direction::byName).listOf()^//^?} else {^/ExtraCodecs.nonEmptyList(Direction.CODEC.listOf())/^?}^/.fieldOf("directions").forGetter(decorator -> decorator.directions)
   ).apply(inst, AttachedToLeavesDecorator::new));
 
   private final float probability;
@@ -54,7 +54,11 @@ public class AttachedToLeavesDecorator extends TreeDecorator {
     return TinkerStructures.attachedToLeaves.get();
   }
 
-  @Override
+  /^? if <1.17 {^//^@Override
+  public void place(net.minecraft.world.level.WorldGenLevel level, Random random, List<BlockPos> logs, List<BlockPos> leaves, java.util.Set<BlockPos> placed, net.minecraft.world.level.levelgen.structure.BoundingBox bounds) {
+    place(level, (pos, state) -> setBlock(level, pos, state, placed, bounds), random, logs, leaves);
+  }
+  ^//^?} else {^/@Override/^?}^/
   public void place(LevelSimulatedReader level, BiConsumer<BlockPos,BlockState> placer, Random random, List<BlockPos> logs, List<BlockPos> leaves) {
     Set<BlockPos> excluded = new HashSet<>();
     List<BlockPos> shuffled = new ArrayList<>(leaves);

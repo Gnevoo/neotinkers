@@ -433,9 +433,9 @@ public class ModifierEvents {
           //? if >=1.21 {
           arrow.doKnockback(target, damageSource);
           //?} else {
-          /*if (arrow.getKnockback() > 0) {
+          /*if (arrow./^? if <1.17 {^//^knockback^//^?} else {^/getKnockback()/^?}^/ > 0) {
             double resistance = Math.max(0, 1 - target.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE));
-            Vec3 push = arrow.getDeltaMovement().multiply(1, 0, 1).normalize().scale(arrow.getKnockback() * 0.6 * resistance);
+            Vec3 push = arrow.getDeltaMovement().multiply(1, 0, 1).normalize().scale(arrow./^? if <1.17 {^//^knockback^//^?} else {^/getKnockback()/^?}^/ * 0.6 * resistance);
             if (push.lengthSqr() > 0) {
               target.push(push.x, 0.1, push.z);
             }

@@ -37,6 +37,7 @@ public class PiglinWallHeadBlock extends WallSkullBlock {
     return PIGLIN_SHAPES.get(state.getValue(FACING));
   }
 
+  //? if >=1.17 {
   @Override
   @Nullable
   public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level pLevel, BlockState pState, BlockEntityType<T> pBlockEntityType) {
@@ -47,4 +48,5 @@ public class PiglinWallHeadBlock extends WallSkullBlock {
     //?}
     return null;
   }
+  //?}
 }

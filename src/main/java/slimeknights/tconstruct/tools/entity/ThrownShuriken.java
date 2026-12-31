@@ -315,4 +315,12 @@ public class ThrownShuriken extends Projectile implements AmmoProjectile, Projec
       this.tasks = Schedule.deserialize(tag.getList(KEY_TASKS, CompoundTag.TAG_COMPOUND));
     }
   }
+
+  //? if <1.17 {
+  /*@Override
+  public net.minecraft.network.protocol.Packet<?> getAddEntityPacket() {
+    net.minecraft.world.entity.Entity owner = getOwner();
+    return new net.minecraft.network.protocol.game.ClientboundAddEntityPacket(this, owner == null ? 0 : owner.getId());
+  }
+  *///?}
 }

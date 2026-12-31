@@ -44,6 +44,8 @@ final class BiomeContents {
     BiomeModifications.addFeature(nether, Decoration.UNDERGROUND_DECORATION, TinkerWorld.placedSmallCobaltOre);
     BiomeModifications.addFeature(nether, Decoration.UNDERGROUND_DECORATION, TinkerWorld.placedLargeCobaltOre);
     // geodes
+    //? if <1.17
+    /*BiomeModifications.addFeature(overworld, Decoration.UNDERGROUND_ORES, TinkerWorld.placedCopperOre);*/
     BiomeModifications.addFeature(overworld, Decoration.LOCAL_MODIFICATIONS, TinkerWorld.placedEarthGeode);
     BiomeModifications.addFeature(overworld.and(nearWater.negate()), Decoration.LOCAL_MODIFICATIONS, TinkerWorld.placedSkyGeode);
     BiomeModifications.addFeature(nether, Decoration.LOCAL_MODIFICATIONS, TinkerWorld.placedIchorGeode);

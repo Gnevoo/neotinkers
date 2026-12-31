@@ -50,7 +50,24 @@
     "ServerPlayerGameModeMixin",
     "ServerPlayerGameModeReachMixin",
     "ThrownEnderpearlMixin",
-    "TotemMixin"
+    "TotemMixin",
+    "old.OldBlockGetterMixin",
+    "old.OldBlockMixin",
+    "old.OldCauldronMixin",
+    "old.OldElytraMixin",
+    "old.OldEntityMixin",
+    "old.OldFishingHookMixin",
+    "old.OldInventoryMixin",
+    "old.OldItemEntityMixin",
+    "old.OldItemMixin",
+    "old.OldItemStackMixin",
+    "old.OldLevelMixin",
+    "old.OldLivingEntityMixin",
+    "old.OldMenuMixin",
+    "old.OldPlayerElytraMixin",
+    "old.OldPlayerMixin",
+    "old.OldSlotMixin",
+    "old.OldTagLoaderMixin"
   ],
   "client": [
     "client.AbstractClientPlayerMixin",
@@ -74,7 +91,13 @@
     "client.SkullBlockRendererMixin",
     "client.SlimeRenderStateMixin",
     "client.TextureAtlasMixin",
-    "client.UnbakedModelMixin"
+    "client.UnbakedModelMixin",
+    "old.OldBreakingMixin",
+    "old.OldEntitySpawnMixin",
+    "old.OldHumanoidArmorLayerMixin",
+    "old.OldItemBarMixin",
+    "old.OldItemInHandMixin",
+    "old.OldLocalPlayerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -18,7 +18,7 @@ public abstract class BeaconBlockEntityMixin {
   }
   //?} else {
   /*@ModifyExpressionValue(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/DyeColor;getTextureDiffuseColors()[F"))
-  private static float[] tconstruct$beamColor(float[] original, @Local(ordinal = 1) BlockState state) {
+  private /^? if >=1.17 {^/static /^?}^/float[] tconstruct$beamColor(float[] original, @Local/^? if >=1.17 {^/(ordinal = 1)/^?}^/ BlockState state) {
     if (state.getBlock() instanceof BeaconTintBlock block) {
       int color = block.getBeaconColor();
       return new float[] {(color >> 16 & 255) / 255f, (color >> 8 & 255) / 255f, (color & 255) / 255f};

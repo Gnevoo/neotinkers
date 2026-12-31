@@ -80,7 +80,7 @@ public enum BrushModule implements ModifierModule, GeneralInteractionModifierHoo
     /*double reach = living instanceof Player player ? slimeknights.tconstruct.tools.client.RayTracer.getBlockReachDistance(player) : 4.5;
     *///?}
     //? if <1.20 {
-    /*net.minecraft.world.phys.Vec3 eye = living.getEyePosition();
+    /*net.minecraft.world.phys.Vec3 eye = living.getEyePosition(1.0F);
     net.minecraft.world.phys.Vec3 view = living.getViewVector(1.0F);
     net.minecraft.world.phys.Vec3 end = eye.add(view.scale(reach));
     HitResult blockHit = living.getCommandSenderWorld().clip(new net.minecraft.world.level.ClipContext(eye, end, net.minecraft.world.level.ClipContext.Block.OUTLINE, net.minecraft.world.level.ClipContext.Fluid.NONE, living));

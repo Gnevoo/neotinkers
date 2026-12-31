@@ -294,7 +294,8 @@ public class DataGameTests implements FabricGameTest {
       if (block instanceof EntityBlock entityBlock && BuiltInRegistries.BLOCK.getKey(block).getNamespace().equals(TConstruct.MOD_ID)) {
         for (BlockState state : block.getStateDefinition().getPossibleStates()) {
           BlockEntity blockEntity = entityBlock.newBlockEntity(pos, state);
-          helper.assertTrue(blockEntity == null || blockEntity.getType().isValid(state), "Invalid block entity for " + state);
+          boolean valid = blockEntity == null || blockEntity.getType().isValid(state/*? if <1.17 {*//*.getBlock()*//*?}*/);
+          helper.assertTrue(valid, "Invalid block entity for " + state);
         }
       }
     }

@@ -58,7 +58,14 @@ public class EnderbarkTrunkPlacer extends TrunkPlacer {
     return TinkerStructures.enderbarkTrunkPlacer.get();
   }
 
-  @Override
+  /^? if <1.17 {^//^@Override
+  public List<FoliageAttachment> placeTrunk(net.minecraft.world.level.LevelSimulatedRW level, Random random, int height, BlockPos ground, java.util.Set<BlockPos> logs, net.minecraft.world.level.levelgen.structure.BoundingBox bounds, TreeConfiguration config) {
+    return placeTrunk(level, (pos, state) -> {
+      setBlock(level, pos, state, bounds);
+      logs.add(pos.immutable());
+    }, random, height, ground, config);
+  }
+  ^//^?} else {^/@Override/^?}^/
   public List<FoliageAttachment> placeTrunk(LevelSimulatedReader level, BiConsumer<BlockPos,BlockState> placer, Random random, int height, BlockPos ground, TreeConfiguration config) {
     List<FoliageAttachment> foliage = new ArrayList<>();
     BlockPos origin = ground.above(roots.offset.sample(random));
@@ -212,7 +219,7 @@ public class EnderbarkTrunkPlacer extends TrunkPlacer {
       if (provider != null) {
         BlockState state = provider.getState(random, pos);
         if (state.hasProperty(BlockStateProperties.WATERLOGGED)) {
-          state = state.setValue(BlockStateProperties.WATERLOGGED, level.isFluidAtPosition(pos, fluid -> fluid.is(FluidTags.WATER)));
+          state = state.setValue(BlockStateProperties.WATERLOGGED, /^? if <1.17 {^//^level.isStateAtPosition(pos, current -> current.getFluidState().is(FluidTags.WATER))^//^?} else {^/level.isFluidAtPosition(pos, fluid -> fluid.is(FluidTags.WATER))/^?}^/);
         }
         placer.accept(pos, state);
       }

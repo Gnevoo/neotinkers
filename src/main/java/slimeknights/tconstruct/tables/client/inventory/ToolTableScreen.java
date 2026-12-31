@@ -119,11 +119,17 @@ public abstract class ToolTableScreen<T extends BlockEntity, C extends TabbedCon
   //? if <1.19.4 {
   /*// renderEntityInInventory takes no pose on this version, so we run its logic with our own pose
   private static void renderEntityInInventory(int x, int y, int scale, Quaternionf pose, net.minecraft.world.entity.LivingEntity entity) {
+    /^? if <1.17 {^//^
+    com.mojang.blaze3d.systems.RenderSystem.pushMatrix();
+    com.mojang.blaze3d.systems.RenderSystem.translatef(x, y, 1050.0F);
+    com.mojang.blaze3d.systems.RenderSystem.scalef(1.0F, 1.0F, -1.0F);
+    ^//^?} else {^/
     com.mojang.blaze3d.vertex.PoseStack modelView = com.mojang.blaze3d.systems.RenderSystem.getModelViewStack();
     modelView.pushPose();
     modelView.translate(x, y, 1050.0F);
     modelView.scale(1.0F, 1.0F, -1.0F);
     com.mojang.blaze3d.systems.RenderSystem.applyModelViewMatrix();
+    /^?}^/
     com.mojang.blaze3d.vertex.PoseStack poseStack = new com.mojang.blaze3d.vertex.PoseStack();
     poseStack.translate(0.0F, 0.0F, 1000.0F);
     poseStack.scale(scale, scale, scale);
@@ -138,7 +144,7 @@ public abstract class ToolTableScreen<T extends BlockEntity, C extends TabbedCon
     entity.setXRot(0.0F);
     entity.yHeadRot = entity.getYRot();
     entity.yHeadRotO = entity.getYRot();
-    com.mojang.blaze3d.platform.Lighting.setupForEntityInInventory();
+    /^? if >=1.17 {^/com.mojang.blaze3d.platform.Lighting.setupForEntityInInventory();/^?}^/
     net.minecraft.client.renderer.entity.EntityRenderDispatcher dispatcher = Minecraft.getInstance().getEntityRenderDispatcher();
     dispatcher.overrideCameraOrientation(/^? if <1.19.3 {^//^slimeknights.tconstruct.compat.OldMath.conjugate(pose)^//^?} else {^/pose.conjugate(new Quaternionf())/^?}^/);
     dispatcher.setRenderShadow(false);
@@ -151,9 +157,11 @@ public abstract class ToolTableScreen<T extends BlockEntity, C extends TabbedCon
     entity.setXRot(xRot);
     entity.yHeadRotO = yHeadRotO;
     entity.yHeadRot = yHeadRot;
+    /^? if <1.17 {^//^com.mojang.blaze3d.systems.RenderSystem.popMatrix();^//^?} else {^/
     modelView.popPose();
     com.mojang.blaze3d.systems.RenderSystem.applyModelViewMatrix();
     com.mojang.blaze3d.platform.Lighting.setupFor3DItems();
+    /^?}^/
   }
   *///?}
 

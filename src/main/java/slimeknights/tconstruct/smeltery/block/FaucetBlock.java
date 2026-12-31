@@ -150,7 +150,7 @@ public class FaucetBlock extends Block implements EntityBlock {
     double x = (double)pos.getX() + 0.5D - 0.3D * (double)direction.getStepX();
     double y = (double)pos.getY() + 0.5D - 0.3D * (double)direction.getStepY();
     double z = (double)pos.getZ() + 0.5D - 0.3D * (double)direction.getStepZ();
-    worldIn.addParticle(new DustParticleOptions(RED, 0.5f), x, y, z, 0.0D, 0.0D, 0.0D);
+    worldIn.addParticle(/*? if <1.17 {*//*new DustParticleOptions(1f, 0f, 0f, 0.5f)*//*?} else {*/new DustParticleOptions(RED, 0.5f)/*?}*/, x, y, z, 0.0D, 0.0D, 0.0D);
   }
 
   @Override

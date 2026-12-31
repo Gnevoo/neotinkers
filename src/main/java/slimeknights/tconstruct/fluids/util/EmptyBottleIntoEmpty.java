@@ -33,7 +33,7 @@ public record EmptyBottleIntoEmpty(Supplier<Item> empty, CauldronInteraction fal
       player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, new ItemStack(empty.get())));
       player.awardStat(Stats.USE_CAULDRON);
       player.awardStat(Stats.ITEM_USED.get(item));
-      level.setBlockAndUpdate(pos, Blocks.WATER_CAULDRON.defaultBlockState());
+      level.setBlockAndUpdate(pos, /*? if <1.17 {*//*Blocks.CAULDRON.defaultBlockState().setValue(net.minecraft.world.level.block.CauldronBlock.LEVEL, 1)*//*?} else {*/Blocks.WATER_CAULDRON.defaultBlockState()/*?}*/);
       level.playSound(null, pos, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
       level.gameEvent(null, GameEvent.FLUID_PLACE, pos);
     }

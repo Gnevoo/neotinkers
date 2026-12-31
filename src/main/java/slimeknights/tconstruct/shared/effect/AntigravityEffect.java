@@ -87,7 +87,7 @@ public class AntigravityEffect extends TinkerEffect {
           BlockState hit = level.getBlockState(above);
           float height = (float)(lastVelocity.twoTicks * 10 - 3 - living.getAttributeValue(TinkerAttributes.SAFE_FALL_DISTANCE.holder()) - TinkerEffect.getLevel(living, /*? if >=1.21.5 {*//*MobEffects.JUMP_BOOST*//*?} else {*/MobEffects.JUMP/*?}*/));
           if (height > 0.0F) {
-            hit.getBlock().fallOn(level, hit, above, living, height);
+            hit.getBlock().fallOn(level, /*? if >=1.17 {*/hit, /*?}*/above, living, height);
           }
           hit.getBlock().updateEntityAfterFallOn(level, living);
         }

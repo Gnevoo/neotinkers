@@ -55,13 +55,19 @@ public class NetworkGameTests implements FabricGameTest {
 
   //? if <1.20.5 {
   /*/^* The way Minecraft sends each recipe ^/
-  private static final StreamCodec<RegistryFriendlyByteBuf,RecipeHolder<?>> RECIPE_CODEC = StreamCodec.of((buffer, recipe) -> net.minecraft.network.protocol.game.ClientboundUpdateRecipesPacket.toNetwork(buffer, recipe/^? if <1.20.2 {^//^.value()^//^?}^/), buffer -> {
+  private static final StreamCodec<RegistryFriendlyByteBuf,RecipeHolder<?>> RECIPE_CODEC = StreamCodec.of((buffer, recipe) -> net.minecraft.network.protocol.game.ClientboundUpdateRecipesPacket.toNetwork(/^? if <1.17 {^//^recipe.value(), buffer^//^?} elif <1.20.2 {^//^buffer, recipe.value()^//^?} else {^/buffer, recipe/^?}^/), buffer -> {
     // the packet only reads a list, so give it a list of one recipe
     net.minecraft.network.FriendlyByteBuf list = new net.minecraft.network.FriendlyByteBuf(Unpooled.wrappedBuffer(Unpooled.wrappedBuffer(new byte[] {1}), buffer.slice()));
-    RecipeHolder<?> recipe = /^? if <1.20.2 {^//^RecipeHolder.of(^//^?}^/new net.minecraft.network.protocol.game.ClientboundUpdateRecipesPacket(list).getRecipes().get(0)/^? if <1.20.2 {^//^)^//^?}^/;
+    RecipeHolder<?> recipe = /^? if <1.20.2 {^//^RecipeHolder.of(^//^?}^//^? if <1.17 {^//^readRecipe(list)^//^?} else {^/new net.minecraft.network.protocol.game.ClientboundUpdateRecipesPacket(list).getRecipes().get(0)/^?}^//^? if <1.20.2 {^//^)^//^?}^/;
     buffer.skipBytes(list.readerIndex() - 1);
     return recipe;
   });
+
+  /^? if <1.17 {^//^private static net.minecraft.world.item.crafting.Recipe<?> readRecipe(net.minecraft.network.FriendlyByteBuf buffer) {
+    buffer.readVarInt();
+    return net.minecraft.network.protocol.game.ClientboundUpdateRecipesPacket.fromNetwork(buffer);
+  }
+  ^//^?}^/
 
   private static net.minecraft.network.FriendlyByteBuf channelList(List<ResourceLocation> channels) {
     return new net.minecraft.network.FriendlyByteBuf(Unpooled.wrappedBuffer(String.join("\0", channels.stream().map(ResourceLocation::toString).toList()).getBytes(StandardCharsets.US_ASCII)));

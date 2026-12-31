@@ -5,6 +5,7 @@ import slimeknights.mantle.item.action.ToolAction;
 //? if >=1.20.3 {
 import net.fabricmc.fabric.api.item.v1.EnchantingContext;
 //?}
+//? if >=1.17
 import net.fabricmc.fabric.api.item.v1.FabricItem;
 import net.minecraft.core.Holder;
 import net.minecraft.world.InteractionHand;
@@ -26,14 +27,14 @@ import javax.annotation.Nullable;
  * Modifiable item with durability. Vanilla reads properties such as the durability or the enchantments from the components of the stack,
  * for these items they come from the tool data instead. The mixins of {@link ItemStack} and of the places using it call the methods here.
  */
-public interface DurableToolItem extends IModifiableDisplay, ToolActionItem, FabricItem /*? if <1.18 {*//*, slimeknights.tconstruct.compat.OldFabricItem *//*?}*/{
+public interface DurableToolItem extends IModifiableDisplay, ToolActionItem/*? if >=1.17 {*/, FabricItem/*?}*/ /*? if <1.18 {*//*, slimeknights.tconstruct.compat.OldFabricItem *//*?}*/{
   /** Gets the size limit for the stack */
   default int getMaxStackSize(ItemStack stack) {
     return 1;
   }
 
   /** Checks if the tool changed in a way the player notices. The data of a tool also changes on its own, such as when repairing itself */
-  private boolean isVisiblyChanged(ItemStack oldStack, ItemStack newStack) {
+  /*? if >=1.17 {*/private/*?} else {*//*default*//*?}*/ boolean isVisiblyChanged(ItemStack oldStack, ItemStack newStack) {
     ToolStack oldTool = ToolStack.from(oldStack);
     ToolStack newTool = ToolStack.from(newStack);
     return !oldTool.getMaterials().equals(newTool.getMaterials())
@@ -41,6 +42,7 @@ public interface DurableToolItem extends IModifiableDisplay, ToolActionItem, Fab
       || !getDefaultAttributeModifiers(oldStack).equals(getDefaultAttributeModifiers(newStack));
   }
 
+  //? if >=1.17
   @Override
   //? if >=1.20.5 {
   default boolean allowComponentsUpdateAnimation(Player player, InteractionHand hand, ItemStack oldStack, ItemStack newStack) {
@@ -144,6 +146,7 @@ public interface DurableToolItem extends IModifiableDisplay, ToolActionItem, Fab
 
   /* Animations */
 
+  //? if >=1.17
   @Override
   default boolean allowContinuingBlockBreaking(Player player, ItemStack oldStack, ItemStack newStack) {
     return !isVisiblyChanged(oldStack, newStack);

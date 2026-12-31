@@ -69,12 +69,24 @@ public class CombatFishingHook extends FishingHook implements ProjectileWithKnoc
   private BlockState wallState = null;
 
   public CombatFishingHook(EntityType<? extends FishingHook> pEntityType, Level pLevel) {
-    super(pEntityType, pLevel);
+    /*? if <1.17 {*//*super(pLevel, null, 0, 0)*//*?} else {*/super(pEntityType, pLevel)/*?}*/;
   }
+
+  //? if <1.17 {
+  /*@Override
+  public EntityType<?> getType() {
+    return TinkerTools.fishingHook.get();
+  }
+
+  @Override
+  protected void bringInHookedEntity() {
+    pullEntity(this.hookedIn);
+  }
+  *///?}
 
   // set velocity to 0.6 for vanilla behavior
   public CombatFishingHook(Player player, Level level, int luck, int lure, float velocity, float inaccuracy) {
-    super(TinkerTools.fishingHook.get(), level, luck, lure);
+    /*? if <1.17 {*//*super(level, player, luck, lure)*//*?} else {*/super(TinkerTools.fishingHook.get(), level, luck, lure)/*?}*/;
     this.setOwner(player);
     float xRot = player.getXRot();
     float yRot = player.getYRot();
@@ -213,6 +225,7 @@ public class CombatFishingHook extends FishingHook implements ProjectileWithKnoc
     return super.canHitEntity(target) || (target.isAlive() && isCollecting() && (target.getType().is(TinkerTags.EntityTypes.COLLECTABLES) || target instanceof AbstractArrow));
   }
 
+  //? if >=1.17
   @Override
   protected void pullEntity(Entity target) {
     Entity owner = this.getOwner();

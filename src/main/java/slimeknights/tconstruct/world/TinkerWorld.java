@@ -136,6 +136,8 @@ public final class TinkerWorld extends TinkerModule {
    */
   // ores
   public static final ItemObject<Block> cobaltOre = BLOCKS.register("cobalt_ore", () -> new Block(builder(MapColor.NETHER, SoundType.NETHER_ORE)/*? if >=1.20 {*/.instrument(NoteBlockInstrument.BASEDRUM)/*?}*/.requiresCorrectToolForDrops().strength(10.0F)), BLOCK_ITEM);
+  //? if <1.17
+  /*public static final ItemObject<Block> copperOre = BLOCKS.register("copper_ore", () -> new Block(builder(MapColor.STONE, SoundType.STONE).requiresCorrectToolForDrops().strength(3.0F, 3.0F)), BLOCK_ITEM);*/
   public static final ItemObject<Block> rawCobaltBlock = BLOCKS.register("raw_cobalt_block", () -> new Block(builder(MapColor.COLOR_BLUE, SoundType.NETHER_ORE)/*? if >=1.20 {*/.instrument(NoteBlockInstrument.BASEDRUM)/*?}*/.requiresCorrectToolForDrops().strength(6.0f, 7.0f)), BLOCK_ITEM);
   public static final ItemObject<Item> rawCobalt = ITEMS.register("raw_cobalt", ITEM_PROPS);
 
@@ -214,7 +216,7 @@ public final class TinkerWorld extends TinkerModule {
   public static final WoodBlockObject bloodshroom = BLOCKS.registerWood("bloodshroom", createSlimewood(MapColor.COLOR_RED,         MapColor.COLOR_ORANGE),    false);
   public static final WoodBlockObject enderbark   = BLOCKS.registerWood("enderbark",   createSlimewood(MapColor.COLOR_BLACK,       MapColor.COLOR_BLACK),     false);
   public static final ItemObject<Block> enderbarkRoots = BLOCKS.register("enderbark_roots", () -> new SlimeRootsBlock(BlockBehaviour.Properties.of(/*? if <1.20 {*//*net.minecraft.world.level.material.Material.WOOD, MapColor.COLOR_BLACK*//*?}*/)/*? if >=1.20 {*/.mapColor(MapColor.COLOR_BLACK).instrument(NoteBlockInstrument.BASS)/*?}*/.strength(0.7F).randomTicks().sound(SoundType./*? if <1.19 {*//*ROOTS*//*?} else {*/MANGROVE_ROOTS/*?}*/).noOcclusion().isSuffocating((s, w, p) -> false).isViewBlocking((s, w, p) -> false).noOcclusion()), BLOCK_ITEM);
-  public static final EnumObject<SlimeType,Block> slimyEnderbarkRoots = BLOCKS.registerEnum(SlimeType.values(), "enderbark_roots", type -> new SlimeDirtBlock(BlockBehaviour.Properties.of(/*? if <1.20 {*//*net.minecraft.world.level.material.Material.WOOD, type.getMapColor()*//*?}*/)/*? if >=1.20 {*/.mapColor(type.getMapColor())/*?}*/.strength(0.7F).sound(SoundType./*? if <1.19 {*//*ROOTED_DIRT*//*?} else {*/MUDDY_MANGROVE_ROOTS/*?}*/).lightLevel(s -> type.getLightLevel())), BLOCK_ITEM);
+  public static final EnumObject<SlimeType,Block> slimyEnderbarkRoots = BLOCKS.registerEnum(SlimeType.values(), "enderbark_roots", type -> new SlimeDirtBlock(BlockBehaviour.Properties.of(/*? if <1.20 {*//*net.minecraft.world.level.material.Material.WOOD, type.getMapColor()*//*?}*/)/*? if >=1.20 {*/.mapColor(type.getMapColor())/*?}*/.strength(0.7F).sound(SoundType./*? if <1.17 {*//*GRAVEL*//*?} elif <1.19 {*//*ROOTED_DIRT*//*?} else {*/MUDDY_MANGROVE_ROOTS/*?}*/).lightLevel(s -> type.getLightLevel())), BLOCK_ITEM);
 
   // plants
   public static final EnumObject<FoliageType, SlimeTallGrassBlock> slimeFern, slimeTallGrass;
@@ -327,6 +329,8 @@ public final class TinkerWorld extends TinkerModule {
    * Features
    */
   // small veins, standard distribution
+  //? if <1.17
+  /*public static ResourceKey<ConfiguredFeature<?,?>> placedCopperOre = key(Registries.CONFIGURED_FEATURE, "placed_copper_ore");*/
   public static ResourceKey<ConfiguredFeature<?,?>> configuredSmallCobaltOre = key(Registries.CONFIGURED_FEATURE, "cobalt_ore_small");
   //? if >=1.18.2 {
   public static ResourceKey<net.minecraft.world.level.levelgen.placement.PlacedFeature> placedSmallCobaltOre = key(Registries.PLACED_FEATURE, "cobalt_ore_small");
@@ -430,6 +434,8 @@ public final class TinkerWorld extends TinkerModule {
   /** Adds all relevant items to the creative tab */
   private static void addTabItems(ItemDisplayParameters itemDisplayParameters, Output output) {
     // ores
+    //? if <1.17
+    /*output.accept(copperOre);*/
     output.accept(cobaltOre);
     output.accept(rawCobalt);
     output.accept(rawCobaltBlock);

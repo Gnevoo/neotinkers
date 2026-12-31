@@ -146,8 +146,8 @@ public abstract class LivingEntityMixin {
   //?}
 
   @Inject(method = "knockback", at = @At("HEAD"))
-  private void tconstruct$modifyKnockback(double strength, double x, double z, CallbackInfo ci, @Local(argsOnly = true, ordinal = 0) LocalDoubleRef strengthRef, @Local(argsOnly = true, ordinal = 1) LocalDoubleRef xRef, @Local(argsOnly = true, ordinal = 2) LocalDoubleRef zRef) {
-    strengthRef.set(strength * ModifierEvents.getKnockbackMultiplier(tconstruct$self()));
+  private void tconstruct$modifyKnockback(/*? if <1.17 {*//*float strength, double x, double z, CallbackInfo ci, @Local(argsOnly = true) LocalFloatRef strengthRef, @Local(argsOnly = true, ordinal = 0) LocalDoubleRef xRef, @Local(argsOnly = true, ordinal = 1) LocalDoubleRef zRef*//*?} else {*/double strength, double x, double z, CallbackInfo ci, @Local(argsOnly = true, ordinal = 0) LocalDoubleRef strengthRef, @Local(argsOnly = true, ordinal = 1) LocalDoubleRef xRef, @Local(argsOnly = true, ordinal = 2) LocalDoubleRef zRef/*?}*/) {
+    strengthRef.set(/*? if <1.17 {*//*(float) *//*?}*/(strength * ModifierEvents.getKnockbackMultiplier(tconstruct$self())));
     Vec3 direction = ModifierEvents.getKnockbackDirection(tconstruct$self(), new Vec3(x, 0, z));
     xRef.set(direction.x);
     zRef.set(direction.z);
@@ -157,7 +157,7 @@ public abstract class LivingEntityMixin {
   /* Movement */
 
   @Inject(method = "causeFallDamage", at = @At("HEAD"), cancellable = true)
-  private void tconstruct$onFall(/*? if >=1.21.5 {*//*double distance, float multiplier, DamageSource source, CallbackInfoReturnable<Boolean> cir, @Local(argsOnly = true) LocalDoubleRef distanceRef, @Local(argsOnly = true) LocalFloatRef multiplierRef*//*?} else {*/float distance, float multiplier, DamageSource source, CallbackInfoReturnable<Boolean> cir, @Local(argsOnly = true, ordinal = 0) LocalFloatRef distanceRef, @Local(argsOnly = true, ordinal = 1) LocalFloatRef multiplierRef/*?}*/) {
+  private void tconstruct$onFall(/*? if >=1.21.5 {*//*double distance, float multiplier, DamageSource source, CallbackInfoReturnable<Boolean> cir, @Local(argsOnly = true) LocalDoubleRef distanceRef, @Local(argsOnly = true) LocalFloatRef multiplierRef*//*?} else {*/float distance, float multiplier, /*? if >=1.17 {*/DamageSource source, /*?}*/CallbackInfoReturnable<Boolean> cir, @Local(argsOnly = true, ordinal = 0) LocalFloatRef distanceRef, @Local(argsOnly = true, ordinal = 1) LocalFloatRef multiplierRef/*?}*/) {
     DoubleJumpHandler.onLand(tconstruct$self());
     distanceRef.set(ModifierEvents.reduceFallDistance(tconstruct$self(), /*? if >=1.21.5 {*//*(float) *//*?}*/distance));
     float bounce = ModifierEvents.bounceOnFall(tconstruct$self());
@@ -205,8 +205,8 @@ public abstract class LivingEntityMixin {
     return original && !ModifierEvents.isImmune(tconstruct$self(), effect);
   }
 
-  @Inject(method = "addEffect(Lnet/minecraft/world/effect/MobEffectInstance;Lnet/minecraft/world/entity/Entity;)Z", at = @At(value = "INVOKE", target = "Ljava/util/Map;get(Ljava/lang/Object;)Ljava/lang/Object;"))
-  private void tconstruct$updateEffectDuration(MobEffectInstance effect, @Nullable Entity source, CallbackInfoReturnable<Boolean> cir) {
+  @Inject(method = "addEffect(Lnet/minecraft/world/effect/MobEffectInstance;"/*? if >=1.17 {*/ + "Lnet/minecraft/world/entity/Entity;"/*?}*/ + ")Z", at = @At(value = "INVOKE", target = "Ljava/util/Map;get(Ljava/lang/Object;)Ljava/lang/Object;"))
+  private void tconstruct$updateEffectDuration(MobEffectInstance effect, /*? if >=1.17 {*/@Nullable Entity source, /*?}*/CallbackInfoReturnable<Boolean> cir) {
     ModifierEvents.updateEffectDuration(tconstruct$self(), effect);
   }
 

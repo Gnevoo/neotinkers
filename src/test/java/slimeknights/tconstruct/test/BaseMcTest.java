@@ -14,6 +14,7 @@ public abstract class BaseMcTest {
   static void startGame() {
     if (!started) {
       started = true;
+      //? if >=1.17
       SharedConstants.tryDetectVersion();
       Bootstrap.bootStrap();
       FabricLoader.getInstance().invokeEntrypoints("main", ModInitializer.class, ModInitializer::onInitialize);

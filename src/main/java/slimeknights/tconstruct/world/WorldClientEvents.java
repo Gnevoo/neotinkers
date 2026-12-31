@@ -50,7 +50,7 @@ public class WorldClientEvents extends ClientEventBase {
 
     // model layers
     // TODO: do we really need a separate copy of each head for each mob, or can we reuse them?
-    Supplier<LayerDefinition> normalHead = Suppliers.memoize(SkullModel::createMobHeadLayer);
+    Supplier<LayerDefinition> normalHead = /*? if <1.17 {*//*() -> () -> new SkullModel(0, 0, 64, 32)*//*?} else {*/Suppliers.memoize(SkullModel::createMobHeadLayer)/*?}*/;
     Supplier<LayerDefinition> customHead = Suppliers.memoize(() -> SkullModelHelper.createHeadLayer(0, 0, 32, 16));
     Supplier<LayerDefinition> headOverlayCustom = Suppliers.memoize(() -> SkullModelHelper.createHeadHatLayer(0, 16, 32, 32));
     registerLayerDefinition(TinkerHeadType.BLAZE, normalHead);
@@ -67,7 +67,7 @@ public class WorldClientEvents extends ClientEventBase {
     registerLayerDefinition(TinkerHeadType.CAVE_SPIDER, spiderHead);
 
     // piglin
-    Supplier<LayerDefinition> piglinHead = Suppliers.memoize(() -> LayerDefinition.create(PiglinHeadModel.createHeadModel(), 64, 64));
+    Supplier<LayerDefinition> piglinHead = /*? if <1.17 {*//*() -> PiglinHeadModel::new*//*?} else {*/Suppliers.memoize(() -> LayerDefinition.create(PiglinHeadModel.createHeadModel(), 64, 64))/*?}*/;
     //? if <1.19.3
     /*registerLayerDefinition(TinkerHeadType.PIGLIN, piglinHead);*/
     registerLayerDefinition(TinkerHeadType.PIGLIN_BRUTE, piglinHead);
@@ -84,7 +84,7 @@ public class WorldClientEvents extends ClientEventBase {
     // skull textures
     registerHeadModel(TinkerHeadType.BLAZE, MaterialIds.blaze, ResourceLocation.parse("textures/entity/blaze.png"));
     registerHeadModel(TinkerHeadType.ENDERMAN, MaterialIds.enderPearl, TConstruct.getResource("textures/entity/skull/enderman.png"));
-    SlimeskullArmorRenderer.registerHeadModel(MaterialIds.dragonScale, modelSet -> new DragonSkullModel(modelSet.bakeLayer(ModelLayers.DRAGON_SKULL)), ResourceLocation.parse("textures/entity/enderdragon/dragon.png"));
+    SlimeskullArmorRenderer.registerHeadModel(MaterialIds.dragonScale, modelSet -> new DragonSkullModel(/*? if >=1.17 {*/modelSet.bakeLayer(ModelLayers.DRAGON_SKULL)/*?}*/), ResourceLocation.parse("textures/entity/enderdragon/dragon.png"));
     SlimeskullArmorRenderer.registerHeadModel(MaterialIds.gunpowder, ModelLayers.CREEPER_HEAD, ResourceLocation.parse("textures/entity/creeper/creeper.png"));
     // skeleton
     SlimeskullArmorRenderer.registerHeadModel(MaterialIds.bone, ModelLayers.SKELETON_SKULL, ResourceLocation.parse("textures/entity/skeleton/skeleton.png"));
@@ -173,5 +173,7 @@ public class WorldClientEvents extends ClientEventBase {
   /** Registers a head model layer */
   private static void registerLayerDefinition(TinkerHeadType head, Supplier<LayerDefinition> supplier) {
     EntityModelLayerRegistry.registerModelLayer(SkullModelHelper.HEAD_LAYERS.get(head), supplier::get);
+    //? if <1.17
+    /*SkullBlockRenderer.MODEL_BY_TYPE.put(head, supplier.get().create());*/
   }
 }

@@ -33,7 +33,7 @@ final class TestPlayers {
     CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "test-player")/*? if >=1.20.5 {*/, false/*?}*/);
     ServerPlayer player = new ServerPlayer(helper.getLevel().getServer(), helper.getLevel(), cookie.gameProfile(), cookie.clientInformation());
     //?} else {
-    /*ServerPlayer player = new ServerPlayer(helper.getLevel().getServer(), helper.getLevel(), new GameProfile(UUID.randomUUID(), "test-player")/^? if >=1.19 <1.19.3 {^//^, null^//^?}^/);
+    /*ServerPlayer player = new ServerPlayer(helper.getLevel().getServer(), helper.getLevel(), new GameProfile(UUID.randomUUID(), "test-player")/^? if >=1.19 <1.19.3 {^//^, null^//^?} elif <1.17 {^//^, new net.minecraft.server.level.ServerPlayerGameMode(helper.getLevel())^//^?}^/);
     *///?}
     //? if <1.20
     /*addProfileCache(helper.getLevel().getServer());*/

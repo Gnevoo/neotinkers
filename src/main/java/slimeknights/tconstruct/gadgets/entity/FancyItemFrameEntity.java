@@ -185,6 +185,14 @@ public class FancyItemFrameEntity extends ItemFrame {
     return this.entityData.get(VARIANT);
   }
 
+  //? if <1.17 {
+  /*@Override
+  public net.minecraft.world.entity.item.ItemEntity spawnAtLocation(net.minecraft.world.level.ItemLike item) {
+    return super.spawnAtLocation(item == net.minecraft.world.item.Items.ITEM_FRAME ? getFrameItem() : item);
+  }
+  *///?}
+
+  //? if >=1.17
   @Override
   protected ItemStack getFrameItemStack() {
     return new ItemStack(getFrameItem());

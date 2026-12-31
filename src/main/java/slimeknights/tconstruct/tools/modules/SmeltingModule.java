@@ -264,7 +264,7 @@ public record SmeltingModule(RecipeType<? extends AbstractCookingRecipe> recipeT
                     if (fraction != 0 && level.getRandom().nextFloat() < fraction) {
                       floored += 1;
                     }
-                    ExperienceOrb.award(serverLevel, holder.position(), floored);
+                    /*? if <1.17 {*//*serverLevel.addFreshEntity(new ExperienceOrb(serverLevel, holder.getX(), holder.getY(), holder.getZ(), floored))*//*?} else {*/ExperienceOrb.award(serverLevel, holder.position(), floored)/*?}*/;
                   }
                 }
               } catch (Exception e) {

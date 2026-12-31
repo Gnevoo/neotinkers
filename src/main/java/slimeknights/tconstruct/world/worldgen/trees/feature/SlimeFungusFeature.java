@@ -16,10 +16,18 @@ public class SlimeFungusFeature extends HugeFungusFeature {
     super(codec);
   }
 
+  //? if <1.17 {
+  /*@Override
+  public boolean place(WorldGenLevel level, net.minecraft.world.level.chunk.ChunkGenerator generator, RandomSource random, BlockPos origin, HugeFungusConfiguration config) {
+    return place(new FeaturePlaceContext<>(level, generator, random, origin, config));
+  }
+  *///?}
+
+  //? if >=1.17
   @Override
   public boolean place(FeaturePlaceContext<HugeFungusConfiguration> context) {
     if (!(context.config() instanceof SlimeFungusConfig config)) {
-      return super.place(context);
+      return super.place(/*? if <1.17 {*//*context.level(), context.chunkGenerator(), context.random(), context.origin(), context.config()*//*?} else {*/context/*?}*/);
     }
     // must be on the right ground
     WorldGenLevel level = context.level();

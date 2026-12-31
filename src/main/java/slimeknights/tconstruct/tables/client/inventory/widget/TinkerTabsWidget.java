@@ -6,7 +6,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.events.GuiEventListener;
+//? if >=1.17
 import net.minecraft.client.gui.narration.NarratableEntry;
+//? if >=1.17
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -31,7 +33,7 @@ import slimeknights.tconstruct.tables.network.StationTabPacket;
 
 import java.util.List;
 
-public class TinkerTabsWidget implements Renderable, GuiEventListener, NarratableEntry {
+public class TinkerTabsWidget implements Renderable, GuiEventListener/*? if >=1.17 {*/, NarratableEntry/*?}*/ {
   private static final ResourceLocation TAB_IMAGE = TConstruct.getResource("textures/gui/icons.png");
   protected static final ElementScreen TAB_ELEMENT = new ElementScreen(TAB_IMAGE, 0, 18, 26, 30, 256, 256);
   protected static final ElementScreen ACTIVE_TAB_L_ELEMENT = new ElementScreen(TAB_IMAGE, 26, 18, 26, 30, 256, 256);
@@ -197,6 +199,7 @@ public class TinkerTabsWidget implements Renderable, GuiEventListener, Narratabl
     }
   }
 
+  //? if >=1.17 {
   @Override
   public NarrationPriority narrationPriority() {
     return NarrationPriority.NONE;
@@ -204,4 +207,5 @@ public class TinkerTabsWidget implements Renderable, GuiEventListener, Narratabl
 
   @Override
   public void updateNarration(NarrationElementOutput narrationOutput) {}
+  //?}
 }

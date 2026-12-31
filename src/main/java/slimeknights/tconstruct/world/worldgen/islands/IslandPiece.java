@@ -96,6 +96,26 @@ public class IslandPiece extends TemplateStructurePiece {
     this.tree = find(access.registryOrThrow(Registries.CONFIGURED_FEATURE), nbt.getString("Tree"));
     this.numberOfTreesPlaced = nbt.getInt("NumberOfTreesPlaced");
   }
+  *///?} elif <1.17 {
+  /*private final ResourceLocation templateName;
+
+  public IslandPiece(StructureManager manager, IslandStructure.Config structure, ResourceLocation templateName, BlockPos templatePos, @Nullable ConfiguredFeature<?,?> tree, Rotation rotation, Mirror mirror) {
+    super(TinkerStructures.islandPiece.get(), 0);
+    this.templateName = templateName;
+    this.structure = structure;
+    this.numberOfTreesPlaced = 0;
+    this.tree = tree;
+    this.setup(manager.getOrCreate(templateName), templatePos, makeSettings(rotation, mirror));
+  }
+
+  public IslandPiece(StructureManager manager, CompoundTag nbt) {
+    super(TinkerStructures.islandPiece.get(), nbt);
+    this.templateName = new ResourceLocation(nbt.getString("Template"));
+    this.structure = slimeknights.tconstruct.compat.OldWorldgen.getIsland(ResourceLocation.tryParse(nbt.getString("Structure")));
+    this.tree = find(net.minecraft.data.BuiltinRegistries.CONFIGURED_FEATURE, nbt.getString("Tree"));
+    this.numberOfTreesPlaced = nbt.getInt("NumberOfTreesPlaced");
+    this.setup(manager.getOrCreate(templateName), this.templatePosition, makeSettings(Rotation.valueOf(nbt.getString("Rot")), Mirror.valueOf(nbt.getString("Mi"))));
+  }
   *///?} else {
   /*public IslandPiece(StructureManager manager, IslandStructure.Config structure, ResourceLocation templateName, BlockPos templatePos, @Nullable ConfiguredFeature<?,?> tree, Rotation rotation, Mirror mirror) {
     super(TinkerStructures.islandPiece.get(), 0, manager, templateName, templateName.toString(), makeSettings(rotation, mirror), templatePos);
@@ -128,7 +148,11 @@ public class IslandPiece extends TemplateStructurePiece {
   protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
     super.addAdditionalSaveData(context, tag);
     RegistryAccess access = context.registryAccess();
-  //?} else {
+  //?} elif <1.17 {
+  /*protected void addAdditionalSaveData(CompoundTag tag) {
+    super.addAdditionalSaveData(tag);
+    tag.putString("Template", this.templateName.toString());
+  *///?} else {
   /*protected void addAdditionalSaveData(ServerLevel level, CompoundTag tag) {
     super.addAdditionalSaveData(level, tag);
     RegistryAccess access = level.registryAccess();
@@ -157,7 +181,7 @@ public class IslandPiece extends TemplateStructurePiece {
     tag.putString("Mi", this.placeSettings.getMirror().name());
     tag.putInt("NumberOfTreesPlaced", this.numberOfTreesPlaced);
     if (tree != null) {
-      ResourceLocation key = access.registryOrThrow(Registries.CONFIGURED_FEATURE).getKey(tree);
+      ResourceLocation key = /*? if <1.17 {*//*net.minecraft.data.BuiltinRegistries.CONFIGURED_FEATURE*//*?} else {*/access.registryOrThrow(Registries.CONFIGURED_FEATURE)/*?}*/.getKey(tree);
       if (key != null) {
         tag.putString("Tree", key.toString());
       }

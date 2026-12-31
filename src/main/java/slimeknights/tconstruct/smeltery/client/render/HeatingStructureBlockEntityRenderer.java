@@ -106,7 +106,7 @@ public class HeatingStructureBlockEntityRenderer implements BlockEntityRenderer<
           //? if >=1.21.4 {
           /*BakedModel model = slimeknights.mantle.client.model.item.OverridesItemModel.render(stack, TinkerItemDisplays.MELTER, world, matrices, buffer, LevelRenderer.getLightColor(world, itemPos), OverlayTexture.NO_OVERLAY);
           *///?} else {
-          BakedModel model = itemRenderer.getModel(stack, world, null, 0);
+          BakedModel model = itemRenderer.getModel(stack, world, null/*? if >=1.17 {*/, 0/*?}*/);
           itemRenderer.render(stack, TinkerItemDisplays.MELTER, false, matrices, buffer, LevelRenderer.getLightColor(world, itemPos), OverlayTexture.NO_OVERLAY, model);
           //?}
           matrices.popPose();

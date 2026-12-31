@@ -50,12 +50,20 @@ public abstract class EnchantmentHelperMixin {
     if (stack.getItem() instanceof DurableToolItem tool) {
       net.minecraft.nbt.ListTag list = new net.minecraft.nbt.ListTag();
       for (it.unimi.dsi.fastutil.objects.Object2IntMap.Entry<Holder<Enchantment>> entry : tool.getAllEnchantments(stack).entrySet()) {
-        list.add(EnchantmentHelper.storeEnchantment(EnchantmentHelper.getEnchantmentId(entry.getKey().value()), entry.getIntValue()));
+        list.add(/^? if <1.17 {^//^tconstruct$store(net.minecraft.core.Registry.ENCHANTMENT.getKey(entry.getKey().value()), entry.getIntValue())^//^?} else {^/EnchantmentHelper.storeEnchantment(EnchantmentHelper.getEnchantmentId(entry.getKey().value()), entry.getIntValue())/^?}^/);
       }
       return list;
     }
     return original;
   }
+
+  /^? if <1.17 {^//^private static net.minecraft.nbt.CompoundTag tconstruct$store(net.minecraft.resources.ResourceLocation id, int level) {
+    net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
+    tag.putString("id", String.valueOf(id));
+    tag.putShort("lvl", (short) level);
+    return tag;
+  }
+  ^//^?}^/
   *///?}
 
   //? if >=1.21 {

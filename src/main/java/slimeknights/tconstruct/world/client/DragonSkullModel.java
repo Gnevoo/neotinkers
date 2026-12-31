@@ -11,6 +11,14 @@ public class DragonSkullModel extends SkullModelBase/*? if >=1.21.2 {*//* implem
   private final ModelPart head;
   private final ModelPart jaw;
 
+  //? if <1.17 {
+  /*public DragonSkullModel() {
+    net.minecraft.client.model.dragon.DragonHeadModel model = new net.minecraft.client.model.dragon.DragonHeadModel(0.0F);
+    this.root = model.head;
+    this.head = model.head;
+    this.jaw = model.jaw;
+  }
+  *///?} else {
   public DragonSkullModel(ModelPart root) {
     //? if >=1.21.2
     /*super(root);*/
@@ -18,6 +26,7 @@ public class DragonSkullModel extends SkullModelBase/*? if >=1.21.2 {*//* implem
     this.head = root.getChild("head");
     this.jaw = this.head.getChild("jaw");
   }
+  //?}
 
   @Override
   public void setupAnim(float pMouthAnimation, float yRot, float xRot) {

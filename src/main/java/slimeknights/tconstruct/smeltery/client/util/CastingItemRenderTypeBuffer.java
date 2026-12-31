@@ -41,8 +41,8 @@ public class CastingItemRenderTypeBuffer implements MultiBufferSource {
 
   @Override
   public VertexConsumer getBuffer(RenderType type) {
-    if (alpha < 255 && MAKE_TRANSPARENT.contains(type.name) && type instanceof RenderType.CompositeRenderType composite && composite.state.textureState instanceof TextureStateShard textureState) {
-      ResourceLocation texture = textureState.texture.orElse(InventoryMenu.BLOCK_ATLAS);
+    if (alpha < 255 && MAKE_TRANSPARENT.contains(type.name) && type instanceof RenderType.CompositeRenderType composite && /*? if <1.17 {*//*composite.state.textureState.texture.isPresent()*//*?} else {*/composite.state.textureState instanceof TextureStateShard textureState/*?}*/) {
+      ResourceLocation texture = /*? if <1.17 {*//*composite.state.textureState*//*?} else {*/textureState/*?}*/.texture.orElse(InventoryMenu.BLOCK_ATLAS);
       type = RenderType.entityTranslucentCull(texture);
     }
 

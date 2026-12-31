@@ -64,7 +64,7 @@ public final class TransparentOverlay {
   private static void renderOverlay(Minecraft minecraft, Level level, BlockState state, BlockPos pos, Player player, PoseStack poseStack/*? if >=1.21.5 {*//*, net.minecraft.client.renderer.MultiBufferSource buffers*//*?}*/) {
     float width = player.getBbWidth() * 0.8F;
     // check collision of the block again, for non-full blocks
-    if (!Shapes.joinIsNotEmpty(state.getShape(level, pos).move(pos.getX(), pos.getY(), pos.getZ()), Shapes.create(AABB.ofSize(player.getEyePosition(), width, 1.0E-6D, width)), BooleanOp.AND)) {
+    if (!Shapes.joinIsNotEmpty(state.getShape(level, pos).move(pos.getX(), pos.getY(), pos.getZ()), Shapes.create(/*? if <1.17 {*//*AABB.ofSize(width, 1.0E-6D, width).move(player.getEyePosition(1.0F))*//*?} else {*/AABB.ofSize(player.getEyePosition(1.0F), width, 1.0E-6D, width)/*?}*/), BooleanOp.AND)) {
       return;
     }
 

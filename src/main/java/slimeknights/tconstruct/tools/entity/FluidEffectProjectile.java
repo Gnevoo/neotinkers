@@ -200,7 +200,7 @@ public class FluidEffectProjectile extends Projectile implements ProjectileWithK
         velocity = velocity.add(0, FluidVariantAttributes.isLighterThanAir(fluid.toVariant()) ? 0.06 : -0.06, 0);
       }
       this.setDeltaMovement(velocity);
-      this.setPos(newLocation);
+      this.setPos(/*? if <1.17 {*//*newLocation.x, newLocation.y, newLocation.z*//*?} else {*/newLocation/*?}*/);
     }
     // if the projectile moves above the world, delete it
     // only likely to happen for lighter than air fluids
@@ -375,4 +375,12 @@ public class FluidEffectProjectile extends Projectile implements ProjectileWithK
     }
     setFluid(LegacyData.parseFluid(/*? if >=1.20.5 {*/this.registryAccess()/*?} else {*//*this.level().registryAccess()*//*?}*/, nbt.getCompound(KEY_FLUID)));
   }
+
+  //? if <1.17 {
+  /*@Override
+  public net.minecraft.network.protocol.Packet<?> getAddEntityPacket() {
+    net.minecraft.world.entity.Entity owner = getOwner();
+    return new net.minecraft.network.protocol.game.ClientboundAddEntityPacket(this, owner == null ? 0 : owner.getId());
+  }
+  *///?}
 }

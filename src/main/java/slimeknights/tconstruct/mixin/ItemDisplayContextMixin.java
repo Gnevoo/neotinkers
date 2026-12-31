@@ -18,6 +18,20 @@ public abstract class ItemDisplayContextMixin {
     throw new AssertionError();
   }
 
+  //? if <1.17 {
+  /^// the list has no method of its own there
+  @org.spongepowered.asm.mixin.Shadow
+  @org.spongepowered.asm.mixin.Final
+  @org.spongepowered.asm.mixin.Mutable
+  private static ItemDisplayContext[] $VALUES;
+
+  @org.spongepowered.asm.mixin.injection.Inject(method = "<clinit>", at = @At("RETURN"))
+  private static void tconstruct$addDisplays(org.spongepowered.asm.mixin.injection.callback.CallbackInfo ci) {
+    $VALUES = tconstruct$addDisplays($VALUES);
+  }
+  ^///?}
+
+  //? if >=1.17
   @ModifyReturnValue(method = "$values", at = @At("RETURN"))
   private static ItemDisplayContext[] tconstruct$addDisplays(ItemDisplayContext[] original) {
     TinkerItemDisplayType[] types = TinkerItemDisplayType.values();

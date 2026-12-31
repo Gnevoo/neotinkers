@@ -96,6 +96,10 @@ sourceSets.main {
             // the atlases are not made from data, OldSprites replaces it
             exclude 'slimeknights/tconstruct/tools/client/ShieldBannerModifierSpriteSource.java'
         }
+        if (stonecutter.eval(minecraft_version, '<1.17')) {
+            // Fabric API could not generate data
+            exclude 'slimeknights/tconstruct/library/data/recipe/CostTagAppender.java'
+        }
         if (stonecutter.eval(minecraft_version, '<1.19')) {
             // there are no goat horns nor instruments
             exclude 'slimeknights/tconstruct/library/recipe/ingredient/InstrumentIngredient.java',
@@ -158,7 +162,9 @@ dependencies {
     }
 
     // for runCompatGameTest and runFinalVisualTour
-    productionRuntimeMods fabricApi.module('fabric-gametest-api-v1', fabric_api_version)
+    if (stonecutter.eval(minecraft_version, '>=1.17')) {
+        productionRuntimeMods fabricApi.module('fabric-gametest-api-v1', fabric_api_version)
+    }
     productionRuntimeMods "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
     productionRuntimeMods "slimeknights.mantle:${stonecutter.current.project}"
     findProperty('compat_mods')?.split(',')?.each { compatMods "maven.modrinth:${it.trim()}" }
@@ -180,6 +186,13 @@ if (isLegacy) {
         'net/minecraft/class_1799': ['slimeknights/mantle/compat/component/ItemStackComponentHolder'],
         'net/minecraft/class_1792': ['slimeknights/mantle/compat/component/ItemComponentHolder']
     ]
+    if (stonecutter.eval(minecraft_version, '<1.17')) {
+        // our own, with the methods that the game has since then
+        [class_1799: 'ItemStack', class_1735: 'Slot', class_1661: 'Inventory', class_1703: 'Menu', class_1657: 'Player', class_1309: 'LivingEntity',
+         class_1922: 'BlockGetter', class_1937: 'Level', class_2248: 'Block', class_1297: 'Entity', class_1792: 'Item'].each { target, name ->
+            injectedInterfaces.computeIfAbsent("net/minecraft/$target".toString()) { [] } << "slimeknights/tconstruct/compat/old/Old$name".toString()
+        }
+    }
     def fmj = layout.buildDirectory.file('generated/stonecutter/main/resources/fabric.mod.json').get().asFile
     fmj.parentFile.mkdirs()
     def mod = new groovy.json.JsonSlurper().parse(rootProject.file('src/main/resources/fabric.mod.json'))
@@ -270,6 +283,33 @@ tasks.named { it == 'processResources' || it == 'processGametestResources' }.con
         if (mod.entrypoints.keySet().removeAll(missingEntrypoints) || withoutOldWorld) {
             file.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(mod))
         }
+    }
+}
+
+if (stonecutter.eval(minecraft_version, '<1.17')) {
+    // there is no test server, so our own runner makes the tests in a world of the client
+    loom.runs.named('gameTest') {
+        client()
+        mainClass = 'net.fabricmc.loader.impl.launch.knot.KnotClient'
+        property 'fabric-api.gametest.report-file', layout.buildDirectory.file('junit-gametest.xml').get().asFile.absolutePath
+    }
+    tasks.named('processGametestResources') {
+        doLast {
+            def file = new File(destinationDir, 'fabric.mod.json')
+            def mod = new groovy.json.JsonSlurper().parse(file)
+            mod.entrypoints.main = (mod.entrypoints.main ?: []) + 'slimeknights.tconstruct.gametest.old.TestRunner'
+            file.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(mod))
+        }
+    }
+    tasks.named('runGameTest') {
+        def report = layout.buildDirectory.file('junit-gametest.xml').get().asFile
+        doFirst { report.delete() }
+        doLast {
+            if (!report.exists()) {
+                throw new GradleException('The game closed before running the tests')
+            }
+        }
+        onlyIf('the client needs a screen') { !System.getenv('CI') || System.getenv('DISPLAY') }
     }
 }
 

@@ -44,6 +44,10 @@ public class BaseTabbedScreen<TILE extends BlockEntity, CONTAINER extends Tabbed
   protected void init() {
     super.init();
 
+    //? if <1.17 {
+    /*this.tabsScreen = new TinkerTabsWidget(this);
+    this.addButton(new slimeknights.tconstruct.compat.old.client.WidgetWrapper<>(this.tabsScreen));
+    *///?} else
     this.tabsScreen = addRenderableWidget(new TinkerTabsWidget(this));
   }
 

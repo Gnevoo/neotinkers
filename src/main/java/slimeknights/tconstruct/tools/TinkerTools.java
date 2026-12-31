@@ -3,6 +3,7 @@ package slimeknights.tconstruct.tools;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.fabricmc.fabric.api.particle.v1.FabricParticleTypes;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
+//? if >=1.17
 import net.fabricmc.fabric.api.entity.event.v1.EntityElytraEvents;
 import slimeknights.tconstruct.tools.logic.DoubleJumpHandler;
 import slimeknights.tconstruct.tools.logic.InteractionHandler;
@@ -181,6 +182,7 @@ public final class TinkerTools extends TinkerModule {
     BlockSideHitListener.init();
     ModifierLootingHandler.init();
     ToolEvents.init();
+    //? if >=1.17
     EntityElytraEvents.CUSTOM.register(ModifiableArmorItem::useElytra);
     ModifierEvents.init();
     InteractionHandler.init();

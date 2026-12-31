@@ -1,7 +1,7 @@
 package slimeknights.tconstruct.common.data.tags;
 
 //? if <1.21 {
-/*import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagProvider;
+/*/^? if >=1.17 {^/import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagProvider;/^?}^/
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
@@ -18,7 +18,7 @@ public final class ConventionalTags {
   private ConventionalTags() {}
 
   /^* Adds the vanilla contents to the generated tags. Everything is optional, as the tags may name things of later versions. ^/
-  static <T> void addContents(Map<TagKey<T>,List<String>> contents, Function<TagKey<T>,FabricTagProvider<T>.FabricTagBuilder> builders) {
+/^? if >=1.17 {^/  static <T> void addContents(Map<TagKey<T>,List<String>> contents, Function<TagKey<T>,FabricTagProvider<T>.FabricTagBuilder> builders) {
     contents.forEach((tag, values) -> {
       FabricTagProvider<T>.FabricTagBuilder builder = builders.apply(tag);
       for (String value : values) {
@@ -29,7 +29,7 @@ public final class ConventionalTags {
         }
       }
     });
-  }
+  }/^?}^/
 
   /^* Item tags ^/
   public static final class Items {

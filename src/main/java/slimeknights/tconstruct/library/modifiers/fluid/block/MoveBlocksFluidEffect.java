@@ -29,6 +29,7 @@ import slimeknights.tconstruct.library.modifiers.fluid.FluidEffect;
 import slimeknights.tconstruct.library.modifiers.fluid.FluidEffectContext;
 import slimeknights.tconstruct.tools.network.PushBlockRowPacket;
 
+//? if >=1.17
 import static net.minecraft.world.level.block.piston.PistonStructureResolver.MAX_PUSH_DEPTH;
 
 /** Fluid effect to move a set of blocks */
@@ -112,7 +113,7 @@ public record MoveBlocksFluidEffect(boolean push, SoundEvent sound) implements F
       do {
         moving++;
         // max depth means we never found an open spot, give up
-        if (moving > MAX_PUSH_DEPTH) {
+        if (moving > /*? if <1.17 {*//*12*//*?} else {*/MAX_PUSH_DEPTH/*?}*/) {
           return 0;
         }
         // air mean we found our destination
@@ -158,7 +159,7 @@ public record MoveBlocksFluidEffect(boolean push, SoundEvent sound) implements F
       blocksToUpdate[i] = pushedState.getBlock();
       BlockState movingBlockState = Blocks.MOVING_PISTON.defaultBlockState().setValue(MovingPistonBlock.FACING, facing);
       world.setBlock(targets[i+1], movingBlockState, Block.UPDATE_MOVE_BY_PISTON | Block.UPDATE_NONE);
-      world.setBlockEntity(MovingPistonBlock.newMovingBlockEntity(targets[i+1], movingBlockState, pushedState, facing, facing == direction, false));
+      world.setBlockEntity(/*? if <1.17 {*//*targets[i+1], *//*?}*/MovingPistonBlock.newMovingBlockEntity(/*? if <1.17 {*//*pushedState*//*?} else {*/targets[i+1], movingBlockState, pushedState/*?}*/, facing, facing == direction, false));
     }
 
     // replace the original position with air
