@@ -37,6 +37,7 @@ public class FoodCakeBlock extends CakeBlock {
     this.combination = combination;
   }
 
+  //? if <1.21.5
   @Override
   //? if >=1.20.5 {
   public void appendHoverText(ItemStack pStack, TooltipContext pContext, List<Component> tooltip, TooltipFlag pFlag) {

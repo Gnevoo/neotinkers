@@ -46,7 +46,11 @@ public class TinkerItemProperties {
     CompoundTag nbt = ToolDataComponents.getTag(stack);
     if (nbt != null && nbt.contains(ToolStack.TAG_PERSISTENT_MOD_DATA, Tag.TAG_COMPOUND)) {
       CompoundTag persistentData = nbt.getCompound(ToolStack.TAG_PERSISTENT_MOD_DATA);
+      //? if >=1.21.5 {
+      /*CompoundTag ammo = persistentData.getCompoundOrEmpty(ModifiableCrossbowItem.KEY_CROSSBOW_AMMO.toString());*/
+      //?} else {
       CompoundTag ammo = persistentData.getCompound(ModifiableCrossbowItem.KEY_CROSSBOW_AMMO.toString());
+      //?}
       if (!ammo.isEmpty()) {
         // no sense having two keys for ammo, just set 1 for arrow, 2 for fireworks
         return FIREWORKS_ID.equals(ammo.getString("id")) ? 2 : 1;

@@ -47,6 +47,9 @@ public class SearedDuctBlock extends InventoryBlock implements PathTypeBlock {
 
   /* Seared block interaction */
 
+  //? if >=1.21.5 {
+  /*// Mantle's InventoryBlock drops the duct contents and SmelteryComponentBlockEntity#preRemoveSideEffects tells the master
+  *///?} else {
   @SuppressWarnings("deprecation")
   @Override
   @Deprecated
@@ -56,7 +59,9 @@ public class SearedDuctBlock extends InventoryBlock implements PathTypeBlock {
     }
     super.onRemove(state, world, pos, newState, isMoving);
   }
+  //?}
 
+  //? if <1.21.5
   @Override
   //? if >=1.20.5 {
   public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {

@@ -20,6 +20,7 @@ public abstract class RetexturedTableBlock extends TabbedTableBlock {
     super(builder);
   }
 
+  //? if <1.21.5
   @Override
   //? if >=1.20.5 {
   public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {

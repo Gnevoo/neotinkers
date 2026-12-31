@@ -85,6 +85,8 @@ public class VisualTour implements ClientModInitializer {
   private final Minecraft client = Minecraft.getInstance();
   private final Queue<Step> steps = new ArrayDeque<>();
   private int waited = 0;
+  /** If true, the player is kept in the air */
+  private boolean floating;
   /** Frames drawn since the last step, a slow machine may draw none between two steps and repeat the last screenshot */
   private int frames = 0;
   private boolean creating = false;
@@ -108,6 +110,10 @@ public class VisualTour implements ClientModInitializer {
     }
     if (client.player == null || client.level == null) {
       return;
+    }
+    if (floating) {
+      // touching the ground before the server moves the player stops flying
+      client.player.getAbilities().flying = true;
     }
     Step step = steps.peek();
     if (step != null && waited++ >= step.delay && frames > 2) {
@@ -161,6 +167,7 @@ public class VisualTour implements ClientModInitializer {
 
   private void look(double x, double y, double z, float yaw, float pitch) {
     // do not fall before the screenshot
+    floating = true;
     client.player.getAbilities().flying = true;
     client.player.onUpdateAbilities();
     commands("tp @a %s %s %s %s %s".formatted(x, y, z, yaw, pitch));
@@ -206,7 +213,7 @@ public class VisualTour implements ClientModInitializer {
 
   /** Logs every item and block state of ours which draws the missing model or texture */
   private void logMissingModels() {
-    BakedModel missing = client.getModelManager().getMissingModel();
+    BakedModel missing = /*? if >=1.21.5 {*//*BakedModel.missing()*//*?} else {*/client.getModelManager().getMissingModel()/*?}*/;
     for (Item item : BuiltInRegistries.ITEM) {
       ItemStack stack = new ItemStack(item);
       if (isOurs(BuiltInRegistries.ITEM.getKey(item).getNamespace())) {
@@ -219,7 +226,7 @@ public class VisualTour implements ClientModInitializer {
     for (Block block : BuiltInRegistries.BLOCK) {
       if (isOurs(BuiltInRegistries.BLOCK.getKey(block).getNamespace())) {
         for (BlockState state : block.getStateDefinition().getPossibleStates()) {
-          BakedModel model = client.getBlockRenderer().getBlockModel(state);
+          BakedModel model = /*? if >=1.21.5 {*//*BakedModel.wrap(client.getBlockRenderer().getBlockModel(state))*//*?} else {*/client.getBlockRenderer().getBlockModel(state)/*?}*/;
           if (model == missing || model.getParticleIcon() == missing.getParticleIcon()) {
             LOG.error("VISUAL TOUR: missing block model {}", state);
             break;
@@ -411,7 +418,7 @@ public class VisualTour implements ClientModInitializer {
       server.execute(() -> {
         for (int i = 0; i < sets.length; i++) {
           ArmorStand stand = EntityType.ARMOR_STAND.create(server.overworld()/*? if >=1.21.2 {*//*, net.minecraft.world.entity.EntitySpawnReason.COMMAND*//*?}*/);
-          stand.moveTo(start.getX() + 2 + i * 3, start.getY(), start.getZ(), 0, 0);
+          stand./*? if >=1.21.5 {*//*snapTo*//*?} else {*/moveTo/*?}*/(start.getX() + 2 + i * 3, start.getY(), start.getZ(), 0, 0);
           String[] items = sets[i].split(" ");
           for (int j = 0; j < slots.length; j++) {
             Item item = BuiltInRegistries.ITEM.get(TConstruct.getResource(items[j]));

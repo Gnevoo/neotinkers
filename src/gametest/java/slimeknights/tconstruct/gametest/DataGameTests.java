@@ -118,8 +118,10 @@ public class DataGameTests implements FabricGameTest {
       slimeknights.tconstruct.smeltery.block.component.SearedTankBlock.TankType.FUEL_TANK, slimeknights.tconstruct.fluids.TinkerFluids.blazingBlood.get());
     var criterion = helper.getLevel().getServer().getAdvancements().get(TConstruct.getResource("foundry/blaze")).value().criteria().get("seared_fuel_tank");
     var items = ((net.minecraft.advancements.critereon.InventoryChangeTrigger.TriggerInstance) criterion.triggerInstance()).items();
-    helper.assertTrue(items.get(0)./*? if >=1.20.5 {*/test/*?} else {*//*matches*//*?}*/(full), "Full tank does not match " + items);
-    helper.assertFalse(items.get(0)./*? if >=1.20.5 {*/test/*?} else {*//*matches*//*?}*/(new ItemStack(full.getItem())), "Empty tank matches");
+    boolean fullMatches = items.get(0)./*? if >=1.20.5 {*/test/*?} else {*//*matches*//*?}*/(full);
+    boolean emptyMatches = items.get(0)./*? if >=1.20.5 {*/test/*?} else {*//*matches*//*?}*/(new ItemStack(full.getItem()));
+    helper.assertTrue(fullMatches, "Full tank does not match " + items);
+    helper.assertFalse(emptyMatches, "Empty tank matches");
     helper.succeed();
   }
 
@@ -130,7 +132,7 @@ public class DataGameTests implements FabricGameTest {
     int advancements = findIgnoredFields(helper, /*? if >=1.21 {*/"advancement"/*?} else {*//*"advancements"*//*?}*/, net.minecraft.advancements.Advancement.CODEC, ignored);
     int tables = findIgnoredFields(helper, /*? if >=1.21 {*/"loot_table"/*?} else {*//*"loot_tables"*//*?}*/, net.minecraft.world.level.storage.loot.LootTable./*? if >=1.20.5 {*/DIRECT_CODEC/*?} else {*//*CODEC*//*?}*/, ignored);
     helper.assertTrue(advancements > 50 && tables > 50, "Only checked " + advancements + " advancements and " + tables + " loot tables");
-    helper.assertTrue(ignored.isEmpty(), ignored.size() + " fields that the game does not read: " + ignored.subList(0, Math.min(30, ignored.size())));
+    helper.assertTrue(ignored.isEmpty(), "" + ignored.size() + " fields that the game does not read: " + ignored.subList(0, Math.min(30, ignored.size())));
     helper.succeed();
   }
 

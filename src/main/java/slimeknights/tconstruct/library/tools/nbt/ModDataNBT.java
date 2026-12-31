@@ -56,7 +56,11 @@ public class ModDataNBT implements IModDataView {
 
   @Override
   public boolean contains(ResourceLocation name, int type) {
+    //? if >=1.21.5 {
+    /*return slimeknights.mantle.util.NbtCompat.contains(data, name.toString(), type);*/
+    //?} else {
     return data.contains(name.toString(), type);
+    //?}
   }
 
   /**

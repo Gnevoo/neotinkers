@@ -4,7 +4,11 @@ import lombok.Getter;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
+//? if >=1.21.5 {
+/*import net.minecraft.world.item.equipment.ArmorType;
+*///?} else {
 import net.minecraft.world.item.ArmorItem;
+//?}
 import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.crafting.Ingredient;
 import slimeknights.mantle.registration.object.IdAwareObject;

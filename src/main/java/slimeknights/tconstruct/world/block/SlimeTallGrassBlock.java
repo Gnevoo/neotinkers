@@ -29,10 +29,19 @@ public class SlimeTallGrassBlock extends BushBlock {
     this.foliageType = foliageType;
   }
 
+  //? if >=1.21.5 {
+/*// BushBlock made codec() public in 1.21.5 and narrowed the return type to MapCodec<BushBlock>
+@Override
+@SuppressWarnings("unchecked")
+public MapCodec<BushBlock> codec() {
+  return (MapCodec<BushBlock>)(MapCodec<?>)CODEC;
+}
+*///?} else {
   @Override
   protected MapCodec<? extends BushBlock> codec() {
     return CODEC;
   }
+//?}
 
   @Override
   public VoxelShape getShape(BlockState state, BlockGetter worldIn, BlockPos pos, CollisionContext context) {

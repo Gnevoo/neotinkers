@@ -1,6 +1,10 @@
 package slimeknights.tconstruct.tools.data.sprite;
 
+//? if >=1.21.5 {
+/*import net.minecraft.world.item.equipment.ArmorType;
+*///?} else {
 import net.minecraft.world.item.ArmorItem;
+//?}
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.client.data.material.AbstractPartSpriteProvider;
 import slimeknights.tconstruct.library.materials.stats.MaterialStatsId;

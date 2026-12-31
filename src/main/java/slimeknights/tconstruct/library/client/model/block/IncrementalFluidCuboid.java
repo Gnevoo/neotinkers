@@ -4,6 +4,7 @@ import com.google.gson.JsonObject;
 import lombok.Getter;
 import net.minecraft.client.renderer.block.model.BlockElement;
 import net.minecraft.client.renderer.block.model.BlockElementFace;
+//? if <1.21.5
 import net.minecraft.client.renderer.block.model.BlockFaceUV;
 import net.minecraft.core.Direction;
 import net.minecraft.util.GsonHelper;
@@ -56,7 +57,7 @@ public class IncrementalFluidCuboid extends FluidCuboid {
       boolean isFlowing = face.isFlowing();
       faces.put(dir, new BlockElementFace(
         null, 0, isFlowing ? "flowing_fluid" : "fluid",
-        getFaceUvs(from ,to, dir, face.rotation(), isFlowing ? 0.5f : 1f)));
+        getFaceUvs(from ,to, dir, face.rotation(), isFlowing ? 0.5f : 1f)/*? if >=1.21.5 {*//*, com.mojang.math.Quadrant.parseJson(face.rotation())*//*?}*/));
     }
 
     // create the part with the fluid
@@ -72,7 +73,7 @@ public class IncrementalFluidCuboid extends FluidCuboid {
    * @param scale     UV scale, set to 0.5 for flowing fluids
    * @return  BlockFaceUV instance
    */
-  private static BlockFaceUV getFaceUvs(Vector3f from, Vector3f to, Direction side, int rotation, float scale) {
+  private static /*? if >=1.21.5 {*//*BlockElementFace.UVs*//*?} else {*/BlockFaceUV/*?}*/ getFaceUvs(Vector3f from, Vector3f to, Direction side, int rotation, float scale) {
     // first, translate from and to into texture coords
     float u1, u2, v1, v2;
     switch (side) {
@@ -125,7 +126,11 @@ public class IncrementalFluidCuboid extends FluidCuboid {
     } else {
       uv = new float[] {u1 * scale, v1 * scale, u2 * scale, v2 * scale};
     }
+    //? if >=1.21.5 {
+    /*return new BlockElementFace.UVs(uv[0], uv[1], uv[2], uv[3]);
+    *///?} else {
     return new BlockFaceUV(uv, rotation);
+    //?}
   }
 
   /**

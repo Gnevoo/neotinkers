@@ -5,7 +5,11 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
+//? if <1.21.5 {
 import net.minecraft.world.item.ArmorItem;
+//?} else {
+/*import net.minecraft.world.item.equipment.ArmorType;
+*///?}
 import net.minecraft.world.level.Level;
 import slimeknights.tconstruct.common.TinkerTags;
 import slimeknights.tconstruct.library.materials.RandomMaterial;

@@ -28,7 +28,11 @@ public class SkySlimeEntity extends TravelersPlateSlimeEntity {
   }
 
   @Override
+//? if >=1.21.5 {
+/*public boolean causeFallDamage(double distance, float damageMultiplier, DamageSource source) {
+*///?} else {
   public boolean causeFallDamage(float distance, float damageMultiplier, DamageSource source) {
+  //?}
     if (isSuppressingBounce()) {
       return super.causeFallDamage(distance, damageMultiplier * 0.2f, source);
     }

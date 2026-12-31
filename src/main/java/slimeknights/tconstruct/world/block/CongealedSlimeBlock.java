@@ -65,13 +65,17 @@ public class CongealedSlimeBlock extends Block implements PathTypeBlock {
   }
 
   @Override
+//? if >=1.21.5 {
+/*public void fallOn(Level worldIn, BlockState state, BlockPos pos, Entity entityIn, double fallDistance) {
+*///?} else {
   public void fallOn(Level worldIn, BlockState state, BlockPos pos, Entity entityIn, float fallDistance) {
+  //?}
     // no fall damage on congealed slime
     entityIn.causeFallDamage(fallDistance, 0.0F, worldIn.damageSources().fall());
   }
 
   @Override
-  public void entityInside(BlockState state, Level worldIn, BlockPos pos, Entity entityIn) {
+  public void entityInside(BlockState state, Level worldIn, BlockPos pos, Entity entityIn/*? if >=1.21.5 {*//*, net.minecraft.world.entity.InsideBlockEffectApplier applier*//*?}*/) {
     if (!worldIn.isClientSide() && !entityIn.isSuppressingBounce()) {
       Vec3 entityPosition = entityIn.position();
       Vec3 direction = entityPosition.subtract(pos.getX() + 0.5f, pos.getY(), pos.getZ() + 0.5f);

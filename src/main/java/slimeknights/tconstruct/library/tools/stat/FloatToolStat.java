@@ -115,7 +115,11 @@ public class FloatToolStat implements INumericToolStat<Float> {
   @Override
   public Float read(Tag tag) {
     if (TagUtil.isNumeric(tag)) {
+      //? if >=1.21.5 {
+      /*return ((NumericTag) tag).floatValue();
+      *///?} else {
       return ((NumericTag) tag).getAsFloat();
+      //?}
     }
     return null;
   }

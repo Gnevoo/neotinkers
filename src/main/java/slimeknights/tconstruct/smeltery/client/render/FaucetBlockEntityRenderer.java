@@ -25,7 +25,7 @@ public class FaucetBlockEntityRenderer implements BlockEntityRenderer<FaucetBloc
   public FaucetBlockEntityRenderer(Context context) {}
 
   @Override
-  public void render(FaucetBlockEntity tileEntity, float partialTicks, PoseStack matrices, MultiBufferSource bufferIn, int combinedLightIn, int combinedOverlayIn) {
+  public void render(FaucetBlockEntity tileEntity, float partialTicks, PoseStack matrices, MultiBufferSource bufferIn, int combinedLightIn, int combinedOverlayIn/*? if >=1.21.5 {*//*, net.minecraft.world.phys.Vec3 cameraPosition*//*?}*/) {
     FluidStack renderFluid = tileEntity.getRenderFluid();
     if (!tileEntity.isPouring() || renderFluid.isEmpty()) {
       return;

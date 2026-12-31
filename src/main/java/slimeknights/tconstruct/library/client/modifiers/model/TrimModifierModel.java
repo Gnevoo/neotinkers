@@ -83,7 +83,7 @@ public interface TrimModifierModel extends ModifierModel {
               // base location is based on the armor type
               ResourceLocation root = getRoot(isLarge);
               // specific location based on the material
-              ResourceLocation path = root.withSuffix("_" + material.assetName());
+              ResourceLocation path = root.withSuffix("_" + material./*? if >=1.21.5 {*//*assets().base().suffix()*//*?} else {*/assetName()/*?}*/);
 
               // ensure the material sprite exists, if not we will tint the base sprite
               TextureAtlasSprite sprite = spriteGetter.apply(ModifierModel.blockAtlas(path));

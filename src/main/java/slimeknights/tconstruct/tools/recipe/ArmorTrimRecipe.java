@@ -85,6 +85,34 @@ public class ArmorTrimRecipe implements ITinkerStationRecipe, IMultiRecipe<IDisp
     return null;
   }
 
+  //? if >=1.21.5 {
+  /*@Nullable
+  private static Reference<TrimPattern> findPattern(RegistryAccess access, ItemStack template) {
+    ResourceLocation id = BuiltInRegistries.ITEM.getKey(template.getItem());
+    String suffix = "_armor_trim_smithing_template";
+    String path = id.getPath();
+    if (!path.endsWith(suffix)) {
+      return null;
+    }
+    ResourceLocation patternId = ResourceLocation.fromNamespaceAndPath(id.getNamespace(), path.substring(0, path.length() - suffix.length()));
+    return access.lookupOrThrow(Registries.TRIM_PATTERN).get(net.minecraft.resources.ResourceKey.create(Registries.TRIM_PATTERN, patternId)).orElse(null);
+  }
+
+  // Finds the items that provide the given trim material, used for display recipes
+  private static List<ItemStack> findMaterialItems(net.minecraft.core.Holder<TrimMaterial> holder) {
+    java.util.Optional<ResourceLocation> key = holder.unwrapKey().map(net.minecraft.resources.ResourceKey::location);
+    if (key.isPresent()) {
+      for (net.minecraft.world.item.Item item : BuiltInRegistries.ITEM) {
+        net.minecraft.world.item.component.ProvidesTrimMaterial provides = item.components().get(net.minecraft.core.component.DataComponents.PROVIDES_TRIM_MATERIAL);
+        if (provides != null && provides.material().key().map(net.minecraft.resources.ResourceKey::location).filter(key.get()::equals).isPresent()) {
+          return List.of(new ItemStack(item));
+        }
+      }
+    }
+    return List.of();
+  }
+  *///?}
+
   @Override
   public boolean matches(ITinkerStationContainer inv, Level world) {
     // ensure this modifier can be applied
@@ -104,14 +132,22 @@ public class ArmorTrimRecipe implements ITinkerStationRecipe, IMultiRecipe<IDisp
       return RecipeResult.pass();
     }
     // validate the material nad pattern items
+    //? if >=1.21.5 {
+    /*net.minecraft.core.Holder<TrimMaterial> material = TrimMaterials.getFromIngredient(access, trimItems.material).orElse(null);
+    *///?} else {
     Reference<TrimMaterial> material = TrimMaterials.getFromIngredient(access, trimItems.material).orElse(null);
+    //?}
     if (material == null) {
       return RecipeResult.failure(KEY_INVALID_MATERIAL, trimItems.material.getDisplayName());
     }
     ToolStack original = inv.getTinkerable();
     Reference<TrimPattern> pattern = null;
     if (!original.hasTag(TinkerTags.Items.TRIM_NO_PATTERN)) {
+      //? if >=1.21.5 {
+      /*pattern = findPattern(access, trimItems.template);
+      *///?} else {
       pattern = TrimPatterns.getFromTemplate(access, trimItems.template).orElse(null);
+      //?}
       if (pattern == null) {
         return RecipeResult.failure(KEY_INVALID_PATTERN, trimItems.template.getDisplayName());
       }
@@ -121,7 +157,7 @@ public class ArmorTrimRecipe implements ITinkerStationRecipe, IMultiRecipe<IDisp
     ToolStack tool = inv.getTinkerable().copy();
     ModDataNBT persistentData = tool.getPersistentData();
     ModifierId modifier = TinkerModifiers.trim.getId();
-    persistentData.putString(TrimModule.materialKey(modifier), material.key().location().toString());
+    persistentData.putString(TrimModule.materialKey(modifier), material/*? if >=1.21.5 {*//*.unwrapKey().orElseThrow()*//*?} else {*/.key()/*?}*/.location().toString());
     if (pattern != null) {
       persistentData.putString(TrimModule.patternKey(modifier), pattern.key().location().toString());
     }
@@ -176,21 +212,33 @@ public class ArmorTrimRecipe implements ITinkerStationRecipe, IMultiRecipe<IDisp
     @Getter
     private final List<ItemStack> toolWithModifier;
     private final List<ItemStack> trim;
+    //? if >=1.21.5 {
+    /*private final net.minecraft.core.Holder<TrimMaterial> material;
+    *///?} else {
     private final Reference<TrimMaterial> material;
+    //?}
     private final List<ItemStack> materialItem;
     @Getter
     private final Component variant;
 
+    //? if >=1.21.5 {
+    /*public DisplayRecipe(ResourceLocation id, List<ItemStack> tools, List<ItemStack> trim, net.minecraft.core.Holder<TrimMaterial> holder) {
+    *///?} else {
     public DisplayRecipe(ResourceLocation id, List<ItemStack> tools, List<ItemStack> trim, Reference<TrimMaterial> holder) {
+    //?}
       this.recipeId = id;
       this.material = holder;
       toolWithoutModifier = tools;
       this.trim = trim;
       TrimMaterial material = holder.value();
+      //? if >=1.21.5 {
+      /*this.materialItem = findMaterialItems(holder);
+      *///?} else {
       this.materialItem = List.of(new ItemStack(material.ingredient().value()));
+      //?}
       this.variant = material.description().plainCopy();
 
-      String materialName = holder.key().location().toString();
+      String materialName = holder/*? if >=1.21.5 {*//*.unwrapKey().orElseThrow()*//*?} else {*/.key()/*?}*/.location().toString();
       List<ModifierEntry> results = List.of(RESULT);
       ResourceLocation key = TrimModule.materialKey(TinkerModifiers.trim.getId());
       toolWithModifier = tools.stream().map(stack -> IDisplayModifierRecipe.withModifiers(stack, results, data -> data.putString(key, materialName))).toList();
@@ -241,7 +289,7 @@ public class ArmorTrimRecipe implements ITinkerStationRecipe, IMultiRecipe<IDisp
       // store into tool NBT
       ModDataNBT persistentData = tool.getPersistentData();
       ModifierId modifier = TinkerModifiers.trim.getId();
-      persistentData.putString(TrimModule.materialKey(modifier), material.key().location().toString());
+      persistentData.putString(TrimModule.materialKey(modifier), material/*? if >=1.21.5 {*//*.unwrapKey().orElseThrow()*//*?} else {*/.key()/*?}*/.location().toString());
       // skip pattern, it doesn't show on the item, and it saves us a lookup
 
       // add the modifier if missing

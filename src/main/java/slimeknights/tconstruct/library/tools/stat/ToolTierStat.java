@@ -64,7 +64,11 @@ public class ToolTierStat implements IToolStat<Tier> {
   @Override
   public Tier read(Tag tag) {
     if (tag.getId() == Tag.TAG_STRING) {
+      //? if >=1.21.5 {
+      /*ResourceLocation tierId = tag.asString().map(ResourceLocation::tryParse).orElse(null);
+      *///?} else {
       ResourceLocation tierId = ResourceLocation.tryParse(tag.getAsString());
+      //?}
       if (tierId != null) {
         return HarvestTiers.byName(tierId);
       }

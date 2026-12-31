@@ -3,6 +3,9 @@ package slimeknights.tconstruct.shared.effect;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
+//? if >=1.21.5 {
+/*import net.minecraft.core.BlockPos;
+*///?}
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.LivingEntity;
@@ -26,7 +29,11 @@ public class ReturningEffect extends TinkerEffect {
     // called only if the entity did not have the effect, so renewing it keeps the position
     if (!entity.level().isClientSide()) {
       CompoundTag pos = new CompoundTag();
+      //? if >=1.21.5 {
+      /*// int array of 3, same as the old NbtUtils.writeBlockPos
+      pos.store("pos", BlockPos.CODEC, entity.blockPosition());*///?} else {
       pos.put("pos", NbtUtils.writeBlockPos(entity.blockPosition()));
+      //?}
       pos.putString("dimension", entity.level().dimension().location().toString());
       PersistentDataCapability.getData(entity).put(KEY, pos);
     }
@@ -51,7 +58,10 @@ public class ReturningEffect extends TinkerEffect {
       // no teleporting if you switched dimensions
       // TODO: look into cross dimensional teleport, its doable with entity#teleportTo
       if (dimension != null && dimension.equals(living.level().dimension().location())) {
-        //? if >=1.20.5 {
+        //? if >=1.21.5 {
+        /*tag.read("pos", BlockPos.CODEC).ifPresent(pos ->
+          TeleportHelper.tryTeleport(new ReturningTeleportEvent(living, pos.getX(), pos.getY(), pos.getZ())));
+        *///?} elif >=1.20.5 {
         NbtUtils.readBlockPos(tag, "pos").ifPresent(pos ->
           TeleportHelper.tryTeleport(new ReturningTeleportEvent(living, pos.getX(), pos.getY(), pos.getZ())));
         //?} else {

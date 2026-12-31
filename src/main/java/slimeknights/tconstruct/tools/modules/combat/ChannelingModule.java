@@ -66,7 +66,7 @@ public record ChannelingModule(float clearChance, float rainChance, float thunde
       if (chance >= 1 || level.random.nextFloat() < chance) {
         LightningBolt lightning = EntityType.LIGHTNING_BOLT.create(level);
         if (lightning != null) {
-          lightning.moveTo(Vec3.atBottomCenterOf(target));
+          lightning./*? if >=1.21.5 {*//*snapTo(*//*?} else {*/moveTo(/*?}*/Vec3.atBottomCenterOf(target));
           if (attacker instanceof ServerPlayer player) {
             lightning.setCause(player);
           }

@@ -82,7 +82,7 @@ public class CombatFishingHook extends FishingHook implements ProjectileWithKnoc
     float dz = Mth.cos(yAngle);
     float dx = Mth.sin(yAngle);
     // position
-    this.moveTo(
+    this./*? if >=1.21.5 {*//*snapTo(*//*?} else {*/moveTo(/*?}*/
       player.getX() - dx * 0.3,
       player.getEyeY(),
       player.getZ() - dz * 0.3,

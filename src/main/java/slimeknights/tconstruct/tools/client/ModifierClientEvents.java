@@ -66,8 +66,30 @@ public class ModifierClientEvents {
     //?} else {
     /*ItemTooltipCallback.EVENT.register((stack, flag, tooltip) -> removeDurability(stack, tooltip));
     *///?}
+    //? if >=1.21.5 {
+    /*ItemTooltipCallback.EVENT.register(ModifierClientEvents::addBlockTooltip);
+    *///?}
     ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(ModifierClientEvents::clearItems));
   }
+
+  //? if >=1.21.5 {
+  /*/^* Blocks no longer add their own tooltip, so add it below the name as before ^/
+  private static void addBlockTooltip(ItemStack stack, net.minecraft.world.item.Item.TooltipContext context, net.minecraft.world.item.TooltipFlag flag, List<Component> tooltip) {
+    if (!(stack.getItem() instanceof net.minecraft.world.item.BlockItem item)) {
+      return;
+    }
+    List<Component> lines = new ArrayList<>();
+    switch (item.getBlock()) {
+      case slimeknights.tconstruct.gadgets.block.FoodCakeBlock block -> block.appendHoverTextList(stack, context, lines, flag);
+      case slimeknights.tconstruct.smeltery.block.component.RetexturedOrientableSmelteryBlock block -> block.appendHoverTextList(stack, context, lines, flag);
+      case slimeknights.tconstruct.smeltery.block.component.SearedDuctBlock block -> block.appendHoverTextList(stack, context, lines, flag);
+      case slimeknights.tconstruct.smeltery.block.controller.HeatingControllerBlock block -> block.appendHoverTextList(stack, context, lines, flag);
+      case slimeknights.tconstruct.tables.block.RetexturedTableBlock block -> block.appendHoverTextList(stack, context, lines, flag);
+      default -> {}
+    }
+    tooltip.addAll(Math.min(1, tooltip.size()), lines);
+  }
+  *///?}
 
   /** Suppress durability from advanced tooltips, we display our own */
   private static void removeDurability(ItemStack stack, List<Component> tooltip) {
@@ -254,8 +276,10 @@ public class ModifierClientEvents {
     }
     MultiPlayerGameMode playerController = mc.gameMode;
     if (playerController != null && playerController.getPlayerMode() != GameType.SPECTATOR) {
+      //? if <1.21.5 {
       RenderSystem.enableBlend();
       RenderSystem.defaultBlendFunc();
+      //?}
 
       int scaledWidth = mc.getWindow().getGuiScaledWidth();
       int scaledHeight = mc.getWindow().getGuiScaledHeight();

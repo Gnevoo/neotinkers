@@ -264,7 +264,7 @@ public class ThrownTool extends ThrownTrident implements ToolProjectile {
       if (!level().isClientSide) {
         // play sound
         if (tool.getModifiers().getLevel(ModifierIds.channeling) == 0) {
-          this.playSound(tool.isBroken() ? SoundEvents.ITEM_BREAK : SoundEvents.TRIDENT_HIT, 1.0f, 1.0f);
+          this.playSound(tool.isBroken() ? SoundEvents.ITEM_BREAK/*? if >=1.21.5 {*//*.value()*//*?}*/ : SoundEvents.TRIDENT_HIT, 1.0f, 1.0f);
         }
         // update the stack so visual changes to the tool render (e.g. broken or fluid)
         // need to force since its the same instance, just NBT changes
@@ -435,7 +435,11 @@ public class ThrownTool extends ThrownTrident implements ToolProjectile {
     this.multiplier = tag.getFloat(KEY_MULTIPLIER);
     this.entityData.set(WATER_INERTIA, tag.getFloat(KEY_WATER_INERTIA));
     this.hitBlock = tag.getBoolean(KEY_HIT_BLOCK);
+    //? if >=1.21.5 {
+    /*if (slimeknights.mantle.util.NbtCompat.contains(tag, KEY_ORIGINAL_SLOT, slimeknights.mantle.util.NbtCompat.TAG_ANY_NUMERIC)) {
+    *///?} else {
     if (tag.contains(KEY_ORIGINAL_SLOT, Tag.TAG_ANY_NUMERIC)) {
+    //?}
       this.originalSlot = tag.getInt(KEY_ORIGINAL_SLOT);
     } else {
       this.originalSlot = -1;

@@ -250,7 +250,11 @@ public class ModifiableCrossbowItem extends ModifiableLauncherItem {
           damage += 1;
 
           // vanilla arrows have a base damage of 2, cancel that out then add in our base damage to account for custom arrows with higher base damage
+          //? if >=1.21.5 {
+          /*float baseArrowDamage = (float)(slimeknights.tconstruct.library.modifiers.entity.ProjectileWithPower.getBaseDamage(arrow) - 2 + tool.getStats().get(ToolStats.PROJECTILE_DAMAGE));
+          *///?} else {
           float baseArrowDamage = (float)(arrow.getBaseDamage() - 2 + tool.getStats().get(ToolStats.PROJECTILE_DAMAGE));
+          //?}
           arrow.setBaseDamage(ConditionalStatModifierHook.getModifiedStat(tool, living, ToolStats.PROJECTILE_DAMAGE, baseArrowDamage));
 
           // fortunately, don't need to deal with vanilla infinity here, our infinity was dealt with during loading
@@ -353,7 +357,11 @@ public class ModifiableCrossbowItem extends ModifiableLauncherItem {
         // copy the stack's tooltip if advanced
         if (tooltipFlag.isAdvanced()) {
           List<Component> nestedTooltip = new ArrayList<>();
+          //? if >=1.21.5 {
+          /*heldStack.getItem().appendHoverText(heldStack, context, net.minecraft.world.item.component.TooltipDisplay.DEFAULT, nestedTooltip::add, tooltipFlag);
+          *///?} else {
           heldStack.getItem().appendHoverText(heldStack, context, nestedTooltip, tooltipFlag);
+          //?}
           for (Component nested : nestedTooltip) {
             tooltips.add(Component.literal("  ").append(nested).withStyle(ChatFormatting.GRAY));
           }

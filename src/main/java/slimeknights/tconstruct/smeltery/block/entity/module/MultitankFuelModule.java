@@ -165,7 +165,12 @@ public class MultitankFuelModule extends FuelModule implements TankStorage {
   public CompoundTag writeToTag(CompoundTag nbt) {
     nbt = super.writeToTag(nbt);
     if (lastPos != NULL_POS) {
+      //? if >=1.21.5 {
+      /*BlockPos base = parent.getBlockPos();
+      nbt.putIntArray(TAG_LAST_FUEL, new int[]{lastPos.getX() - base.getX(), lastPos.getY() - base.getY(), lastPos.getZ() - base.getZ()});
+      *///?} else {
       nbt.put(TAG_LAST_FUEL, NbtUtils.writeBlockPos(lastPos.subtract(parent.getBlockPos())));
+      //?}
     }
     return nbt;
   }

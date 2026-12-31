@@ -10,7 +10,11 @@ import net.minecraft.data.PackOutput.Target;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.util.GsonHelper;
+//? if >=1.21.5 {
+/*import net.minecraft.world.item.equipment.ArmorType;
+*///?} else {
 import net.minecraft.world.item.ArmorItem;
+//?}
 import net.minecraft.world.item.Item;
 import net.minecraft.world.phys.Vec2;
 import org.jetbrains.annotations.ApiStatus.NonExtendable;

@@ -71,7 +71,11 @@ public abstract class SmelteryInputOutputBlockEntity<T> extends SmelteryComponen
     super.setMaster(master, block);
     // notify neighbors of the change (state change skips the notify flag)
     if (masterChanged) {
+      //? if >=1.21.5 {
+      /*level.updateNeighborsAt(worldPosition, getBlockState().getBlock());
+      *///?} else {
       level.blockUpdated(worldPosition, getBlockState().getBlock());
+      //?}
     }
   }
 

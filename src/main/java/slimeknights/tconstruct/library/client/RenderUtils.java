@@ -43,6 +43,7 @@ public final class RenderUtils {
     }
   }
 
+  //? if <1.21.5 {
   /**
    * Binds a texture for rendering
    * @param texture  Texture
@@ -72,6 +73,7 @@ public final class RenderUtils {
   public static void setup(ResourceLocation texture) {
     setup(texture, 1.0f, 1.0f, 1.0f, 1.0f);
   }
+  //?}
 
   /**
    * Adds a fluid cuboid with transparency

@@ -39,7 +39,7 @@ import javax.annotation.Nullable;
 @Mixin(value = LivingEntity.class, priority = 1500)
 public abstract class LivingEntityMixin {
   @Shadow @Nullable
-  protected Player lastHurtByPlayer;
+  protected /*? if >=1.21.5 {*//*net.minecraft.world.entity.EntityReference<Player>*//*?} else {*/Player/*?}*/ lastHurtByPlayer;
 
   /** This entity as its real type */
   private LivingEntity tconstruct$self() {
@@ -63,6 +63,49 @@ public abstract class LivingEntityMixin {
     }
   }
 
+  //? if >=1.21.5 {
+  /*@Shadow @Nullable
+  public abstract ItemStack getItemBlockingWith();
+
+  @Shadow
+  protected abstract void blockUsingItem(ServerLevel level, LivingEntity attacker);
+
+  /^* Our tools block when a modifier starts it, not by having a component ^/
+  @Inject(method = "getItemBlockingWith", at = @At("HEAD"), cancellable = true)
+  private void tconstruct$blockWithTools(CallbackInfoReturnable<ItemStack> cir) {
+    LivingEntity self = tconstruct$self();
+    ItemStack stack = self.getUseItem();
+    if (self.isUsingItem() && stack.is(slimeknights.tconstruct.common.TinkerTags.Items.MODIFIABLE)) {
+      boolean blocking = stack.getUseAnimation() == net.minecraft.world.item.ItemUseAnimation.BLOCK && stack.getUseDuration(self) - self.getUseItemRemainingTicks() >= 5;
+      cir.setReturnValue(blocking ? stack : null);
+    }
+  }
+
+  /^* Our shields may block just a part of the damage ^/
+  @Inject(method = "applyItemBlocking", at = @At("HEAD"), cancellable = true)
+  private void tconstruct$blockWithShield(ServerLevel level, DamageSource source, float damage, CallbackInfoReturnable<Float> cir) {
+    ItemStack stack = getItemBlockingWith();
+    if (damage <= 0 || stack == null || !stack.is(slimeknights.tconstruct.common.TinkerTags.Items.MODIFIABLE)) {
+      return;
+    }
+    LivingEntity self = tconstruct$self();
+    if (!InteractionHandler.canShieldBlockSource(self, source) || !InteractionHandler.canShieldBlock(self, source)) {
+      cir.setReturnValue(0f);
+      return;
+    }
+    float blocked = InteractionHandler.blockWithShield(self, damage);
+    if (!source.is(net.minecraft.tags.DamageTypeTags.IS_PROJECTILE) && source.getDirectEntity() instanceof LivingEntity attacker) {
+      blockUsingItem(level, attacker);
+    }
+    cir.setReturnValue(Math.max(0, blocked));
+  }
+
+  /^* Plays the sound of the vanilla shield, only used after blocking ^/
+  @ModifyExpressionValue(method = "hurtServer", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;get(Lnet/minecraft/core/component/DataComponentType;)Ljava/lang/Object;"))
+  private Object tconstruct$getBlockSound(Object original) {
+    return original == null ? InteractionHandler.getBlocksAttacks(tconstruct$self().getUseItem()) : original;
+  }
+  *///?} else {
   //? if >=1.21.2 {
   /*/^* Vanilla only blocks with its own shield class, whatever the animation of the item is ^/
   @WrapOperation(method = "isDamageSourceBlocked", constant = @org.spongepowered.asm.mixin.injection.Constant(classValue = net.minecraft.world.item.ShieldItem.class))
@@ -96,6 +139,7 @@ public abstract class LivingEntityMixin {
       fullyBlocked.set(false);
     }
   }
+  //?}
 
   @Inject(method = "knockback", at = @At("HEAD"))
   private void tconstruct$modifyKnockback(double strength, double x, double z, CallbackInfo ci, @Local(argsOnly = true, ordinal = 0) LocalDoubleRef strengthRef, @Local(argsOnly = true, ordinal = 1) LocalDoubleRef xRef, @Local(argsOnly = true, ordinal = 2) LocalDoubleRef zRef) {
@@ -109,9 +153,9 @@ public abstract class LivingEntityMixin {
   /* Movement */
 
   @Inject(method = "causeFallDamage", at = @At("HEAD"), cancellable = true)
-  private void tconstruct$onFall(float distance, float multiplier, DamageSource source, CallbackInfoReturnable<Boolean> cir, @Local(argsOnly = true, ordinal = 0) LocalFloatRef distanceRef, @Local(argsOnly = true, ordinal = 1) LocalFloatRef multiplierRef) {
+  private void tconstruct$onFall(/*? if >=1.21.5 {*//*double distance, float multiplier, DamageSource source, CallbackInfoReturnable<Boolean> cir, @Local(argsOnly = true) LocalDoubleRef distanceRef, @Local(argsOnly = true) LocalFloatRef multiplierRef*//*?} else {*/float distance, float multiplier, DamageSource source, CallbackInfoReturnable<Boolean> cir, @Local(argsOnly = true, ordinal = 0) LocalFloatRef distanceRef, @Local(argsOnly = true, ordinal = 1) LocalFloatRef multiplierRef/*?}*/) {
     DoubleJumpHandler.onLand(tconstruct$self());
-    distanceRef.set(ModifierEvents.reduceFallDistance(tconstruct$self(), distance));
+    distanceRef.set(ModifierEvents.reduceFallDistance(tconstruct$self(), /*? if >=1.21.5 {*//*(float) *//*?}*/distance));
     float bounce = ModifierEvents.bounceOnFall(tconstruct$self());
     if (bounce == 0) {
       cir.setReturnValue(false);
@@ -187,7 +231,7 @@ public abstract class LivingEntityMixin {
   /*@ModifyExpressionValue(method = "dropExperience", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;getExperienceReward()I"))
   *///?}
   private int tconstruct$boostExperience(int experience) {
-    return (int) (experience * ModifierEvents.getEntityExperienceMultiplier(tconstruct$self(), lastHurtByPlayer));
+    return (int) (experience * ModifierEvents.getEntityExperienceMultiplier(tconstruct$self(), /*? if >=1.21.5 {*//*net.minecraft.world.entity.EntityReference.get(lastHurtByPlayer, tconstruct$self().level(), Player.class)*//*?} else {*/lastHurtByPlayer/*?}*/));
   }
 
   @Inject(method = "updatingUsingItem", at = @At(value = "FIELD", target = "Lnet/minecraft/world/entity/LivingEntity;useItem:Lnet/minecraft/world/item/ItemStack;", opcode = Opcodes.PUTFIELD))
@@ -207,6 +251,15 @@ public abstract class LivingEntityMixin {
     }
   }
 
+  //? if >=1.21.5 {
+  /*@Inject(method = "getSecondsToDisableBlocking", at = @At("HEAD"), cancellable = true)
+  private void tconstruct$canDisableShield(CallbackInfoReturnable<Float> cir) {
+    ItemStack weapon = ((LivingEntity)(Object)this).getWeaponItem();
+    if (weapon.getItem() instanceof DurableToolItem tool) {
+      cir.setReturnValue(tool.canDisableShield(weapon) ? 5f : 0f);
+    }
+  }
+  *///?} else {
   @Inject(method = "canDisableShield", at = @At("HEAD"), cancellable = true)
   private void tconstruct$canDisableShield(CallbackInfoReturnable<Boolean> cir) {
     //? if >=1.21 {
@@ -218,4 +271,5 @@ public abstract class LivingEntityMixin {
       cir.setReturnValue(tool.canDisableShield(weapon));
     }
   }
+  //?}
 }

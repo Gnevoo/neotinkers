@@ -2,7 +2,11 @@ package slimeknights.tconstruct.library.tools.definition.module.material;
 
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
+//? if >=1.21.5 {
+/*import net.minecraft.world.item.equipment.ArmorType;
+*///?} else {
 import net.minecraft.world.item.ArmorItem;
+//?}
 import slimeknights.mantle.data.loadable.primitive.IntLoadable;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
 import slimeknights.tconstruct.library.materials.definition.MaterialId;

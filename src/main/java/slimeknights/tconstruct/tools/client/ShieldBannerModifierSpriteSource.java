@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tools.client;
 
+//? if <1.21.5
 import net.fabricmc.fabric.api.client.rendering.v1.AtlasSourceTypeRegistry;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.serialization.Codec;
@@ -11,6 +12,7 @@ import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.renderer.texture.atlas.SpriteResourceLoader;
 import net.minecraft.client.renderer.texture.atlas.SpriteSource;
+//? if <1.21.5
 import net.minecraft.client.renderer.texture.atlas.SpriteSourceType;
 import net.minecraft.client.renderer.texture.atlas.sources.LazyLoadedImage;
 import net.minecraft.client.resources.metadata.animation.FrameSize;
@@ -44,6 +46,7 @@ public record ShieldBannerModifierSpriteSource(int cropX, int cropY, int cropWid
     NON_NEGATIVE.fieldOf("offset_y").forGetter(ShieldBannerModifierSpriteSource::offsetY),
     NON_NEGATIVE.fieldOf("output_size").forGetter(ShieldBannerModifierSpriteSource::outSize)
   ).apply(inst, ShieldBannerModifierSpriteSource::new)).validate(ShieldBannerModifierSpriteSource::validate);
+  //? if <1.21.5
   private static final SpriteSourceType TYPE = new SpriteSourceType(CODEC);
   //?} else {
   /*public static final MapCodec<ShieldBannerModifierSpriteSource> CODEC = ExtraCodecs.validate(RecordCodecBuilder.<ShieldBannerModifierSpriteSource>mapCodec(inst -> inst.group(
@@ -71,7 +74,11 @@ public record ShieldBannerModifierSpriteSource(int cropX, int cropY, int cropWid
   /** Registers this sprite source, must be called before resources load */
   @Internal
   public static void register() {
+    //? if >=1.21.5 {
+    /*net.fabricmc.fabric.api.client.rendering.v1.AtlasSourceRegistry.register(TConstruct.getResource("shield_banner_to_modifier"), CODEC);
+    *///?} else {
     AtlasSourceTypeRegistry.register(TConstruct.getResource("shield_banner_to_modifier"), TYPE);
+    //?}
   }
 
   @Override
@@ -96,10 +103,17 @@ public record ShieldBannerModifierSpriteSource(int cropX, int cropY, int cropWid
     }
   }
 
+  //? if >=1.21.5 {
+  /*@Override
+  public MapCodec<ShieldBannerModifierSpriteSource> codec() {
+    return CODEC;
+  }
+  *///?} else {
   @Override
   public SpriteSourceType type() {
     return TYPE;
   }
+  //?}
 
   /** Generates a cropped sprite lazily */
   @RequiredArgsConstructor

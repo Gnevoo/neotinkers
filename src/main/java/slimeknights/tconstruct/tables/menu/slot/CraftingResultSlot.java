@@ -26,7 +26,11 @@ public class CraftingResultSlot extends ResultSlot {
   @Override
   protected void checkTakeAchievements(ItemStack stack) {
     if (this.removeCount > 0) {
+      //? if >=1.21.5 {
+      /*stack.onCraftedBy(this.player, this.removeCount);
+      *///?} else {
       stack.onCraftedBy(this.player.level(), this.player, this.removeCount);
+      //?}
       // TODO(fabric): the player crafting event is not fired, Fabric API has no equivalent
     }
     this.removeCount = 0;

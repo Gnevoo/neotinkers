@@ -155,7 +155,11 @@ public final class ModifierUtil {
   public static boolean checkVolatileFlag(ItemStack stack, ResourceLocation flag) {
     CompoundTag nbt = ToolDataComponents.getTag(stack);
     if (nbt != null && nbt.contains(ToolStack.TAG_VOLATILE_MOD_DATA, Tag.TAG_COMPOUND)) {
+      //? if >=1.21.5 {
+      /*return nbt.getCompoundOrEmpty(ToolStack.TAG_VOLATILE_MOD_DATA).getBooleanOr(flag.toString(), false);*/
+      //?} else {
       return nbt.getCompound(ToolStack.TAG_VOLATILE_MOD_DATA).getBoolean(flag.toString());
+      //?}
     }
     return false;
   }
@@ -173,7 +177,11 @@ public final class ModifierUtil {
   public static int getVolatileInt(ItemStack stack, ResourceLocation flag) {
     CompoundTag nbt = ToolDataComponents.getTag(stack);
     if (nbt != null && nbt.contains(ToolStack.TAG_VOLATILE_MOD_DATA, Tag.TAG_COMPOUND)) {
+      //? if >=1.21.5 {
+      /*return nbt.getCompoundOrEmpty(ToolStack.TAG_VOLATILE_MOD_DATA).getIntOr(flag.toString(), 0);*/
+      //?} else {
       return nbt.getCompound(ToolStack.TAG_VOLATILE_MOD_DATA).getInt(flag.toString());
+      //?}
     }
     return 0;
   }
@@ -195,7 +203,11 @@ public final class ModifierUtil {
   public static String getPersistentString(ItemStack stack, ResourceLocation flag) {
     CompoundTag nbt = ToolDataComponents.getTag(stack);
     if (nbt != null && nbt.contains(ToolStack.TAG_PERSISTENT_MOD_DATA, Tag.TAG_COMPOUND)) {
+      //? if >=1.21.5 {
+      /*return nbt.getCompoundOrEmpty(ToolStack.TAG_PERSISTENT_MOD_DATA).getStringOr(flag.toString(), "");*/
+      //?} else {
       return nbt.getCompound(ToolStack.TAG_PERSISTENT_MOD_DATA).getString(flag.toString());
+      //?}
     }
     return "";
   }

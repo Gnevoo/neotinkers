@@ -38,6 +38,14 @@ public class FancyArmorStandItem extends Item {
     this.type = type;
   }
 
+  //? if >=1.21.5 {
+  /*@Override public void appendHoverText(ItemStack stack, Item.TooltipContext context, net.minecraft.world.item.component.TooltipDisplay display, java.util.function.Consumer<Component> consumer, TooltipFlag flag) {
+    List<Component> list = new java.util.ArrayList<>();
+    appendHoverTextList(stack, context, list, flag);
+    list.forEach(consumer);
+  }
+  *///?}
+  //? if <1.21.5
   @Override
   public void appendHoverText(ItemStack pStack, TooltipContext context, List<Component> tooltip, TooltipFlag pIsAdvanced) {
     tooltip.add(Component.translatable(getDescriptionId() + ".tooltip").withStyle(ChatFormatting.GRAY));
@@ -74,7 +82,10 @@ public class FancyArmorStandItem extends Item {
       }
 
       float rot = Mth.floor((Mth.wrapDegrees(context.getRotation() - 180f) + 22.5f) / 45f) * 45f;
+      //? if >=1.21.5 {
+      /*stand.snapTo(stand.getX(), stand.getY(), stand.getZ(), rot, 0.0F);*///?} else {
       stand.moveTo(stand.getX(), stand.getY(), stand.getZ(), rot, 0.0F);
+      //?}
       server.addFreshEntityWithPassengers(stand);
       level.playSound(null, stand.getX(), stand.getY(), stand.getZ(), SoundEvents.ARMOR_STAND_PLACE, SoundSource.BLOCKS, 0.75F, 0.8F);
       stand.gameEvent(GameEvent.ENTITY_PLACE, context.getPlayer());
