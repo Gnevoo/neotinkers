@@ -8,8 +8,7 @@
 #
 # A store whose token is not set (secrets MODRINTH_TOKEN and CURSEFORGE_TOKEN) is skipped with a warning.
 #
-# Pushing a branch ci/<name> does the same without publishing: it builds, tests and shows what the stores would get.
-# It uses the branch of Neo Mantle with the same name.
+# Nothing else builds: neither the branches nor the pull requests. Test with Gradle before pushing the tag.
 #
 # Actions → Release → Run workflow uploads an existing release to the stores chosen there.
 # With both switches off it only shows what it would send.
@@ -18,7 +17,6 @@ name: Release
 on:
   push:
     tags: ["fabric-*"]
-    branches: ["ci/**"]
   workflow_dispatch:
     inputs:
       tag:
@@ -102,7 +100,7 @@ jobs:
         with:
           path: TConstruct
 
-      - name: Get Neo Mantle, from the tag or the branch with the same name
+      - name: Get Neo Mantle, from the tag with the same name
         working-directory: .
         run: |
           git clone --quiet --depth 1 --branch "$TAG" https://github.com/Gnevoo/neomantle Mantle ||
@@ -178,7 +176,6 @@ jobs:
           done
 
       - name: Publish the release
-        if: github.ref_type == 'tag'
         run: |
           if [ "${{ needs.check.outputs.exists }}" = true ]; then
             gh release upload "$TAG" dist/*.jar
