@@ -1,6 +1,7 @@
 # Pushing a tag fabric-X builds the mod, runs its tests, publishes the release on GitHub and uploads the same jars
 # to Modrinth and CurseForge. X has to be the fabric_revision of gradle.properties.
-# Neo Mantle goes first: this builds against its tag with the same name, so push that one before.
+# It uses the published jars of Neo Mantle, those of mantle_minimum in gradle.properties. If this needs a newer one,
+# publish it first and raise mantle_minimum. A release of this alone does not need one of Neo Mantle.
 # The notes are .github/release-notes/<tag>.md or, without that file, the list of commits since the previous tag.
 # There is one jar for each group of versions of Minecraft, see docs/MULTIVERSION.md. Each one is built in its own job,
 # as all of them do not fit in the disk of one machine, and nothing is published unless all pass.
@@ -8,8 +9,7 @@
 #
 # A store whose token is not set (secrets MODRINTH_TOKEN and CURSEFORGE_TOKEN) is skipped with a warning.
 #
-# Pushing a branch ci/<name> does the same without publishing: it builds, tests and shows what the stores would get.
-# It uses the branch of Neo Mantle with the same name.
+# Nothing else builds: neither the branches nor the pull requests. Test with Gradle before pushing the tag.
 #
 # Actions → Release → Run workflow uploads an existing release to the stores chosen there.
 # With both switches off it only shows what it would send.
@@ -18,7 +18,6 @@ name: Release
 on:
   push:
     tags: ["fabric-*"]
-    branches: ["ci/**"]
   workflow_dispatch:
     inputs:
       tag:
@@ -94,6 +93,8 @@ jobs:
     env:
       # settings.gradle only prepares this one
       MINECRAFT_VERSIONS: ${{ matrix.minecraft }}
+      # build.gradle uses the jars here instead of building Neo Mantle again
+      NEO_MANTLE_JARS: ${{ github.workspace }}/mantle
     defaults:
       run:
         working-directory: TConstruct
@@ -102,11 +103,14 @@ jobs:
         with:
           path: TConstruct
 
-      - name: Get Neo Mantle, from the tag or the branch with the same name
-        working-directory: .
+      - name: Get the published Neo Mantle, the oldest that this version accepts
         run: |
-          git clone --quiet --depth 1 --branch "$TAG" https://github.com/Gnevoo/neomantle Mantle ||
-            { echo "::error::Neo Mantle has no tag $TAG: publish it first, then run this again"; exit 1; }
+          mantle=fabric-$(sed -n 's/^mantle_minimum=.*-fabric\.//p' gradle.properties)
+          # Gradle always prepares 1.21.1 too, which has the sources
+          gh release download "$mantle" --repo Gnevoo/neomantle --dir "$NEO_MANTLE_JARS" \
+            --pattern "NeoMantle-$MINECRAFT_VERSIONS-*.jar" --pattern "NeoMantle-1.21.1-*.jar" ||
+            { echo "::error::Neo Mantle has no release $mantle: publish it first, then run this again"; exit 1; }
+          ls -l "$NEO_MANTLE_JARS"
 
       - name: Set up Java
         uses: actions/setup-java@v5
@@ -121,11 +125,13 @@ jobs:
         run: |
           gradle() { ./gradlew "$@" --stacktrace -Porg.gradle.java.installations.fromEnv=JAVA_HOME_21_X64; }
           v=$MINECRAFT_VERSIONS
-          # this one generates its own data, and Neo Mantle too, the others convert that of 1.21.1
-          [ "$v" != 1.20.6 ] || { gradle ":Mantle:$v:runDatagen"; gradle ":$v:runDatagen"; }
+          # this one generates its own data, the others convert that of 1.21.1
+          [ "$v" != 1.20.6 ] || gradle ":$v:runDatagen"
           gradle ":$v:build"
           if [ "$v" = 1.16.5 ]; then
-            # this version has no test server, its tests run in the client
+            # this version has no test server, its tests run in the client. The downloads of its resources get cut
+            # sometimes: what is already there is kept, so trying again is quick
+            for i in 1 2 3 4; do gradle ":$v:downloadAssets" && break; sleep 15; done
             xvfb-run -a ./gradlew ":$v:runGameTest" --stacktrace -Porg.gradle.java.installations.fromEnv=JAVA_HOME_21_X64
           else
             gradle ":$v:runGameTest"
@@ -178,7 +184,6 @@ jobs:
           done
 
       - name: Publish the release
-        if: github.ref_type == 'tag'
         run: |
           if [ "${{ needs.check.outputs.exists }}" = true ]; then
             gh release upload "$TAG" dist/*.jar

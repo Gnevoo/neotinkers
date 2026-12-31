@@ -42,8 +42,12 @@ que generar nada: `gradle/convert-resources.gradle`, igual en los dos repositori
 compilar. Las etiquetas `c:` que le falten a la Fabric API de una versión van en `src/compat/<proyecto>/data`.
 
 Con la variable `MINECRAFT_VERSIONS=1.20.6` Gradle solo prepara esa versión y la 1.21.1, que tiene el código. Así compila
-`release.yml`, con un trabajo por versión. Para ensayar una publicación sin publicar nada, sube la rama `ci/<nombre>` a los dos
-repositorios, primero a neomantle.
+`release.yml`, con un trabajo por versión. Solo se ejecuta al subir una etiqueta `fabric-X`: ni las ramas ni los pull requests compilan en
+Actions. Antes de publicar, prueba en local con los comandos de arriba.
+
+Actions no compila Neo Mantle: usa los jar ya publicados de `mantle_minimum`. Si hace falta uno más nuevo, publica antes Neo Mantle y
+sube `mantle_minimum`; si no cambia, basta con publicar Neo Tinkers'. Para hacer lo mismo en local, pon en `NEO_MANTLE_JARS` la carpeta
+con los jar de Neo Mantle de la versión y de 1.21.1.
 
 ## Dónde va cada diferencia
 

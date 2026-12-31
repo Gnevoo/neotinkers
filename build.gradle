@@ -142,10 +142,16 @@ dependencies {
     add modImplementation, "net.fabricmc:fabric-loader:${fabric_loader_version}"
     add modImplementation, "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
 
-    // built from ../Mantle
-    implementation("slimeknights.mantle:${stonecutter.current.project}") {
-        if (!isUnobfuscated) {
-            targetConfiguration = 'namedElements'
+    // built from ../Mantle, or from a release, see settings.gradle
+    def mantleJars = System.getenv('NEO_MANTLE_JARS')
+    def mantle = mantleJars ? files(fileTree(mantleJars).matching { include "NeoMantle-${stonecutter.current.project}-*.jar" }.singleFile) : "slimeknights.mantle:${stonecutter.current.project}"
+    if (mantleJars) {
+        add modImplementation, mantle
+    } else {
+        implementation(mantle) {
+            if (!isUnobfuscated) {
+                targetConfiguration = 'namedElements'
+            }
         }
     }
 
@@ -185,7 +191,7 @@ dependencies {
         productionRuntimeMods fabricApi.module('fabric-gametest-api-v1', fabric_api_version)
     }
     productionRuntimeMods "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
-    productionRuntimeMods "slimeknights.mantle:${stonecutter.current.project}"
+    productionRuntimeMods mantle
     findProperty('compat_mods')?.split(',')?.each { compatMods "maven.modrinth:${it.trim()}" }
 
     compileOnly 'com.google.code.findbugs:jsr305:3.0.2'
