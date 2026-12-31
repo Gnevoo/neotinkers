@@ -368,7 +368,7 @@ tasks.register('runFinalVisualTour', ClientProductionRunTask) {
     group = 'verification'
     mods.from finalGametestJar
     runDir = layout.buildDirectory.dir('run/finalVisualTour')
-    jvmArgs.addAll '-Dtconstruct.visual_tour=true', '-Xmx3G'
+    jvmArgs.addAll "-Dtconstruct.visual_tour=${findProperty('visual_tour') ?: 'true'}", '-Xmx3G'
     doFirst { runDir.get().asFile.mkdirs() }
 }
 
