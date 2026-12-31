@@ -42,13 +42,15 @@ public record ModifierIngredientRenderer(int width, int height) implements IIngr
 
   @SuppressWarnings("removal")
   @Override
-  public List<Component> getTooltip(ModifierEntry entry, TooltipFlag flag) {
+  public List<Component> getTooltip(ModifierEntry entry, /*? if >=26.4 {*//*net.minecraft.world.item.Item.TooltipContext context, @javax.annotation.Nullable net.minecraft.world.entity.player.Player player, *//*?}*/TooltipFlag flag) {
     return ModifierDisplay.getTooltip(entry, flag.isAdvanced());
   }
 
+  //? if <26.4 {
   @SuppressWarnings("removal")
   @Override
   public void getTooltip(ITooltipBuilder tooltip, ModifierEntry entry, TooltipFlag flag) {
     tooltip.addAll(ModifierDisplay.getTooltip(entry, flag.isAdvanced()));
   }
+  //?}
 }

@@ -16,21 +16,21 @@ public enum SlotIngredientRenderer implements IIngredientRenderer<SlotCount> {
   /** Shows a slot in the ingredients view */
   INGREDIENT {
     @Override
-    public List<Component> getTooltip(SlotCount slots, TooltipFlag tooltipFlag) {
+    public List<Component> getTooltip(SlotCount slots, /*? if >=26.4 {*//*net.minecraft.world.item.Item.TooltipContext context, @javax.annotation.Nullable net.minecraft.world.entity.player.Player player, *//*?}*/TooltipFlag tooltipFlag) {
       return SlotDisplay.getIngredientTooltip(slots.type(), tooltipFlag);
     }
   },
   /** Shows a slot as an input. Tooltip will discuss required slots. */
   INPUT {
     @Override
-    public List<Component> getTooltip(@Nullable SlotCount slots, TooltipFlag tooltipFlag) {
+    public List<Component> getTooltip(@Nullable SlotCount slots, /*? if >=26.4 {*//*net.minecraft.world.item.Item.TooltipContext context, @javax.annotation.Nullable net.minecraft.world.entity.player.Player player, *//*?}*/TooltipFlag tooltipFlag) {
       return SlotDisplay.getInputTooltip(slots, tooltipFlag);
     }
   },
   /** Shows a slot as an output. Tooltip will discuss gained slots. */
   OUTPUT {
     @Override
-    public List<Component> getTooltip(SlotCount slots, TooltipFlag tooltipFlag) {
+    public List<Component> getTooltip(SlotCount slots, /*? if >=26.4 {*//*net.minecraft.world.item.Item.TooltipContext context, @javax.annotation.Nullable net.minecraft.world.entity.player.Player player, *//*?}*/TooltipFlag tooltipFlag) {
       return SlotDisplay.getOutputTooltip(slots, tooltipFlag);
     }
   };

@@ -18,7 +18,7 @@ import java.util.ListIterator;
 /** Helper for working with fluid tooltips */
 @SuppressWarnings("removal")
 @FunctionalInterface
-public interface FluidTooltipCallback extends mezz.jei.api.gui.ingredient.IRecipeSlotTooltipCallback, IRecipeSlotRichTooltipCallback {
+public interface FluidTooltipCallback extends /*? if <1.21.11 {*/mezz.jei.api.gui.ingredient.IRecipeSlotTooltipCallback, /*?}*/IRecipeSlotRichTooltipCallback {
   String AMOUNT_KEY = "jei.tooltip.liquid.amount";
 
   /** Default instance, simply replaces mb units with our unit handler. */
@@ -27,7 +27,7 @@ public interface FluidTooltipCallback extends mezz.jei.api.gui.ingredient.IRecip
   /** Instance that removes the amount from fluid tooltips. */
   FluidTooltipCallback NO_AMOUNT = (fluid, recipeSlotView, tooltip) -> {};
 
-  @Override
+  /*? if <1.21.11 {*/@Override/*?}*/
   default void onTooltip(IRecipeSlotView recipeSlotView, List<Component> tooltip) {
     ListIterator<Component> listIterator = tooltip.listIterator();
     while (listIterator.hasNext()) {

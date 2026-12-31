@@ -33,7 +33,7 @@ public enum ModifierBookmarkIngredientRenderer implements IIngredientRenderer<Mo
 
   @SuppressWarnings("removal")
   @Override
-  public List<Component> getTooltip(ModifierEntry entry, TooltipFlag flag) {
+  public List<Component> getTooltip(ModifierEntry entry, /*? if >=26.4 {*//*net.minecraft.world.item.Item.TooltipContext context, @javax.annotation.Nullable net.minecraft.world.entity.player.Player player, *//*?}*/TooltipFlag flag) {
     List<Component> list = new ArrayList<>();
     // not using the main method as that applies color
     list.add(Component.translatable(WRAPPER_KEY, Component.translatable(entry.getModifier().getTranslationKey())));
@@ -44,6 +44,7 @@ public enum ModifierBookmarkIngredientRenderer implements IIngredientRenderer<Mo
     return list;
   }
 
+  //? if <26.4 {
   @SuppressWarnings("removal")
   @Override
   public void getTooltip(ITooltipBuilder tooltip, ModifierEntry entry, TooltipFlag flag) {
@@ -53,4 +54,5 @@ public enum ModifierBookmarkIngredientRenderer implements IIngredientRenderer<Mo
       tooltip.add((Component.literal(entry.getId().toString())).withStyle(ChatFormatting.DARK_GRAY));
     }
   }
+  //?}
 }

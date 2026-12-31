@@ -351,7 +351,7 @@ public class JEIPlugin implements IModPlugin {
     RecipeHolder<CraftingRecipe> craftingRepair = findFirstHolder(manager, RecipeType.CRAFTING, CraftingTableRepairKitRecipe.class);
     TinkerStationRepairRecipe tinkerRepair = findFirst(manager, TinkerRecipeTypes.TINKER_STATION.get(), TinkerStationRepairRecipe.class);
     if (craftingRepair != null && tinkerRepair != null) {
-      ResourceLocation id = craftingRepair.id()/*? if >=1.21.2 {*//*.location()*//*?}*/;
+      ResourceLocation id = craftingRepair.id()/*? if >=1.21.11 {*//*.identifier()*//*?} elif >=1.21.2 {*//*.location()*//*?}*/;
       List<IDisplayCraftingTinkering> recipes = tinkerRepair.getRecipes(access);
       List<RecipeHolder<CraftingRecipe>> newRecipes = new ArrayList<>();
       TinkerStationRepairRecipe.setCraftingId(recipes, id);

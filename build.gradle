@@ -265,6 +265,7 @@ if (!project.hasProperty('emi_version')) {
     missingEntrypoints << 'emi'
 }
 tasks.named { it == 'processResources' || it == 'processGametestResources' }.configureEach {
+    inputs.property('missingEntrypoints', missingEntrypoints)
     doLast {
         def file = new File(destinationDir, 'fabric.mod.json')
         def mod = new groovy.json.JsonSlurper().parse(file)

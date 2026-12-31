@@ -33,7 +33,7 @@ public class PatternIngredientRenderer implements IIngredientRenderer<Pattern> {
 
   @SuppressWarnings("removal")
   @Override
-  public List<Component> getTooltip(Pattern pattern, TooltipFlag flag) {
+  public List<Component> getTooltip(Pattern pattern, /*? if >=26.4 {*//*net.minecraft.world.item.Item.TooltipContext context, @javax.annotation.Nullable net.minecraft.world.entity.player.Player player, *//*?}*/TooltipFlag flag) {
     if (flag.isAdvanced()) {
       return Arrays.asList(pattern.getDisplayName(), Component.literal(pattern.toString()).withStyle(ChatFormatting.DARK_GRAY));
     } else {
@@ -41,6 +41,7 @@ public class PatternIngredientRenderer implements IIngredientRenderer<Pattern> {
     }
   }
 
+  //? if <26.4 {
   @Override
   public void getTooltip(ITooltipBuilder tooltip, Pattern pattern, TooltipFlag flag) {
     tooltip.add(pattern.getDisplayName());
@@ -48,4 +49,5 @@ public class PatternIngredientRenderer implements IIngredientRenderer<Pattern> {
       tooltip.add(Component.literal(pattern.toString()).withStyle(ChatFormatting.DARK_GRAY));
     }
   }
+  //?}
 }

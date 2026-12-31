@@ -39,7 +39,7 @@ public record MaterialTitleIngredientRenderer(int width, int height) implements 
 
   @SuppressWarnings("removal")
   @Override
-  public List<Component> getTooltip(MaterialVariant material, TooltipFlag flag) {
+  public List<Component> getTooltip(MaterialVariant material, /*? if >=26.4 {*//*net.minecraft.world.item.Item.TooltipContext context, @javax.annotation.Nullable net.minecraft.world.entity.player.Player player, *//*?}*/TooltipFlag flag) {
     Component name = MaterialTooltipCache.getDisplayName(material.getVariant());
     if (flag.isAdvanced()) {
       return List.of(name ,Component.literal(material.getId().toString()).withStyle(ChatFormatting.DARK_GRAY));
@@ -47,6 +47,7 @@ public record MaterialTitleIngredientRenderer(int width, int height) implements 
     return List.of(name);
   }
 
+  //? if <26.4 {
   @SuppressWarnings("removal")
   @Override
   public void getTooltip(ITooltipBuilder tooltip, MaterialVariant material, TooltipFlag flag) {
@@ -55,4 +56,5 @@ public record MaterialTitleIngredientRenderer(int width, int height) implements 
       tooltip.add(Component.literal(material.getId().toString()).withStyle(ChatFormatting.DARK_GRAY));
     }
   }
+  //?}
 }
