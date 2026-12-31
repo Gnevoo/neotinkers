@@ -16,6 +16,7 @@
       "slimeknights.tconstruct.gametest.DataGameTests",
       "slimeknights.tconstruct.gametest.NetworkGameTests",
       "slimeknights.tconstruct.gametest.PlacementGameTests",
+      "slimeknights.tconstruct.gametest.PlayerGameTests",
       "slimeknights.tconstruct.gametest.SmelteryGameTests",
       "slimeknights.tconstruct.gametest.ToolGameTests"
     ]

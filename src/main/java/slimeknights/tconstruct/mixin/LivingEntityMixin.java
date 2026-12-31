@@ -63,6 +63,14 @@ public abstract class LivingEntityMixin {
     }
   }
 
+  //? if >=1.21.2 {
+  /*/^* Vanilla only blocks with its own shield class, whatever the animation of the item is ^/
+  @WrapOperation(method = "isDamageSourceBlocked", constant = @org.spongepowered.asm.mixin.injection.Constant(classValue = net.minecraft.world.item.ShieldItem.class))
+  private boolean tconstruct$isShield(Object item, Operation<Boolean> original) {
+    return original.call(item) || item instanceof slimeknights.tconstruct.library.tools.item.IModifiable;
+  }
+  *///?}
+
   @ModifyExpressionValue(method = /*? if >=1.21.2 {*//*"hurtServer"*//*?} else {*/"hurt"/*?}*/, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;isDamageSourceBlocked(Lnet/minecraft/world/damagesource/DamageSource;)Z"))
   private boolean tconstruct$checkBlockAngle(boolean blocked, /*? if >=1.21.2 {*//*net.minecraft.server.level.ServerLevel level, *//*?}*/DamageSource source) {
     return blocked && InteractionHandler.canShieldBlock(tconstruct$self(), source);
