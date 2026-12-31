@@ -16,7 +16,11 @@ public class ArmorUtilMathTest {
   /** Calls the vanilla armor formula; without a weapon the entity and damage source do not affect the result */
   @SuppressWarnings("unchecked")
   private static float getDamageAfterAbsorb(float damage, float armor, float toughness) {
+    //? if >=26.1 {
+    /*Holder<DamageType> type = Holder.direct(null);
+    *///?} else {
     Holder<DamageType> type = mock(Holder.class);
+    //?}
     //? if >=1.21 {
     return CombatRules.getDamageAfterAbsorb(null, damage, new DamageSource(type), armor, toughness);
     //?} elif >=1.20.5 {

@@ -31,8 +31,9 @@ public abstract class ToolItemTest extends BaseMcTest {
     ModifierFixture.init();
     TagFixture.init();
     if (tool == null) {
-      tool = new ModifiableItem(TestHelper.itemProperties("toolitemtest_1").stacksTo(1), ToolDefinitionFixture.getStandardToolDefinition());
+      tool = new ModifiableItem(TestHelper.itemProperties("toolcore").stacksTo(1), ToolDefinitionFixture.getStandardToolDefinition());
       Registry.register(BuiltInRegistries.ITEM, TestHelper.id("toolcore"), tool);
+      bindComponents();
     }
     // ModifierStatsBuilder.disableFilter();
   }
