@@ -162,7 +162,11 @@ public class ContentTool extends PageContent {
       // get the stacks for the first crafting table recipe, prefer this option over parts as it may not be craftable with said parts
       CraftingRecipe craftingRecipe = level.getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING).stream()
         .map(RecipeHolder::value)
+        //? if <1.19.4 {
+        /*.filter(r -> r.getResultItem().getItem() == tool.asItem())
+        *///?} else {
         .filter(r -> /*? if >=1.21.2 {*//*slimeknights.mantle.recipe.helper.RecipeHelper.getResultItem(r, access)*//*?} else {*/r.getResultItem(access)/*?}*/.getItem() == tool.asItem())
+        //?}
         .findFirst().orElse(null);
       if (craftingRecipe != null) {
         // parts is just the items in the recipe

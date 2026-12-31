@@ -14,6 +14,7 @@ accessible field net/minecraft/client/gui/screens/inventory/AbstractContainerScr
 accessible field net/minecraft/client/gui/screens/inventory/AbstractContainerScreen imageWidth I
 accessible field net/minecraft/client/gui/screens/inventory/AbstractContainerScreen leftPos I
 accessible field net/minecraft/client/gui/screens/inventory/AbstractContainerScreen topPos I
+#? if >=1.17
 accessible field net/minecraft/client/model/geom/ModelLayers ALL_MODELS Ljava/util/Set;
 #? if <26.3 {
 accessible field net/minecraft/client/renderer/ItemInHandRenderer MAP_BACKGROUND Lnet/minecraft/client/renderer/RenderType;
@@ -31,16 +32,17 @@ accessible field net/minecraft/client/renderer/LevelRenderer renderBuffers Lnet/
 accessible field net/minecraft/client/renderer/RenderStateShard name Ljava/lang/String;
 accessible field net/minecraft/client/renderer/RenderStateShard$TextureStateShard texture Ljava/util/Optional;
 accessible field net/minecraft/client/renderer/RenderType$CompositeRenderType state Lnet/minecraft/client/renderer/RenderType$CompositeState;
+#? if >=1.17
 accessible field net/minecraft/client/renderer/RenderType$CompositeState textureState Lnet/minecraft/client/renderer/RenderStateShard$EmptyTextureStateShard;
 #?}
 #? if >=26.1 {
 #accessible field net/minecraft/client/renderer/Sheets SHIELD_SPRITES Ljava/util/Map;
-#?} else {
+#?} elif >=1.17 {
 accessible field net/minecraft/client/renderer/Sheets SHIELD_MATERIALS Ljava/util/Map;
 #?}
 #? if <26.1
 accessible field net/minecraft/client/renderer/block/model/BlockElementFace texture Ljava/lang/String;
-#? if <26.1
+#? if >=1.19 <26.1
 accessible field net/minecraft/client/renderer/entity/ItemFrameRenderer blockRenderer Lnet/minecraft/client/renderer/block/BlockRenderDispatcher;
 #? if <1.21.4 {
 accessible field net/minecraft/client/renderer/entity/ItemFrameRenderer itemRenderer Lnet/minecraft/client/renderer/entity/ItemRenderer;
@@ -48,6 +50,7 @@ accessible field net/minecraft/client/renderer/entity/ItemFrameRenderer itemRend
 #? if <1.21.2 {
 accessible field net/minecraft/client/renderer/entity/layers/HumanoidArmorLayer ARMOR_LOCATION_CACHE Ljava/util/Map;
 #?}
+#? if >=1.19.3
 accessible field net/minecraft/data/loot/BlockLootSubProvider NORMAL_LEAVES_STICK_CHANCES [F
 accessible field net/minecraft/resources/ResourceLocation ERROR_INVALID Lcom/mojang/brigadier/exceptions/SimpleCommandExceptionType;
 #? if >=1.20.2 {
@@ -113,7 +116,6 @@ accessible field net/minecraft/world/level/Explosion hitPlayers Ljava/util/Map;
 accessible field net/minecraft/world/level/Explosion level Lnet/minecraft/world/level/Level;
 accessible field net/minecraft/world/level/Explosion radius F
 accessible field net/minecraft/world/level/Explosion source Lnet/minecraft/world/entity/Entity;
-accessible field net/minecraft/world/level/Explosion toBlow Lit/unimi/dsi/fastutil/objects/ObjectArrayList;
 accessible field net/minecraft/world/level/Explosion x D
 accessible field net/minecraft/world/level/Explosion y D
 accessible field net/minecraft/world/level/Explosion z D
@@ -121,11 +123,22 @@ accessible field net/minecraft/world/level/Explosion z D
 #? if >=1.21.2 <26.4 {
 #accessible field net/minecraft/world/level/ServerExplosion hitPlayers Ljava/util/Map;
 #?}
+#? if >=1.19 {
 accessible field net/minecraft/world/level/block/MangrovePropaguleBlock SHAPE_PER_AGE [Lnet/minecraft/world/phys/shapes/VoxelShape;
+accessible field net/minecraft/world/level/levelgen/feature/rootplacers/MangroveRootPlacer mangroveRootPlacement Lnet/minecraft/world/level/levelgen/feature/rootplacers/MangroveRootPlacement;
+#?}
+#? if >=1.19 <1.21.2 {
+accessible field net/minecraft/world/level/Explosion toBlow Lit/unimi/dsi/fastutil/objects/ObjectArrayList;
+#?}
+#? if <1.19 {
+#accessible field net/minecraft/world/level/Explosion toBlow Ljava/util/List;
+#accessible method net/minecraft/world/level/levelgen/feature/trunkplacers/TrunkPlacerType <init> (Lcom/mojang/serialization/Codec;)V
+#?}
 accessible field net/minecraft/world/level/block/entity/BlockEntityType validBlocks Ljava/util/Set;
+#? if >=1.19 {
 accessible field net/minecraft/world/level/block/state/properties/IntegerProperty max I
 accessible field net/minecraft/world/level/block/state/properties/IntegerProperty min I
-accessible field net/minecraft/world/level/levelgen/feature/rootplacers/MangroveRootPlacer mangroveRootPlacement Lnet/minecraft/world/level/levelgen/feature/rootplacers/MangroveRootPlacement;
+#?}
 #? if >=1.20.2 {
 accessible field net/minecraft/world/level/storage/loot/LootPool entries Ljava/util/List;
 #?} else {
@@ -145,8 +158,12 @@ accessible field net/minecraft/world/level/storage/loot/functions/ApplyBonusCoun
 #accessible method net/minecraft/client/gui/Gui extractSlot (Lnet/minecraft/client/gui/GuiGraphicsExtractor;IILnet/minecraft/client/DeltaTracker;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/ItemStack;I)V
 #?} elif >=1.21 {
 accessible method net/minecraft/client/gui/Gui renderSlot (Lnet/minecraft/client/gui/GuiGraphics;IILnet/minecraft/client/DeltaTracker;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/ItemStack;I)V
-#?} else {
+#?} elif >=1.20 {
 #accessible method net/minecraft/client/gui/Gui renderSlot (Lnet/minecraft/client/gui/GuiGraphics;IIFLnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/ItemStack;I)V
+#?} elif >=1.19.4 {
+#accessible method net/minecraft/client/gui/Gui renderSlot (Lcom/mojang/blaze3d/vertex/PoseStack;IIFLnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/ItemStack;I)V
+#?} elif >=1.17 {
+#accessible method net/minecraft/client/gui/Gui renderSlot (IIFLnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/ItemStack;I)V
 #?}
 #? if >=26.4 {
 #accessible method net/minecraft/client/gui/GuiGraphics innerBlit (Lnet/minecraft/client/gui/GuiPipeline;Lnet/minecraft/resources/ResourceLocation;IIIIFFFFI)V
@@ -154,7 +171,7 @@ accessible method net/minecraft/client/gui/Gui renderSlot (Lnet/minecraft/client
 #accessible method net/minecraft/client/gui/GuiGraphics innerBlit (Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/ResourceLocation;IIIIFFFFI)V
 #?} elif >=1.21.2 {
 #accessible method net/minecraft/client/gui/GuiGraphics innerBlit (Ljava/util/function/Function;Lnet/minecraft/resources/ResourceLocation;IIIIFFFFI)V
-#?} else {
+#?} elif >=1.20 {
 accessible method net/minecraft/client/gui/GuiGraphics innerBlit (Lnet/minecraft/resources/ResourceLocation;IIIIIFFFF)V
 #?}
 accessible method net/minecraft/client/gui/components/EditBox isEditable ()Z
@@ -177,11 +194,21 @@ accessible method net/minecraft/client/renderer/ItemInHandRenderer renderPlayerA
 #?} elif <1.21.2 {
 accessible method net/minecraft/client/renderer/LevelRenderer renderHitOutline (Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;Lnet/minecraft/world/entity/Entity;DDDLnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)V
 #?}
-#? if <26.1
+#? if <1.19.3 {
+#accessible method net/minecraft/world/item/context/UseOnContext <init> (Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/phys/BlockHitResult;)V
+#accessible method net/minecraft/world/item/context/BlockPlaceContext <init> (Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/phys/BlockHitResult;)V
+#accessible method net/minecraft/world/entity/SpawnPlacements register (Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/entity/SpawnPlacements$Type;Lnet/minecraft/world/level/levelgen/Heightmap$Types;Lnet/minecraft/world/entity/SpawnPlacements$SpawnPredicate;)V
+#accessible method net/minecraft/world/item/alchemy/PotionBrewing addMix (Lnet/minecraft/world/item/alchemy/Potion;Lnet/minecraft/world/item/Item;Lnet/minecraft/world/item/alchemy/Potion;)V
+#accessible method net/minecraft/world/entity/projectile/Projectile <init> (Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/Level;)V
+#accessible class net/minecraft/world/item/alchemy/PotionBrewing$Mix
+#accessible field net/minecraft/world/item/alchemy/PotionBrewing POTION_MIXES Ljava/util/List;
+#accessible method net/minecraft/client/renderer/block/model/ItemModelGenerator processFrames (ILjava/lang/String;Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;)Ljava/util/List;
+#?} elif <26.1 {
 accessible method net/minecraft/client/renderer/block/model/ItemModelGenerator processFrames (ILjava/lang/String;Lnet/minecraft/client/renderer/texture/SpriteContents;)Ljava/util/List;
+#?}
 #? if >=1.21.11 {
 #accessible method net/minecraft/client/renderer/entity/FishingHookRenderer stringVertex (FFFLcom/mojang/blaze3d/vertex/VertexConsumer;Lcom/mojang/blaze3d/vertex/PoseStack$Pose;FFF)V
-#?} else {
+#?} elif >=1.17 {
 accessible method net/minecraft/client/renderer/entity/FishingHookRenderer stringVertex (FFFLcom/mojang/blaze3d/vertex/VertexConsumer;Lcom/mojang/blaze3d/vertex/PoseStack$Pose;FF)V
 #?}
 #? if >=1.21 <1.21.9 {
@@ -189,6 +216,7 @@ accessible method net/minecraft/client/renderer/entity/ItemRenderer getArmorFoil
 #?} elif <1.21 {
 #accessible method net/minecraft/client/renderer/entity/ItemRenderer getArmorFoilBuffer (Lnet/minecraft/client/renderer/MultiBufferSource;Lnet/minecraft/client/renderer/RenderType;ZZ)Lcom/mojang/blaze3d/vertex/VertexConsumer;
 #?}
+#? if >=1.19.4
 accessible method net/minecraft/client/renderer/texture/atlas/sources/PalettedPermutations <init> (Ljava/util/List;Lnet/minecraft/resources/ResourceLocation;Ljava/util/Map;)V
 #? if <1.21.9 {
 accessible method net/minecraft/client/resources/TextureAtlasHolder getSprite (Lnet/minecraft/resources/ResourceLocation;)Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;
@@ -196,6 +224,7 @@ accessible method net/minecraft/client/resources/TextureAtlasHolder getSprite (L
 #? if <1.21.2 {
 accessible method net/minecraft/data/recipes/RecipeProvider getName ()Ljava/lang/String;
 #?}
+#? if >=1.18
 accessible method net/minecraft/network/protocol/game/ClientboundBlockEntityDataPacket <init> (Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/entity/BlockEntityType;Lnet/minecraft/nbt/CompoundTag;)V
 accessible method net/minecraft/resources/ResourceLocation <init> (Ljava/lang/String;Ljava/lang/String;)V
 accessible method net/minecraft/resources/ResourceLocation isValidNamespace (Ljava/lang/String;)Z
@@ -219,16 +248,19 @@ accessible method net/minecraft/world/entity/projectile/AbstractArrow doPostHurt
 accessible method net/minecraft/world/entity/projectile/AbstractArrow getPickupItem ()Lnet/minecraft/world/item/ItemStack;
 accessible method net/minecraft/world/entity/projectile/AbstractArrow setPierceLevel (B)V
 accessible method net/minecraft/world/entity/projectile/Arrow doPostHurtEffects (Lnet/minecraft/world/entity/LivingEntity;)V
+#? if >=1.17
 accessible method net/minecraft/world/entity/projectile/FishingHook <init> (Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/Level;II)V
 accessible method net/minecraft/world/entity/projectile/SpectralArrow doPostHurtEffects (Lnet/minecraft/world/entity/LivingEntity;)V
 #? if >=1.21.2 {
 #accessible method net/minecraft/world/inventory/CraftingMenu slotChangedCraftingGrid (Lnet/minecraft/world/inventory/AbstractContainerMenu;Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/inventory/CraftingContainer;Lnet/minecraft/world/inventory/ResultContainer;Lnet/minecraft/world/item/crafting/RecipeHolder;)V
 #?} elif >=1.21 {
 accessible method net/minecraft/world/inventory/CraftingMenu slotChangedCraftingGrid (Lnet/minecraft/world/inventory/AbstractContainerMenu;Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/inventory/CraftingContainer;Lnet/minecraft/world/inventory/ResultContainer;Lnet/minecraft/world/item/crafting/RecipeHolder;)V
-#?} else {
+#?} elif >=1.17 {
 #accessible method net/minecraft/world/inventory/CraftingMenu slotChangedCraftingGrid (Lnet/minecraft/world/inventory/AbstractContainerMenu;Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/inventory/CraftingContainer;Lnet/minecraft/world/inventory/ResultContainer;)V
 #?}
+#? if >=1.20 {
 accessible method net/minecraft/world/item/BrushItem spawnDustParticles (Lnet/minecraft/world/level/Level;Lnet/minecraft/world/phys/BlockHitResult;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/entity/HumanoidArm;)V
+#?}
 accessible method net/minecraft/world/item/context/UseOnContext getHitResult ()Lnet/minecraft/world/phys/BlockHitResult;
 #? if >=1.21.2 {
 #accessible method net/minecraft/world/level/biome/Biome getTemperature (Lnet/minecraft/core/BlockPos;I)F
@@ -237,8 +269,9 @@ accessible method net/minecraft/world/level/biome/Biome getTemperature (Lnet/min
 #?}
 accessible method net/minecraft/world/level/block/BeehiveBlock angerNearbyBees (Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)V
 accessible method net/minecraft/world/level/block/BeehiveBlock hiveContainsBees (Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)Z
-#? if <26.3 {
+#? if <26.3
 accessible method net/minecraft/world/level/block/ComposterBlock add (FLnet/minecraft/world/level/ItemLike;)V
+#? if >=1.20 <26.3 {
 accessible method net/minecraft/world/level/levelgen/feature/HugeFungusFeature placeHat (Lnet/minecraft/world/level/WorldGenLevel;Lnet/minecraft/util/RandomSource;Lnet/minecraft/world/level/levelgen/feature/HugeFungusConfiguration;Lnet/minecraft/core/BlockPos;IZ)V
 accessible method net/minecraft/world/level/levelgen/feature/HugeFungusFeature placeStem (Lnet/minecraft/world/level/WorldGenLevel;Lnet/minecraft/util/RandomSource;Lnet/minecraft/world/level/levelgen/feature/HugeFungusConfiguration;Lnet/minecraft/core/BlockPos;IZ)V
 #?}
@@ -252,8 +285,12 @@ extendable class net/minecraft/resources/ResourceLocation
 #extendable method net/minecraft/client/gui/Gui extractSlot (Lnet/minecraft/client/gui/GuiGraphicsExtractor;IILnet/minecraft/client/DeltaTracker;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/ItemStack;I)V
 #?} elif >=1.21 {
 extendable method net/minecraft/client/gui/Gui renderSlot (Lnet/minecraft/client/gui/GuiGraphics;IILnet/minecraft/client/DeltaTracker;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/ItemStack;I)V
-#?} else {
+#?} elif >=1.20 {
 #extendable method net/minecraft/client/gui/Gui renderSlot (Lnet/minecraft/client/gui/GuiGraphics;IIFLnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/ItemStack;I)V
+#?} elif >=1.19.4 {
+#extendable method net/minecraft/client/gui/Gui renderSlot (Lcom/mojang/blaze3d/vertex/PoseStack;IIFLnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/ItemStack;I)V
+#?} elif >=1.17 {
+#extendable method net/minecraft/client/gui/Gui renderSlot (IIFLnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/ItemStack;I)V
 #?}
 #? if >=26.4 {
 #extendable method net/minecraft/client/gui/GuiGraphics innerBlit (Lnet/minecraft/client/gui/GuiPipeline;Lnet/minecraft/resources/ResourceLocation;IIIIFFFFI)V
@@ -261,7 +298,7 @@ extendable method net/minecraft/client/gui/Gui renderSlot (Lnet/minecraft/client
 #extendable method net/minecraft/client/gui/GuiGraphics innerBlit (Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/ResourceLocation;IIIIFFFFI)V
 #?} elif >=1.21.2 {
 #extendable method net/minecraft/client/gui/GuiGraphics innerBlit (Ljava/util/function/Function;Lnet/minecraft/resources/ResourceLocation;IIIIFFFFI)V
-#?} else {
+#?} elif >=1.20 {
 extendable method net/minecraft/client/gui/GuiGraphics innerBlit (Lnet/minecraft/resources/ResourceLocation;IIIIIFFFF)V
 #?}
 extendable method net/minecraft/client/gui/components/EditBox isEditable ()Z
@@ -303,7 +340,9 @@ extendable method net/minecraft/world/entity/projectile/AbstractArrow getPickupI
 extendable method net/minecraft/world/entity/projectile/AbstractArrow setPierceLevel (B)V
 extendable method net/minecraft/world/entity/projectile/Arrow doPostHurtEffects (Lnet/minecraft/world/entity/LivingEntity;)V
 extendable method net/minecraft/world/entity/projectile/SpectralArrow doPostHurtEffects (Lnet/minecraft/world/entity/LivingEntity;)V
+#? if >=1.20 {
 extendable method net/minecraft/world/item/BrushItem spawnDustParticles (Lnet/minecraft/world/level/Level;Lnet/minecraft/world/phys/BlockHitResult;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/entity/HumanoidArm;)V
+#?}
 extendable method net/minecraft/world/item/context/UseOnContext getHitResult ()Lnet/minecraft/world/phys/BlockHitResult;
 #? if >=1.21.2 {
 #extendable method net/minecraft/world/level/biome/Biome getTemperature (Lnet/minecraft/core/BlockPos;I)F
@@ -312,13 +351,15 @@ extendable method net/minecraft/world/level/biome/Biome getTemperature (Lnet/min
 #?}
 extendable method net/minecraft/world/level/block/BeehiveBlock angerNearbyBees (Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)V
 extendable method net/minecraft/world/level/block/BeehiveBlock hiveContainsBees (Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)Z
-#? if <26.3 {
+#? if >=1.20 <26.3 {
 extendable method net/minecraft/world/level/levelgen/feature/HugeFungusFeature placeHat (Lnet/minecraft/world/level/WorldGenLevel;Lnet/minecraft/util/RandomSource;Lnet/minecraft/world/level/levelgen/feature/HugeFungusConfiguration;Lnet/minecraft/core/BlockPos;IZ)V
 extendable method net/minecraft/world/level/levelgen/feature/HugeFungusFeature placeStem (Lnet/minecraft/world/level/WorldGenLevel;Lnet/minecraft/util/RandomSource;Lnet/minecraft/world/level/levelgen/feature/HugeFungusConfiguration;Lnet/minecraft/core/BlockPos;IZ)V
 #?}
 mutable field net/minecraft/world/level/block/entity/BlockEntityType validBlocks Ljava/util/Set;
+#? if >=1.19 {
 accessible field net/minecraft/tags/TagEntry id Lnet/minecraft/resources/ResourceLocation;
 accessible field net/minecraft/tags/TagEntry required Z
+#?}
 accessible field net/minecraft/world/entity/ai/attributes/AttributeSupplier instances Ljava/util/Map;
 accessible method net/minecraft/world/entity/ai/attributes/AttributeSupplier <init> (Ljava/util/Map;)V
 #? if <26.1
@@ -331,7 +372,7 @@ accessible field net/minecraft/client/renderer/block/model/BlockModel parent Lne
 #accessible method net/minecraft/client/gui/GuiGraphics innerBlit (Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/ResourceLocation;IIIIFFFFI)V
 #?} elif >=1.21.2 {
 #accessible method net/minecraft/client/gui/GuiGraphics innerBlit (Ljava/util/function/Function;Lnet/minecraft/resources/ResourceLocation;IIIIFFFFI)V
-#?} else {
+#?} elif >=1.20 {
 accessible method net/minecraft/client/gui/GuiGraphics innerBlit (Lnet/minecraft/resources/ResourceLocation;IIIIIFFFF)V
 #?}
 #? if >=26.1 {
@@ -344,8 +385,9 @@ accessible method net/minecraft/client/gui/GuiGraphics innerBlit (Lnet/minecraft
 #?} else {
 accessible method net/minecraft/client/renderer/entity/ItemRenderer renderModelLists (Lnet/minecraft/client/resources/model/BakedModel;Lnet/minecraft/world/item/ItemStack;IILcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;)V
 #?}
-#? if <26.3 {
+#? if >=1.17 <26.3
 accessible field net/minecraft/world/item/AxeItem STRIPPABLES Ljava/util/Map;
+#? if <26.3 {
 accessible field net/minecraft/world/item/HoeItem TILLABLES Ljava/util/Map;
 accessible field net/minecraft/world/item/ShovelItem FLATTENABLES Ljava/util/Map;
 #?}
@@ -362,14 +404,16 @@ accessible method net/minecraft/client/renderer/block/model/ItemOverrides <init>
 #? if >=1.20.3 {
 accessible field net/minecraft/world/item/crafting/ShapedRecipe pattern Lnet/minecraft/world/item/crafting/ShapedRecipePattern;
 #?}
-#? if <26.4
+#? if >=1.19 <26.4
 accessible field net/minecraft/commands/synchronization/ArgumentTypeInfos BY_CLASS Ljava/util/Map;
 #? if >=26.1 {
 #accessible class net/minecraft/client/resources/model/cuboid/ItemTransforms$Deserializer
 #?} else {
 accessible class net/minecraft/client/renderer/block/model/ItemTransforms$Deserializer
 #?}
+#? if >=1.18.2
 accessible field net/minecraft/core/MappedRegistry frozen Z
+#? if >=1.19.3
 accessible field net/minecraft/core/MappedRegistry unregisteredIntrusiveHolders Ljava/util/Map;
 #? if >=1.21.5 {
 #accessible field net/minecraft/world/entity/projectile/AbstractArrow baseDamage D
@@ -396,7 +440,7 @@ accessible method net/minecraft/world/level/block/TntBlock explode (Lnet/minecra
 #? if >=1.21.9 {
 #accessible field net/minecraft/world/entity/monster/Creeper droppedSkulls Z
 #?}
-#? if <1.20.3
+#? if >=1.19.3 <1.20.3
 #accessible field net/minecraft/client/renderer/texture/atlas/SpriteSources TYPES Lcom/google/common/collect/BiMap;
 #? if <1.20.3 || >=26.1
 #accessible method net/minecraft/world/level/block/FireBlock setFlammable (Lnet/minecraft/world/level/block/Block;II)V
@@ -408,4 +452,55 @@ accessible method net/minecraft/world/level/block/TntBlock explode (Lnet/minecra
 #accessible field net/minecraft/core/cauldron/CauldronInteraction$Dispatcher items Ljava/util/Map;
 #mutable field net/minecraft/client/gui/screens/inventory/AbstractContainerScreen imageHeight I
 #mutable field net/minecraft/client/gui/screens/inventory/AbstractContainerScreen imageWidth I
+#?}
+#? if <1.19.4 {
+#accessible method net/minecraft/world/entity/decoration/ArmorStand setShowArms (Z)V
+#accessible method net/minecraft/world/entity/decoration/ArmorStand setNoBasePlate (Z)V
+#accessible method net/minecraft/world/level/levelgen/feature/treedecorators/TreeDecoratorType <init> (Lcom/mojang/serialization/Codec;)V
+#?}
+#? if >=1.19 <1.19.4
+#accessible method net/minecraft/world/level/levelgen/feature/rootplacers/RootPlacerType <init> (Lcom/mojang/serialization/Codec;)V
+#? if <1.19.3 {
+#accessible field net/minecraft/world/level/Explosion blockInteraction Lnet/minecraft/world/level/Explosion$BlockInteraction;
+#accessible field net/minecraft/client/gui/screens/inventory/CreativeModeInventoryScreen searchBox Lnet/minecraft/client/gui/components/EditBox;
+#?}
+#? if <1.18.2 {
+#accessible class net/minecraft/client/gui/screens/MenuScreens$ScreenConstructor
+#accessible method net/minecraft/client/gui/screens/MenuScreens register (Lnet/minecraft/world/inventory/MenuType;Lnet/minecraft/client/gui/screens/MenuScreens$ScreenConstructor;)V
+#accessible method net/minecraft/advancements/CriteriaTriggers register (Lnet/minecraft/advancements/CriterionTrigger;)Lnet/minecraft/advancements/CriterionTrigger;
+#accessible method net/minecraft/world/level/block/IronBarsBlock <init> (Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;)V
+#accessible method net/minecraft/world/level/block/HalfTransparentBlock <init> (Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;)V
+#accessible method net/minecraft/world/level/block/SkullBlock <init> (Lnet/minecraft/world/level/block/SkullBlock$Type;Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;)V
+#accessible method net/minecraft/world/level/block/WallSkullBlock <init> (Lnet/minecraft/world/level/block/SkullBlock$Type;Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;)V
+#?}
+#? if >=1.17 <1.18.2 {
+#accessible method net/minecraft/client/renderer/item/ItemProperties register (Lnet/minecraft/world/item/Item;Lnet/minecraft/resources/ResourceLocation;Lnet/minecraft/client/renderer/item/ClampedItemPropertyFunction;)V
+#?}
+#? if >=1.17 <1.19.3 {
+#accessible method net/minecraft/client/renderer/RenderType create (Ljava/lang/String;Lcom/mojang/blaze3d/vertex/VertexFormat;Lcom/mojang/blaze3d/vertex/VertexFormat$Mode;IZZLnet/minecraft/client/renderer/RenderType$CompositeState;)Lnet/minecraft/client/renderer/RenderType$CompositeRenderType;
+#?}
+#? if >=1.17 <1.19.3 {
+#accessible method net/minecraft/client/renderer/blockentity/BlockEntityRenderers register (Lnet/minecraft/world/level/block/entity/BlockEntityType;Lnet/minecraft/client/renderer/blockentity/BlockEntityRendererProvider;)V
+#accessible class net/minecraft/world/level/block/entity/BlockEntityType$BlockEntitySupplier
+#?}
+#? if <1.17 {
+#accessible field net/minecraft/world/inventory/Slot slot I
+#accessible method net/minecraft/client/gui/Gui renderSlot (IIFLnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/ItemStack;)V
+#accessible method net/minecraft/client/renderer/entity/FishingHookRenderer stringVertex (FFFLcom/mojang/blaze3d/vertex/VertexConsumer;Lcom/mojang/math/Matrix4f;F)V
+#accessible method net/minecraft/world/entity/projectile/FishingHook <init> (Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/player/Player;II)V
+#accessible method net/minecraft/world/inventory/CraftingMenu slotChangedCraftingGrid (ILnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/inventory/CraftingContainer;Lnet/minecraft/world/inventory/ResultContainer;)V
+#accessible field net/minecraft/world/item/AxeItem STRIPABLES Ljava/util/Map;
+#accessible method net/minecraft/client/renderer/item/ItemProperties register (Lnet/minecraft/world/item/Item;Lnet/minecraft/resources/ResourceLocation;Lnet/minecraft/client/renderer/item/ItemPropertyFunction;)V
+#accessible field net/minecraft/world/entity/projectile/FishingHook hookedIn Lnet/minecraft/world/entity/Entity;
+#accessible field net/minecraft/world/entity/projectile/AbstractArrow knockback I
+#accessible method net/minecraft/world/level/levelgen/feature/foliageplacers/FoliagePlacerType <init> (Lcom/mojang/serialization/Codec;)V
+#accessible method net/minecraft/world/level/levelgen/feature/stateproviders/BlockStateProviderType <init> (Lcom/mojang/serialization/Codec;)V
+#accessible field net/minecraft/client/renderer/blockentity/SkullBlockRenderer MODEL_BY_TYPE Ljava/util/Map;
+#accessible field net/minecraft/client/model/dragon/DragonHeadModel head Lnet/minecraft/client/model/geom/ModelPart;
+#accessible field net/minecraft/client/model/dragon/DragonHeadModel jaw Lnet/minecraft/client/model/geom/ModelPart;
+#accessible field net/minecraft/server/MinecraftServer resources Lnet/minecraft/server/ServerResources;
+#accessible field net/minecraft/client/model/PiglinModel earLeft Lnet/minecraft/client/model/geom/ModelPart;
+#accessible field net/minecraft/client/renderer/block/model/BakedQuad sprite Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;
+#accessible field net/minecraft/client/renderer/RenderType$CompositeState textureState Lnet/minecraft/client/renderer/RenderStateShard$TextureStateShard;
+#accessible method net/minecraft/client/renderer/blockentity/SkullBlockRenderer getRenderType (Lnet/minecraft/world/level/block/SkullBlock$Type;Lcom/mojang/authlib/GameProfile;)Lnet/minecraft/client/renderer/RenderType;
 #?}

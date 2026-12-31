@@ -15,6 +15,13 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.levelgen.feature.treedecorators.TreeDecorator;
 import net.minecraft.world.level.levelgen.feature.treedecorators.TreeDecoratorType;
 import slimeknights.tconstruct.world.TinkerStructures;
+//? if <1.19 {
+/*import net.minecraft.world.level.LevelSimulatedReader;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.feature.Feature;
+import java.util.List;
+import java.util.function.BiConsumer;
+*///?}
 
 /**
  * Recreation of {@link net.minecraft.world.level.levelgen.feature.treedecorators.LeaveVineDecorator} with variable vine type.
@@ -36,6 +43,7 @@ public class LeaveVineDecorator extends TreeDecorator {
     return TinkerStructures.leaveVineDecorator.get();
   }
 
+  //? if >=1.19 {
   @Override
   public void place(TreeDecorator.Context context) {
     RandomSource random = context.random();
@@ -66,4 +74,39 @@ public class LeaveVineDecorator extends TreeDecorator {
       target = target.below();
     }
   }
+  //?} else {
+  /*/^? if <1.17 {^//^@Override
+  public void place(net.minecraft.world.level.WorldGenLevel level, RandomSource random, List<BlockPos> logs, List<BlockPos> leaves, java.util.Set<BlockPos> placed, net.minecraft.world.level.levelgen.structure.BoundingBox bounds) {
+    place(level, (pos, state) -> setBlock(level, pos, state, placed, bounds), random, logs, leaves);
+  }
+  ^//^?} else {^/@Override/^?}^/
+  public void place(LevelSimulatedReader level, BiConsumer<BlockPos, BlockState> placer, RandomSource random, List<BlockPos> logPositions, List<BlockPos> leafPositions) {
+    leafPositions.forEach(pos -> {
+      for (Direction direction : Plane.HORIZONTAL) {
+        if (random.nextFloat() < this.probability) {
+          BlockPos offset = pos.relative(direction);
+          if (Feature.isAir(level, offset)) {
+            addHangingVine(level, offset, VineBlock.getPropertyForFace(direction.getOpposite()), placer);
+          }
+        }
+      }
+    });
+  }
+
+  /^ Places vines at the given position ^/
+  private void placeVine(BlockPos pos, BooleanProperty property, BiConsumer<BlockPos, BlockState> placer) {
+    placer.accept(pos, vines.defaultBlockState().setValue(property, Boolean.TRUE));
+  }
+
+  /^ Adds a hanging vine around the given position ^/
+  private void addHangingVine(LevelSimulatedReader level, BlockPos pos, BooleanProperty property, BiConsumer<BlockPos, BlockState> placer) {
+    placeVine(pos, property, placer);
+    int i = 4;
+
+    for (BlockPos target = pos.below(); Feature.isAir(level, target) && i > 0; --i) {
+      placeVine(target, property, placer);
+      target = target.below();
+    }
+  }
+  *///?}
 }

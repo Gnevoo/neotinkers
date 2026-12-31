@@ -66,7 +66,7 @@ public class HeatingStructureBlockEntityRenderer implements DirectBlockEntityRen
           });
           *///?} else {
           VertexConsumer vertexBuilder = buffer.getBuffer(highlightError ? TinkerRenderTypes.ERROR_BLOCK : /*? if >=1.21.11 {*//*RenderType.lines()*//*?} else {*/RenderType.LINES/*?}*/);
-          /*? if >=1.21.2 {*//*net.minecraft.client.renderer.ShapeRenderer.renderShape(*//*?} else {*/LevelRenderer.renderVoxelShape(/*?}*/matrices, vertexBuilder, Shapes.block(), errorPos.getX() - pos.getX(), errorPos.getY() - pos.getY(), errorPos.getZ() - pos.getZ(), /*? if >=1.21.2 {*//*structureValid ? 0x80FFFF00 : 0x80FF0000/^? if >=1.21.11 {^//^, Minecraft.getInstance().getWindow().getAppropriateLineWidth()^//^?}^/*//*?} else {*/1f, structureValid ? 1f : 0f, 0f, 0.5f, false/*?}*/);
+          /*? if >=1.21.2 {*//*net.minecraft.client.renderer.ShapeRenderer.renderShape(*//*?} else {*/LevelRenderer.renderVoxelShape(/*?}*/matrices, vertexBuilder, Shapes.block(), errorPos.getX() - pos.getX(), errorPos.getY() - pos.getY(), errorPos.getZ() - pos.getZ(), /*? if >=1.21.2 {*//*structureValid ? 0x80FFFF00 : 0x80FF0000/^? if >=1.21.11 {^//^, Minecraft.getInstance().getWindow().getAppropriateLineWidth()^//^?}^/*//*?} elif <1.20 {*//*1f, structureValid ? 1f : 0f, 0f, 0.5f*//*?} else {*/1f, structureValid ? 1f : 0f, 0f, 0.5f, false/*?}*/);
           //?}
         }
       }
@@ -119,7 +119,7 @@ public class HeatingStructureBlockEntityRenderer implements DirectBlockEntityRen
           //? if >=1.21.4 {
           /*BakedModel model = slimeknights.mantle.client.model.item.OverridesItemModel.render(stack, TinkerItemDisplays.MELTER, world, matrices, buffer, LevelRenderer.getLightColor(world, itemPos), OverlayTexture.NO_OVERLAY);
           *///?} else {
-          BakedModel model = itemRenderer.getModel(stack, world, null, 0);
+          BakedModel model = itemRenderer.getModel(stack, world, null/*? if >=1.17 {*/, 0/*?}*/);
           itemRenderer.render(stack, TinkerItemDisplays.MELTER, false, matrices, buffer, LevelRenderer.getLightColor(world, itemPos), OverlayTexture.NO_OVERLAY, model);
           //?}
           matrices.popPose();

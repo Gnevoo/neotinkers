@@ -16,7 +16,9 @@ import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.ResultContainer;
 import net.minecraft.world.inventory.ResultSlot;
 import net.minecraft.world.inventory.Slot;
+//? if >=1.20 {
 import net.minecraft.world.inventory.TransientCraftingContainer;
+//?}
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -145,7 +147,7 @@ public class ToolContainerMenu extends AbstractContainerMenu {
     int slots = itemHandler.getContainerSize();
     int craftingOffset = (slots == 0 ? REPEAT_BACKGROUND_START : UI_START) + 1;
     if (craftingType == CraftingType.FULL) {
-      this.craftingContainer = new TransientCraftingContainer(this, 3, 3);
+      this.craftingContainer = new /*? if <1.20 {*//*CraftingContainer*//*?} else {*/TransientCraftingContainer/*?}*/(this, 3, 3);
       this.resultContainer = new ResultContainer();
       this.addSlot(new ResultSlot(this.player, this.craftingContainer, resultContainer, 0, 124, craftingOffset + 18));
       for (int r = 0; r < 3; ++r) {
@@ -155,7 +157,7 @@ public class ToolContainerMenu extends AbstractContainerMenu {
       }
       // if no 3x3, check if 2x2 was requested
     } else if (craftingType == CraftingType.INVENTORY) {
-      this.craftingContainer = new TransientCraftingContainer(this, 2, 2);
+      this.craftingContainer = new /*? if <1.20 {*//*CraftingContainer*//*?} else {*/TransientCraftingContainer/*?}*/(this, 2, 2);
       this.resultContainer = new ResultContainer();
       this.addSlot(new ResultSlot(this.player, this.craftingContainer, resultContainer, 0, 108, craftingOffset + 10));
       for(int r = 0; r < 2; ++r) {
@@ -277,7 +279,7 @@ public class ToolContainerMenu extends AbstractContainerMenu {
       //? if >=1.21 {
       /*? if >=1.21.2 {*//*if (player.level() instanceof net.minecraft.server.level.ServerLevel serverLevel) *//*?}*/CraftingMenu.slotChangedCraftingGrid(this, /*? if >=1.21.2 {*//*serverLevel*//*?} else {*/player.level()/*?}*/, player, craftingContainer, resultContainer, (RecipeHolder<CraftingRecipe>) null);
       //?} else {
-      /*CraftingMenu.slotChangedCraftingGrid(this, player.level(), player, craftingContainer, resultContainer);
+      /*CraftingMenu.slotChangedCraftingGrid(this/^? if <1.17 {^//^.containerId^//^?}^/, player.level(), player, craftingContainer, resultContainer);
       *///?}
     }
   }
@@ -289,7 +291,7 @@ public class ToolContainerMenu extends AbstractContainerMenu {
       resultContainer.clearContent();
     }
     if (craftingContainer != null) {
-      clearContainer(pPlayer, craftingContainer);
+      clearContainer(pPlayer, /*? if <1.17 {*//*pPlayer.level, *//*?}*/craftingContainer);
     }
   }
 

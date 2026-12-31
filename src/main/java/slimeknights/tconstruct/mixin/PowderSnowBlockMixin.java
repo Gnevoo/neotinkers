@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.mixin;
 
+//? if >=1.17 {
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -24,3 +25,4 @@ public abstract class PowderSnowBlockMixin {
     }
   }
 }
+//?}

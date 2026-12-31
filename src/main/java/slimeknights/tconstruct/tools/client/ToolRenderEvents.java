@@ -45,13 +45,25 @@ import java.util.Iterator;
 public class ToolRenderEvents {
   /** Maximum number of blocks from the iterator to render */
   private static final int MAX_BLOCKS = 60;
+  //? if <1.21.9 {
+  /** True while drawing the outline of the extra blocks */
+  private static boolean highlighting = false;
+  //?}
 
   /** Registers the event listeners */
   public static void init() {
     // Fabric API has no events for this on 1.21.9, so LevelRendererMixin calls the methods since then
     //? if <1.21.9 {
     WorldRenderEvents.BLOCK_OUTLINE.register((context, outline) -> {
-      renderBlockHighlights(context.worldRenderer(), Objects.requireNonNull(context.matrixStack()));
+      // the event also runs for each outline that we draw
+      if (!highlighting) {
+        highlighting = true;
+        try {
+          renderBlockHighlights(context.worldRenderer(), Objects.requireNonNull(context.matrixStack()));
+        } finally {
+          highlighting = false;
+        }
+      }
       return true;
     });
     // right after vanilla draws the damage of the main block
@@ -233,7 +245,7 @@ public class ToolRenderEvents {
       *///?} elif >=1.20.5 {
       VertexConsumer blockBuilder = new SheetedDecalTextureGenerator(vertexBuilder, entry, 1);
       //?} else {
-      /*VertexConsumer blockBuilder = new SheetedDecalTextureGenerator(vertexBuilder, entry.pose(), entry.normal(), 1);
+      /*VertexConsumer blockBuilder = new SheetedDecalTextureGenerator(vertexBuilder, entry.pose(), entry.normal()/^? if >=1.19.3 {^/, 1/^?}^/);
       *///?}
       //? if <26.1
       dispatcher.renderBreakingTexture(world.getBlockState(pos), pos, world, matrices, blockBuilder);

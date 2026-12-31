@@ -153,7 +153,7 @@ public class ThrownShuriken extends Projectile implements AmmoProjectile, Projec
   public void tick() {
     super.tick();
 
-    HitResult hit = ProjectileUtil.getHitResultOnMoveVector(this, this::canHitEntity);
+    HitResult hit = ProjectileUtil./*? if <1.20 {*//*getHitResult*//*?} else {*/getHitResultOnMoveVector/*?}*/(this, this::canHitEntity);
     // portal and end gateway handling is now done automatically by Entity#handlePortal and Entity#checkInsideBlocks in 1.21
     HitResult.Type type = hit.getType();
     if (type != HitResult.Type.MISS) {
@@ -220,7 +220,7 @@ public class ThrownShuriken extends Projectile implements AmmoProjectile, Projec
       }
     }
 
-    Level level = level();
+    Level level = /*? if <1.20 {*//*getCommandSenderWorld()*//*?} else {*/level()/*?}*/;
     if (!level.isClientSide) {
       if ((!hit || reclaim) && !this.isRemoved()) {
         this.spawnAtLocation(stack.copy());
@@ -344,4 +344,12 @@ public class ThrownShuriken extends Projectile implements AmmoProjectile, Projec
       this.tasks = Schedule.deserialize(tag.getList(KEY_TASKS, CompoundTag.TAG_COMPOUND));
     }
   }
+
+  //? if <1.17 {
+  /*@Override
+  public net.minecraft.network.protocol.Packet<?> getAddEntityPacket() {
+    net.minecraft.world.entity.Entity owner = getOwner();
+    return new net.minecraft.network.protocol.game.ClientboundAddEntityPacket(this, owner == null ? 0 : owner.getId());
+  }
+  *///?}
 }

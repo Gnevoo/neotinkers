@@ -70,8 +70,12 @@ public class FancyArmorStandItem extends Item {
     ItemStack stack = context.getItemInHand();
     if (level instanceof ServerLevel server) {
       Player player = context.getPlayer();
+      //? if <1.19.3 {
+      /*FancyArmorStandEntity stand = TinkerGadgets.armorStandEntity.get().create(server, stack.getTag(), stack.hasCustomHoverName() ? stack.getHoverName() : null, player, pos, MobSpawnType.SPAWN_EGG, true, true);
+      *///?} else {
       Consumer<FancyArmorStandEntity> consumer = EntityType.createDefaultStackConfig(server, stack, player);
       FancyArmorStandEntity stand = TinkerGadgets.armorStandEntity.get().create(server, /*? if <1.20.5 {*//*stack.getTag(), *//*?}*/consumer, pos, MobSpawnType.SPAWN_EGG, true, true);
+      //?}
       if (stand == null) {
         return InteractionResult.FAIL;
       }

@@ -271,7 +271,7 @@ public class ModifierEvents {
   public static float bounceOnFall(LivingEntity living) {
     // using fall distance as the distance of the fall could be reduced by jump boost
     // the smallest falls are ignored, based on a step height of 0.6 for most entities
-    if ((living.fallDistance < 3 && living.getDeltaMovement().y > -0.3) || living.fallDistance <= /*? if >=1.20.5 {*/living.getAttributeValue(Attributes.STEP_HEIGHT)/*?} else {*//*living.maxUpStep()*//*?}*/ - 0.1f) {
+    if ((living.fallDistance < 3 && living.getDeltaMovement().y > -0.3) || living.fallDistance <= /*? if >=1.20.5 {*/living.getAttributeValue(Attributes.STEP_HEIGHT)/*?} else {*//*slimeknights.tconstruct.shared.TinkerAttributes.stepHeight(living)*//*?}*/ - 0.1f) {
       return 1;
     }
     // can the entity bounce?
@@ -433,9 +433,9 @@ public class ModifierEvents {
           //? if >=1.21 {
           arrow.doKnockback(target, damageSource);
           //?} else {
-          /*if (arrow.getKnockback() > 0) {
+          /*if (arrow./^? if <1.17 {^//^knockback^//^?} else {^/getKnockback()/^?}^/ > 0) {
             double resistance = Math.max(0, 1 - target.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE));
-            Vec3 push = arrow.getDeltaMovement().multiply(1, 0, 1).normalize().scale(arrow.getKnockback() * 0.6 * resistance);
+            Vec3 push = arrow.getDeltaMovement().multiply(1, 0, 1).normalize().scale(arrow./^? if <1.17 {^//^knockback^//^?} else {^/getKnockback()/^?}^/ * 0.6 * resistance);
             if (push.lengthSqr() > 0) {
               target.push(push.x, 0.1, push.z);
             }

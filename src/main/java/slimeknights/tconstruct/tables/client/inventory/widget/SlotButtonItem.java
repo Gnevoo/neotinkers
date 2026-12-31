@@ -26,7 +26,7 @@ public class SlotButtonItem extends Button {
   private ElementScreen hoverGui = BUTTON_HOVER_GUI;
 
   public SlotButtonItem(int buttonId, int x, int y, StationSlotLayout layout, OnPress onPress) {
-    super(x, y, WIDTH, HEIGHT, layout.getDisplayName(), onPress, DEFAULT_NARRATION);
+    super(x, y, WIDTH, HEIGHT, layout.getDisplayName(), onPress/*? if >=1.19.3 {*/, DEFAULT_NARRATION/*?}*/);
     this.layout = layout;
     this.buttonId = buttonId;
   }
@@ -39,10 +39,22 @@ public class SlotButtonItem extends Button {
     return this;
   }
 
+  //? if <1.19.4 {
+  /*@Override
+  public void renderButton(com.mojang.blaze3d.vertex.PoseStack poseStack, int mouseX, int mouseY, float partialTicks) {
+    this.renderWidget(new GuiGraphics(poseStack), mouseX, mouseY, partialTicks);
+  }
+  *///?} elif <1.20 {
+  /*@Override
+  public void renderWidget(com.mojang.blaze3d.vertex.PoseStack poseStack, int mouseX, int mouseY, float partialTicks) {
+    this.renderWidget(new GuiGraphics(poseStack), mouseX, mouseY, partialTicks);
+  }
+  *///?} else {
   @Override
+  //?}
   public void /*? if >=1.21.11 {*//*renderContents*//*?} else {*/renderWidget/*?}*/(/*? if >=26.4 {*//*GuiGraphics graphics*//*?} else {*/GuiGraphics graphics, int mouseX, int mouseY, float partialTicks/*?}*/) {
-      int x = getX();
-      int y = getY();
+      int x = /*? if <1.19.3 {*//*this.x*//*?} else {*/getX()/*?}*/;
+      int y = /*? if <1.19.3 {*//*this.y*//*?} else {*/getY()/*?}*/;
       if (this.pressed) {
         this.pressedGui.draw(graphics, x, y);
       } else if (this.isHovered) {

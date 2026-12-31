@@ -17,7 +17,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
+//? if >=1.17
 import net.minecraft.world.level.block.CandleBlock;
+//? if >=1.17
 import net.minecraft.world.level.block.CandleCakeBlock;
 import net.minecraft.world.level.block.TntBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -93,7 +95,7 @@ public enum PlaceFireModule implements ModifierModule, EntityInteractionModifier
   /** Ignites the given block */
   private static boolean ignite(Level world, BlockPos pos, BlockState state, Direction sideHit, Direction horizontalFacing, @Nullable Player player) {
     // campfires first
-    if (CampfireBlock.canLight(state) || CandleBlock.canLight(state) || CandleCakeBlock.canLight(state)) {
+    if (CampfireBlock.canLight(state)/*? if >=1.17 {*/ || CandleBlock.canLight(state) || CandleCakeBlock.canLight(state)/*?}*/) {
       world.playSound(player, pos, SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS, 1.0F, world.random.nextFloat() * 0.4F + 0.8F);
       world.setBlock(pos, state.setValue(BlockStateProperties.LIT, true), 11);
       world.gameEvent(player, GameEvent.BLOCK_PLACE, pos);
@@ -131,9 +133,11 @@ public enum PlaceFireModule implements ModifierModule, EntityInteractionModifier
     if (tool.isBroken() || !tool.getHook(ToolHooks.INTERACTION).canInteract(tool, modifier.getId(), source)) {
       return InteractionResult.PASS;
     }
+    //? if >=1.17 {
     if (context.getLevel().getBlockState(context.getClickedPos()).is(BlockTags.CANDLE_CAKES)) {
       return afterBlockUse(tool, modifier, context, source);
     }
+    //?}
     return InteractionResult.PASS;
   }
 

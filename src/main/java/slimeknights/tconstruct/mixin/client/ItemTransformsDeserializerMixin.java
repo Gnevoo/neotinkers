@@ -24,8 +24,8 @@ abstract class ItemTransformsDeserializerMixin {
     JsonObject json = element.getAsJsonObject();
     Map<ItemDisplayContext, ItemTransform> custom = new EnumMap<>(ItemDisplayContext.class);
     for (ItemDisplayContext display : ItemDisplayContext.values()) {
-      if (TinkerItemDisplays.getType(display) != null && json.has(display.getSerializedName())) {
-        custom.put(display, context.deserialize(json.get(display.getSerializedName()), ItemTransform.class));
+      if (TinkerItemDisplays.getType(display) != null && json.has(/*? if <1.19.4 {*//*TinkerItemDisplays.getType(display).getSerializedName()*//*?} else {*/display.getSerializedName()/*?}*/)) {
+        custom.put(display, context.deserialize(json.get(/*? if <1.19.4 {*//*TinkerItemDisplays.getType(display).getSerializedName()*//*?} else {*/display.getSerializedName()/*?}*/), ItemTransform.class));
       }
     }
     if (!custom.isEmpty()) {

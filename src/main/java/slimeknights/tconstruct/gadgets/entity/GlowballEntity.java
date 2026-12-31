@@ -40,7 +40,7 @@ public class GlowballEntity extends ThrowableItemProjectile {
   @SuppressWarnings("ConstantConditions")  // getType() enforces the class type
   @Override
   protected void onHit(HitResult result) {
-    Level level = level();
+    Level level = /*? if <1.20 {*//*getCommandSenderWorld()*//*?} else {*/level()/*?}*/;
     if (!level.isClientSide) {
       BlockPos position = null;
       Direction direction = Direction.DOWN;

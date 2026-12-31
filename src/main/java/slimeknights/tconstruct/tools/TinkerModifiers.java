@@ -148,6 +148,7 @@ import slimeknights.tconstruct.library.modifiers.modules.combat.ProjectileExplos
 import slimeknights.tconstruct.library.modifiers.modules.combat.SlingForceModule;
 import slimeknights.tconstruct.library.modifiers.modules.display.DurabilityBarColorModule;
 import slimeknights.tconstruct.library.modifiers.modules.display.MaterialVariantColorModule;
+//? if >=1.19
 import slimeknights.tconstruct.library.modifiers.modules.display.MeleeInstrumentModule;
 import slimeknights.tconstruct.library.modifiers.modules.display.ModifierVariantColorModule;
 import slimeknights.tconstruct.library.modifiers.modules.display.ModifierVariantNameModule;
@@ -909,6 +910,7 @@ public final class TinkerModifiers extends TinkerModule {
     ModifierModule.LOADER.register(getResource("variant_color"), ModifierVariantColorModule.LOADER);
     ModifierModule.LOADER.register(getResource("material_variant_color"), MaterialVariantColorModule.LOADER);
     ModifierModule.LOADER.register(getResource("show_interaction_source"), ShowInteractionSourceModule.LOADER);
+    //? if >=1.19
     ModifierModule.LOADER.register(getResource("melee_instrument"), MeleeInstrumentModule.LOADER);
     ModifierModule.LOADER.register(getResource("stat_tooltip"), StatTooltipModule.LOADER);
     // enchantment

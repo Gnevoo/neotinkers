@@ -215,7 +215,7 @@ public record SmeltingModule(RecipeType<? extends AbstractCookingRecipe> recipeT
               // attempt to assemble the recipe, use a try/catch in case their assemble logic is bad
               CONTAINER.setStack(stack);
               try {
-                ItemStack result = recipe.assemble(new SingleRecipeInput(CONTAINER.getStack()), level.registryAccess());
+                ItemStack result = recipe.assemble(new SingleRecipeInput(CONTAINER.getStack())/*? if >=1.19.4 <26.1 {*/, level.registryAccess()/*?}*/);
 
                 // check again if we have space for the result now that we know its size
                 if (!result.isEmpty()) {
@@ -264,7 +264,7 @@ public record SmeltingModule(RecipeType<? extends AbstractCookingRecipe> recipeT
                     if (fraction != 0 && level.getRandom().nextFloat() < fraction) {
                       floored += 1;
                     }
-                    ExperienceOrb.award(serverLevel, holder.position(), floored);
+                    /*? if <1.17 {*//*serverLevel.addFreshEntity(new ExperienceOrb(serverLevel, holder.getX(), holder.getY(), holder.getZ(), floored))*//*?} else {*/ExperienceOrb.award(serverLevel, holder.position(), floored)/*?}*/;
                   }
                 }
               } catch (Exception e) {

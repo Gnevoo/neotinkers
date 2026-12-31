@@ -34,6 +34,12 @@ public enum SlimeType implements StringRepresentable {
   private final int color;
   /** Color for this block on maps */
   private final MapColor mapColor;
+
+  //? if <1.20 {
+  /*public MapColor getMaterialColor() {
+    return mapColor;
+  }
+  *///?}
   /** If true, this block type has fungus foliage instead of grass */
   private final boolean nether;
   /** Light level of slime blocks of this type */

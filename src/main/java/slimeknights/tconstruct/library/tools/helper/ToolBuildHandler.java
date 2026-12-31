@@ -144,7 +144,7 @@ public final class ToolBuildHandler {
       // add all materials to the parent, conditionally to search
       if (!added) {
         // parts that cannot use the material fallback to the first allowed, so two materials may lead to the same tool. Creative tabs do not allow duplicates
-        Set<ItemStack> tools = ItemStackLinkedSet.createTypeAndComponentsSet();
+        Set<ItemStack> tools = /*? if <1.19.3 {*//*slimeknights.tconstruct.compat.CreativeTabs.stackSet()*//*?} else {*/ItemStackLinkedSet.createTypeAndComponentsSet()/*?}*/;
         for (IMaterial material : MaterialRegistry.getInstance().getVisibleMaterials()) {
           // if we added it and we want a single material, we are done
           ItemStack tool = createSingleMaterial(item, MaterialVariant.of(material));

@@ -31,22 +31,26 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.item.CreativeModeTab;
+//? if >=1.19.3
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
+//? if >=1.19.3
 import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+//? if >=1.19.3
 import net.minecraft.world.level.levelgen.WorldOptions;
+//? if >=1.19
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import slimeknights.mantle.client.book.data.BookData;
 import slimeknights.mantle.client.screen.book.BookScreen;
 import slimeknights.mantle.fluid.FluidStack;
@@ -70,11 +74,11 @@ import java.util.stream.IntStream;
  * Only runs with the system property {@code tconstruct.visual_tour}, see {@code docs/IN_GAME_TESTS.md}.
  */
 public class VisualTour implements ClientModInitializer {
-  private static final Logger LOG = LoggerFactory.getLogger("VisualTour");
+  private static final Logger LOG = LogManager.getLogger("VisualTour");
   /** Enables the tour, the value is {@code true} for everything, or the names of the parts split by commas */
   private static final String PROPERTY = "tconstruct.visual_tour";
   /** Position of the first block, far from the spawn so no slime islands or structures are around */
-  private static final BlockPos ORIGIN = new BlockPos(1000, -60, 1000);
+  private static final BlockPos ORIGIN = new BlockPos(1000, /*? if <1.18 {*//*4*//*?} else {*/-60/*?}*/, 1000);
   /** Blocks per side in each block screenshot */
   private static final int GRID = 9;
   /** Items per row and rows in each item screenshot */
@@ -120,6 +124,14 @@ public class VisualTour implements ClientModInitializer {
       }
       return;
     }
+    //? if <1.19 {
+    /*// accept the warning of the worlds with structures from data packs
+    if (client.level == null && client.screen instanceof net.minecraft.client.gui.screens.ConfirmScreen && client.screen.children().get(0) instanceof net.minecraft.client.gui.components.Button button) {
+      LOG.info("VISUAL TOUR: accepting {}", client.screen.getTitle().getString());
+      button.onPress();
+      return;
+    }
+    *///?}
     if (client.player == null || client.level == null) {
       return;
     }
@@ -144,10 +156,31 @@ public class VisualTour implements ClientModInitializer {
     //? if >=26.1 {
     /*LevelSettings settings = new LevelSettings("Visual tour", GameType.CREATIVE, new LevelSettings.DifficultySettings(Difficulty.PEACEFUL, false, false), true, WorldDataConfiguration.DEFAULT);
     *///?} else {
-    LevelSettings settings = new LevelSettings("Visual tour", GameType.CREATIVE, false, Difficulty.PEACEFUL, true, new GameRules(/*? if >=1.21.2 {*//*WorldDataConfiguration.DEFAULT.enabledFeatures()*//*?}*/), WorldDataConfiguration.DEFAULT);
+    LevelSettings settings = new LevelSettings("Visual tour", GameType.CREATIVE, false, Difficulty.PEACEFUL, true, new GameRules(/*? if >=1.21.2 {*//*WorldDataConfiguration.DEFAULT.enabledFeatures()*//*?}*/), /*? if <1.19.3 {*//*net.minecraft.world.level.DataPackConfig.DEFAULT*//*?} else {*/WorldDataConfiguration.DEFAULT/*?}*/);
     //?}
+    //? if <1.18.2 {
+    /*var registries = net.minecraft.core.RegistryAccess.builtin();
+    var types = registries.registryOrThrow(net.minecraft.core.Registry.DIMENSION_TYPE_REGISTRY);
+    var biomes = registries.registryOrThrow(net.minecraft.core.Registry.BIOME_REGISTRY);
+    var flat = new net.minecraft.world.level.levelgen.FlatLevelSource(net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings.getDefault(biomes));
+    client.createLevel("visual_tour_" + System.currentTimeMillis(), settings, registries, new net.minecraft.world.level.levelgen.WorldGenSettings(0, false, false,
+      net.minecraft.world.level.levelgen.WorldGenSettings.withOverworld(types, net.minecraft.world.level.dimension.DimensionType.defaultDimensions(/^? if >=1.18 {^//^registries^//^?} else {^/types, biomes, registries.registryOrThrow(net.minecraft.core.Registry.NOISE_GENERATOR_SETTINGS_REGISTRY)/^?}^/, 0), flat)));
+    *///?} elif <1.19 {
+    /*net.minecraft.core.RegistryAccess registries = net.minecraft.core.RegistryAccess.BUILTIN.get();
+    var structures = registries.registryOrThrow(net.minecraft.core.Registry.STRUCTURE_SET_REGISTRY);
+    var flat = new net.minecraft.world.level.levelgen.FlatLevelSource(structures, net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings.getDefault(registries.registryOrThrow(net.minecraft.core.Registry.BIOME_REGISTRY), structures));
+    client.createLevel("visual_tour_" + System.currentTimeMillis(), settings, registries, new net.minecraft.world.level.levelgen.WorldGenSettings(0, false, false,
+      net.minecraft.world.level.levelgen.WorldGenSettings.withOverworld(registries.registryOrThrow(net.minecraft.core.Registry.DIMENSION_TYPE_REGISTRY), net.minecraft.world.level.dimension.DimensionType.defaultDimensions(registries, 0), flat)));
+    *///?} elif <1.19.3 {
+    /*// the screen loads what the data packs add to the registries
+    net.minecraft.client.gui.screens.worldselection.CreateWorldScreen.openFresh(client, client.screen);
+    net.minecraft.core.RegistryAccess registries = ((net.minecraft.client.gui.screens.worldselection.CreateWorldScreen)client.screen).worldGenSettingsComponent.settings().registryAccess();
+    client.createWorldOpenFlows().createFreshLevel("visual_tour_" + System.currentTimeMillis(), settings, registries,
+      registries.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(WorldPresets.FLAT).value().createWorldGenSettings(0, false, false));
+    *///?} else {
     client.createWorldOpenFlows().createFreshLevel("visual_tour_" + System.currentTimeMillis(), settings, new WorldOptions(0, false, false),
       registries -> registries.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(WorldPresets.FLAT).value().createWorldDimensions()/*? if >=1.20.3 {*/, client.screen/*?}*/);
+    //?}
   }
 
 
@@ -172,14 +205,38 @@ public class VisualTour implements ClientModInitializer {
     MinecraftServer server = client.getSingleplayerServer();
     server.execute(() -> {
       for (String command : commands) {
-        server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), command);
+        server.getCommands()./*? if <1.19 {*//*performCommand*//*?} else {*/performPrefixedCommand/*?}*/(server.createCommandSourceStack().withSuppressedOutput(), command);
       }
     });
   }
 
   private void screenshot(int wait, String name) {
-    step(wait, () -> Screenshot.grab(client.gameDirectory, name + ".png", client.getMainRenderTarget(), /*? if >=1.21.6 {*//*1, *//*?}*/message -> {}));
+    //? if >=1.17 <1.18 {
+    /*step(wait, () -> grab(name + ".png"));
+    *///?} else {
+    step(wait, () -> Screenshot.grab(client.gameDirectory, name + ".png", /*? if <1.17 {*//*client.getMainRenderTarget().width, client.getMainRenderTarget().height, *//*?}*/client.getMainRenderTarget(), /*? if >=1.21.6 {*//*1, *//*?}*/message -> {}));
+    //?}
   }
+
+  //? if >=1.17 <1.18 {
+  /*// the method also takes the size on 1.17
+  private void grab(String name) {
+    java.util.function.Consumer<net.minecraft.network.chat.Component> receiver = message -> {};
+    try {
+      Screenshot.grab(client.gameDirectory, name, client.getMainRenderTarget(), receiver);
+    } catch (NoSuchMethodError e) {
+      for (java.lang.reflect.Method method : Screenshot.class.getMethods()) {
+        if (method.getParameterCount() == 6 && method.getParameterTypes()[1] == String.class) {
+          try {
+            method.invoke(null, client.gameDirectory, name, client.getWindow().getWidth(), client.getWindow().getHeight(), client.getMainRenderTarget(), receiver);
+          } catch (ReflectiveOperationException error) {
+            LOG.error("VISUAL TOUR: no screenshot", error);
+          }
+        }
+      }
+    }
+  }
+  *///?}
 
   private void look(double x, double y, double z, float yaw, float pitch) {
     // do not fall before the screenshot
@@ -211,6 +268,8 @@ public class VisualTour implements ClientModInitializer {
     parts.put("smeltery", this::smeltery);
     parts.put("books", this::books);
     parts.put("equipment", this::equipment);
+    parts.put("hud", this::hud);
+    parts.put("mining", this::mining);
     //? if >=1.21 <1.21.2 || >=1.21.5 {
     parts.put("jei", () -> recipeViewer("jei", () -> JeiTour.categories()));
     //?}
@@ -234,7 +293,7 @@ public class VisualTour implements ClientModInitializer {
     for (Item item : BuiltInRegistries.ITEM) {
       ItemStack stack = new ItemStack(item);
       if (isOurs(BuiltInRegistries.ITEM.getKey(item).getNamespace())) {
-        BakedModel model = /*? if >=1.21.4 {*//*slimeknights.mantle.client.model.item.OverridesItemModel.getModel(stack, client.level, client.player, 0)*//*?} else {*/client.getItemRenderer().getModel(stack, client.level, client.player, 0)/*?}*/;
+        BakedModel model = /*? if >=1.21.4 {*//*slimeknights.mantle.client.model.item.OverridesItemModel.getModel(stack, client.level, client.player, 0)*//*?} else {*/client.getItemRenderer().getModel(stack, client.level, client.player/*? if >=1.17 {*/, 0/*?}*/)/*?}*/;
         if (model == missing || /*? if >=1.21.4 {*//*!(stack.is(net.minecraft.tags.ItemTags.SKULLS))*//*?} else {*/!model.isCustomRenderer()/*?}*/ && model.getParticleIcon() == missing.getParticleIcon()) {
           LOG.error("VISUAL TOUR: missing item model {}", item);
         }
@@ -260,11 +319,22 @@ public class VisualTour implements ClientModInitializer {
   /** Draws the contents of all our creative tabs */
   private void items() {
     expand(0, () -> {
-      CreativeModeTabs.tryRebuildTabContents(client.level.enabledFeatures(), true, client.level.registryAccess());
+      //? if >=1.19.3 {
+      CreativeModeTabs.tryRebuildTabContents(client.level.enabledFeatures(), true/*? if >=1.19.4 {*/, client.level.registryAccess()/*?}*/);
+      //?}
+      //? if >=1.20 {
       for (CreativeModeTab tab : BuiltInRegistries.CREATIVE_MODE_TAB) {
         ResourceLocation id = BuiltInRegistries.CREATIVE_MODE_TAB.getKey(tab);
+      //?} elif <1.19.3 {
+      /*for (var ours : slimeknights.tconstruct.compat.CreativeTabs.tabs()) {
+        CreativeModeTab tab = ours.tab();
+        ResourceLocation id = ours.id();
+      *///?} else {
+      /*for (CreativeModeTab tab : CreativeModeTabs.allTabs()) {
+        ResourceLocation id = ((net.fabricmc.fabric.api.itemgroup.v1.IdentifiableItemGroup)tab).getId();
+      *///?}
         if (isOurs(id.getNamespace())) {
-          List<ItemStack> stacks = List.copyOf(tab.getDisplayItems());
+          List<ItemStack> stacks = List.copyOf(/*? if <1.19.3 {*//*ours.stacks()*//*?} else {*/tab.getDisplayItems()/*?}*/);
           LOG.info("VISUAL TOUR: tab {} has {} items", id, stacks.size());
           int perPage = COLUMNS * ROWS;
           for (int start = 0; start < stacks.size(); start += perPage) {
@@ -316,7 +386,7 @@ public class VisualTour implements ClientModInitializer {
 
   /** Clicks the south side of a block */
   private void use(BlockPos pos) {
-    client.gameMode.useItemOn(client.player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(pos), Direction.SOUTH, pos, false));
+    client.gameMode.useItemOn(client.player, /*? if <1.19 {*//*client.level, *//*?}*/InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(pos), Direction.SOUTH, pos, false));
   }
 
   /** Opens the screen of the block at the given position by clicking it */
@@ -475,6 +545,43 @@ public class VisualTour implements ClientModInitializer {
     }
   }
 
+  /** Outline and cracks of the blocks that a hammer breaks at once */
+  private void mining() {
+    BlockPos start = ORIGIN.offset(0, 0, -200);
+    step(0, () -> look(start.getX() + 0.5, start.getY(), start.getZ() + 0.5, 180, 0));
+    // the chunks have to load first
+    step(120, () -> {
+      commands("fill %d %d %d %d %d %d minecraft:iron_block".formatted(start.getX() - 3, start.getY(), start.getZ() - 3, start.getX() + 3, start.getY() + 4, start.getZ() - 3));
+      MinecraftServer server = client.getSingleplayerServer();
+      server.execute(() -> server.getPlayerList().getPlayers().get(0).setItemInHand(InteractionHand.MAIN_HAND, tool(BuiltInRegistries.ITEM.get(TConstruct.getResource("sledge_hammer")))));
+    });
+    screenshot(60, "mining_outline");
+    step(0, () -> {
+      commands("gamemode survival @a");
+      client.mouseHandler.grabMouse();
+    });
+    step(10, () -> client.options.keyAttack.setDown(true));
+    screenshot(14, "mining_cracks");
+    step(0, () -> {
+      client.options.keyAttack.setDown(false);
+      commands("gamemode creative @a");
+    });
+  }
+
+  /** Shows the health, the armor and the food of a player in survival, also under water */
+  private void hud() {
+    BlockPos start = ORIGIN.offset(0, 0, -160);
+    step(0, () -> {
+      look(start.getX() + 0.5, start.getY(), start.getZ() + 0.5, 180, 0);
+      commands("gamemode survival @a", "item replace entity @a armor.chest with minecraft:iron_chestplate", "effect give @a minecraft:absorption 60 1 true",
+        "effect give @a minecraft:hunger 3 100 true");
+    });
+    screenshot(80, "hud");
+    step(0, () -> commands("fill ~-2 ~ ~-2 ~2 ~3 ~2 minecraft:water"));
+    screenshot(80, "hud_water");
+    step(0, () -> commands("fill ~-2 ~ ~-2 ~2 ~3 ~2 minecraft:air", "gamemode creative @a", "item replace entity @a armor.chest with minecraft:air", "effect clear @a"));
+  }
+
   /** Opens all our categories in a recipe viewer, if installed */
   private void recipeViewer(String mod, Supplier<Map<String,Runnable>> getCategories) {
     if (!FabricLoader.getInstance().isModLoaded(mod)) {
@@ -509,7 +616,12 @@ public class VisualTour implements ClientModInitializer {
     }
 
     @Override
+    //? if >=1.20 {
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    //?} else {
+    /*public void render(com.mojang.blaze3d.vertex.PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+      GuiGraphics graphics = new GuiGraphics(poseStack);
+    *///?}
       graphics.fill(0, 0, width, height, 0xFF8B8B8B);
       graphics.drawString(font, title, 10, 8, -1);
       float scale = Math.min((width - 20) / (COLUMNS * 18f), (height - 30) / (ROWS * 18f));

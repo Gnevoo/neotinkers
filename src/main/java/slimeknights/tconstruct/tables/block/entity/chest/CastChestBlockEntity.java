@@ -31,7 +31,7 @@ public class CastChestBlockEntity extends AbstractChestBlockEntity {
         return false;
       }
       for (int i = 0; i < this.getContainerSize(); i++) {
-        if (ItemStack.isSameItem(stack, this.getItem(i))) {
+        if (ItemStack./*? if <1.20 {*//*isSame*//*?} else {*/isSameItem/*?}*/(stack, this.getItem(i))) {
           return i == slot;
         }
       }

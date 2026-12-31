@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.mixin.client;
 
+//? if >=1.17 {
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import net.minecraft.client.model.PiglinHeadModel;
 import net.minecraft.client.model.SkullModel;
@@ -40,3 +41,4 @@ abstract class SkullBlockRendererMixin {
   }
   //?}
 }
+//?}

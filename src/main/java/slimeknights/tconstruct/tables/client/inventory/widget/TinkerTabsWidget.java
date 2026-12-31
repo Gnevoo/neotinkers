@@ -6,7 +6,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.events.GuiEventListener;
+//? if >=1.17
 import net.minecraft.client.gui.narration.NarratableEntry;
+//? if >=1.17
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -31,7 +33,7 @@ import slimeknights.tconstruct.tables.network.StationTabPacket;
 
 import java.util.List;
 
-public class TinkerTabsWidget implements Renderable, GuiEventListener, NarratableEntry {
+public class TinkerTabsWidget implements Renderable, GuiEventListener/*? if >=1.17 {*/, NarratableEntry/*?}*/ {
   private static final ResourceLocation TAB_IMAGE = TConstruct.getResource("textures/gui/icons.png");
   protected static final ElementScreen TAB_ELEMENT = new ElementScreen(TAB_IMAGE, 0, 18, 26, 30, 256, 256);
   protected static final ElementScreen ACTIVE_TAB_L_ELEMENT = new ElementScreen(TAB_IMAGE, 26, 18, 26, 30, 256, 256);
@@ -115,6 +117,7 @@ public class TinkerTabsWidget implements Renderable, GuiEventListener, Narratabl
     return mouseX >= this.leftPos - 1 && mouseX < this.guiRight() + 1 && mouseY >= this.topPos - 1 && mouseY < this.guiBottom() + 1;
   }
 
+  //? if >=1.19.4 {
   @Override
   public void setFocused(boolean pFocused) {
     // TODO: do I need to do anything with focusing?
@@ -124,6 +127,7 @@ public class TinkerTabsWidget implements Renderable, GuiEventListener, Narratabl
   public boolean isFocused() {
     return false;
   }
+  //?}
 
   //? if >=1.21.9 {
   /*@Override
@@ -170,7 +174,14 @@ public class TinkerTabsWidget implements Renderable, GuiEventListener, Narratabl
     return new Rect2i(this.leftPos, this.topPos, this.imageWidth, this.imageHeight);
   }
 
+  //? if <1.20 {
+  /*@Override
+  public void render(com.mojang.blaze3d.vertex.PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+    this.render(new GuiGraphics(poseStack), mouseX, mouseY, partialTick);
+  }
+  *///?} else {
   @Override
+  //?}
   public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
     graphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
     int sel = this.tabs.selected;
@@ -208,6 +219,7 @@ public class TinkerTabsWidget implements Renderable, GuiEventListener, Narratabl
     }
   }
 
+  //? if >=1.17 {
   @Override
   public NarrationPriority narrationPriority(/*? if >=26.4 {*//*net.minecraft.client.gui.narration.NarrationTrigger trigger*//*?}*/) {
     return NarrationPriority.NONE;
@@ -215,4 +227,5 @@ public class TinkerTabsWidget implements Renderable, GuiEventListener, Narratabl
 
   @Override
   public void updateNarration(NarrationElementOutput narrationOutput) {}
+  //?}
 }

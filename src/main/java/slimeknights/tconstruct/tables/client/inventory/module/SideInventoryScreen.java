@@ -247,7 +247,14 @@ public class SideInventoryScreen<P extends MultiModuleScreen<?>, C extends Abstr
     }
   }
 
+  //? if <1.20 {
+  /*@Override
+  public void renderLabels(com.mojang.blaze3d.vertex.PoseStack poseStack, int mouseX, int mouseY) {
+    this.renderLabels(new GuiGraphics(poseStack), mouseX, mouseY);
+  }
+  *///?} else {
   @Override
+  //?}
   public void /*? if >=26.4 {*//*extractLabels(GuiGraphics graphics)*//*?} else {*/renderLabels(GuiGraphics graphics, int mouseX, int mouseY)/*?}*/ {
     if (this.shouldDrawName()) {
       //? if >=1.21.6 {
@@ -258,7 +265,14 @@ public class SideInventoryScreen<P extends MultiModuleScreen<?>, C extends Abstr
     }
   }
 
+  //? if <1.20 {
+  /*@Override
+  protected void renderBg(com.mojang.blaze3d.vertex.PoseStack poseStack, float partialTicks, int mouseX, int mouseY) {
+    this.renderBg(new GuiGraphics(poseStack), partialTicks, mouseX, mouseY);
+  }
+  *///?} else {
   @Override
+  //?}
   protected void renderBg(GuiGraphics graphics, float partialTicks, int mouseX, int mouseY) {
     this.leftPos += this.border.w;
     this.topPos += this.border.h;

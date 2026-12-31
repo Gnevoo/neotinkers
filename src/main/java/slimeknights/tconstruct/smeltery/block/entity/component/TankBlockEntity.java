@@ -34,7 +34,7 @@ import slimeknights.tconstruct.smeltery.block.entity.ITankBlockEntity;
 import javax.annotation.Nullable;
 import java.util.Objects;
 
-public class TankBlockEntity extends SmelteryComponentBlockEntity implements ITankBlockEntity, ServerLoadListener {
+public class TankBlockEntity extends SmelteryComponentBlockEntity implements ITankBlockEntity, ServerLoadListener/*? if <1.20 {*//*, net.fabricmc.fabric.api.rendering.data.v1.RenderAttachmentBlockEntity*//*?}*/ {
   /** Max capacity for the tank */
   public static final int DEFAULT_CAPACITY = FluidStack.BUCKET * 4;
 
@@ -98,7 +98,14 @@ public class TankBlockEntity extends SmelteryComponentBlockEntity implements ITa
     return tank;
   }
 
+  //? if <1.20 {
+  /*@Override
+  public Object getRenderAttachmentData() {
+    return getRenderData();
+  }
+  *///?} else {
   @Override
+  //?}
   public TypedMap getRenderData() {
     return TypedMapBuilder.builder()
       .put(ModelProperties.FLUID_STACK, tank.getFluid())

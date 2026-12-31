@@ -21,7 +21,7 @@ public abstract class RepairItemRecipeMixin {
   //?} else {
   /*@com.llamalad7.mixinextras.injector.ModifyReturnValue(method = "matches(Lnet/minecraft/world/inventory/CraftingContainer;Lnet/minecraft/world/level/Level;)Z", at = @At("RETURN"))
   private boolean tconstruct$matches(boolean original, net.minecraft.world.inventory.CraftingContainer container, net.minecraft.world.level.Level level) {
-    return original && !container.hasAnyMatching(stack -> stack.getItem() instanceof DurableToolItem);
+    return original && java.util.stream.IntStream.range(0, container.getContainerSize()).noneMatch(slot -> container.getItem(slot).getItem() instanceof DurableToolItem);
   }
   *///?}
 }

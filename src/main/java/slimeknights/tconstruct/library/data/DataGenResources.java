@@ -1,8 +1,10 @@
 package slimeknights.tconstruct.library.data;
 
 import javax.annotation.Nullable;
+//? if >=1.17
 import net.minecraft.server.packs.resources.ResourceProvider;
 import net.minecraft.server.packs.resources.Resource;
+//? if >=1.19.3
 import net.minecraft.server.packs.resources.IoSupplier;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.resources.ResourceLocation;
@@ -33,11 +35,20 @@ public record DataGenResources(PackType type, String folder, String extension) {
     return find(type, id.withPath(folder + '/' + id.getPath() + extension));
   }
 
+  //? if >=1.17 {
   /** Gives access to the files by their full location, for the generators that take a provider */
   public static ResourceProvider asProvider(PackType type) {
     // the resource only needs the pack to tell where it comes from
-    return location -> find(type, location).map(path -> new Resource(null, IoSupplier.create(path)));
+    //? if <1.19 {
+    /*return location -> {
+      Path path = find(type, location).orElseThrow(() -> new java.io.FileNotFoundException(location.toString()));
+      return new net.minecraft.server.packs.resources.SimpleResource("", location, Files.newInputStream(path), null);
+    };
+    *///?} else {
+    return location -> find(type, location).map(path -> /*? if <1.19.3 {*//*new Resource("", () -> Files.newInputStream(path))*//*?} else {*/new Resource(null, IoSupplier.create(path))/*?}*/);
+    //?}
   }
+  //?}
 
   /** Finds the file with the given full location */
   private static Optional<Path> find(PackType type, ResourceLocation location) {

@@ -7,9 +7,11 @@ import net.minecraft.client.model.geom.ModelPart;
 
 /** Extension of {@link PiglinHeadModel} to adjust scale for slimeskulls */
 public class PiglinSkullModel extends PiglinHeadModel/*? if >=1.21.2 {*//* implements CustomSkullModel*//*?}*/ {
+  //? if >=1.17 {
   public PiglinSkullModel(ModelPart pRoot) {
     super(pRoot);
   }
+  //?}
 
   @Override
   //? if >=1.21 {

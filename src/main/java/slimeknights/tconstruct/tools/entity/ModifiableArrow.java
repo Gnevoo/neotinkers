@@ -253,13 +253,13 @@ public class ModifiableArrow extends AbstractArrow implements AmmoProjectile, Re
   }
 
   @Override
-  public void remove(RemovalReason reason) {
+  public void remove(/*? if >=1.17 {*/RemovalReason reason/*?}*/) {
     // capturing is used for worldbound to keep the ammo around after hit
     // however, there is a single case where we don't want to stick around, and that is when we failed to hit a target and the movement is now too small
-    if (reason == RemovalReason.DISCARDED && captureDiscard != CaptureDiscard.NOT_CAPTURING && getDeltaMovement().lengthSqr() >= 1.0E-7D) {
+    if (/*? if >=1.17 {*/reason == RemovalReason.DISCARDED && /*?}*/captureDiscard != CaptureDiscard.NOT_CAPTURING && getDeltaMovement().lengthSqr() >= 1.0E-7D) {
       captureDiscard = CaptureDiscard.DISCARDED;
     } else {
-      super.remove(reason);
+      super.remove(/*? if >=1.17 {*/reason/*?}*/);
     }
   }
 

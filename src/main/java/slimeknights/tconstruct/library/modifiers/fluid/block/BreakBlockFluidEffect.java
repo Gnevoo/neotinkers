@@ -20,8 +20,12 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.LevelEvent;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+//? if <1.20 {
+/*import net.minecraft.world.level.storage.loot.LootContext;
+*///?} else {
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootParams.Builder;
+//?}
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import slimeknights.mantle.data.loadable.Loadables;
 import slimeknights.mantle.data.loadable.primitive.FloatLoadable;
@@ -130,13 +134,13 @@ public record BreakBlockFluidEffect(float hardness, Map<Holder<Enchantment>,Inte
           if (source == null) {
             source = context.getEntity();
           }
-          LootParams.Builder lootParams = new Builder(server)
+          /*? if <1.20 {*//*LootContext.Builder*//*?} else {*/LootParams.Builder/*?}*/ lootParams = new /*? if <1.20 {*//*LootContext.Builder*//*?} else {*/Builder/*?}*/(server)
             .withParameter(LootContextParams.ORIGIN, context.getHitResult().getLocation())
             .withParameter(LootContextParams.TOOL, fakeTool)
             .withOptionalParameter(LootContextParams.BLOCK_ENTITY, te)
             .withOptionalParameter(LootContextParams.THIS_ENTITY, source);
           state.getDrops(lootParams).forEach(stack -> Block.popResource(world, pos, stack));
-          state.spawnAfterBreak(server, pos, fakeTool, player != null/*? if >=26.4 {*//*, player*//*?}*/);
+          state.spawnAfterBreak(server, pos, fakeTool/*? if >=1.19 {*/, player != null/*?}*//*? if >=26.4 {*//*, player*//*?}*/);
           world.levelEvent(LevelEvent.PARTICLES_DESTROY_BLOCK, pos, Block.getId(state));
         }
       }
@@ -164,7 +168,7 @@ public record BreakBlockFluidEffect(float hardness, Map<Holder<Enchantment>,Inte
         /*MutableComponent component = Component.translatable(enchantment.getDescriptionId());
         *///?}
         if (enchantment.getMaxLevel() != 1) {
-          component.append(CommonComponents.SPACE).append(Component.translatable("enchantment.level." + entry.getValue()));
+          component.append(/*? if <1.19.4 {*//*Component.literal(" ")*//*?} else {*/CommonComponents.SPACE/*?}*/).append(Component.translatable("enchantment.level." + entry.getValue()));
         }
         return component;
       }).reduce(MERGE_COMPONENT_LIST).orElse(Component.empty());

@@ -17,10 +17,24 @@ public class SlimeFungusBlock extends FungusBlock {
     /*super(fungusFeature, TinkerWorld.slimeDirt.get(DirtType.ICHOR), TinkerTags.Blocks.SLIMY_SOIL, properties);
     *///?} elif >=1.20.3 {
     super(fungusFeature, TinkerWorld.slimeDirt.get(DirtType.ICHOR), properties);
-    //?} else {
+    //?} elif <1.19.3 {
+    /*super(properties, () -> null);
+    this.feature = fungusFeature;
+    *///?} else {
     /*super(properties, fungusFeature, TinkerWorld.slimeDirt.get(DirtType.ICHOR));
     *///?}
   }
+
+  //? if <1.19.3 {
+  /*private final ResourceKey<ConfiguredFeature<?,?>> feature;
+
+  @Override
+  public void performBonemeal(net.minecraft.server.level.ServerLevel level, /^? if <1.19 {^//^java.util.Random^//^?} else {^/net.minecraft.util.RandomSource/^?}^/ random, BlockPos pos, BlockState state) {
+    // the fungus is in the data packs, before 1.19.3 the game only grew the ones that are in its code
+    level.registryAccess().registryOrThrow(net.minecraft.core.Registry.CONFIGURED_FEATURE_REGISTRY).getOptional(this.feature)
+      .ifPresent(value -> value.place(level, level.getChunkSource().getGenerator(), random, pos));
+  }
+  *///?}
 
   @Override
   protected boolean mayPlaceOn(BlockState state, BlockGetter worldIn, BlockPos pos) {

@@ -31,7 +31,10 @@ public class ThrownToolRenderer<T extends AbstractArrow & ToolProjectile> extend
     poseStack.mulPose(Axis.YP.rotationDegrees(Mth.lerp(partialTicks, entity.yRotO, entity.getYRot()) - 90));
     poseStack.mulPose(Axis.ZP.rotationDegrees(Mth.lerp(partialTicks, entity.xRotO, entity.getXRot()) + 225));
     poseStack.translate(0.2, -0.2, 0);
-    //? if >=1.21.9 {
+    //? if <1.19.4 {
+    /*// renderStatic has no level on this version
+    this.itemRenderer.renderStatic(entity.getDisplayTool(), TinkerItemDisplays.THROWN, packedLight, OverlayTexture.NO_OVERLAY, poseStack, buffer, entity.getId());
+    *///?} elif >=1.21.9 {
     /*slimeknights.mantle.client.render.SubmitBufferSource.renderItem(entity.getDisplayTool(), TinkerItemDisplays.THROWN, packedLight, OverlayTexture.NO_OVERLAY, poseStack, buffer, entity.level(), entity.getId());
     *///?} else {
     this.itemRenderer.renderStatic(entity.getDisplayTool(), TinkerItemDisplays.THROWN, packedLight, OverlayTexture.NO_OVERLAY, poseStack, buffer, entity.level(), entity.getId());

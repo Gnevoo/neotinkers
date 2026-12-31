@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.mixin;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.core.Holder;
@@ -25,7 +26,7 @@ public abstract class EnchantmentHelperMixin {
       //? if >=1.21 {
       cir.setReturnValue(tool.getEnchantmentLevel(stack, enchantment));
       //?} else {
-      /*cir.setReturnValue(tool.getEnchantmentLevel(stack, net.minecraft.core.registries.BuiltInRegistries.ENCHANTMENT.wrapAsHolder(enchantment)));
+      /*cir.setReturnValue(tool.getEnchantmentLevel(stack, BuiltInRegistries.ENCHANTMENT.wrapAsHolder(enchantment)));
       *///?}
     }
   }
@@ -49,12 +50,20 @@ public abstract class EnchantmentHelperMixin {
     if (stack.getItem() instanceof DurableToolItem tool) {
       net.minecraft.nbt.ListTag list = new net.minecraft.nbt.ListTag();
       for (it.unimi.dsi.fastutil.objects.Object2IntMap.Entry<Holder<Enchantment>> entry : tool.getAllEnchantments(stack).entrySet()) {
-        list.add(EnchantmentHelper.storeEnchantment(EnchantmentHelper.getEnchantmentId(entry.getKey().value()), entry.getIntValue()));
+        list.add(/^? if <1.18 {^//^tconstruct$store(net.minecraft.core.Registry.ENCHANTMENT.getKey(entry.getKey().value()), entry.getIntValue())^//^?} else {^/EnchantmentHelper.storeEnchantment(EnchantmentHelper.getEnchantmentId(entry.getKey().value()), entry.getIntValue())/^?}^/);
       }
       return list;
     }
     return original;
   }
+
+  /^? if <1.18 {^//^private static net.minecraft.nbt.CompoundTag tconstruct$store(net.minecraft.resources.ResourceLocation id, int level) {
+    net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
+    tag.putString("id", String.valueOf(id));
+    tag.putShort("lvl", (short) level);
+    return tag;
+  }
+  ^//^?}^/
   *///?}
 
   //? if >=1.21 {

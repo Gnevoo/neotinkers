@@ -104,6 +104,7 @@ public class TintedVertexBuilder implements VertexConsumer {
     inner.endVertex();
   }
 
+  /^? if >=1.17 {^/
   @Override
   public void defaultColor(int red, int green, int blue, int alpha) {
     inner.defaultColor((red * tintRed) / 0xFF, (green * tintGreen) / 0xFF, (blue * tintBlue) / 0xFF, (alpha * tintAlpha) / 0xFF);
@@ -113,5 +114,6 @@ public class TintedVertexBuilder implements VertexConsumer {
   public void unsetDefaultColor() {
     inner.unsetDefaultColor();
   }
+  /^?}^/
   *///?}
 }

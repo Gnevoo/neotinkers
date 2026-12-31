@@ -116,7 +116,19 @@ public abstract class AbstractChestItemHandler implements IChestItemHandler {
 
   @Override
   public boolean stillValid(Player player) {
+    //? if <1.19.4 {
+    /*if (parent == null) {
+      return true;
+    }
+    net.minecraft.world.level.Level level = parent.getLevel();
+    net.minecraft.core.BlockPos pos = parent.getBlockPos();
+    if (level == null) {
+      return false;
+    }
+    return level.getBlockEntity(pos) == parent && player.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) <= 64;
+    *///?} else {
     return parent == null || Container.stillValidBlockEntity(parent, player);
+    //?}
   }
 
   @Override

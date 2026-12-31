@@ -238,7 +238,7 @@ public class HeatingStructureContainerMenu extends TriggeringMultiModuleContaine
   public void removed(Player player) {
     super.removed(player);
     if (!player.level().isClientSide) {
-      this.clearContainer(player, bucketContainer);
+      this.clearContainer(player, /*? if <1.17 {*//*player.level, *//*?}*/bucketContainer);
     }
   }
 

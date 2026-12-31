@@ -72,6 +72,11 @@ public class ScalingChestScreen<T extends BlockEntity> extends DynamicContainerS
     return super.shouldDrawSlot(slot);
   }
 
+  //? if <1.20 {
+  /*@Override
+  protected void renderLabels(com.mojang.blaze3d.vertex.PoseStack poseStack, int x, int y) {}
+  *///?} else {
   @Override
   protected void /*? if >=26.4 {*//*extractLabels(GuiGraphics graphics)*//*?} else {*/renderLabels(GuiGraphics graphics, int x, int y)/*?}*/ {}
+  //?}
 }

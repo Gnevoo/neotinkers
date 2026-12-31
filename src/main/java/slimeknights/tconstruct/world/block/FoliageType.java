@@ -35,6 +35,12 @@ public enum FoliageType implements StringRepresentable {
   private final Tiers harvestTier;
   /** Color for this block on maps */
   private final MapColor mapColor;
+
+  //? if <1.20 {
+  /*public MapColor getMaterialColor() {
+    return mapColor;
+  }
+  *///?}
   /** If true, this block type has fungus foliage instead of grass */
   private final boolean nether;
   private final String serializedName = this.name().toLowerCase(Locale.ROOT);

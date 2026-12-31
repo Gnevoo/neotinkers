@@ -4,7 +4,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 //? if >=1.20.3 {
 import net.minecraft.network.chat.contents.PlainTextContents;
-//?} else {
+//?} elif >=1.19 {
 /*import net.minecraft.network.chat.ComponentContents;
 *///?}
 import net.minecraft.network.chat.TextColor;
@@ -50,7 +50,7 @@ public class PartInfoPanelScreen extends InfoPanelScreen<PartBuilderScreen,PartB
 
   /** If true, has pattern cost text */
   private boolean hasPatternCost() {
-    return this.patternCost != null && this.patternCost.getContents() != /*? if >=1.20.3 {*/PlainTextContents.EMPTY/*?} else {*//*ComponentContents.EMPTY*//*?}*/;
+    return this.patternCost != null && /*? if <1.19 {*//*!this.patternCost.getString().isEmpty()*//*?} elif <1.20.3 {*//*this.patternCost.getContents() != ComponentContents.EMPTY*//*?} else {*/this.patternCost.getContents() != PlainTextContents.EMPTY/*?}*/;
   }
 
   /* Material value */
@@ -74,7 +74,7 @@ public class PartInfoPanelScreen extends InfoPanelScreen<PartBuilderScreen,PartB
 
   /** If true, has material value text */
   private boolean hasMaterialValue() {
-    return this.materialValue != null && this.materialValue.getContents() != /*? if >=1.20.3 {*/PlainTextContents.EMPTY/*?} else {*//*ComponentContents.EMPTY*//*?}*/;
+    return this.materialValue != null && /*? if <1.19 {*//*!this.materialValue.getString().isEmpty()*//*?} elif <1.20.3 {*//*this.materialValue.getContents() != ComponentContents.EMPTY*//*?} else {*/this.materialValue.getContents() != PlainTextContents.EMPTY/*?}*/;
   }
 
   @Override

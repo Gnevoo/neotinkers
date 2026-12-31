@@ -566,7 +566,7 @@ public class ToolInventoryCapability extends InventoryModifierHookIterator<Modif
         //? if >=1.20.5 <26.1 {
         ItemUtils.onContainerDestroyed(entity, IntStream.range(0, handler.getContainerSize()).mapToObj(handler::getItem).filter(stack -> !stack.isEmpty()).toList());
         //?} else {
-        /*ItemUtils.onContainerDestroyed(entity, IntStream.range(0, handler.getContainerSize()).mapToObj(handler::getItem).filter(stack -> !stack.isEmpty()));
+        /*/^? if <1.17 {^//^slimeknights.tconstruct.compat.old.OldUtil^//^?} else {^/ItemUtils/^?}^/.onContainerDestroyed(entity, IntStream.range(0, handler.getContainerSize()).mapToObj(handler::getItem).filter(stack -> !stack.isEmpty()));
         *///?}
       }
     }

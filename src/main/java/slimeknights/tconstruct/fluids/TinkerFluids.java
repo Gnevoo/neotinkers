@@ -97,8 +97,8 @@ import static slimeknights.mantle.block.fluid.MobEffectLiquidBlock.createEffect;
 @SuppressWarnings("unused")
 public final class TinkerFluids extends TinkerModule {
   /** Creative tab for general items, or those that lack another tab */
-  public static final RegistryEntry<CreativeModeTab, CreativeModeTab> tabFluids = CREATIVE_TABS.register(
-    "fluids", () -> FabricItemGroup.builder().title(TConstruct.makeTranslation("itemGroup", "fluids"))
+  public static final /*? if <1.20 {*//*java.util.function.Supplier<CreativeModeTab>*//*?} else {*/RegistryEntry<CreativeModeTab, CreativeModeTab>/*?}*/ tabFluids = CREATIVE_TABS.register(
+    "fluids", () -> FabricItemGroup.builder(/*? if <1.20 {*//*TConstruct.getResource("fluids")*//*?}*/).title(TConstruct.makeTranslation("itemGroup", "fluids"))
                                    .icon(() -> TankItem.fillTank(TinkerSmeltery.searedTank, TankType.FUEL_GAUGE, TinkerFluids.moltenCobalt.get()))
                                    .displayItems(TinkerFluids::addFilledContainers)
                                    .build());
@@ -106,7 +106,7 @@ public final class TinkerFluids extends TinkerModule {
   // basic
   public static final FlowingFluidObject<MantleFlowingFluid> venom = FLUIDS.register("venom").type(slime("venom").temperature(310)).bucket().block(createEffect(MapColor.QUARTZ, 0, () -> new MobEffectInstance(MobEffects.POISON, 5*20))).flowing();
   public static final ItemObject<Item> venomBottle = ITEMS.register("venom_bottle", () -> new FluidContainerFoodItem(new Item.Properties().food(TinkerFood.VENOM_BOTTLE).stacksTo(16).craftRemainder(Items.GLASS_BOTTLE), () -> new FluidStack(venom.get(), FluidValues.BOTTLE)));
-  public static final FluidObject<UnplaceableFluid> powderedSnow = FLUIDS.register("powdered_snow").bucket(() -> Items.POWDER_SNOW_BUCKET).type(powder("powdered_snow").temperature(270)).commonTag().unplacable();
+  public static final FluidObject<UnplaceableFluid> powderedSnow = FLUIDS.register("powdered_snow")/*? if >=1.17 {*/.bucket(() -> Items.POWDER_SNOW_BUCKET)/*?}*/.type(powder("powdered_snow").temperature(270)).commonTag().unplacable();
 
   // slime -  note second name parameter is forge tag name
   public static final FlowingFluidObject<MantleFlowingFluid> earthSlime = FLUIDS.registerSlime("earth_slime", slime("earth_slime").temperature(350)).bucket().block(createEffect(MapColor.GRASS, 0, () -> effect(TinkerEffects.bouncy, 5*20))).commonTag("slime").flowing();
@@ -243,8 +243,8 @@ public final class TinkerFluids extends TinkerModule {
   @SuppressWarnings("SameParameterValue")
   private static FluidAttributes.Properties powder(String name) {
     return FluidAttributes.Properties.create().descriptionId(TConstruct.makeDescriptionId("fluid", name))
-                               .fillSound(SoundEvents.BUCKET_FILL_POWDER_SNOW)
-                               .emptySound(SoundEvents.BUCKET_EMPTY_POWDER_SNOW/*? if >=26.4 {*//*.value()*//*?}*/);
+                               .fillSound(/*? if <1.17 {*//*SoundEvents.SNOW_BREAK*//*?} else {*/SoundEvents.BUCKET_FILL_POWDER_SNOW/*?}*/)
+                               .emptySound(/*? if <1.17 {*//*SoundEvents.SNOW_PLACE*//*?} else {*/SoundEvents.BUCKET_EMPTY_POWDER_SNOW/*?}*//*? if >=26.4 {*//*.value()*//*?}*/);
   }
 
   /** Creates a builder for a hot with sounds and description */
@@ -313,8 +313,8 @@ public final class TinkerFluids extends TinkerModule {
         DispensibleContainerItem container = (DispensibleContainerItem)stack.getItem();
         BlockPos blockpos = source.pos().relative(source.state().getValue(DispenserBlock.FACING));
         Level level = source.level();
-        if (container.emptyContents(null, level, blockpos, null)) {
-          container.checkExtraContent(null, level, stack, blockpos);
+        if (/*? if <1.17 {*//*container.emptyBucket*//*?} else {*/container.emptyContents/*?}*/(null, level, blockpos, null)) {
+          container.checkExtraContent(/*? if <1.17 {*//*level*//*?} else {*/null, level/*?}*/, stack, blockpos);
           //? if >=1.21 {
           return consumeWithRemainder(source, stack, new ItemStack(Items.BUCKET));
           //?} else {
@@ -423,6 +423,7 @@ public final class TinkerFluids extends TinkerModule {
   /** Registers the fluids of the items that are not a standard bucket */
   private static void registerItemStorages() {
     FluidStorage.combinedItemApiProvider(magmaBottle.get()).register(context -> new FullItemFluidStorage(context, Items.GLASS_BOTTLE, FluidVariant.of(magma.get()), FluidStack.toDroplets(FluidValues.BOTTLE)));
+    //? if >=1.17
     FluidStorage.combinedItemApiProvider(Items.POWDER_SNOW_BUCKET).register(context -> new FullItemFluidStorage(context, Items.BUCKET, FluidVariant.of(powderedSnow.get()), FluidConstants.BUCKET));
     FluidStorage.combinedItemApiProvider(Items.MILK_BUCKET).register(context -> new FullItemFluidStorage(context, Items.BUCKET, FluidVariant.of(milk.get()), FluidConstants.BUCKET));
     PotionBucketStorage.register();

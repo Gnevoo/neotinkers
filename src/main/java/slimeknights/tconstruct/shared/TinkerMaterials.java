@@ -55,6 +55,10 @@ public final class TinkerMaterials extends TinkerModule {
   public static final MetalItemObject soulsteel   = BLOCKS.registerMetal("soulsteel", metalBuilder(MapColor.COLOR_BROWN).noOcclusion(), BLOCK_ITEM, ITEM_PROPS);
 
   // nuggets
+  //? if <1.17 {
+  /*public static final ItemObject<Item> copperIngot = ITEMS.register("copper_ingot", ITEM_PROPS);
+  public static final ItemObject<net.minecraft.world.level.block.Block> copperBlock = BLOCKS.register("copper_block", () -> new net.minecraft.world.level.block.Block(builder(MapColor.COLOR_ORANGE, SoundType.METAL).requiresCorrectToolForDrops().strength(3.0F, 6.0F)), BLOCK_ITEM);
+  *///?}
   public static final ItemObject<Item> copperNugget = ITEMS.register("copper_nugget", ITEM_PROPS);
   public static final ItemObject<Item> netheriteNugget = ITEMS.register("netherite_nugget", ITEM_PROPS);
   public static final ItemObject<Item> debrisNugget = ITEMS.register("debris_nugget", TOOLTIP_ITEM);
@@ -64,7 +68,7 @@ public final class TinkerMaterials extends TinkerModule {
   public static final ItemObject<Item> venombone = ITEMS.register("venombone", TOOLTIP_ITEM);
   public static final ItemObject<Item> blazingBone = ITEMS.register("blazing_bone", TOOLTIP_ITEM);
   public static final ItemObject<Item> necroniumBone = ITEMS.register("necronium_bone", TOOLTIP_ITEM);
-  public static final FenceBuildingBlockObject nahuatl = BLOCKS.registerFenceBuilding("nahuatl", builder(MapColor.COLOR_PURPLE, SoundType.WOOD).instrument(NoteBlockInstrument.BASS).requiresCorrectToolForDrops().strength(25f, 300f), BLOCK_ITEM);
+  public static final FenceBuildingBlockObject nahuatl = BLOCKS.registerFenceBuilding("nahuatl", builder(MapColor.COLOR_PURPLE, SoundType.WOOD)/*? if >=1.20 {*/.instrument(NoteBlockInstrument.BASS)/*?}*/.requiresCorrectToolForDrops().strength(25f, 300f), BLOCK_ITEM);
   public static final FenceBuildingBlockObject blazewood = BLOCKS.registerFenceBuilding("blazewood", woodBuilder(MapColor.TERRACOTTA_RED).requiresCorrectToolForDrops().strength(25f, 300f).lightLevel(s -> 7), BLOCK_ITEM);
 
   /*
@@ -95,6 +99,10 @@ public final class TinkerMaterials extends TinkerModule {
     accept(output, blazewood);
 
     // natural ores
+    //? if <1.17 {
+    /*output.accept(copperIngot);
+    output.accept(copperBlock);
+    *///?}
     output.accept(copperNugget);
     accept(output, cobalt);
     accept(output, steel);

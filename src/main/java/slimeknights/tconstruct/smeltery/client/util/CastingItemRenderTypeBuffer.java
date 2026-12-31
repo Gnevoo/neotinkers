@@ -49,6 +49,11 @@ public class CastingItemRenderTypeBuffer implements MultiBufferSource {
         type = /^? if >=26.3 {^//^net.minecraft.client.renderer.rendertype.RenderTypes.entityTranslucentCull(texture.location())^//^?} else {^/net.minecraft.client.renderer.rendertype.RenderTypes.itemEntityTranslucentCull(texture.location())/^?}^/;
       }
     }
+    *///?} elif <1.17 {
+    /*if (alpha < 255 && MAKE_TRANSPARENT.contains(type.name) && type instanceof RenderType.CompositeRenderType composite && composite.state.textureState.texture.isPresent()) {
+      ResourceLocation texture = composite.state.textureState.texture.orElse(InventoryMenu.BLOCK_ATLAS);
+      type = RenderType.entityTranslucentCull(texture);
+    }
     *///?} else {
     if (alpha < 255 && MAKE_TRANSPARENT.contains(type.name) && type instanceof RenderType.CompositeRenderType composite && composite.state.textureState instanceof TextureStateShard textureState) {
       ResourceLocation texture = textureState.texture.orElse(InventoryMenu.BLOCK_ATLAS);

@@ -94,7 +94,7 @@ public class SmelteryGameTests implements FabricGameTest {
       transaction.commit();
     }
     MelterBlockEntity melter = (MelterBlockEntity) helper.getBlockEntity(TARGET.above()/*? if >=1.21.5 {*//*, MelterBlockEntity.class*//*?}*/);
-    melter.getItemHandler().setItem(0, new ItemStack(Items.COPPER_INGOT));
+    melter.getItemHandler().setItem(0, new ItemStack(/*? if <1.17 {*//*slimeknights.tconstruct.shared.TinkerMaterials.copperIngot*//*?} else {*/Items.COPPER_INGOT/*?}*/));
     helper.succeedWhen(() -> {
       FluidStack fluid = melter.getTank().getFluid();
       helper.assertTrue(fluid.getFluid() == TinkerFluids.moltenCopper.get() && fluid.getAmount() == FluidValues.INGOT, "The melter has " + fluid.getAmount() + " mB of " + fluid.getHoverName().getString());

@@ -107,7 +107,14 @@ public class OverslimeCraftingTableRecipe extends CustomRecipe {
     return tool.getModifierLevel(TinkerModifiers.overslime.getId()) > 0 || OverslimeModule.INSTANCE.getAmount(tool) < OverslimeModule.getCapacity(tool);
   }
 
-  @Override
+  //? if <1.19.4 {
+  /*@Override
+  public ItemStack assemble(CraftingInput inv) {
+    return assemble(inv, (net.minecraft.core.RegistryAccess) null);
+  }
+
+  *///?}
+  /*? if >=1.19.4 {*/@Override/*?}*/
   /*? if >=26.1 {*//*public ItemStack assemble(CraftingInput inv)*//*?} else {*/public ItemStack assemble(CraftingInput inv, HolderLookup.Provider registryAccess)/*?}*/ {
     ToolFound match = findTool(inv, tools, ingredient);
     if (match == null) {

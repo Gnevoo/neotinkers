@@ -117,7 +117,7 @@ public record BucketModule(IJsonPredicate<Fluid> fluids) implements ModifierModu
 
     // if water, evaporate
     boolean placed = false;
-    if (/*? if >=1.21.11 {*//*world.environmentAttributes().getValue(net.minecraft.world.attribute.EnvironmentAttributes.WATER_EVAPORATES, target)*//*?} else {*/world.dimensionType().ultraWarm()/*?}*/ && fluid.builtInRegistryHolder().is(FluidTags.WATER)) {
+    if (/*? if >=1.21.11 {*//*world.environmentAttributes().getValue(net.minecraft.world.attribute.EnvironmentAttributes.WATER_EVAPORATES, target)*//*?} else {*/world.dimensionType().ultraWarm()/*?}*/ && fluid.defaultFluidState().is(FluidTags.WATER)) {
       world.playSound(player, target, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.5F, 2.6F + (world.random.nextFloat() - world.random.nextFloat()) * 0.8F);
       for(int l = 0; l < 8; ++l) {
         world.addParticle(ParticleTypes.LARGE_SMOKE, target.getX() + Math.random(), target.getY() + Math.random(), target.getZ() + Math.random(), 0.0D, 0.0D, 0.0D);
@@ -130,7 +130,7 @@ public record BucketModule(IJsonPredicate<Fluid> fluids) implements ModifierModu
       placed = true;
       // finally, just replace the existing block with the fluid
     } else if (existing.canBeReplaced(fluid)) {
-      if (!world.isClientSide && !existing.liquid()) {
+      if (!world.isClientSide && !/*? if <1.20 {*//*existing.getMaterial().isLiquid()*//*?} else {*/existing.liquid()/*?}*/) {
         world.destroyBlock(target, true);
       }
       if (world.setBlockAndUpdate(target, fluid.defaultFluidState().createLegacyBlock()) || existing.getFluidState().isSource()) {
@@ -184,7 +184,7 @@ public record BucketModule(IJsonPredicate<Fluid> fluids) implements ModifierModu
     BlockState state = world.getBlockState(target);
     // note that not all bucket pickup is a fluid, but we validated fluid state above
     if (state.getBlock() instanceof BucketPickup bucketPickup) {
-      ItemStack bucket = bucketPickup.pickupBlock(/*? if >=1.20.2 {*/player, /*?}*/world, target, state);
+      ItemStack bucket = /*? if <1.17 {*//*new ItemStack(bucketPickup.takeLiquid*//*?} else {*/bucketPickup.pickupBlock/*?}*/(/*? if >=1.20.2 {*/player, /*?}*/world, target, state)/*? if <1.17 {*//*.getBucket())*//*?}*/;
       if (!bucket.isEmpty() && bucket.getItem() instanceof BucketItem bucketItem) {
         Fluid pickedUpFluid = bucketItem.content;
         if (pickedUpFluid != Fluids.EMPTY) {

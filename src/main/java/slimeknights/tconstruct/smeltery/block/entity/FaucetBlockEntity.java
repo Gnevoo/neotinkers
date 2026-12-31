@@ -27,13 +27,13 @@ import javax.annotation.Nullable;
 
 import static slimeknights.tconstruct.smeltery.block.FaucetBlock.FACING;
 
-public class FaucetBlockEntity extends MantleBlockEntity {
+public class FaucetBlockEntity extends MantleBlockEntity /*? if <1.17 {*//*implements slimeknights.mantle.compat.block.TickingBlockEntity *//*?}*/{
   /** amount of MB to extract from the input at a time */
   public static final int PACKET_SIZE = FluidValues.INGOT;
   /** Transfer rate of the faucet */
   public static final int MB_PER_TICK = FluidValues.NUGGET;
 
-  public static final BlockEntityTicker<FaucetBlockEntity> SERVER_TICKER = (level, pos, world, self) -> self.tick();
+  public static final BlockEntityTicker<FaucetBlockEntity> SERVER_TICKER = (level, pos, world, self) -> self.serverTick();
 
   private static final String TAG_DRAINED = "drained";
   private static final String TAG_RENDER_FLUID = "render_fluid";
@@ -185,7 +185,7 @@ public class FaucetBlockEntity extends MantleBlockEntity {
   /* Pouring */
 
   /** Handles server ticks */
-  private void tick() {
+  private void serverTick() {
     // nothing to do if not pouring
     if (faucetState == FaucetState.OFF) {
       return;

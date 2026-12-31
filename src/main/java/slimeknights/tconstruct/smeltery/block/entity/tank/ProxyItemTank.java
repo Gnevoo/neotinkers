@@ -119,9 +119,13 @@ public class ProxyItemTank<T extends MantleBlockEntity & IFluidTankUpdater> exte
     }
     super.setChanged();
     // InventoryStorage calls setChanged() in its outer close callback after committing item transfers
+    //? if >=1.18.2 {
     if (Transaction.getLifecycle() == Transaction.Lifecycle.OUTER_CLOSING) {
       syncContents();
     }
+    //?} else {
+    /*syncContents();
+    *///?}
   }
 
   /** Gets the first fluid in the stored item, for display */
@@ -175,11 +179,20 @@ public class ProxyItemTank<T extends MantleBlockEntity & IFluidTankUpdater> exte
     return getItemTank().extract(resource, maxAmount, transaction);
   }
 
-  @Override
-  public Iterator<StorageView<FluidVariant>> iterator() {
-    return getItemTank().iterator();
+  //? if <1.19 {
+  /*@Override
+  public Iterator<StorageView<FluidVariant>> iterator(net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext transaction) {
+    return iterator();
   }
 
+  *///?}
+  /*? if >=1.19 {*/@Override/*?}*/
+  public Iterator<StorageView<FluidVariant>> iterator() {
+    return /*? if <1.19 {*//*slimeknights.mantle.compat.CompatUtil.views(getItemTank()).iterator()*//*?} else {*/getItemTank().iterator()/*?}*/;
+  }
+  //?}
+
+  //? if >=1.19.4 && <1.21.5 {
   @Override
   public Iterator<StorageView<FluidVariant>> nonEmptyIterator() {
     return getItemTank().nonEmptyIterator();

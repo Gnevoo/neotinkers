@@ -15,7 +15,7 @@ import net.minecraft.world.level.block.BonemealableBlock;
 import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.SnowyDirtBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.lighting.LightEngine;
+import net.minecraft.world.level.lighting./*? if <1.20 {*//*LayerLightEngine*//*?} else {*/LightEngine/*?}*/;
 import slimeknights.tconstruct.common.TinkerTags;
 import slimeknights.tconstruct.world.TinkerWorld;
 
@@ -144,7 +144,7 @@ public class SlimeGrassBlock extends SnowyDirtBlock implements BonemealableBlock
       return false;
     }
     // fallback to light level check
-    return LightEngine.getLightBlockInto(/*? if >=1.21.2 {*//*targetState, aboveState, Direction.UP, aboveState.getLightBlock()*//*?} else {*/world, targetState, pos, aboveState, above, Direction.UP, aboveState.getLightBlock(world, above)/*?}*/) < /*? if >=1.21.2 {*//*15*//*?} else {*/world.getMaxLightLevel()/*?}*/;
+    return /*? if <1.20 {*//*LayerLightEngine.getLightBlockInto(*//*?} else {*/LightEngine.getLightBlockInto(/*?}*//*? if >=1.21.2 {*//*targetState, aboveState, Direction.UP, aboveState.getLightBlock()*//*?} else {*/world, targetState, pos, aboveState, above, Direction.UP, aboveState.getLightBlock(world, above)/*?}*/) < /*? if >=1.21.2 {*//*15*//*?} else {*/world.getMaxLightLevel()/*?}*/;
   }
 
   /** Checks if the grass at the given position can spread */

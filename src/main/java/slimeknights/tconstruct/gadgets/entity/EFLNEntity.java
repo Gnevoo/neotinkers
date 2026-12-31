@@ -35,7 +35,7 @@ public class EFLNEntity extends ThrowableItemProjectile {
 
   @Override
   protected void onHit(HitResult result) {
-    Level level = level();
+    Level level = /*? if <1.20 {*//*getCommandSenderWorld()*//*?} else {*/level()/*?}*/;
     if (!level.isClientSide) {
       new EFLNExplosion(level, position(), 4f, this, 8f, null, 1, false, BlockInteraction.DESTROY).handleServer();
       this.discard();

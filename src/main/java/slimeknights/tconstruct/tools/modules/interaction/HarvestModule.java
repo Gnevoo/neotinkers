@@ -126,10 +126,10 @@ public enum HarvestModule implements ModifierModule, BlockInteractionModifierHoo
         }
       }
       // must have an age property, and be at max age
-      if (age == null || state.getValue(age) < age.max) {
+      if (age == null || state.getValue(age) < /*? if <1.19 {*//*java.util.Collections.max(age.getPossibleValues())*//*?} else {*/age.max/*?}*/) {
         return false;
       }
-      replant = state.setValue(age, age.min);
+      replant = state.setValue(age, /*? if <1.19 {*//*java.util.Collections.min(age.getPossibleValues())*//*?} else {*/age.min/*?}*/);
     }
 
     // crop is fully grown, get block drops
@@ -153,7 +153,7 @@ public enum HarvestModule implements ModifierModule, BlockInteractionModifierHoo
     // if we found one, replant, no seed means break
     if (hasSeed) {
       world.setBlockAndUpdate(pos, replant);
-      state.spawnAfterBreak(world, pos, stack, true/*? if >=26.4 {*//*, null*//*?}*/);
+      state.spawnAfterBreak(world, pos, stack/*? if >=1.19 {*/, true/*?}*//*? if >=26.4 {*//*, null*//*?}*/);
       // set block state will not play sounds, destory block will
       world.playSound(null, pos, slimeknights.tconstruct.library.utils.BlockSounds.getBreak(world, state), SoundSource.BLOCKS, 1.0f, 1.0f);
     } else {
@@ -181,7 +181,8 @@ public enum HarvestModule implements ModifierModule, BlockInteractionModifierHoo
   private static boolean harvest(UseOnContext context, IToolStackView tool, ServerLevel world, BlockState state, BlockPos pos, InteractionSource source) {
     Player player = context.getPlayer();
     // first, check main harvestable tag
-    Holder<Block> holder = state.getBlock().builtInRegistryHolder();
+    Block block = state.getBlock();
+    Holder<Block> holder = block.builtInRegistryHolder();
     if (!holder.is(TinkerTags.Blocks.HARVESTABLE)) {
       return false;
     }

@@ -62,7 +62,7 @@ public abstract class TableBlock extends InventoryBlock implements SimpleWaterlo
   @Override
   public BlockState updateShape(BlockState state, Direction direction, BlockState neighbor, LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
     if (state.getValue(WATERLOGGED)) {
-      /*? if >=1.21.2 {*//*ticks*//*?} else {*/level/*?}*/.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+      /*? if >=1.21.2 {*//*ticks.scheduleTick(*//*?} else {*/level.scheduleTick(/*?}*/pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
     }
     return super.updateShape(state, direction, neighbor, level, pos, neighborPos);
   }

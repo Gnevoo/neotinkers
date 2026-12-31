@@ -2,11 +2,13 @@ package slimeknights.tconstruct.world.client;
 
 import net.minecraft.client.model.SkullModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
+//? if >=1.17 {
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
-import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
+//?}
+import net.minecraft.client.model.geom.builders.LayerDefinition;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.world.TinkerHeadType;
 
@@ -26,6 +28,15 @@ public class SkullModelHelper {
 
   private SkullModelHelper() {}
 
+  //? if <1.17 {
+  /*public static LayerDefinition createHeadLayer(int headX, int headY, int width, int height) {
+    return () -> new SkullModel(headX, headY, width, height);
+  }
+
+  public static LayerDefinition createHeadHatLayer(int hatX, int hatY, int width, int height) {
+    return () -> new slimeknights.tconstruct.compat.old.client.HatSkullModel(hatX, hatY, width, height);
+  }
+  *///?} else {
   /** Creates a head with the given start and texture size */
   public static LayerDefinition createHeadLayer(int headX, int headY, int width, int height) {
     MeshDefinition mesh = new MeshDefinition();
@@ -40,4 +51,5 @@ public class SkullModelHelper {
     mesh.getRoot().getChild("head").addOrReplaceChild("hat", CubeListBuilder.create().texOffs(hatX, hatY).addBox(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F, new CubeDeformation(0.25F)), PartPose.ZERO);
     return LayerDefinition.create(mesh, width, height);
   }
+  //?}
 }

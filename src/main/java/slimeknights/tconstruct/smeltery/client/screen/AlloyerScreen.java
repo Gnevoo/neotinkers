@@ -15,7 +15,7 @@ import slimeknights.tconstruct.smeltery.client.screen.module.GuiFuelModule;
 import slimeknights.tconstruct.smeltery.client.screen.module.GuiTankModule;
 import slimeknights.tconstruct.smeltery.menu.AlloyerContainerMenu;
 
-public class AlloyerScreen extends AbstractContainerScreen<AlloyerContainerMenu> implements IScreenWithFluidTank {
+public class AlloyerScreen extends AbstractContainerScreen<AlloyerContainerMenu> implements IScreenWithFluidTank/*? if >=1.17 <1.18 {*//*, slimeknights.tconstruct.compat.TickingScreen*//*?}*/ {
   private static final int[] INPUT_TANK_START_X = {54, 22, 38, 70, 6};
   private static final ResourceLocation BACKGROUND = TConstruct.getResource("textures/gui/alloyer.png");
   private static final ElementScreen SCALA = new ElementScreen(BACKGROUND, 176, 0, 34, 52, 256, 256);
@@ -56,8 +56,12 @@ public class AlloyerScreen extends AbstractContainerScreen<AlloyerContainerMenu>
   }
 
   @Override
+  //? if >=1.17 <1.18 {
+  /*public void onTick() {
+  *///?} else {
   protected void containerTick() {
     super.containerTick();
+  //?}
     // if the input count changes, update
     AlloyerBlockEntity te = menu.getTile();
     if (te != null && te.getAlloyTank().getTanks() != inputTanks.length) {
@@ -65,17 +69,28 @@ public class AlloyerScreen extends AbstractContainerScreen<AlloyerContainerMenu>
     }
   }
 
+  //? if <1.20 {
+  /*@Override
+  public void render(com.mojang.blaze3d.vertex.PoseStack poseStack, int x, int y, float partialTicks) {
+    this.render(new GuiGraphics(poseStack), x, y, partialTicks);
+  }
+  *///?} else {
   @Override
+  //?}
   public void render(GuiGraphics graphics, int x, int y, float partialTicks) {
     // 1.21: super.render() already calls renderBackground (dim overlay + renderBg/our tank fluids).
     // Calling it manually too double-rendered both (dark background panel + duplicated fluid band).
-    //? if <1.20.2
-    /*this.renderBackground(graphics);*/
-    super.render(graphics, x, y, partialTicks);
+    /*? if <1.20 {*//*this.renderBackground(graphics.pose());*//*?} elif <1.20.2 {*//*this.renderBackground(graphics);*//*?}*/
+    /*? if <1.20 {*//*super.render(graphics.pose(), x, y, partialTicks);*//*?} else {*/super.render(graphics, x, y, partialTicks);/*?}*/
     this.renderTooltip(graphics, x, y);
   }
 
-  //? if >=26.4 {
+  //? if <1.20 {
+  /*@Override
+  protected void renderBg(com.mojang.blaze3d.vertex.PoseStack poseStack, float partialTicks, int mouseX, int mouseY) {
+    this.renderBg(new GuiGraphics(poseStack), partialTicks, mouseX, mouseY);
+  }
+  *///?} elif >=26.4 {
   /*@Override
   public void extractBackground(GuiGraphics graphics) {
     super.extractBackground(graphics);
@@ -87,9 +102,9 @@ public class AlloyerScreen extends AbstractContainerScreen<AlloyerContainerMenu>
     super.extractBackground(graphics, mouseX, mouseY, partialTicks);
     this.renderBg(graphics, partialTicks, mouseX, mouseY);
   }
-  *///?}
-
-  /*? if <26.1 {*/@Override/*?}*/
+  *///?} else {
+  @Override
+  //?}
   protected void renderBg(GuiGraphics graphics, float partialTicks, int mouseX, int mouseY) {
     GuiUtil.drawBackground(graphics, this, BACKGROUND);
 
@@ -110,7 +125,14 @@ public class AlloyerScreen extends AbstractContainerScreen<AlloyerContainerMenu>
     }
   }
 
+  //? if <1.20 {
+  /*@Override
+  protected void renderLabels(com.mojang.blaze3d.vertex.PoseStack poseStack, int mouseX, int mouseY) {
+    this.renderLabels(new GuiGraphics(poseStack), mouseX, mouseY);
+  }
+  *///?} else {
   @Override
+  //?}
   //? if >=26.4 {
   /*protected void extractLabels(GuiGraphics graphics) {
     super.extractLabels(graphics);
@@ -118,7 +140,7 @@ public class AlloyerScreen extends AbstractContainerScreen<AlloyerContainerMenu>
     int mouseY = graphics.mouseY();
   *///?} else {
   protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-    super.renderLabels(graphics, mouseX, mouseY);
+    /*? if <1.20 {*//*super.renderLabels(graphics.pose(), mouseX, mouseY);*//*?} else {*/super.renderLabels(graphics, mouseX, mouseY);/*?}*/
   //?}
     int checkX = mouseX - this.leftPos;
     int checkY = mouseY - this.topPos;
@@ -136,11 +158,20 @@ public class AlloyerScreen extends AbstractContainerScreen<AlloyerContainerMenu>
     SCALA.draw(graphics, 114, 16, 100);
   }
 
-  //? if <26.4
+  //? if <1.20 {
+  /*@Override
+  protected void renderTooltip(com.mojang.blaze3d.vertex.PoseStack poseStack, int mouseX, int mouseY) {
+    this.renderTooltip(new GuiGraphics(poseStack), mouseX, mouseY);
+  }
+  *///?} elif <26.4 {
   @Override
+  //?}
   protected void renderTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
-    //? if <26.4
+    //? if <1.20 {
+    /*super.renderTooltip(graphics.pose(), mouseX, mouseY);
+    *///?} elif <26.4 {
     super.renderTooltip(graphics, mouseX, mouseY);
+    //?}
 
     // tank tooltip
     if (outputTank != null) outputTank.renderTooltip(graphics, mouseX, mouseY);

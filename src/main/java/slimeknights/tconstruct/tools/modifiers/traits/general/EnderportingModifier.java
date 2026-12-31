@@ -66,7 +66,7 @@ public class EnderportingModifier extends NoLevelsModifier implements PlantHarve
     // this logic is cloned from suffocation damage logic
     float scaledWidth = living.getBbWidth() * 0.8F;
     float eyeHeight = living.getEyeHeight();
-    AABB aabb = AABB.ofSize(new Vec3(x, y + (eyeHeight / 2), z), scaledWidth, eyeHeight, scaledWidth);
+    AABB aabb = /*? if <1.17 {*//*AABB.ofSize(scaledWidth, eyeHeight, scaledWidth).move(x, y + (eyeHeight / 2), z)*//*?} else {*/AABB.ofSize(new Vec3(x, y + (eyeHeight / 2), z), scaledWidth, eyeHeight, scaledWidth)/*?}*/;
 
     boolean didCollide = world.getBlockCollisions(living, aabb).iterator().hasNext();
 

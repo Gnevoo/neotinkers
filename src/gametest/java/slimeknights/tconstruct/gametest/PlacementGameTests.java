@@ -91,7 +91,8 @@ public class PlacementGameTests implements FabricGameTest {
       items.setItem(0, new ItemStack(Items.DIAMOND));
       helper.assertFalse(items.getItem(0).isEmpty(), "The item was not stored in " + block);
       helper.getLevel().destroyBlock(pos, false);
-      List<ItemEntity> drops = helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(3), entity -> entity.getItem().is(Items.DIAMOND));
+      // the level of 1.16.5 also returns the entities removed in this tick
+      List<ItemEntity> drops = helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(3), entity -> entity.isAlive() && entity.getItem().is(Items.DIAMOND));
       helper.assertTrue(drops.size() == 1, "Dropped " + drops.size() + " items from " + block);
       drops.forEach(ItemEntity::discard);
     }

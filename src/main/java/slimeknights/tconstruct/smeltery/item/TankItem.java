@@ -45,7 +45,7 @@ import slimeknights.tconstruct.smeltery.block.entity.component.TankBlockEntity;
 import java.util.List;
 import java.util.function.Consumer;
 
-public class TankItem extends BlockTooltipItem {
+public class TankItem extends BlockTooltipItem /*? if (<1.18.2) || (>=1.19 <1.19.3) {*//*implements slimeknights.tconstruct.compat.OldFabricItem *//*?}*/{
   public static final String FLUID_ID = TConstruct.makeTranslationKey("item", "tank.fluid_id");
   /** Sub-key used by {@link FluidTank} to store the fluid stack within the tank compound */
   private static final String TAG_FLUID = "Fluid";
@@ -101,7 +101,7 @@ public class TankItem extends BlockTooltipItem {
   }
   //?} else {
   /*@Override
-  public void verifyTagAfterLoad(CompoundTag tag) {
+  public /^? if <1.17 {^//^boolean^//^?} else {^/void/^?}^/ verifyTagAfterLoad(CompoundTag tag) {
     // tank items saved by 1.20.1 hold the fluid in the legacy format
     if (tag.contains(NBTTags.TANK, Tag.TAG_COMPOUND)) {
       CompoundTag tank = tag.getCompound(NBTTags.TANK);
@@ -109,6 +109,8 @@ public class TankItem extends BlockTooltipItem {
         tag.put(NBTTags.TANK, LegacyData.upgradeTank(tank));
       }
     }
+    //? if <1.17
+    /^return true;^/
   }
   *///?}
 
@@ -195,9 +197,9 @@ public class TankItem extends BlockTooltipItem {
           // we don't try filling items with a larger stack size as our transfer logic does not support that
           // however, supposing that item accepts it in their stack on me logic, let them respond
           // this won't run twice as we will be returning true regardless
-          if (slotStack.isItemEnabled(player.level().enabledFeatures())) {
+          /*? if >=1.19.3 {*/if (slotStack.isItemEnabled(player.level().enabledFeatures()))/*?}*/ {
             AbstractContainerMenu menu = player.containerMenu;
-            slotStack.overrideOtherStackedOnMe(held, slot, action, player, new SlotAccess() {
+            /*? if <1.17 {*//*slotStack.getItem().overrideOtherStackedOnMe(slotStack, held*//*?} else {*/slotStack.overrideOtherStackedOnMe(held/*?}*/, slot, action, player, new SlotAccess() {
               @Override
               public ItemStack get() {
                 return menu.getCarried();

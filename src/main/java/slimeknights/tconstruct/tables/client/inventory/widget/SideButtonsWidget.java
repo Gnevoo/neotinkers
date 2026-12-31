@@ -6,7 +6,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.renderer.Rect2i;
-import org.apache.commons.compress.utils.Lists;
+import com.google.common.collect.Lists;
 import slimeknights.mantle.client.screen.MultiModuleScreen;
 
 import java.util.List;
@@ -89,10 +89,17 @@ public class SideButtonsWidget<T extends Button> implements Renderable, GuiEvent
     return false;
   }
 
+  //? if <1.20 {
+  /*@Override
+  public void render(com.mojang.blaze3d.vertex.PoseStack poseStack, int mouseX, int mouseY, float partialTicks) {
+    this.render(new GuiGraphics(poseStack), mouseX, mouseY, partialTicks);
+  }
+  *///?} else {
   @Override
+  //?}
   public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
     for (T button : this.buttons) {
-      button.render(graphics, mouseX, mouseY, partialTicks);
+      /*? if <1.20 {*//*button.render(graphics.pose(), mouseX, mouseY, partialTicks);*//*?} else {*/button.render(graphics, mouseX, mouseY, partialTicks);/*?}*/
     }
   }
 
@@ -111,6 +118,7 @@ public class SideButtonsWidget<T extends Button> implements Renderable, GuiEvent
   }
 
   // TODO: do I need to use these?
+  //? if >=1.19.4 {
   @Override
   public void setFocused(boolean pFocused) {}
 
@@ -118,4 +126,5 @@ public class SideButtonsWidget<T extends Button> implements Renderable, GuiEvent
   public boolean isFocused() {
     return false;
   }
+  //?}
 }

@@ -9,9 +9,13 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.ItemStack;
+//? if >=1.19.4
 import net.minecraft.world.item.armortrim.TrimMaterial;
+//? if >=1.19.4
 import net.minecraft.world.item.armortrim.TrimMaterials;
+//? if >=1.19.4
 import net.minecraft.world.item.armortrim.TrimPattern;
+//? if >=1.19.4
 import net.minecraft.world.item.armortrim.TrimPatterns;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.Level;
@@ -58,6 +62,10 @@ public class ArmorTrimRecipe implements ITinkerStationRecipe, IMultiRecipe<IDisp
   /** Finds the trim template and material */
   @Nullable
   private static TrimItems findInputs(ITinkerStationContainer inv) {
+    //? if <1.19.4 {
+    /*// armor trims do not exist before 1.19.4, so the recipe never matches
+    return null;
+    *///?} else {
     ItemStack template = ItemStack.EMPTY;
     ItemStack material = ItemStack.EMPTY;
     for (int i = 0; i < inv.getInputCount(); i++) {
@@ -83,6 +91,7 @@ public class ArmorTrimRecipe implements ITinkerStationRecipe, IMultiRecipe<IDisp
       return new TrimItems(template, material);
     }
     return null;
+    //?}
   }
 
   //? if >=1.21.5 {
@@ -136,6 +145,10 @@ public class ArmorTrimRecipe implements ITinkerStationRecipe, IMultiRecipe<IDisp
     if (trimItems == null) {
       return RecipeResult.pass();
     }
+    //? if <1.19.4 {
+    /*// armor trims do not exist before 1.19.4, and findInputs never matches, so this is unreachable
+    return RecipeResult.pass();
+    *///?} else {
     // validate the material nad pattern items
     //? if >=26.1 {
     /*net.minecraft.core.Holder<TrimMaterial> material = trimItems.material.get(net.minecraft.core.component.DataComponents.PROVIDES_TRIM_MATERIAL);
@@ -174,6 +187,7 @@ public class ArmorTrimRecipe implements ITinkerStationRecipe, IMultiRecipe<IDisp
       tool.addModifier(modifier, 1);
     }
     return ITinkerStationRecipe.success(tool, inv);
+    //?}
   }
 
   @Override
@@ -190,6 +204,10 @@ public class ArmorTrimRecipe implements ITinkerStationRecipe, IMultiRecipe<IDisp
   @Override
   public List<IDisplayModifierRecipe> getRecipes(RegistryAccess access) {
     if (displayRecipes == null) {
+      //? if <1.19.4 {
+      /*// armor trims do not exist before 1.19.4, so there is nothing to display
+      displayRecipes = List.of();
+      *///?} else {
       List<ItemStack> trims = RegistryHelper.getTagValueStream(BuiltInRegistries.ITEM, ItemTags.TRIM_TEMPLATES)
                                             .map(ItemStack::new).toList();
       List<ItemStack> toolInputs = RegistryHelper.getTagValueStream(BuiltInRegistries.ITEM, TinkerTags.Items.TRIM)
@@ -204,6 +222,7 @@ public class ArmorTrimRecipe implements ITinkerStationRecipe, IMultiRecipe<IDisp
       } else {
         displayRecipes = List.of();
       }
+      //?}
     }
     return displayRecipes;
   }
@@ -219,7 +238,10 @@ public class ArmorTrimRecipe implements ITinkerStationRecipe, IMultiRecipe<IDisp
     @Getter
     private final List<ItemStack> toolWithModifier;
     private final List<ItemStack> trim;
-    //? if >=1.21.5 {
+    //? if <1.19.4 {
+    /*// armor trims do not exist before 1.19.4, so display recipes are never created and the material is unused
+    private final Object material;
+    *///?} elif >=1.21.5 {
     /*private final net.minecraft.core.Holder<TrimMaterial> material;
     *///?} else {
     private final Reference<TrimMaterial> material;
@@ -228,7 +250,9 @@ public class ArmorTrimRecipe implements ITinkerStationRecipe, IMultiRecipe<IDisp
     @Getter
     private final Component variant;
 
-    //? if >=1.21.5 {
+    //? if <1.19.4 {
+    /*public DisplayRecipe(ResourceLocation id, List<ItemStack> tools, List<ItemStack> trim, Object holder) {
+    *///?} elif >=1.21.5 {
     /*public DisplayRecipe(ResourceLocation id, List<ItemStack> tools, List<ItemStack> trim, net.minecraft.core.Holder<TrimMaterial> holder) {
     *///?} else {
     public DisplayRecipe(ResourceLocation id, List<ItemStack> tools, List<ItemStack> trim, Reference<TrimMaterial> holder) {
@@ -237,6 +261,11 @@ public class ArmorTrimRecipe implements ITinkerStationRecipe, IMultiRecipe<IDisp
       this.material = holder;
       toolWithoutModifier = tools;
       this.trim = trim;
+      //? if <1.19.4 {
+      /*this.materialItem = List.of();
+      this.variant = Component.empty();
+      String materialName = "";
+      *///?} else {
       TrimMaterial material = holder.value();
       //? if >=1.21.5 {
       /*this.materialItem = findMaterialItems(holder);
@@ -246,6 +275,7 @@ public class ArmorTrimRecipe implements ITinkerStationRecipe, IMultiRecipe<IDisp
       this.variant = material.description().plainCopy();
 
       String materialName = holder/*? if >=1.21.5 {*//*.unwrapKey().orElseThrow()*//*?} else {*/.key()/*?}*/./*? if >=1.21.11 {*//*identifier*//*?} else {*/location/*?}*/().toString();
+      //?}
       List<ModifierEntry> results = List.of(RESULT);
       ResourceLocation key = TrimModule.materialKey(TinkerModifiers.trim.getId());
       toolWithModifier = tools.stream().map(stack -> IDisplayModifierRecipe.withModifiers(stack, results, data -> data.putString(key, materialName))).toList();
@@ -296,7 +326,12 @@ public class ArmorTrimRecipe implements ITinkerStationRecipe, IMultiRecipe<IDisp
       // store into tool NBT
       ModDataNBT persistentData = tool.getPersistentData();
       ModifierId modifier = TinkerModifiers.trim.getId();
+      //? if <1.19.4 {
+      /*// armor trims do not exist before 1.19.4, so this is never called
+      persistentData.putString(TrimModule.materialKey(modifier), "");
+      *///?} else {
       persistentData.putString(TrimModule.materialKey(modifier), material/*? if >=1.21.5 {*//*.unwrapKey().orElseThrow()*//*?} else {*/.key()/*?}*/./*? if >=1.21.11 {*//*identifier*//*?} else {*/location/*?}*/().toString());
+      //?}
       // skip pattern, it doesn't show on the item, and it saves us a lookup
 
       // add the modifier if missing

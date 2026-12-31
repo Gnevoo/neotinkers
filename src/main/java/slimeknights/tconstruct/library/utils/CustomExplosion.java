@@ -94,6 +94,12 @@ public class CustomExplosion extends /*? if >=1.21.2 {*//*net.minecraft.world.le
     this(level, location, radius, sourceEntity, entityPredicate ,damage, damageSource, knockback, damageCalculator, placeFire, blockInteraction, false);
   }
 
+  //? if <1.19.3 {
+  /*protected boolean interactsWithBlocks() {
+    return this.blockInteraction != BlockInteraction.KEEP;
+  }
+  *///?}
+
   //? if <1.20.3 {
   /*/^* Gets the position of the explosion ^/
   public Vec3 center() {
@@ -103,7 +109,7 @@ public class CustomExplosion extends /*? if >=1.21.2 {*//*net.minecraft.world.le
 
   @Override
   public /*? if >=1.21.9 {*//*int*//*?} else {*/void/*?}*/ explode() {
-    this.level.gameEvent(this.source, GameEvent.EXPLODE, center());
+    this.level.gameEvent(this.source, GameEvent.EXPLODE, /*? if <1.19 {*//*new net.minecraft.core.BlockPos(center())*//*?} else {*/center()/*?}*/);
     calculateHitBlocks();
     damageAndPushEntities();
     /*? if >=1.21.9 {*//*return toBlow.size();*//*?}*/

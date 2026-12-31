@@ -48,7 +48,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.util.Optional;
 
-public abstract class CastingBlockEntity extends TableBlockEntity implements WorldlyContainer, FluidUpdatePacket.IFluidPacketReceiver {
+public abstract class CastingBlockEntity extends TableBlockEntity implements WorldlyContainer, FluidUpdatePacket.IFluidPacketReceiver/*? if <1.17 {*//*, slimeknights.mantle.compat.block.TickingBlockEntity*//*?}*/ {
   // slots
   public static final int INPUT = 0;
   public static final int OUTPUT = 1;
@@ -579,8 +579,8 @@ public abstract class CastingBlockEntity extends TableBlockEntity implements Wor
   }
 
   @Override
-  public void setLevel(Level pLevel) {
-    super.setLevel(pLevel);
+  public void /*? if <1.17 {*//*setLevelAndPosition(Level pLevel, BlockPos pos)*//*?} else {*/setLevel(Level pLevel)/*?}*/ {
+    /*? if <1.17 {*//*super.setLevelAndPosition(pLevel, pos)*//*?} else {*/super.setLevel(pLevel)/*?}*/;
     // if we have a recipe name, swap recipe name for recipe instance
     if (recipeName != null) {
       loadRecipe(pLevel, recipeName);

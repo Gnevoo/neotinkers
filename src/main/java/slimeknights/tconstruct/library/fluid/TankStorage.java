@@ -130,7 +130,14 @@ public interface TankStorage extends SlottedStorage<FluidVariant> {
     return new TankSlot(this, slot);
   }
 
-  @Override
+  //? if <1.19 {
+  /*@Override
+  default Iterator<StorageView<FluidVariant>> iterator(net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext transaction) {
+    return iterator();
+  }
+
+  *///?}
+  /*? if >=1.19 {*/@Override/*?}*/
   default Iterator<StorageView<FluidVariant>> iterator() {
     return new Iterator<>() {
       private int index = 0;

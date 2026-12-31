@@ -10,6 +10,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.animal.Cow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import slimeknights.tconstruct.common.TinkerEffect;
 import slimeknights.tconstruct.library.materials.definition.MaterialVariant;
@@ -93,12 +94,21 @@ public class ToolGameTests implements FabricGameTest {
     helper.assertBlockPresent(Blocks.STRIPPED_OAK_LOG, TARGET);
     helper.assertTrue(player.getMainHandItem().getDamageValue() > 0, "The axe took no damage");
 
-    helper.setBlock(TARGET, Blocks.EXPOSED_COPPER);
+    //? if >=1.17 {
+    Block copper = Blocks.COPPER_BLOCK, exposed = Blocks.EXPOSED_COPPER, waxed = Blocks.WAXED_COPPER_BLOCK;
+    //?} else {
+    /*// only our platforms are of copper there
+    var unaffected = slimeknights.tconstruct.compat.old.WeatheringCopper.WeatherState.UNAFFECTED;
+    Block copper = slimeknights.tconstruct.shared.TinkerCommons.copperPlatform.get(unaffected);
+    Block exposed = slimeknights.tconstruct.shared.TinkerCommons.copperPlatform.get(slimeknights.tconstruct.compat.old.WeatheringCopper.WeatherState.EXPOSED);
+    Block waxed = slimeknights.tconstruct.shared.TinkerCommons.waxedCopperPlatform.get(unaffected);
+    *///?}
+    helper.setBlock(TARGET, exposed);
     TestPlayers.useOn(helper, player, TARGET);
-    helper.assertBlockPresent(Blocks.COPPER_BLOCK, TARGET);
-    helper.setBlock(TARGET, Blocks.WAXED_COPPER_BLOCK);
+    helper.assertBlockPresent(copper, TARGET);
+    helper.setBlock(TARGET, waxed);
     TestPlayers.useOn(helper, player, TARGET);
-    helper.assertBlockPresent(Blocks.COPPER_BLOCK, TARGET);
+    helper.assertBlockPresent(copper, TARGET);
     TestPlayers.remove(player);
     helper.succeed();
   }
@@ -131,7 +141,7 @@ public class ToolGameTests implements FabricGameTest {
     BlockPos target = new BlockPos(1, 2, 1);
     ServerPlayer player = TestPlayers.create(helper, target, ItemStack.EMPTY);
     player.moveTo(helper.absoluteVec(net.minecraft.world.phys.Vec3.atCenterOf(target)).add(6.8, -player.getEyeHeight(), 0));
-    float step = player.maxUpStep();
+    float step = slimeknights.tconstruct.shared.TinkerAttributes.stepHeight(player);
     double reach = slimeknights.tconstruct.tools.client.RayTracer.getBlockReachDistance(player);
 
     // too far without the attribute
@@ -141,7 +151,7 @@ public class ToolGameTests implements FabricGameTest {
 
     addBonus(player, slimeknights.tconstruct.shared.TinkerAttributes.STEP_HEIGHT, 1);
     addBonus(player, slimeknights.tconstruct.shared.TinkerAttributes.BLOCK_INTERACTION_RANGE, 2);
-    helper.assertTrue(Math.abs(player.maxUpStep() - step - 1) < 0.001, "Step height is " + player.maxUpStep());
+    helper.assertTrue(Math.abs(slimeknights.tconstruct.shared.TinkerAttributes.stepHeight(player) - step - 1) < 0.001, "Step height is " + slimeknights.tconstruct.shared.TinkerAttributes.stepHeight(player));
     helper.assertTrue(Math.abs(slimeknights.tconstruct.tools.client.RayTracer.getBlockReachDistance(player) - reach - 2) < 0.001, "Wrong reach");
     mine(helper, player, target);
     helper.assertTrue(helper.getBlockState(target).isAir(), "Could not mine within the range");
@@ -157,7 +167,7 @@ public class ToolGameTests implements FabricGameTest {
   }
 
   private static void mine(GameTestHelper helper, ServerPlayer player, BlockPos target) {
-    player.gameMode.handleBlockBreakAction(helper.absolutePos(target), net.minecraft.network.protocol.game.ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK, net.minecraft.core.Direction.EAST, helper.getLevel().getMaxBuildHeight(), 0);
+    player.gameMode.handleBlockBreakAction(helper.absolutePos(target), net.minecraft.network.protocol.game.ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK, net.minecraft.core.Direction.EAST, helper.getLevel().getMaxBuildHeight()/^? if >=1.19 {^/, 0/^?}^/);
   }
 
   private static void addBonus(ServerPlayer player, slimeknights.mantle.registration.RegistryEntry<net.minecraft.world.entity.ai.attributes.Attribute, net.minecraft.world.entity.ai.attributes.Attribute> attribute, double amount) {

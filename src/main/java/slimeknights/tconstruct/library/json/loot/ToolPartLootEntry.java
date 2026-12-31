@@ -38,8 +38,8 @@ public class ToolPartLootEntry extends LootPoolSingletonContainer {
   /*public static final MapCodec<ToolPartLootEntry> CODEC = RecordCodecBuilder.mapCodec(inst -> inst.group(
     TagKey.codec(Registries.ITEM).fieldOf("tag").forGetter(e -> e.tag),
     new LoadableCodec<>(RandomMaterial.LOADER).fieldOf("material").forGetter(e -> e.material),
-    com.mojang.serialization.Codec.INT.optionalFieldOf("weight", DEFAULT_WEIGHT).forGetter(e -> e.weight),
-    com.mojang.serialization.Codec.INT.optionalFieldOf("quality", DEFAULT_QUALITY).forGetter(e -> e.quality),
+    com.mojang.serialization.Codec.INT.optionalFieldOf("weight", /^? if <1.17 {^//^1^//^?} else {^/DEFAULT_WEIGHT/^?}^/).forGetter(e -> e.weight),
+    com.mojang.serialization.Codec.INT.optionalFieldOf("quality", /^? if <1.17 {^//^0^//^?} else {^/DEFAULT_QUALITY/^?}^/).forGetter(e -> e.quality),
     slimeknights.mantle.compat.loot.LootCompat.LOOT_CONDITION_CODEC.listOf().optionalFieldOf("conditions", List.of()).forGetter(e -> List.of(e.conditions)),
     slimeknights.mantle.compat.loot.LootCompat.LOOT_FUNCTION_CODEC.listOf().optionalFieldOf("functions", List.of()).forGetter(e -> List.of(e.functions))
   ).apply(inst, ToolPartLootEntry::new));

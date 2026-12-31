@@ -26,7 +26,8 @@ abstract class GameRendererReachMixin {
   /^* Squared distance in survival ^/
   @ModifyExpressionValue(method = "pick(F)V", at = @At(value = "CONSTANT", args = "doubleValue=9.0"))
   private double tconstruct$survivalRange(double original) {
-    return Mth.square(Math.sqrt(original) + tconstruct$entityBonus());
+    double range = Math.sqrt(original) + tconstruct$entityBonus();
+    return range * range;
   }
 
   /^* Distance in creative ^/

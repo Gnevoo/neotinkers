@@ -56,7 +56,11 @@ public class TinkerPredicate {
 
   /** @deprecated use {@link BlockPredicate#BLOCKS_MOTION} */
   @Deprecated
+  //? if <1.20 {
+  /*public static BlockPredicate BLOCKS_MOTION = BlockPredicate.simple(state -> state.getMaterial().blocksMotion());
+  *///?} else {
   public static BlockPredicate BLOCKS_MOTION = /*? if >=26.3 {*//*BlockPredicate.simple(BlockPredicate.BLOCKS_MOTION::matches)*//*?} else {*/BlockPredicate.simple(BlockStateBase::blocksMotion)/*?}*/;
+  //?}
   /** @deprecated use {@link BlockPredicate#CAN_BE_REPLACED} */
   @Deprecated
   public static BlockPredicate CAN_BE_REPLACED = BlockPredicate.simple(BlockStateBase::canBeReplaced);

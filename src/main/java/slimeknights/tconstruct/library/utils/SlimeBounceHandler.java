@@ -37,7 +37,7 @@ public class SlimeBounceHandler {
    */
   public static void addBounceHandler(LivingEntity entity, @Nullable Vec3 bounce) {
     // fake players do not tick
-    if (entity instanceof FakePlayer) {
+    if (/*? if <1.19.4 {*//*entity instanceof net.minecraft.server.level.ServerPlayer && entity.getClass() != net.minecraft.server.level.ServerPlayer.class*//*?} else {*/entity instanceof FakePlayer/*?}*/) {
       return;
     }
     // update bounce info

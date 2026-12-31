@@ -3,7 +3,7 @@ package slimeknights.tconstruct.library.client.model;
 import javax.annotation.Nullable;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.client.multiplayer.ClientLevel;
-//? if <1.21.4
+//? if >=1.17 <1.21.4
 import net.minecraft.client.renderer.item.ClampedItemPropertyFunction;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.client.renderer.item.ItemPropertyFunction;
@@ -127,10 +127,10 @@ public class TinkerItemProperties {
 
   /** Registers a property without the vanilla limit of 1, as our models use larger values */
   private static void register(Item item, ResourceLocation id, ItemPropertyFunction function) {
-    ItemProperties.register(item, id, /*? if >=1.21.4 {*//**//*?} else {*/new UnclampedProperty(/*?}*/function/*? if >=1.21.4 {*//**//*?} else {*/)/*?}*/);
+    ItemProperties.register(item, id, /*? if <1.21.4 && >=1.17 {*/new UnclampedProperty(/*?}*/function/*? if <1.21.4 && >=1.17 {*/)/*?}*/);
   }
 
-  //? if <1.21.4 {
+  //? if <1.21.4 && >=1.17 {
   /** Property that keeps the value of the function, vanilla only registers properties that limit it to 1 */
   private record UnclampedProperty(ItemPropertyFunction function) implements ClampedItemPropertyFunction {
     @Override

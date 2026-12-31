@@ -26,7 +26,7 @@ public class FluidParticleData implements ParticleOptions {
   //? if <1.20.5 {
   /*@Override
   public void writeToNetwork(net.minecraft.network.FriendlyByteBuf buf) {
-    streamCodec().encode(buf instanceof RegistryFriendlyByteBuf r ? r : new RegistryFriendlyByteBuf(buf, net.minecraft.core.RegistryAccess.EMPTY), this);
+    streamCodec().encode(buf instanceof RegistryFriendlyByteBuf r ? r : new RegistryFriendlyByteBuf(buf, /^? if <1.19.3 {^//^net.minecraft.core.RegistryAccess.BUILTIN.get()^//^?} else {^/net.minecraft.core.RegistryAccess.EMPTY/^?}^/), this);
   }
 
   @Override
@@ -70,14 +70,14 @@ public class FluidParticleData implements ParticleOptions {
           net.minecraft.resources.ResourceLocation id = net.minecraft.resources.ResourceLocation.read(reader);
           java.util.Optional<net.minecraft.world.level.material.Fluid> fluid = net.minecraft.core.registries.BuiltInRegistries.FLUID.getOptional(id);
           if (fluid.isEmpty()) {
-            throw new com.mojang.brigadier.exceptions.SimpleCommandExceptionType(net.minecraft.network.chat.Component.literal("Unknown fluid: " + id)).create();
+            throw new com.mojang.brigadier.exceptions.SimpleCommandExceptionType(/^? if <1.19 {^//^slimeknights.mantle.compat.text.Components^//^?} else {^/net.minecraft.network.chat.Component/^?}^/.literal("Unknown fluid: " + id)).create();
           }
           return new FluidParticleData(particleType, new FluidStack(fluid.get(), 1000));
         }
 
         @Override
         public FluidParticleData fromNetwork(ParticleType<FluidParticleData> particleType, net.minecraft.network.FriendlyByteBuf buf) {
-          RegistryFriendlyByteBuf rbuf = buf instanceof RegistryFriendlyByteBuf r ? r : new RegistryFriendlyByteBuf(buf, net.minecraft.core.RegistryAccess.EMPTY);
+          RegistryFriendlyByteBuf rbuf = buf instanceof RegistryFriendlyByteBuf r ? r : new RegistryFriendlyByteBuf(buf, /^? if <1.19.3 {^//^net.minecraft.core.RegistryAccess.BUILTIN.get()^//^?} else {^/net.minecraft.core.RegistryAccess.EMPTY/^?}^/);
           return ((Type) particleType).streamCodec.decode(rbuf);
         }
       });

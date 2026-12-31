@@ -93,7 +93,7 @@ public abstract class AbstractStructureRepalleter extends GenericNBTProvider {
             /*StructureTemplate template = StructureTemplate.load(BuiltInRegistries.BLOCK, newStructure);
             *///?} else {
             StructureTemplate template = new StructureTemplate();
-            template.load(BuiltInRegistries.BLOCK.asLookup(), newStructure);
+            template.load(/*? if >=1.19.3 {*/BuiltInRegistries.BLOCK.asLookup(), /*?}*/newStructure);
             //?}
             newStructure = template.save(new CompoundTag());
           }

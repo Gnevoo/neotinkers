@@ -31,9 +31,11 @@ public class LazyResultSlot extends Slot {
   }
 
   @Override
-  public void onTake(Player player, ItemStack stack) {
+  public /*? if <1.17 {*//*ItemStack*//*?} else {*/void/*?}*/ onTake(Player player, ItemStack stack) {
     inventory.craftResult(player, stack, amountCrafted);
     amountCrafted = 0;
+    //? if <1.17
+    /*return stack;*/
   }
 
   @Override

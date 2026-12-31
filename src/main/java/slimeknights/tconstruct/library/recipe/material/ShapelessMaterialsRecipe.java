@@ -91,9 +91,16 @@ public class ShapelessMaterialsRecipe extends ShapelessRecipe implements Materia
     ShapedMaterialsRecipe.setMaterial(stack, material, extraMaterials);
   }
 
-  @Override
+  //? if <1.19.4 {
+  /*@Override
+  public ItemStack assemble(CraftingInput inventory) {
+    return assemble(inventory, (net.minecraft.core.RegistryAccess) null);
+  }
+
+  *///?}
+  /*? if >=1.19.4 {*/@Override/*?}*/
   /*? if >=26.1 {*//*public ItemStack assemble(CraftingInput inventory)*//*?} else {*/public ItemStack assemble(CraftingInput inventory, HolderLookup.Provider registryAccess)/*?}*/ {
-    return ShapedMaterialsRecipe.assemble(super.assemble(inventory/*? if <26.1 {*/, registryAccess/*?}*/), inventory, getIngredients(), partCount, false, extraMaterials);
+    return ShapedMaterialsRecipe.assemble(super.assemble(inventory/*? if >=1.19.4 <26.1 {*/, registryAccess/*?}*/), inventory, getIngredients(), partCount, false, extraMaterials);
   }
 
   @Override

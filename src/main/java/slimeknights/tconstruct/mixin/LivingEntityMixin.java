@@ -131,7 +131,11 @@ public abstract class LivingEntityMixin {
   }
 
   /** Our shields may block just a part of the damage. Vanilla sets the damage to 0 when blocking, so this gives back the rest. */
+  //? if <1.19.4 {
+  /*@Inject(method = "hurt", at = @At(value = "FIELD", target = "Lnet/minecraft/world/entity/LivingEntity;animationSpeed:F", opcode = Opcodes.PUTFIELD))
+  *///?} else {
   @Inject(method = /*? if >=1.21.2 {*//*"hurtServer"*//*?} else {*/"hurt"/*?}*/, at = @At(value = "FIELD", target = "Lnet/minecraft/tags/DamageTypeTags;IS_FREEZING:Lnet/minecraft/tags/TagKey;", opcode = Opcodes.GETSTATIC))
+  //?}
   private void tconstruct$takeUnblockedDamage(/*? if >=1.21.2 {*//*net.minecraft.server.level.ServerLevel level, DamageSource source, float damage*//*?} else {*/DamageSource source, float damage/*?}*/, CallbackInfoReturnable<Boolean> cir, @Share("unblocked") LocalFloatRef unblocked, @Local(argsOnly = true) LocalFloatRef amount, @Local(ordinal = 0) LocalBooleanRef fullyBlocked, @Local(ordinal = 2) LocalFloatRef blockedAmount) {
     if (unblocked.get() > 0) {
       amount.set(unblocked.get());
@@ -141,9 +145,15 @@ public abstract class LivingEntityMixin {
   }
   //?}
 
+  //? if <1.17 {
+  /*@Inject(method = "knockback", at = @At("HEAD"))
+  private void tconstruct$modifyKnockback(float strength, double x, double z, CallbackInfo ci, @Local(argsOnly = true) LocalFloatRef strengthRef, @Local(argsOnly = true, ordinal = 0) LocalDoubleRef xRef, @Local(argsOnly = true, ordinal = 1) LocalDoubleRef zRef) {
+    strengthRef.set((float)(strength * ModifierEvents.getKnockbackMultiplier(tconstruct$self())));
+  *///?} else {
   @Inject(method = /*? if >=26.2 {*//*"knockback(DDDLnet/minecraft/world/damagesource/DamageSource;FZ)V"*//*?} else {*/"knockback"/*?}*/, at = @At("HEAD"))
   private void tconstruct$modifyKnockback(double strength, double x, double z, /*? if >=26.2 {*//*DamageSource source, float damage, boolean blocked, *//*?}*/CallbackInfo ci, @Local(argsOnly = true, ordinal = 0) LocalDoubleRef strengthRef, @Local(argsOnly = true, ordinal = 1) LocalDoubleRef xRef, @Local(argsOnly = true, ordinal = 2) LocalDoubleRef zRef) {
     strengthRef.set(strength * ModifierEvents.getKnockbackMultiplier(tconstruct$self()));
+  //?}
     Vec3 direction = ModifierEvents.getKnockbackDirection(tconstruct$self(), new Vec3(x, 0, z));
     xRef.set(direction.x);
     zRef.set(direction.z);
@@ -153,7 +163,7 @@ public abstract class LivingEntityMixin {
   /* Movement */
 
   @Inject(method = "causeFallDamage", at = @At("HEAD"), cancellable = true)
-  private void tconstruct$onFall(/*? if >=1.21.5 {*//*double distance, float multiplier, DamageSource source, CallbackInfoReturnable<Boolean> cir, @Local(argsOnly = true) LocalDoubleRef distanceRef, @Local(argsOnly = true) LocalFloatRef multiplierRef*//*?} else {*/float distance, float multiplier, DamageSource source, CallbackInfoReturnable<Boolean> cir, @Local(argsOnly = true, ordinal = 0) LocalFloatRef distanceRef, @Local(argsOnly = true, ordinal = 1) LocalFloatRef multiplierRef/*?}*/) {
+  private void tconstruct$onFall(/*? if >=1.21.5 {*//*double distance, float multiplier, DamageSource source, CallbackInfoReturnable<Boolean> cir, @Local(argsOnly = true) LocalDoubleRef distanceRef, @Local(argsOnly = true) LocalFloatRef multiplierRef*//*?} else {*/float distance, float multiplier, /*? if >=1.17 {*/DamageSource source, /*?}*/CallbackInfoReturnable<Boolean> cir, @Local(argsOnly = true, ordinal = 0) LocalFloatRef distanceRef, @Local(argsOnly = true, ordinal = 1) LocalFloatRef multiplierRef/*?}*/) {
     DoubleJumpHandler.onLand(tconstruct$self());
     distanceRef.set(ModifierEvents.reduceFallDistance(tconstruct$self(), /*? if >=1.21.5 {*//*(float) *//*?}*/distance));
     float bounce = ModifierEvents.bounceOnFall(tconstruct$self());
@@ -206,8 +216,8 @@ public abstract class LivingEntityMixin {
     return original && !ModifierEvents.isImmune(tconstruct$self(), effect);
   }
 
-  @Inject(method = "addEffect(Lnet/minecraft/world/effect/MobEffectInstance;Lnet/minecraft/world/entity/Entity;)Z", at = @At(value = "INVOKE", target = "Ljava/util/Map;get(Ljava/lang/Object;)Ljava/lang/Object;"))
-  private void tconstruct$updateEffectDuration(MobEffectInstance effect, @Nullable Entity source, CallbackInfoReturnable<Boolean> cir) {
+  @Inject(method = "addEffect(Lnet/minecraft/world/effect/MobEffectInstance;"/*? if >=1.17 {*/ + "Lnet/minecraft/world/entity/Entity;"/*?}*/ + ")Z", at = @At(value = "INVOKE", target = "Ljava/util/Map;get(Ljava/lang/Object;)Ljava/lang/Object;"))
+  private void tconstruct$updateEffectDuration(MobEffectInstance effect, /*? if >=1.17 {*/@Nullable Entity source, /*?}*/CallbackInfoReturnable<Boolean> cir) {
     ModifierEvents.updateEffectDuration(tconstruct$self(), effect);
   }
 
@@ -233,7 +243,7 @@ public abstract class LivingEntityMixin {
   //? if >=1.21 {
   @ModifyExpressionValue(method = "dropExperience", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;getExperienceReward(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/Entity;)I"))
   //?} else {
-  /*@ModifyExpressionValue(method = "dropExperience", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;getExperienceReward()I"))
+  /*@ModifyExpressionValue(method = "dropExperience", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;getExperienceReward(" + /^? if <1.19 {^//^"Lnet/minecraft/world/entity/player/Player;"^//^?} else {^/""/^?}^/ + ")I"))
   *///?}
   private int tconstruct$boostExperience(int experience) {
     return (int) (experience * ModifierEvents.getEntityExperienceMultiplier(tconstruct$self(), /*? if >=1.21.5 {*//*net.minecraft.world.entity.EntityReference.get(lastHurtByPlayer, tconstruct$self().level(), Player.class)*//*?} else {*/lastHurtByPlayer/*?}*/));
@@ -264,7 +274,7 @@ public abstract class LivingEntityMixin {
       cir.setReturnValue(tool.canDisableShield(weapon) ? 5f : 0f);
     }
   }
-  *///?} else {
+  *///?} elif >=1.19 {
   @Inject(method = "canDisableShield", at = @At("HEAD"), cancellable = true)
   private void tconstruct$canDisableShield(CallbackInfoReturnable<Boolean> cir) {
     //? if >=1.21 {

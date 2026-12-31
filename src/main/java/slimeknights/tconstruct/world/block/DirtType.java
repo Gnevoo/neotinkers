@@ -29,6 +29,12 @@ public enum DirtType implements StringRepresentable {
   private final Tiers harvestTier;
   /** Color for this block on maps */
   private final MapColor mapColor;
+
+  //? if <1.20 {
+  /*public MapColor getMaterialColor() {
+    return mapColor;
+  }
+  *///?}
   private final String serializedName = this.name().toLowerCase(Locale.ROOT);
 
   @Override

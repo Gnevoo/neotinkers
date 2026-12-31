@@ -31,10 +31,10 @@ public class SkySlimeEntity extends TravelersPlateSlimeEntity {
 //? if >=1.21.5 {
 /*public boolean causeFallDamage(double distance, float damageMultiplier, DamageSource source) {
 *///?} else {
-  public boolean causeFallDamage(float distance, float damageMultiplier, DamageSource source) {
+  public boolean causeFallDamage(float distance, float damageMultiplier/*? if >=1.17 {*/, DamageSource source/*?}*/) {
   //?}
     if (isSuppressingBounce()) {
-      return super.causeFallDamage(distance, damageMultiplier * 0.2f, source);
+      return super.causeFallDamage(distance, damageMultiplier * 0.2f/*? if >=1.17 {*/, source/*?}*/);
     }
     if (distance > 2) {
       // invert Y motion, boost X and Z slightly

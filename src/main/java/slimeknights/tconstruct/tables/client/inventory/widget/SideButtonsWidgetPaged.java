@@ -19,6 +19,13 @@ import net.minecraft.client.gui.GuiGraphics;
 public class SideButtonsWidgetPaged<T extends Button> extends SideButtonsWidget<T> {
 
     private static final int SPACING = 4;
+
+    //? if <1.19.4 {
+    /*// translatableWithFallback does not exist before 1.19.4
+    private static Component translatableWithFallback(String key, String fallback) {
+        return net.minecraft.client.resources.language.I18n.exists(key) ? Component.translatable(key) : Component.literal(fallback);
+    }
+    *///?}
     
     /**
      * Maximum number of rows of buttons to show at a time
@@ -50,8 +57,8 @@ public class SideButtonsWidgetPaged<T extends Button> extends SideButtonsWidget<
         this.columns = columns;
         this.buttonHeight = buttonHeight;
         this.buttonWidth = buttonWidth;
-        this.previousPageButton = new Button.Builder(
-                Component.translatableWithFallback("button.tconstruct.previous_page", "<"),
+        this.previousPageButton = /*? if <1.19.3 {*//*slimeknights.tconstruct.compat.OldMethods.button(*//*?} else {*/new Button.Builder(/*?}*/
+                /*? if >=1.19.4 {*/Component./*?}*/translatableWithFallback("button.tconstruct.previous_page", "<"),
                 new Button.OnPress() {
                     @Override
                     public void onPress(Button button) {
@@ -60,8 +67,8 @@ public class SideButtonsWidgetPaged<T extends Button> extends SideButtonsWidget<
                             setButtonPositions();
                         }
                     }
-                }).pos(leftPos, topPos).size(buttonWidth, buttonHeight).build();
-        this.nextPageButton = new Button.Builder(Component.translatableWithFallback("button.tconstruct.next_page", ">"),
+                })/*? if <1.19.3 {*//*.apply(leftPos, topPos, buttonWidth, buttonHeight)*//*?} else {*/.pos(leftPos, topPos).size(buttonWidth, buttonHeight).build()/*?}*/;
+        this.nextPageButton = /*? if <1.19.3 {*//*slimeknights.tconstruct.compat.OldMethods.button(*//*?} else {*/new Button.Builder(/*?}*//*? if >=1.19.4 {*/Component./*?}*/translatableWithFallback("button.tconstruct.next_page", ">"),
                 new Button.OnPress() {
                     @Override
                     public void onPress(Button button) {
@@ -70,7 +77,7 @@ public class SideButtonsWidgetPaged<T extends Button> extends SideButtonsWidget<
                             setButtonPositions();
                         }
                     }
-                }).pos(leftPos + (buttonWidth + SPACING) * columns, topPos).size(buttonWidth, buttonHeight).build();
+                })/*? if <1.19.3 {*//*.apply(leftPos + (buttonWidth + SPACING) * columns, topPos, buttonWidth, buttonHeight)*//*?} else {*/.pos(leftPos + (buttonWidth + SPACING) * columns, topPos).size(buttonWidth, buttonHeight).build()/*?}*/;
 
         this.page = 0;
     }
@@ -158,14 +165,14 @@ public class SideButtonsWidgetPaged<T extends Button> extends SideButtonsWidget<
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
         int button_num = this.buttons.size();
         if (button_num > columns * MAX_ROWS) {
-            this.previousPageButton.render(graphics, mouseX, mouseY, partialTicks);
-            this.nextPageButton.render(graphics, mouseX, mouseY, partialTicks);
+            /*? if <1.20 {*//*this.previousPageButton.render(graphics.pose(), mouseX, mouseY, partialTicks);*//*?} else {*/this.previousPageButton.render(graphics, mouseX, mouseY, partialTicks);/*?}*/
+            /*? if <1.20 {*//*this.nextPageButton.render(graphics.pose(), mouseX, mouseY, partialTicks);*//*?} else {*/this.nextPageButton.render(graphics, mouseX, mouseY, partialTicks);/*?}*/
         }
         int startIndex = page * columns * MAX_ROWS;
         int endIndex = Math.min(startIndex + columns * MAX_ROWS, button_num);
         for (int i = startIndex; i < endIndex; i++) { //only render buttons in the current page
             T button = this.buttons.get(i);
-            button.render(graphics, mouseX, mouseY, partialTicks);
+            /*? if <1.20 {*//*button.render(graphics.pose(), mouseX, mouseY, partialTicks);*//*?} else {*/button.render(graphics, mouseX, mouseY, partialTicks);/*?}*/
         }
     }
 }

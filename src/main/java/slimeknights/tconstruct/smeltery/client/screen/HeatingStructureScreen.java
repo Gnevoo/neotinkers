@@ -26,7 +26,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
-public class HeatingStructureScreen extends MultiModuleScreen<HeatingStructureContainerMenu> implements IScreenWithFluidTank {
+public class HeatingStructureScreen extends MultiModuleScreen<HeatingStructureContainerMenu> implements IScreenWithFluidTank/*? if >=1.17 <1.18 {*//*, slimeknights.tconstruct.compat.TickingScreen*//*?}*/ {
   public static final ResourceLocation BACKGROUND = TConstruct.getResource("textures/gui/heating_structure.png");
   private static final ElementScreen SCALA = new ElementScreen(BACKGROUND, 176, 0, 80, 106, 256, 256);
   // slot modes
@@ -81,8 +81,12 @@ public class HeatingStructureScreen extends MultiModuleScreen<HeatingStructureCo
 
 
   @Override
+  //? if >=1.17 <1.18 {
+  /*public void onTick() {
+  *///?} else {
   protected void containerTick() {
     super.containerTick();
+  //?}
     // if the smeltery becomes invalid or the slot size changes, kill the UI
     if (te == null || !te.getBlockState().getValue(ControllerBlock.IN_STRUCTURE)
         || te.getMeltingInventory().getContainerSize() != sideInventory.getSlotCount()) {

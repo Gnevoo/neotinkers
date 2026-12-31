@@ -107,7 +107,7 @@ public record SpittingModule(LevelingInt shots) implements ModifierModule, Gener
             // setup projectile target
             Vec3 upVector = entity.getUpVector(1.0f);
             float angle = startAngle + (10 * shotIndex);
-            Vector3f targetVector = entity.getViewVector(1.0f).toVector3f().rotate((new Quaternionf()).setAngleAxis(angle * Math.PI / 180F, upVector.x, upVector.y, upVector.z));
+            Vector3f targetVector = /*? if <1.19.3 {*//*slimeknights.tconstruct.compat.OldMath.rotate(entity.getViewVector(1.0f), upVector, angle)*//*?} else {*/entity.getViewVector(1.0f).toVector3f().rotate((new Quaternionf()).setAngleAxis(angle * Math.PI / 180F, upVector.x, upVector.y, upVector.z))/*?}*/;
             spit.shoot(targetVector.x(), targetVector.y(), targetVector.z(), velocity, inaccuracy);
 
             // store all modifiers on the spit

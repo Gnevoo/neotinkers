@@ -49,6 +49,14 @@ public class SlimeTreeFeature extends Feature<SlimeTreeConfig> {
     super(codec);
   }
 
+  //? if <1.17 {
+  /*@Override
+  public boolean place(WorldGenLevel level, net.minecraft.world.level.chunk.ChunkGenerator generator, RandomSource random, BlockPos origin, SlimeTreeConfig config) {
+    return place(new FeaturePlaceContext<>(level, generator, random, origin, config));
+  }
+  *///?}
+
+  //? if >=1.17
   @Override
   public boolean place(FeaturePlaceContext<SlimeTreeConfig> context) {
     WorldGenLevel level = context.level();

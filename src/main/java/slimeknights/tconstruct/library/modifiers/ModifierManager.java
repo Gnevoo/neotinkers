@@ -107,7 +107,7 @@ public class ModifierManager extends SimpleJsonResourceReloadListener {
   @Getter
   boolean dynamicModifiersLoaded = false;
   /** Registries captured during datapack reload, used to test conditions and look up the datapack enchantment registry */
-  private HolderLookup.Provider registries = HolderLookup.Provider.create(Stream.empty());
+  private HolderLookup.Provider registries = /*? if <1.19.3 {*//*net.minecraft.core.RegistryAccess.BUILTIN.get()*//*?} else {*/HolderLookup.Provider.create(Stream.empty())/*?}*/;
 
   private ModifierManager() {
     super(GSON, FOLDER);
@@ -240,7 +240,7 @@ public class ModifierManager extends SimpleJsonResourceReloadListener {
     // enchantments are a datapack registry in 1.21, so look them up via the registries captured from the reload
     Map<Holder<Enchantment>,Modifier> enchantmentMap = new HashMap<>();
     this.enchantmentTagMap = new LinkedHashMap<>();
-    HolderLookup.RegistryLookup<Enchantment> enchantmentRegistry = registries.lookupOrThrow(Registries.ENCHANTMENT);
+    /*? if <1.19.3 {*//*net.minecraft.core.Registry<Enchantment> enchantmentRegistry = registries.registryOrThrow(Registries.ENCHANTMENT)*//*?} else {*/HolderLookup.RegistryLookup<Enchantment> enchantmentRegistry = registries.lookupOrThrow(Registries.ENCHANTMENT)/*?}*/;
     for (Resource resource : pResourceManager.getResourceStack(ENCHANTMENT_MAP)) {
       JsonObject enchantmentJson = JsonHelper.getJson(resource, ENCHANTMENT_MAP);
       if (enchantmentJson != null) {
@@ -280,7 +280,7 @@ public class ModifierManager extends SimpleJsonResourceReloadListener {
               if (optional) {
                 key = key.substring(0, key.length() - 1);
               }
-              Optional<Holder.Reference<Enchantment>> enchantment = enchantmentRegistry.get(ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.parse(key)));
+              Optional</*? if <1.19.3 {*//*Holder<Enchantment>*//*?} else {*/Holder.Reference<Enchantment>/*?}*/> enchantment = /*? if <1.18.2 {*//*slimeknights.mantle.compat.registry.Holders.get(enchantmentRegistry, *//*?} elif <1.19.3 {*//*enchantmentRegistry.getHolder(*//*?} else {*/enchantmentRegistry.get(/*?}*/ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.parse(key)));
               if (enchantment.isEmpty()) {
                 if (optional) {
                   TConstruct.LOG.debug("Skipping modifier " + modifierId + " due to unknown optional enchantment " + key);
@@ -417,9 +417,9 @@ public class ModifierManager extends SimpleJsonResourceReloadListener {
     // enchantments are a datapack registry in 1.21, so tag contents need a registry. This runs for recipe display (JEI, EMI)
     // on the client, which never reloads server data (so the captured registries stay empty when connected to a dedicated server),
     // so resolve against the registries of the current side instead
-    Optional<? extends HolderLookup.RegistryLookup<Enchantment>> lookup = TagUtil.registryAccess().lookup(Registries.ENCHANTMENT);
+    Optional<? extends /*? if <1.19.3 {*//*net.minecraft.core.Registry<Enchantment>*//*?} else {*/HolderLookup.RegistryLookup<Enchantment>/*?}*/> lookup = TagUtil.registryAccess().lookup(Registries.ENCHANTMENT);
     Stream<Holder<Enchantment>> fromTags = lookup.map(enchantments -> enchantmentTagMap.entrySet().stream().filter(predicate)
-      .flatMap(entry -> enchantments.get(entry.getKey()).stream().flatMap(HolderSet.ListBacked::stream)))
+      .flatMap(entry -> /*? if <1.18.2 {*//*slimeknights.mantle.compat.registry.Holders.getTag(enchantments, *//*?} elif <1.19.3 {*//*enchantments.getTag(*//*?} else {*/enchantments.get(/*?}*/entry.getKey()).stream().flatMap(HolderSet::stream)))
       .orElseGet(Stream::empty);
     return Stream.concat(enchantmentMap.entrySet().stream().filter(predicate).map(Entry::getKey), fromTags).distinct().sorted(Comparator.comparing(enchantment -> Objects.requireNonNull(enchantment.unwrapKey().orElseThrow().location())));
   }

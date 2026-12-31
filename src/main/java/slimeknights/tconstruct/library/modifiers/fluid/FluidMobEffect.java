@@ -50,7 +50,7 @@ public record FluidMobEffect(Holder<MobEffect> effect, int time, int level, @Nul
 
   /** Checks if the duration is infinite */
   public boolean isInfinite() {
-    return time == MobEffectInstance.INFINITE_DURATION;
+    return /*? if <1.19.4 {*//*false*//*?} else {*/time == MobEffectInstance.INFINITE_DURATION/*?}*/;
   }
 
   /** Creates the final effect */

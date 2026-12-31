@@ -15,7 +15,7 @@ import slimeknights.tconstruct.shared.block.entity.TableBlockEntity;
 
 import javax.annotation.Nonnull;
 
-public abstract class RetexturedTableBlockEntity extends TableBlockEntity implements IRetexturedBlockEntity {
+public abstract class RetexturedTableBlockEntity extends TableBlockEntity implements IRetexturedBlockEntity/*? if <1.20 {*//*, net.fabricmc.fabric.api.rendering.data.v1.RenderAttachmentBlockEntity*//*?}*/ {
   protected final BlockTexture texture = new BlockTexture(this);
 
   public RetexturedTableBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state, Component name, int size) {
@@ -26,7 +26,14 @@ public abstract class RetexturedTableBlockEntity extends TableBlockEntity implem
   /* Textures */
 
   @Nonnull
+  //? if <1.20 {
+  /*@Override
+  public Object getRenderAttachmentData() {
+    return getRenderData();
+  }
+  *///?} else {
   @Override
+  //?}
   public TypedMap getRenderData() {
     return RetexturedHelper.getRenderData(getTexture());
   }

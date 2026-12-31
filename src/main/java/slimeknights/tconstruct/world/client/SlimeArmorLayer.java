@@ -196,7 +196,7 @@ public class SlimeArmorLayer<T extends Slime, M extends HierarchicalModel<T>, A 
   public SlimeArmorLayer(RenderLayerParent<T,M> pRenderer, A armorModel, EntityModelSet modelSet, boolean lavaSlime) {
     super(pRenderer);
     this.armorModel = armorModel;
-    this.skullModels = SkullBlockRenderer.createSkullRenderers(modelSet);
+    this.skullModels = /*? if <1.17 {*//*SkullBlockRenderer.MODEL_BY_TYPE*//*?} else {*/SkullBlockRenderer.createSkullRenderers(modelSet)/*?}*/;
     this.lavaSlime = lavaSlime;
   }
 
@@ -218,7 +218,7 @@ public class SlimeArmorLayer<T extends Slime, M extends HierarchicalModel<T>, A 
 
       Item item = helmet.getItem();
       // helmet renderer, based on humanoid armor layer
-      if (item instanceof ArmorItem armor && armor.getType() == ArmorItem.Type.HELMET) {
+      if (item instanceof ArmorItem armor && /*? if <1.19.4 {*//*armor.getSlot() == EquipmentSlot.HEAD*//*?} else {*/armor.getType() == ArmorItem.Type.HELMET/*?}*/) {
         this.getParentModel().copyPropertiesTo(armorModel);
         armorModel.setAllVisible(false);
         armorModel.head.visible = true;
@@ -235,9 +235,9 @@ public class SlimeArmorLayer<T extends Slime, M extends HierarchicalModel<T>, A 
           }
           //?} else {
           /*ResourceLocation material = new ResourceLocation(armor.getMaterial().getName());
-          renderModel(matrices, buffer, packedLight, enchanted, armorModel, dye, material.withPath(path -> "textures/models/armor/" + path + "_layer_1.png"));
+          renderModel(matrices, buffer, packedLight, enchanted, armorModel, dye, material.withPath("textures/models/armor/" + material.getPath() + "_layer_1.png"));
           if (helmet.getItem() instanceof net.minecraft.world.item.DyeableLeatherItem) {
-            renderModel(matrices, buffer, packedLight, enchanted, armorModel, -1, material.withPath(path -> "textures/models/armor/" + path + "_layer_1_overlay.png"));
+            renderModel(matrices, buffer, packedLight, enchanted, armorModel, -1, material.withPath("textures/models/armor/" + material.getPath() + "_layer_1_overlay.png"));
           }
           *///?}
         }
@@ -250,11 +250,20 @@ public class SlimeArmorLayer<T extends Slime, M extends HierarchicalModel<T>, A 
           ResolvableProfile profile = helmet.get(DataComponents.PROFILE);
           matrices.translate(-0.5, 0.0, -0.5);
           SkullBlock.Type type = skullBlock.getType();
+          //? if <1.17 {
+          /*SkullBlockRenderer.renderSkull(null, 180.0F, type, profile != null ? profile.gameProfile() : null, pLimbSwing, matrices, buffer, packedLight);
+          *///?} else {
           SkullModelBase skullModel = this.skullModels.get(type);
           RenderType renderType = SkullBlockRenderer.getRenderType(type, /*? if >=1.20.5 {*/profile/*?} else {*//*profile != null ? profile.gameProfile() : null*//*?}*/);
           SkullBlockRenderer.renderSkull(null, 180.0F, pLimbSwing, matrices, buffer, packedLight, skullModel, renderType);
+          //?}
         } else {
           // standard rendering
+          //? if <1.17 {
+          /*matrices.translate(0.0, -0.25, 0.0);
+          matrices.mulPose(com.mojang.math.Vector3f.YP.rotationDegrees(180.0F));
+          matrices.scale(0.625F, -0.625F, -0.625F);
+          *///?} else
           CustomHeadLayer.translateToHead(matrices, false);
           Minecraft.getInstance().getEntityRenderDispatcher().getItemInHandRenderer().renderItem(entity, helmet, ItemDisplayContext.HEAD, false, matrices, buffer, packedLight);
         }

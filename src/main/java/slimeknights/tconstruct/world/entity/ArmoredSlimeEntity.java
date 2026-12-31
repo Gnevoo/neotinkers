@@ -115,7 +115,7 @@ public abstract class ArmoredSlimeEntity extends Slime {
   *///?}
     this.setCanPickUpLoot(this.random.nextFloat() < (0.55f * difficulty.getSpecialMultiplier()));
 
-    this.populateDefaultEquipmentSlots(random, difficulty);
+    this.populateDefaultEquipmentSlots(/*? if >=1.19 {*/random, /*?}*/difficulty);
 
     // pumpkins on halloween
     if (this.getItemBySlot(EquipmentSlot.HEAD).isEmpty()) {
@@ -133,13 +133,13 @@ public abstract class ArmoredSlimeEntity extends Slime {
   }
 
   @Override
-  protected abstract void populateDefaultEquipmentSlots(RandomSource random, DifficultyInstance difficulty);
+  protected abstract void populateDefaultEquipmentSlots(/*? if >=1.19 {*/RandomSource random, /*?}*/DifficultyInstance difficulty);
 
   @Override
   //? if >=1.21 {
   protected void populateDefaultEquipmentEnchantments(ServerLevelAccessor level, RandomSource random, DifficultyInstance difficulty) {
   //?} else {
-  /*protected void populateDefaultEquipmentEnchantments(RandomSource random, DifficultyInstance difficulty) {
+  /*protected void populateDefaultEquipmentEnchantments(/^? if >=1.19 {^/RandomSource random, /^?}^/DifficultyInstance difficulty) {
   *///?}
     // no-op, unused
   }
@@ -186,10 +186,10 @@ public abstract class ArmoredSlimeEntity extends Slime {
 
   @SuppressWarnings("IntegerDivisionInFloatingPointContext")
   @Override
-  public void remove(Entity.RemovalReason reason) {
+  public void remove(/*? if >=1.17 {*/Entity.RemovalReason reason/*?}*/) {
     // on death, split into multiple slimes, and let them inherit armor if it did not drop
     int size = this.getSize();
-    Level level = level();
+    Level level = /*? if <1.20 {*//*getCommandSenderWorld()*//*?} else {*/level()/*?}*/;
     if (!level.isClientSide && size > 1 && this.isDeadOrDying()) {
       Component name = this.getCustomName();
       boolean noAi = this.isNoAi();
@@ -233,6 +233,9 @@ public abstract class ArmoredSlimeEntity extends Slime {
       }
     }
 
+    //? if <1.17 {
+    /*this.removed = true;
+    *///?} else {
     // calling supper does the split reason again, but we need to transfer armor
     // from LivingEntity
     if (reason == Entity.RemovalReason.KILLED || reason == Entity.RemovalReason.DISCARDED) {
@@ -245,7 +248,14 @@ public abstract class ArmoredSlimeEntity extends Slime {
     // from Entity
     this.setRemoved(reason);
     // from LivingEntity
+    //? if <1.19.4 {
+    /*for (net.minecraft.world.entity.ai.memory.MemoryModuleType<?> memory : this.brain.getMemories().keySet()) {
+      this.brain.eraseMemory(memory);
+    }
+    *///?} else {
     this.brain.clearMemories();
+    //?}
+    //?}
   }
 
   //? if >=1.21.6 {

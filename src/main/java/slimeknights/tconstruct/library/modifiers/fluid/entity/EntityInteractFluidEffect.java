@@ -41,12 +41,15 @@ public enum EntityInteractFluidEffect implements FluidEffect<FluidEffectContext.
         return 1;
       }
       // interact with both hands
+      //? if >=1.19.3
       FeatureFlagSet enabled = world.enabledFeatures();
       for (InteractionHand hand : InteractionHand.values()) {
         // if the item is not enabled, give up entirely. Not sure why, its just what vanilla does
+        //? if >=1.19.3 {
         if (!player.getItemInHand(hand).isItemEnabled(enabled)) {
           return 0;
         }
+        //?}
         // translate hit to be relative to entity's position
         // unfortunately, our projectiles always are considered hitting the entity's position making this 0
         Vec3 hit = context.getLocation().subtract(target.position());

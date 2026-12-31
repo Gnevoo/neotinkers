@@ -85,7 +85,7 @@ public enum FishingModule implements ModifierModule, GeneralInteractionModifierH
         }
 
         level.playSound( null, player.getX(), player.getY(), player.getZ(), SoundEvents.FISHING_BOBBER_RETRIEVE, SoundSource.NEUTRAL, 1, 0.4f / (level.getRandom().nextFloat() * 0.4f + 0.8f));
-        player.gameEvent(GameEvent.ITEM_INTERACT_FINISH);
+        player.gameEvent(GameEvent./*? if <1.19 {*//*FISHING_ROD_REEL_IN*//*?} else {*/ITEM_INTERACT_FINISH/*?}*/);
       } else {
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.FISHING_BOBBER_THROW, SoundSource.NEUTRAL, 0.5f, 0.4f / (level.getRandom().nextFloat() * 0.4f + 0.8f));
         if (!level.isClientSide) {
@@ -121,7 +121,7 @@ public enum FishingModule implements ModifierModule, GeneralInteractionModifierH
         }
 
         player.awardStat(Stats.ITEM_USED.get(tool.getItem()));
-        player.gameEvent(GameEvent.ITEM_INTERACT_START);
+        player.gameEvent(GameEvent./*? if <1.19 {*//*FISHING_ROD_CAST*//*?} else {*/ITEM_INTERACT_START/*?}*/);
       }
 
       if (level.isClientSide) {
