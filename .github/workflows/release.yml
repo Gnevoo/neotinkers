@@ -121,8 +121,8 @@ jobs:
         run: |
           gradle() { ./gradlew "$@" --stacktrace -Porg.gradle.java.installations.fromEnv=JAVA_HOME_21_X64; }
           v=$MINECRAFT_VERSIONS
-          # this one generates its own data, the others convert that of 1.21.1
-          [ "$v" != 1.20.6 ] || gradle ":$v:runDatagen"
+          # this one generates its own data, and Neo Mantle too, the others convert that of 1.21.1
+          [ "$v" != 1.20.6 ] || { gradle ":Mantle:$v:runDatagen"; gradle ":$v:runDatagen"; }
           gradle ":$v:build"
           if [ "$v" = 1.16.5 ]; then
             # this version has no test server, its tests run in the client

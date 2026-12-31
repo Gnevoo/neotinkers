@@ -18,6 +18,27 @@ public abstract class BaseMcTest {
       SharedConstants.tryDetectVersion();
       Bootstrap.bootStrap();
       FabricLoader.getInstance().invokeEntrypoints("main", ModInitializer.class, ModInitializer::onInitialize);
+      bindComponents();
     }
+  }
+
+  /** Sets the components of all items, which the game does when loading the data of a world. Call it after registering items in a test */
+  public static void bindComponents() {
+    //? if >=26.4 {
+    /*// the behavior of our items in the dispenser comes from our data pack, which is not loaded here
+    var registries = net.minecraft.data.registries.RegistryPatchGenerator.createWorldLookup(
+      java.util.concurrent.CompletableFuture.completedFuture(net.minecraft.data.registries.VanillaRegistries.createWorldLookup()),
+      new net.minecraft.core.RegistrySetBuilder().add(net.minecraft.core.registries.Registries.DISPENSE_BEHAVIOR, context -> context.register(
+        net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DISPENSE_BEHAVIOR, slimeknights.tconstruct.TConstruct.getResource("item")), java.util.List.of()))
+    ).join().full();
+    *///?} elif >=26.3 {
+    /*var registries = net.minecraft.data.registries.VanillaRegistries.createWorldLookup();
+    *///?} elif >=26.1 {
+    /*var registries = net.minecraft.data.registries.VanillaRegistries.createLookup();
+    *///?}
+    //? if >=26.1 {
+    /*net.minecraft.core.registries.BuiltInRegistries.DATA_COMPONENT_INITIALIZERS.build(registries)
+      .forEach(net.minecraft.core.component.DataComponentInitializers.PendingComponents::apply);
+    *///?}
   }
 }
