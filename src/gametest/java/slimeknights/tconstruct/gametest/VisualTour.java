@@ -245,6 +245,7 @@ public class VisualTour implements ClientModInitializer {
     parts.put("books", this::books);
     parts.put("equipment", this::equipment);
     parts.put("hud", this::hud);
+    parts.put("mining", this::mining);
     //? if >=1.21 <1.21.2 || >=1.21.5 {
     parts.put("jei", () -> recipeViewer("jei", () -> JeiTour.categories()));
     //?}
@@ -518,6 +519,29 @@ public class VisualTour implements ClientModInitializer {
       screenshot(15, "hand_" + tool + "_third");
       step(0, () -> client.options.setCameraType(CameraType.FIRST_PERSON));
     }
+  }
+
+  /** Outline and cracks of the blocks that a hammer breaks at once */
+  private void mining() {
+    BlockPos start = ORIGIN.offset(0, 0, -200);
+    step(0, () -> look(start.getX() + 0.5, start.getY(), start.getZ() + 0.5, 180, 0));
+    // the chunks have to load first
+    step(40, () -> {
+      commands("fill %d %d %d %d %d %d minecraft:iron_block".formatted(start.getX() - 3, start.getY(), start.getZ() - 3, start.getX() + 3, start.getY() + 4, start.getZ() - 3));
+      MinecraftServer server = client.getSingleplayerServer();
+      server.execute(() -> server.getPlayerList().getPlayers().get(0).setItemInHand(InteractionHand.MAIN_HAND, tool(BuiltInRegistries.ITEM.get(TConstruct.getResource("sledge_hammer")))));
+    });
+    screenshot(60, "mining_outline");
+    step(0, () -> {
+      commands("gamemode survival @a");
+      client.mouseHandler.grabMouse();
+    });
+    step(10, () -> client.options.keyAttack.setDown(true));
+    screenshot(14, "mining_cracks");
+    step(0, () -> {
+      client.options.keyAttack.setDown(false);
+      commands("gamemode creative @a");
+    });
   }
 
   /** Shows the health, the armor and the food of a player in survival, also under water */
