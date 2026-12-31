@@ -32,7 +32,7 @@ public enum AncientToolItemListing implements ItemListing {
   @SuppressWarnings("deprecation")
   @Nullable
   @Override
-  public MerchantOffer getOffer(Entity trader, RandomSource random) {
+  public MerchantOffer getOffer(/*? if >=1.21.11 {*//*net.minecraft.server.level.ServerLevel level, *//*?}*/Entity trader, RandomSource random) {
     // step 1: select ancient tool
     Optional<Holder<Item>> selected = BuiltInRegistries.ITEM.getTag(TinkerTags.Items.TRADER_TOOLS).flatMap(t -> t.getRandomElement(random));
     if (selected.isPresent() && selected.get().value() instanceof IModifiable toolItem) {

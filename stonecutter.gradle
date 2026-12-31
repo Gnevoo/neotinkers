@@ -6,6 +6,8 @@ plugins {
 stonecutter.active '1.21.1'
 
 stonecutter.parameters {
+    // a replacement is not replaced again, so those that name this class need its name in each version
+    def resourceLocation = current.parsed.matches('>=1.21.11') ? 'Identifier' : 'ResourceLocation'
     // The sources are written for the version in version control. Renames without a change of behavior go here,
     // anything else goes in the code between //? comments.
     if (current.parsed.matches('<1.21')) {
@@ -272,7 +274,7 @@ stonecutter.parameters {
                     replace('Function<ResourceLocation, UnbakedModel>', 'UnbakedModel.Resolver')
                 }
                 replace('context.getItemRenderer()', 'net.minecraft.client.Minecraft.getInstance().getItemRenderer()')
-                replace('ItemTags.TRIM_TEMPLATES', 'net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, net.minecraft.resources.ResourceLocation.withDefaultNamespace("trim_templates"))')
+                replace('ItemTags.TRIM_TEMPLATES', 'net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, net.minecraft.resources.' + resourceLocation + '.withDefaultNamespace("trim_templates"))')
                 replace('getWrappedModel().getOverrides()', 'slimeknights.mantle.client.model.item.BakedOverrides.of(getWrappedModel())')
                 replace('InventoryMenu.BLOCK_ATLAS', 'net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS')
                 replace('BlockModel.FACE_BAKERY.', 'net.minecraft.client.renderer.block.model.FaceBakery.')
@@ -375,7 +377,7 @@ stonecutter.parameters {
                 replace('.getServer().tell(', '.getServer().schedule(')
                 replace('this.level.getServer().getRecipeManager()', 'slimeknights.mantle.recipe.helper.RecipeHelper.recipes(this.level)')
                 replace('manager.getRecipeFor(', 'slimeknights.mantle.recipe.helper.RecipeHelper.getRecipeFor(manager, ')
-                replace('holder.id()', 'holder.id().location()')
+                replace('holder.id()', 'holder.id().' + (current.parsed.matches('>=1.21.11') ? 'identifier()' : 'location()'))
                 replace('import net.minecraft.world.entity.player.StackedContents;', 'import net.minecraft.world.entity.player.StackedItemContents;')
                 replace('(StackedContents ', '(StackedItemContents ')
                 replace('boolean applyEffectTick(', 'boolean applyEffectTick(net.minecraft.server.level.ServerLevel serverLevel, ')
@@ -407,11 +409,11 @@ stonecutter.parameters {
                 replace('.updateEntityAfterFallOn(', '.updateEntityMovementAfterFallOn(')
                 replace('void updateEntityAfterFallOn(', 'void updateEntityMovementAfterFallOn(')
                 replace('.hasParam(', '.hasParameter(')
-                replace('ConventionalItemTags.ORE_RATES_SINGULAR', 'net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("c", "ore_rates/singular"))')
-                replace('ConventionalItemTags.ORE_RATES_SPARSE', 'net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("c", "ore_rates/sparse"))')
-                replace('ConventionalItemTags.ORE_RATES_DENSE', 'net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("c", "ore_rates/dense"))')
-                replace('ConventionalItemTags.COLORLESS_SANDS', 'net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("c", "sands/colorless"))')
-                replace('ConventionalItemTags.RED_SANDS', 'net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("c", "sands/red"))')
+                replace('ConventionalItemTags.ORE_RATES_SINGULAR', 'net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, net.minecraft.resources.' + resourceLocation + '.fromNamespaceAndPath("c", "ore_rates/singular"))')
+                replace('ConventionalItemTags.ORE_RATES_SPARSE', 'net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, net.minecraft.resources.' + resourceLocation + '.fromNamespaceAndPath("c", "ore_rates/sparse"))')
+                replace('ConventionalItemTags.ORE_RATES_DENSE', 'net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, net.minecraft.resources.' + resourceLocation + '.fromNamespaceAndPath("c", "ore_rates/dense"))')
+                replace('ConventionalItemTags.COLORLESS_SANDS', 'net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, net.minecraft.resources.' + resourceLocation + '.fromNamespaceAndPath("c", "sands/colorless"))')
+                replace('ConventionalItemTags.RED_SANDS', 'net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, net.minecraft.resources.' + resourceLocation + '.fromNamespaceAndPath("c", "sands/red"))')
                 replace('EnchantedBookItem.createForEnchantment(', 'net.minecraft.world.item.enchantment.EnchantmentHelper.createBook(')
                 replace('getParamOrNull(', 'getOptionalParameter(')
                 replace('.getParam(LootContextParams', '.getParameter(LootContextParams')
@@ -484,7 +486,7 @@ stonecutter.parameters {
                 replace('TagParser.parseTag(', 'TagParser.parseCompoundFully(')
                 replace('ItemStack.parseOptional(', 'slimeknights.mantle.util.NbtCompat.parseOptional(')
                 replace('Tag.TAG_ANY_NUMERIC', 'slimeknights.mantle.util.NbtCompat.TAG_ANY_NUMERIC')
-                replace('new ResourceLocation.Serializer()', 'slimeknights.mantle.data.gson.ResourceLocationSerializer.resourceLocation(ResourceLocation.DEFAULT_NAMESPACE)')
+                replace('new ResourceLocation.Serializer()', 'slimeknights.mantle.data.gson.ResourceLocationSerializer.resourceLocation("minecraft")')
             }
             regex(true) {
                 replace('helper\\.assert(True|False)\\((.*), (".*)\\);', 'helper.assert$1($2, net.minecraft.network.chat.Component.literal($3));', '', '')
@@ -558,6 +560,74 @@ stonecutter.parameters {
                 // the model manager hides its atlases, sprites are fetched through our helper
                 replace('(?:Minecraft\\.getInstance\\(\\)|\\bmc|\\bminecraft)\\.getModelManager\\(\\)\\.getAtlas\\((?:(?:net\\.minecraft\\.client\\.renderer\\.texture\\.)?TextureAtlas\\.LOCATION_BLOCKS|InventoryMenu\\.BLOCK_ATLAS)\\)\\.getSprite\\(', 'slimeknights.mantle.client.AtlasCompat.blockAtlasSprite(', '', '')
                 replace('(?:Minecraft\\.getInstance\\(\\)|\\bmc|\\bminecraft)\\.getTextureAtlas\\((?:net\\.minecraft\\.client\\.renderer\\.texture\\.)?TextureAtlas\\.LOCATION_BLOCKS\\)', 'slimeknights.mantle.client.AtlasCompat.blockAtlasGetter()', '', '')
+            }
+        }
+    }
+    if (current.parsed.matches('>=1.21.11')) {
+        replacements {
+            string(true) {
+                // classes that changed their package
+                replace('net.minecraft.advancements.critereon.', 'net.minecraft.advancements.criterion.')
+                replace('net/minecraft/client/renderer/RenderType;', 'net/minecraft/client/renderer/rendertype/RenderType;')
+                replace('net/minecraft/world/entity/projectile/AbstractArrow', 'net/minecraft/world/entity/projectile/arrow/AbstractArrow')
+                replace('net/minecraft/world/entity/projectile/ThrownTrident', 'net/minecraft/world/entity/projectile/arrow/ThrownTrident')
+                replace('net/minecraft/world/entity/projectile/SpectralArrow', 'net/minecraft/world/entity/projectile/arrow/SpectralArrow')
+                replace('net/minecraft/world/entity/projectile/Arrow', 'net/minecraft/world/entity/projectile/arrow/Arrow')
+                replace('net.minecraft.world.entity.animal.Cow;', 'net.minecraft.world.entity.animal.cow.Cow;')
+                replace('net.minecraft.world.entity.boss.EnderDragonPart', 'net.minecraft.world.entity.boss.enderdragon.EnderDragonPart')
+                replace('net.minecraft.world.entity.vehicle.Boat;', 'net.minecraft.world.entity.vehicle.boat.Boat;')
+                replace('net.minecraft.world.level.GameRules', 'net.minecraft.world.level.gamerules.GameRules')
+                replace('net.minecraft.Util;', 'net.minecraft.util.Util;')
+                replace('net.minecraft.Util.', 'net.minecraft.util.Util.')
+                replace('.isAllowedInResourceLocation(', '.isAllowedInIdentifier(')
+                replace('player.sweepAttack()', 'slimeknights.tconstruct.library.utils.EntityCompat.sweepAttack(player)')
+                replace('import net.minecraft.MethodsReturnNonnullByDefault;', 'import org.jspecify.annotations.NullMarked;')
+                replace('@MethodsReturnNonnullByDefault', '@NullMarked')
+                replace('net.minecraft.world.entity.projectile.AbstractArrow', 'net.minecraft.world.entity.projectile.arrow.AbstractArrow')
+                replace('net.minecraft.world.entity.projectile.ThrownTrident', 'net.minecraft.world.entity.projectile.arrow.ThrownTrident')
+                replace('net.minecraft.world.entity.projectile.SpectralArrow', 'net.minecraft.world.entity.projectile.arrow.SpectralArrow')
+                replace('net.minecraft.world.entity.projectile.Arrow', 'net.minecraft.world.entity.projectile.arrow.Arrow')
+                replace('net.minecraft.world.entity.projectile.ThrowableItemProjectile', 'net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableItemProjectile')
+                replace('net.minecraft.world.entity.projectile.ThrownEnderpearl', 'net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEnderpearl')
+                replace('net.minecraft.world.entity.projectile.Fireball', 'net.minecraft.world.entity.projectile.hurtingprojectile.Fireball')
+                replace('net.minecraft.world.entity.projectile.SmallFireball', 'net.minecraft.world.entity.projectile.hurtingprojectile.SmallFireball')
+                replace('net.minecraft.world.entity.projectile.AbstractHurtingProjectile', 'net.minecraft.world.entity.projectile.hurtingprojectile.AbstractHurtingProjectile')
+                replace('net.minecraft.client.model.SkullModelBase', 'net.minecraft.client.model.object.skull.SkullModelBase')
+                replace('net.minecraft.client.model.PiglinHeadModel', 'net.minecraft.client.model.object.skull.PiglinHeadModel')
+                replace('net.minecraft.client.model.dragon.DragonHeadModel', 'net.minecraft.client.model.object.skull.DragonHeadModel')
+                replace('net.minecraft.client.model.ElytraModel', 'net.minecraft.client.model.object.equipment.ElytraModel')
+                replace('net.minecraft.world.entity.npc.VillagerTrades', 'net.minecraft.world.entity.npc.villager.VillagerTrades')
+                replace('net.minecraft.world.entity.animal.MushroomCow', 'net.minecraft.world.entity.animal.cow.MushroomCow')
+                replace('net.minecraft.world.entity.animal.SnowGolem', 'net.minecraft.world.entity.animal.golem.SnowGolem')
+                replace('net.minecraft.client.model.SkullModel;', 'net.minecraft.client.model.object.skull.SkullModel;')
+                replace('ResourceKey::location', 'ResourceKey::identifier')
+                replace('.readResourceLocation()', '.readIdentifier()')
+                replace('.writeResourceLocation(', '.writeIdentifier(')
+                replace('BlockModelRotation.X0_Y0', 'BlockModelRotation.IDENTITY')
+                replace('.getGameRules().getBoolean(', '.getGameRules().get(')
+                replace('GameRules.RULE_KEEPINVENTORY', 'GameRules.KEEP_INVENTORY')
+                replace('GameRules.RULE_REDUCEDDEBUGINFO', 'GameRules.REDUCED_DEBUG_INFO')
+                replace('camera.getEntity()', 'camera.entity()')
+                replace('renderInfo.getEntity()', 'renderInfo.entity()')
+                replace('renderInfo.getPosition()', 'renderInfo.position()')
+                replace('camera.getPosition()', 'camera.position()')
+                replace('camera.getBlockPosition()', 'camera.blockPosition()')
+                replace('.canInteractWithBlock(', '.isWithinBlockInteractionRange(')
+                replace('ResourceLocationException', 'IdentifierException')
+            }
+            regex(true) {
+                // identifiers have a shorter name
+                replace('\\bResourceLocation\\b', 'Identifier', '', '')
+                // the keys of a registry call their location identifier, those of a tag do not
+                replace('(?<!write\\w{1,20}\\(entry\\.)\\b(registry|key|id|registryId|registryKey|enchantment|damageType|enderferenceType|BannerPatterns\\.BASE|Registries\\.\\w+|(?:registry|key|getKey|id|dimension|orElseThrow)\\(\\)(?:/\\*.*?\\*/)*)\\.location\\(\\)', '$1.identifier()', '', '')
+                // the factory methods of the render types are in a class of their own
+                replace('(?:\\bnet\\.minecraft\\.client\\.renderer\\.|(?<![\\w.]))RenderType\\.(?!create\\()([a-z]\\w*)\\(', 'net.minecraft.client.renderer.rendertype.RenderTypes.$1(', '', '')
+                replace('\\bnet\\.minecraft\\.client\\.renderer\\.RenderType\\b(?!\\.[a-z]\\w*\\()', 'net.minecraft.client.renderer.rendertype.RenderType', '', '')
+                replace('(?:\\bnet\\.minecraft\\.client\\.model\\.)?\\bLavaSlimeModel\\b', 'net.minecraft.client.model.monster.slime.MagmaCubeModel', '', '')
+                replace('\\bhasImpulse\\b', 'needsSync', '', '')
+                replace('\\b(sender|source)\\.hasPermission\\(', 'slimeknights.mantle.command.MantleCommand.hasPermission($1, ', '', '')
+                replace('wordWrapHeight\\(((?:this\\.)?(?:text|subText)), ', 'wordWrapHeight(net.minecraft.network.chat.FormattedText.of($1), ', '', '')
+                replace('\\bResourceLocationArgument\\b', 'IdentifierArgument', '', '')
             }
         }
     }

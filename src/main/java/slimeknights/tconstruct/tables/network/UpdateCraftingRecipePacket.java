@@ -27,7 +27,7 @@ public class UpdateCraftingRecipePacket implements BlockEntityPacket<CraftingSta
   private final ResourceLocation recipe;
   public UpdateCraftingRecipePacket(BlockPos pos, RecipeHolder<CraftingRecipe> recipe) {
     this.pos = pos;
-    this.recipe = recipe.id()/*? if >=1.21.2 {*//*.location()*//*?}*/;
+    this.recipe = recipe.id()/*? if >=1.21.11 {*//*.identifier()*//*?} elif >=1.21.2 {*//*.location()*//*?}*/;
   }
 
   public UpdateCraftingRecipePacket(FriendlyByteBuf buffer) {

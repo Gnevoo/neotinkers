@@ -699,6 +699,16 @@ public class ToolModel implements UnbakedGeometry {
       Vector3f normal = new Vector3f();
       List<BakedQuad> result = new ArrayList<>(quads.size());
       for (BakedQuad quad : quads) {
+        //? if >=1.21.11 {
+        /*// the vertices only have positions since this version, the normal comes from the direction
+        BakedQuad moved = new BakedQuad(
+          posMatrix.transformPosition(quad.position0(), new Vector3f()), posMatrix.transformPosition(quad.position1(), new Vector3f()),
+          posMatrix.transformPosition(quad.position2(), new Vector3f()), posMatrix.transformPosition(quad.position3(), new Vector3f()),
+          quad.packedUV0(), quad.packedUV1(), quad.packedUV2(), quad.packedUV3(),
+          quad.tintIndex(), Direction.rotate(posMatrix, quad.direction()), quad.sprite(), quad.shade(), quad.lightEmission());
+        QuadTransforms.setColor(moved, QuadTransforms.getColor(quad));
+        result.add(moved);
+        *///?} else {
         int[] vertices = Arrays.copyOf(quad.getVertices(), quad.getVertices().length);
         for (int i = 0; i < 4; i++) {
           int offset = i * QuadTransforms.VERTEX_STRIDE;
@@ -732,6 +742,7 @@ public class ToolModel implements UnbakedGeometry {
         }
         Direction direction = Direction.rotate(posMatrix, quad./*? if >=1.21.5 {*//*direction()*//*?} else {*/getDirection()/*?}*/);
         result.add(new BakedQuad(vertices, quad.getTintIndex(), direction, /*? if >=1.21.5 {*//*quad.sprite(), quad.shade(), quad.lightEmission()*//*?} elif >=1.21.2 {*//*quad.getSprite(), quad.isShade(), quad.getLightEmission()*//*?} else {*/quad.getSprite(), quad.isShade()/*?}*/));
+        //?}
       }
       return result;
     }
@@ -767,8 +778,14 @@ public class ToolModel implements UnbakedGeometry {
           Int2IntFunction colorGetter = ammoColor != null ? tint -> 0xFF000000 | ammoColor.getColor(ammo, tint) : null;
           ammoQuads = ammoQuads.stream().map(quad -> {
             if (quad.isTinted()) {
+              //? if >=1.21.11 {
+              /*BakedQuad copy = new BakedQuad(quad.position0(), quad.position1(), quad.position2(), quad.position3(), quad.packedUV0(), quad.packedUV1(), quad.packedUV2(), quad.packedUV3(),
+                -1, quad.direction(), quad.sprite(), quad.shade(), quad.lightEmission());
+              QuadTransforms.setColor(copy, QuadTransforms.getColor(quad));
+              *///?} else {
               int[] vertices = Arrays.copyOf(quad.getVertices(), quad.getVertices().length);
               BakedQuad copy = new BakedQuad(vertices, -1, quad./*? if >=1.21.5 {*//*direction()*//*?} else {*/getDirection()/*?}*/, /*? if >=1.21.5 {*//*quad.sprite(), quad.shade(), quad.lightEmission()*//*?} elif >=1.21.2 {*//*quad.getSprite(), quad.isShade(), quad.getLightEmission()*//*?} else {*/quad.getSprite(), quad.isShade()/*?}*/);
+              //?}
               if (tints != null) {
                 QuadTransforms.setColor(copy, tints.computeIfAbsent(quad.getTintIndex(), colorGetter));
               }

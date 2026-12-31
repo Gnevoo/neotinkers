@@ -103,7 +103,7 @@ public enum PlaceFireModule implements ModifierModule, EntityInteractionModifier
     // ignite the TNT
     if (state.getBlock() instanceof TntBlock) {
       //? if >=1.21.5 {
-      /*if (world instanceof net.minecraft.server.level.ServerLevel serverLevel && serverLevel.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_TNT_EXPLODES)) {
+      /*if (world instanceof net.minecraft.server.level.ServerLevel serverLevel && serverLevel.getGameRules().getBoolean(net.minecraft.world.level.GameRules./^? if >=1.21.11 {^//^TNT_EXPLODES^//^?} else {^/RULE_TNT_EXPLODES/^?}^/)) {
         net.minecraft.world.entity.item.PrimedTnt tnt = new net.minecraft.world.entity.item.PrimedTnt(serverLevel, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, player);
         serverLevel.addFreshEntity(tnt);
         serverLevel.playSound(null, tnt.getX(), tnt.getY(), tnt.getZ(), SoundEvents.TNT_PRIMED, SoundSource.BLOCKS, 1.0F, 1.0F);

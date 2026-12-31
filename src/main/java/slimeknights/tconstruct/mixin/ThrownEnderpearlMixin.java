@@ -13,7 +13,7 @@ import slimeknights.tconstruct.tools.logic.ModifierEvents;
 @Mixin(ThrownEnderpearl.class)
 public class ThrownEnderpearlMixin {
   //? if >=1.21 {
-  @ModifyExpressionValue(method = "onHit", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/projectile/ThrownEnderpearl;isAllowedToTeleportOwner(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/level/Level;)Z"))
+  @ModifyExpressionValue(method = "onHit", at = @At(value = "INVOKE", target = /*? if >=1.21.11 {*//*"Lnet/minecraft/world/entity/projectile/throwableitemprojectile/ThrownEnderpearl;isAllowedToTeleportOwner(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/level/Level;)Z"*//*?} else {*/"Lnet/minecraft/world/entity/projectile/ThrownEnderpearl;isAllowedToTeleportOwner(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/level/Level;)Z"/*?}*/))
   private boolean tconstruct$checkEnderference(boolean allowed, @Local Entity owner) {
     return allowed && !(owner instanceof LivingEntity living && ModifierEvents.preventsTeleport(living));
   }

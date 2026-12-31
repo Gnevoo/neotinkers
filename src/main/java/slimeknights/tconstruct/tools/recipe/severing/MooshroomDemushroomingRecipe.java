@@ -4,7 +4,11 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.MushroomCow;
-import net.minecraft.world.entity.animal./*? if >=1.21.2 {*//*MushroomCow.Variant*//*?} else {*/MushroomCow.MushroomType/*?}*/;
+//? if >=1.21.2 {
+/*import net.minecraft.world.entity.animal.MushroomCow.Variant;
+*///?} else {
+import net.minecraft.world.entity.animal.MushroomCow.MushroomType;
+//?}
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.RecipeSerializer;

@@ -13,6 +13,18 @@ public class TintedVertexBuilder implements VertexConsumer {
   /** Tint color from 0-255 */
   private final int tintRed, tintGreen, tintBlue, tintAlpha;
 
+  //? if >=1.21.11 {
+  /*@Override
+  public VertexConsumer setColor(int color) {
+    return setColor(net.minecraft.util.ARGB.red(color), net.minecraft.util.ARGB.green(color), net.minecraft.util.ARGB.blue(color), net.minecraft.util.ARGB.alpha(color));
+  }
+
+  @Override
+  public VertexConsumer setLineWidth(float width) {
+    return inner.setLineWidth(width);
+  }
+  *///?}
+
   //? if >=1.21 {
   @Override
   public VertexConsumer addVertex(float x, float y, float z) {

@@ -148,11 +148,22 @@ public class CombatFishingHookRenderer extends /*? if >=1.21.2 {*//*slimeknights
       float hookXOff = (float)(playerXo - Mth.lerp(partialTicks, hook.xo, hook.getX()));
       float hookYOff = (float)(playerYo - Mth.lerp(partialTicks, hook.yo, hook.getY()) - 0.25D) + eyeHeight;
       float hookZOff = (float)(playerZo - Mth.lerp(partialTicks, hook.zo, hook.getZ()));
+      //? if >=1.21.11 {
+      /*// there are no line strips since this version, so each segment has both ends
+      float width = Minecraft.getInstance().getWindow().getAppropriateLineWidth();
+      consumer = buffer.getBuffer(RenderType.lines());
+      lastPose = poseStack.last();
+      for (int i = 0; i < 16; i++) {
+        FishingHookRenderer.stringVertex(hookXOff, hookYOff, hookZOff, consumer, lastPose, i / 16f, (i + 1) / 16f, width);
+        FishingHookRenderer.stringVertex(hookXOff, hookYOff, hookZOff, consumer, lastPose, (i + 1) / 16f, i / 16f, width);
+      }
+      *///?} else {
       consumer = buffer.getBuffer(RenderType.lineStrip());
       lastPose = poseStack.last();
       for (int i = 0; i <= 16; i++) {
         FishingHookRenderer.stringVertex(hookXOff, hookYOff, hookZOff, consumer, lastPose, i / 16f, (i + 1) / 16f);
       }
+      //?}
 
       poseStack.popPose();
       super.render(hook, yaw, partialTicks, poseStack, buffer, packedLight);

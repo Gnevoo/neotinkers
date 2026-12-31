@@ -3,6 +3,7 @@ package slimeknights.tconstruct.smeltery.client.util;
 import com.google.common.collect.ImmutableSet;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.MultiBufferSource;
+//? if <1.21.11
 import net.minecraft.client.renderer.RenderStateShard.TextureStateShard;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
@@ -41,10 +42,19 @@ public class CastingItemRenderTypeBuffer implements MultiBufferSource {
 
   @Override
   public VertexConsumer getBuffer(RenderType type) {
+    //? if >=1.21.11 {
+    /*if (alpha < 255 && MAKE_TRANSPARENT.contains(type.name)) {
+      var texture = type.state.textures.get("Sampler0");
+      if (texture != null) {
+        type = net.minecraft.client.renderer.rendertype.RenderTypes.itemEntityTranslucentCull(texture.location());
+      }
+    }
+    *///?} else {
     if (alpha < 255 && MAKE_TRANSPARENT.contains(type.name) && type instanceof RenderType.CompositeRenderType composite && composite.state.textureState instanceof TextureStateShard textureState) {
       ResourceLocation texture = textureState.texture.orElse(InventoryMenu.BLOCK_ATLAS);
       type = RenderType.entityTranslucentCull(texture);
     }
+    //?}
 
     return new TintedVertexBuilder(inner.getBuffer(type), red, green, blue, alpha);
   }

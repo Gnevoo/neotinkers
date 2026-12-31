@@ -63,7 +63,7 @@ public class DataGameTests implements FabricGameTest {
   @GameTest(template = EMPTY_STRUCTURE)
   public void everyRecipeLoads(GameTestHelper helper) throws IOException {
     Set<ResourceLocation> loaded = TestRecipes.all(helper).stream()
-      .map(recipe -> recipe.id()/*? if >=1.21.2 {*//*.location()*//*?}*/).collect(Collectors.toSet());
+      .map(recipe -> recipe.id()/*? if >=1.21.11 {*//*.identifier()*//*?} elif >=1.21.2 {*//*.location()*//*?}*/).collect(Collectors.toSet());
     FileToIdConverter files = FileToIdConverter.json(/*? if >=1.21 {*/"recipe"/*?} else {*//*"recipes"*//*?}*/);
     List<ResourceLocation> missing = new ArrayList<>();
     for (Map.Entry<ResourceLocation,Resource> entry : files.listMatchingResources(helper.getLevel().getServer().getResourceManager()).entrySet()) {
@@ -86,9 +86,9 @@ public class DataGameTests implements FabricGameTest {
   public void modifierRecipesHaveTools(GameTestHelper helper) {
     List<ResourceLocation> broken = new ArrayList<>();
     for (RecipeHolder<?> recipe : TestRecipes.all(helper)) {
-      if (recipe.value() instanceof IDisplayModifierRecipe display && recipe.id()/*? if >=1.21.2 {*//*.location()*//*?}*/.getNamespace().equals(TConstruct.MOD_ID)
+      if (recipe.value() instanceof IDisplayModifierRecipe display && recipe.id()/*? if >=1.21.11 {*//*.identifier()*//*?} elif >=1.21.2 {*//*.location()*//*?}*/.getNamespace().equals(TConstruct.MOD_ID)
         && (display.getToolWithoutModifier().isEmpty() || display.getToolWithModifier().isEmpty())) {
-        broken.add(recipe.id()/*? if >=1.21.2 {*//*.location()*//*?}*/);
+        broken.add(recipe.id()/*? if >=1.21.11 {*//*.identifier()*//*?} elif >=1.21.2 {*//*.location()*//*?}*/);
       }
     }
     helper.assertTrue(broken.isEmpty(), "Modifier recipes without tools: " + broken);
@@ -100,7 +100,7 @@ public class DataGameTests implements FabricGameTest {
   public void recipeResultsHaveTheirData(GameTestHelper helper) {
     int forges = 0;
     for (RecipeHolder<?> recipe : TestRecipes.all(helper)) {
-      ResourceLocation id = recipe.id()/*? if >=1.21.2 {*//*.location()*//*?}*/;
+      ResourceLocation id = recipe.id()/*? if >=1.21.11 {*//*.identifier()*//*?} elif >=1.21.2 {*//*.location()*//*?}*/;
       if (id.getNamespace().equals(TConstruct.MOD_ID) && id.getPath().matches("tables/.*_forge(_material)?") && recipe.value() instanceof net.minecraft.world.item.crafting.ShapedRecipe shaped) {
         net.minecraft.network.chat.Component name = /*? if >=1.21.2 {*//*shaped.result*//*?} else {*/shaped.getResultItem(helper.getLevel().registryAccess())/*?}*/.getHoverName();
         helper.assertTrue(name.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents text && text.getKey().equals("block.tconstruct.tool_forge"), "Wrong name in " + id + ": " + name);
@@ -242,7 +242,7 @@ public class DataGameTests implements FabricGameTest {
     List<ResourceLocation> broken = new ArrayList<>();
     for (RecipeHolder<?> recipe : TestRecipes.all(helper)) {
       if (recipe.value() instanceof IDisplayModifierRecipe display && display.getModifier() == ModifierManager.INSTANCE.getDefaultValue()) {
-        broken.add(recipe.id()/*? if >=1.21.2 {*//*.location()*//*?}*/);
+        broken.add(recipe.id()/*? if >=1.21.11 {*//*.identifier()*//*?} elif >=1.21.2 {*//*.location()*//*?}*/);
       }
     }
     helper.assertTrue(broken.isEmpty(), "Recipes with missing modifiers: " + broken);

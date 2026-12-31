@@ -49,5 +49,14 @@ public final class EntityCompat {
   public static <T extends Entity> T create(EntityType<T> type, Level level) {
     return type.create(level, EntitySpawnReason.EVENT);
   }
+
+  /^* Shows the particle of a sweep attack, does nothing on the client ^/
+  public static void sweepAttack(net.minecraft.world.entity.player.Player player) {
+    if (player.level() instanceof ServerLevel level) {
+      double x = -net.minecraft.util.Mth.sin(player.getYRot() * net.minecraft.util.Mth.DEG_TO_RAD);
+      double z = net.minecraft.util.Mth.cos(player.getYRot() * net.minecraft.util.Mth.DEG_TO_RAD);
+      level.sendParticles(net.minecraft.core.particles.ParticleTypes.SWEEP_ATTACK, player.getX() + x, player.getY(0.5), player.getZ() + z, 0, x, 0, z, 0);
+    }
+  }
 }
 *///?}
