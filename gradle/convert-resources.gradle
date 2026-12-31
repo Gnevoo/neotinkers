@@ -5,6 +5,7 @@ import groovy.json.JsonSlurper
 
 def isUpgrade = stonecutter.eval(stonecutter.current.version, '>=1.21.2')
 def isUpgrade1215 = stonecutter.eval(stonecutter.current.version, '>=1.21.5')
+def hasIronChain = stonecutter.eval(stonecutter.current.version, '>=1.21.9')
 def isDowngrade = stonecutter.eval(stonecutter.current.version, '<1.20.5')
 def isPreShortGrass = stonecutter.eval(stonecutter.current.version, '<1.20.3')
 def hasItemFiles = stonecutter.eval(stonecutter.current.version, '>=1.21.4')
@@ -76,6 +77,10 @@ upgradeTextComponents = { node ->
 def convertData = { String path, String text ->
     // attributes lost their prefix
     text = text.replaceAll(/"minecraft:(generic|player|zombie)\./, '"minecraft:')
+    if (hasIronChain) {
+        // there are chains of copper too since this version
+        text = text.replace('"minecraft:chain"', '"minecraft:iron_chain"')
+    }
     def changed = false
     def parsed = null
     if (path ==~ /data\/[^\/]+\/recipe\/.*/) {
