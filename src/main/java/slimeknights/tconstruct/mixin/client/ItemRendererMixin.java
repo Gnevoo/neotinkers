@@ -11,8 +11,8 @@ import slimeknights.tconstruct.library.client.model.PerspectiveModel;
 
 //? if <1.21.4 {
 /** Draws the model of a {@link PerspectiveModel} for the current display */
-// Fabric draws the item at the same place before 1.18, so this has to go first
-@Mixin(/*? if <1.18 {*//*value = ItemRenderer.class, priority = 500*//*?} else {*/ItemRenderer.class/*?}*/)
+// Fabric draws the item at the same place before 1.18.2, so this has to go first
+@Mixin(/*? if <1.18.2 {*//*value = ItemRenderer.class, priority = 500*//*?} else {*/ItemRenderer.class/*?}*/)
 public class ItemRendererMixin {
   @ModifyVariable(method = "render", at = @At("HEAD"), argsOnly = true)
   private BakedModel tconstruct$modelForDisplay(BakedModel model, @Local(argsOnly = true) ItemDisplayContext display) {

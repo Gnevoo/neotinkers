@@ -145,7 +145,11 @@ stonecutter.parameters {
         replacements {
             string(true) {
                 replace('Lnet/minecraft/tags/TagKey;', 'Lnet/minecraft/tags/Tag;')
-                replace('.byNameCodec()', '')
+                if (current.parsed.matches('<1.18')) {
+                    replace('.byNameCodec()', '')
+                    replace('be.getBlockPos(), be.getType(), ', 'be.getBlockPos(), slimeknights.mantle.block.entity.MantleBlockEntity.SYNC_TYPE, ')
+                    replace('BlockStateProvider.simple(', 'slimeknights.tconstruct.compat.OldMethods.simpleProvider(')
+                }
                 replace('net.minecraft.server.ReloadableServerResources', 'net.minecraft.server.ServerResources')
                 replace('@Mixin(ReloadableServerResources.class)', '@Mixin(ServerResources.class)')
                 replace('net.minecraft.core.RegistryAccess.RegistryEntry', 'slimeknights.mantle.compat.registry.Holders.RegistryEntry')
@@ -156,12 +160,10 @@ stonecutter.parameters {
                 replace('HolderSet<Block>', 'slimeknights.tconstruct.compat.BlockSet')
                 replace('RegistryCodecs.homogeneousList(Registry.BLOCK_REGISTRY)', 'slimeknights.tconstruct.compat.BlockSet.CODEC')
                 replace('net.minecraft.tags.TagManager.getTagDir(', 'slimeknights.mantle.compat.registry.Holders.tagFolder(')
-                replace('BlockStateProvider.simple(', 'slimeknights.tconstruct.compat.OldMethods.simpleProvider(')
                 replace('net.minecraft.world.level.levelgen.blockpredicates.BlockPredicate', 'slimeknights.tconstruct.compat.BlockPredicate')
                 replace('Mth.positiveCeilDiv(', '-Math.floorDiv(-')
                 replace('getCurrentVersion().getDataVersion().getVersion()', 'getCurrentVersion().getWorldVersion()')
                 replace('missingItemCache.computeIfAbsent(', 'missingItemCache.computeBooleanIfAbsent(')
-                replace('be.getBlockPos(), be.getType(), ', 'be.getBlockPos(), slimeknights.mantle.block.entity.MantleBlockEntity.SYNC_TYPE, ')
                 replace('ItemTags.LOGS', 'slimeknights.tconstruct.compat.OldMethods.itemTag(ItemTags.LOGS)')
                 replace('ItemTags.PLANKS', 'slimeknights.tconstruct.compat.OldMethods.itemTag(ItemTags.PLANKS)')
                 replace('ItemTags.BANNERS', 'slimeknights.tconstruct.compat.OldMethods.itemTag(ItemTags.BANNERS)')
@@ -185,7 +187,9 @@ stonecutter.parameters {
                 replace('net\\.minecraft\\.resources\\.RegistryOps\\b', 'slimeknights.mantle.compat.registry.RegistryOps', '', '')
                 replace('\\b(\\w+(?:\\(\\))?)\\.builtInRegistryHolder\\(\\)', "${holders}.of(\$1)".toString(), '', '')
                 replace('\\b(\\w+)\\.verticalCollisionBelow\\b', '$1.isOnGround()', '', '')
-                replace('\\b(\\w+)\\.scheduleTick\\(', 'slimeknights.tconstruct.compat.OldMethods.scheduleTick($1, ', '', '')
+                if (current.parsed.matches('<1.18')) {
+                    replace('\\b(\\w+)\\.scheduleTick\\(', 'slimeknights.tconstruct.compat.OldMethods.scheduleTick($1, ', '', '')
+                }
                 replace('\\b(\\w+(?:\\.toStack\\(\\))?)\\.getRecipeRemainder\\(\\)', 'slimeknights.tconstruct.compat.OldFabricItem.remainder($1)', '', '')
                 replace('\\b(\\w+)\\.closerToCenterThan\\(([\\w.]+\\(\\)), ', 'slimeknights.tconstruct.compat.OldMethods.closerToCenterThan($1, $2, ', '', '')
                 replace('\\b(\\w+(?:\\.\\w+\\(\\))?)\\.distToCenterSqr\\(', 'slimeknights.tconstruct.compat.OldMethods.distToCenterSqr($1, ', '', '')

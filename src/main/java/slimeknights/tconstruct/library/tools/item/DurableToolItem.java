@@ -26,7 +26,7 @@ import javax.annotation.Nullable;
  * Modifiable item with durability. Vanilla reads properties such as the durability or the enchantments from the components of the stack,
  * for these items they come from the tool data instead. The mixins of {@link ItemStack} and of the places using it call the methods here.
  */
-public interface DurableToolItem extends IModifiableDisplay, ToolActionItem, FabricItem /*? if <1.18 {*//*, slimeknights.tconstruct.compat.OldFabricItem *//*?}*/{
+public interface DurableToolItem extends IModifiableDisplay, ToolActionItem/*? if >=1.17 {*/, FabricItem/*?}*/ /*? if <1.18.2 {*//*, slimeknights.tconstruct.compat.OldFabricItem *//*?}*/{
   /** Gets the size limit for the stack */
   default int getMaxStackSize(ItemStack stack) {
     return 1;

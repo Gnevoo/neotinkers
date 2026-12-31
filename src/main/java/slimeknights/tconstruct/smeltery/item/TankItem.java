@@ -45,7 +45,7 @@ import slimeknights.tconstruct.smeltery.block.entity.component.TankBlockEntity;
 import java.util.List;
 import java.util.function.Consumer;
 
-public class TankItem extends BlockTooltipItem /*? if (<1.18) || (>=1.19 <1.19.3) {*//*implements slimeknights.tconstruct.compat.OldFabricItem *//*?}*/{
+public class TankItem extends BlockTooltipItem /*? if (<1.18.2) || (>=1.19 <1.19.3) {*//*implements slimeknights.tconstruct.compat.OldFabricItem *//*?}*/{
   public static final String FLUID_ID = TConstruct.makeTranslationKey("item", "tank.fluid_id");
   /** Sub-key used by {@link FluidTank} to store the fluid stack within the tank compound */
   private static final String TAG_FLUID = "Fluid";

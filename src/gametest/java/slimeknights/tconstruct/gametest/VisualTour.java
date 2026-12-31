@@ -164,7 +164,7 @@ public class VisualTour implements ClientModInitializer {
     var biomes = registries.registryOrThrow(net.minecraft.core.Registry.BIOME_REGISTRY);
     var flat = new net.minecraft.world.level.levelgen.FlatLevelSource(net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings.getDefault(biomes));
     client.createLevel("visual_tour_" + System.currentTimeMillis(), settings, registries, new net.minecraft.world.level.levelgen.WorldGenSettings(0, false, false,
-      net.minecraft.world.level.levelgen.WorldGenSettings.withOverworld(types, net.minecraft.world.level.dimension.DimensionType.defaultDimensions(types, biomes, registries.registryOrThrow(net.minecraft.core.Registry.NOISE_GENERATOR_SETTINGS_REGISTRY), 0), flat)));
+      net.minecraft.world.level.levelgen.WorldGenSettings.withOverworld(types, net.minecraft.world.level.dimension.DimensionType.defaultDimensions(/^? if >=1.18 {^//^registries^//^?} else {^/types, biomes, registries.registryOrThrow(net.minecraft.core.Registry.NOISE_GENERATOR_SETTINGS_REGISTRY)/^?}^/, 0), flat)));
     *///?} elif <1.19 {
     /*net.minecraft.core.RegistryAccess registries = net.minecraft.core.RegistryAccess.BUILTIN.get();
     var structures = registries.registryOrThrow(net.minecraft.core.Registry.STRUCTURE_SET_REGISTRY);

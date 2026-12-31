@@ -1,6 +1,6 @@
 package slimeknights.tconstruct.compat;
 
-//? if (<1.18) || (>=1.19 <1.19.3) {
+//? if (<1.18.2) || (>=1.19 <1.19.3) {
 /*import com.google.common.collect.Multimap;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -9,13 +9,13 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 
-// Methods of the items that depend on the stack, which the Fabric API has since 1.18. It did not have the last one in 1.19 and 1.19.1
+// Methods of the items that depend on the stack, which the Fabric API has since 1.18.2. It did not have the last one in 1.19 and 1.19.1
 public interface OldFabricItem {
   private Item self() {
     return (Item) this;
   }
 
-  /^? if <1.18 {^/
+  /^? if <1.18.2 {^/
   default Multimap<Attribute,AttributeModifier> getAttributeModifiers(ItemStack stack, EquipmentSlot slot) {
     return self().getDefaultAttributeModifiers(slot);
   }

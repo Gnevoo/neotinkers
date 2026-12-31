@@ -300,7 +300,7 @@ tasks.named { it == 'processResources' || it == 'processGametestResources' }.con
 }
 
 // the Fabric API of these versions only reads the first folder of a mod, which has its classes
-if (stonecutter.eval(minecraft_version, '<1.18')) {
+if (stonecutter.eval(minecraft_version, '<1.18.2')) {
     def resources = file('src/gametest/resources').exists() ? file('src/gametest/resources') : rootProject.file('src/gametest/resources')
     compileGametestJava {
         inputs.dir(resources)
@@ -323,7 +323,7 @@ tasks.withType(JavaCompile).configureEach {
 }
 
 test { useJUnitPlatform() }
-if (stonecutter.eval(minecraft_version, '<1.18')) {
+if (stonecutter.eval(minecraft_version, '<1.18.2')) {
     // Fabric Loader takes the jar with this file for a library, and then it does not find the game in it
     sourceSets.test.resources.srcDir rootProject.file('src/test/log4j')
 }

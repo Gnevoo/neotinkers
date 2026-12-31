@@ -17,7 +17,7 @@ public record BlockSet(Either<TagKey<Block>,List<Block>> blocks) implements Tag<
   private static final Codec<TagKey<Block>> TAG = Codec.STRING.xmap(
     name -> TagKey.create(Registry.BLOCK_REGISTRY, new ResourceLocation(name.startsWith("#") ? name.substring(1) : name)),
     tag -> "#" + tag.location());
-  public static final Codec<BlockSet> CODEC = Codec.either(TAG, Registry.BLOCK.listOf()).xmap(BlockSet::new, BlockSet::blocks);
+  public static final Codec<BlockSet> CODEC = Codec.either(TAG, Registry.BLOCK/^? if >=1.18 {^//^.byNameCodec()^//^?}^/.listOf()).xmap(BlockSet::new, BlockSet::blocks);
 
   @Override
   public boolean contains(Block block) {
