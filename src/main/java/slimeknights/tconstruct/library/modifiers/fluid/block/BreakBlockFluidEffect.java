@@ -168,7 +168,7 @@ public record BreakBlockFluidEffect(float hardness, Map<Holder<Enchantment>,Inte
         /*MutableComponent component = Component.translatable(enchantment.getDescriptionId());
         *///?}
         if (enchantment.getMaxLevel() != 1) {
-          component.append(CommonComponents.SPACE).append(Component.translatable("enchantment.level." + entry.getValue()));
+          component.append(/*? if <1.19.4 {*//*Component.literal(" ")*//*?} else {*/CommonComponents.SPACE/*?}*/).append(Component.translatable("enchantment.level." + entry.getValue()));
         }
         return component;
       }).reduce(MERGE_COMPONENT_LIST).orElse(Component.empty());

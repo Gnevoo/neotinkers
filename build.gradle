@@ -224,6 +224,11 @@ processResources {
         ['mixins', 'client'].each { side ->
             config[side] = config[side].findAll { classes.file("$folder/${it.replace('.', '/')}.class").get().asFile.exists() }
         }
+        if (stonecutter.eval(minecraft_version, '<1.19.4')) {
+            // the displays of items are only on the client there
+            config.mixins.remove('ItemDisplayContextMixin')
+            config.client << 'ItemDisplayContextMixin'
+        }
         if (isLegacy) {
             config.compatibilityLevel = 'JAVA_17'
         }

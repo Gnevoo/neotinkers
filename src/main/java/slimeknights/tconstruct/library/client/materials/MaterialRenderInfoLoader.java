@@ -5,6 +5,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import lombok.extern.log4j.Log4j2;
+//? if >=1.19.4
 import net.fabricmc.fabric.api.client.model.loading.v1.PreparableModelLoadingPlugin;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -47,9 +48,14 @@ public class MaterialRenderInfoLoader implements IEarlySafeManagerReloadListener
    * Registers this loader, loading the render infos before models are baked as baked models read them
    */
   public static void init() {
+    //? if <1.19.4 {
+    /*// fabric API loads models on this version, so we read the render infos in the model provider, before models bake
+    net.fabricmc.fabric.api.client.model.ModelLoadingRegistry.INSTANCE.registerModelProvider((manager, out) -> INSTANCE.onReloadSafe(manager));
+    *///?} else {
     PreparableModelLoadingPlugin.<Void>register(
       (resourceManager, executor) -> CompletableFuture.runAsync(() -> INSTANCE.onReloadSafe(resourceManager), executor),
       (data, context) -> {});
+    //?}
   }
 
   /** Map of all loaded materials */

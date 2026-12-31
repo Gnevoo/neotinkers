@@ -108,7 +108,16 @@ public abstract class AbstractChestBlockEntity extends NameableBlockEntity imple
 
   @Override
   public boolean stillValid(Player player) {
+    //? if <1.19.4 {
+    /*net.minecraft.world.level.Level level = this.getLevel();
+    BlockPos pos = this.getBlockPos();
+    if (level == null) {
+      return false;
+    }
+    return level.getBlockEntity(pos) == this && player.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) <= 64;
+    *///?} else {
     return Container.stillValidBlockEntity(this, player);
+    //?}
   }
 
   @Override

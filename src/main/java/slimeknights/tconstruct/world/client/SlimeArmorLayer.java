@@ -170,7 +170,7 @@ public class SlimeArmorLayer<T extends Slime, M extends HierarchicalModel<T>, A 
 
       Item item = helmet.getItem();
       // helmet renderer, based on humanoid armor layer
-      if (item instanceof ArmorItem armor && armor.getType() == ArmorItem.Type.HELMET) {
+      if (item instanceof ArmorItem armor && /*? if <1.19.4 {*//*armor.getSlot() == EquipmentSlot.HEAD*//*?} else {*/armor.getType() == ArmorItem.Type.HELMET/*?}*/) {
         this.getParentModel().copyPropertiesTo(armorModel);
         armorModel.setAllVisible(false);
         armorModel.head.visible = true;

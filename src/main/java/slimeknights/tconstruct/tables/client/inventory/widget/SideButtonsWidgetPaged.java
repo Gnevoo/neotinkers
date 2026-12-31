@@ -19,6 +19,13 @@ import net.minecraft.client.gui.GuiGraphics;
 public class SideButtonsWidgetPaged<T extends Button> extends SideButtonsWidget<T> {
 
     private static final int SPACING = 4;
+
+    //? if <1.19.4 {
+    /*// translatableWithFallback does not exist before 1.19.4
+    private static Component translatableWithFallback(String key, String fallback) {
+        return net.minecraft.client.resources.language.I18n.exists(key) ? Component.translatable(key) : Component.literal(fallback);
+    }
+    *///?}
     
     /**
      * Maximum number of rows of buttons to show at a time
@@ -51,7 +58,7 @@ public class SideButtonsWidgetPaged<T extends Button> extends SideButtonsWidget<
         this.buttonHeight = buttonHeight;
         this.buttonWidth = buttonWidth;
         this.previousPageButton = new Button.Builder(
-                Component.translatableWithFallback("button.tconstruct.previous_page", "<"),
+                /*? if >=1.19.4 {*/Component./*?}*/translatableWithFallback("button.tconstruct.previous_page", "<"),
                 new Button.OnPress() {
                     @Override
                     public void onPress(Button button) {
@@ -61,7 +68,7 @@ public class SideButtonsWidgetPaged<T extends Button> extends SideButtonsWidget<
                         }
                     }
                 }).pos(leftPos, topPos).size(buttonWidth, buttonHeight).build();
-        this.nextPageButton = new Button.Builder(Component.translatableWithFallback("button.tconstruct.next_page", ">"),
+        this.nextPageButton = new Button.Builder(/*? if >=1.19.4 {*/Component./*?}*/translatableWithFallback("button.tconstruct.next_page", ">"),
                 new Button.OnPress() {
                     @Override
                     public void onPress(Button button) {

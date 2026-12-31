@@ -131,7 +131,7 @@ public class ToolGameTests implements FabricGameTest {
     BlockPos target = new BlockPos(1, 2, 1);
     ServerPlayer player = TestPlayers.create(helper, target, ItemStack.EMPTY);
     player.moveTo(helper.absoluteVec(target.getCenter()).add(6.8, -player.getEyeHeight(), 0));
-    float step = player.maxUpStep();
+    float step = slimeknights.tconstruct.shared.TinkerAttributes.stepHeight(player);
     double reach = slimeknights.tconstruct.tools.client.RayTracer.getBlockReachDistance(player);
 
     // too far without the attribute
@@ -141,7 +141,7 @@ public class ToolGameTests implements FabricGameTest {
 
     addBonus(player, slimeknights.tconstruct.shared.TinkerAttributes.STEP_HEIGHT, 1);
     addBonus(player, slimeknights.tconstruct.shared.TinkerAttributes.BLOCK_INTERACTION_RANGE, 2);
-    helper.assertTrue(Math.abs(player.maxUpStep() - step - 1) < 0.001, "Step height is " + player.maxUpStep());
+    helper.assertTrue(Math.abs(slimeknights.tconstruct.shared.TinkerAttributes.stepHeight(player) - step - 1) < 0.001, "Step height is " + slimeknights.tconstruct.shared.TinkerAttributes.stepHeight(player));
     helper.assertTrue(Math.abs(slimeknights.tconstruct.tools.client.RayTracer.getBlockReachDistance(player) - reach - 2) < 0.001, "Wrong reach");
     mine(helper, player, target);
     helper.assertTrue(helper.getBlockState(target).isAir(), "Could not mine within the range");

@@ -87,7 +87,12 @@ public class TinkerDamageTypes {
 
   /** Creates a new damage source using a custom type */
   public static DamageSource source(RegistryAccess access, ResourceKey<DamageType> type, @Nullable Entity direct, @Nullable Entity causing) {
+    //? if <1.19.4 {
+    /*// damage sources on this version are identified by their message, mantle emulates the typed sources
+    return new slimeknights.mantle.compat.damage.TypedDamageSource(type, direct, causing);
+    *///?} else {
     return new DamageSource(access.registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(type), direct, causing);
+    //?}
   }
 
   /** Creates a new damage source using a custom typ with a single entity */

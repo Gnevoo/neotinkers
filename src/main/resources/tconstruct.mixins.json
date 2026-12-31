@@ -35,6 +35,7 @@
     "PiglinAiMixin",
     "PistonStructureResolverMixin",
     "PlayerMixin",
+    "PlayerStepHeightMixin",
     "PotionBrewingMixin",
     "PowderSnowBlockMixin",
     "ProjectileMixin",

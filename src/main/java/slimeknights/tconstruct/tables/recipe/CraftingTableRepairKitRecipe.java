@@ -114,7 +114,14 @@ public class CraftingTableRepairKitRecipe extends CustomRecipe {
     return MaterialRepairToolHook.repairAmount(tool, IMaterialItem.getMaterialFromStack(repairStack).getId());
   }
 
-  @Override
+  //? if <1.19.4 {
+  /*@Override
+  public ItemStack assemble(CraftingInput inv) {
+    return assemble(inv, (net.minecraft.core.RegistryAccess) null);
+  }
+
+  *///?}
+  /*? if >=1.19.4 {*/@Override/*?}*/
   public ItemStack assemble(CraftingInput inv, /*? if >=1.20.5 {*/HolderLookup.Provider/*?} else {*//*net.minecraft.core.RegistryAccess*//*?}*/ access) {
     ToolRepair inputs = getRelevantInputs(inv);
     if (inputs == null) {

@@ -1,6 +1,10 @@
 package slimeknights.tconstruct.gadgets;
 
+//? if <1.19.4 {
+/*import net.fabricmc.fabric.api.client.model.ModelLoadingRegistry;
+*///?} else {
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
+//?}
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
@@ -41,7 +45,10 @@ public class GadgetClientEvents {
       for (Map.Entry<ResourceLocation, ExtraModelKey<BlockStateModel>> entry : FRAME_MODEL_KEYS.entrySet()) {
         context.addModel(entry.getValue(), SimpleUnbakedExtraModel.blockStateModel(entry.getKey()));
       }
-    });*///?} else {
+    });*///?} elif <1.19.4 {
+    /*// 1.19.3 Fabric API loads models through ModelLoadingRegistry instead
+    ModelLoadingRegistry.INSTANCE.registerModelProvider((manager, out) -> FancyItemFrameRenderer.getModels().forEach(out));
+    *///?} else {
     ModelLoadingPlugin.register(context -> context.addModels(FancyItemFrameRenderer.getModels()));
     //?}
 

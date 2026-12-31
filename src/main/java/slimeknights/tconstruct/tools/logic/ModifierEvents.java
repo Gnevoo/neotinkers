@@ -271,7 +271,7 @@ public class ModifierEvents {
   public static float bounceOnFall(LivingEntity living) {
     // using fall distance as the distance of the fall could be reduced by jump boost
     // the smallest falls are ignored, based on a step height of 0.6 for most entities
-    if ((living.fallDistance < 3 && living.getDeltaMovement().y > -0.3) || living.fallDistance <= /*? if >=1.20.5 {*/living.getAttributeValue(Attributes.STEP_HEIGHT)/*?} else {*//*living.maxUpStep()*//*?}*/ - 0.1f) {
+    if ((living.fallDistance < 3 && living.getDeltaMovement().y > -0.3) || living.fallDistance <= /*? if >=1.20.5 {*/living.getAttributeValue(Attributes.STEP_HEIGHT)/*?} else {*//*slimeknights.tconstruct.shared.TinkerAttributes.stepHeight(living)*//*?}*/ - 0.1f) {
       return 1;
     }
     // can the entity bounce?

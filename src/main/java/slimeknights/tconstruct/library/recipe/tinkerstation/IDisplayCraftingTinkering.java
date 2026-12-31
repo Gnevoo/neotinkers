@@ -69,16 +69,33 @@ public interface IDisplayCraftingTinkering extends IDisplayToolTinkering, Crafti
   default net.minecraft.world.item.crafting.PlacementInfo placementInfo() {
     return net.minecraft.world.item.crafting.PlacementInfo.NOT_PLACEABLE;
   }
-  *///?} else
+
+  default ItemStack getResultItem(HolderLookup.Provider access) {
+    return ItemStack.EMPTY;
+  }
+  *///?} elif >=1.19.4 {
   @Override
   default ItemStack getResultItem(HolderLookup.Provider access) {
     return ItemStack.EMPTY;
   }
+  //?} else {
+  /*@Override
+  default ItemStack getResultItem() {
+    return ItemStack.EMPTY;
+  }
+  *///?}
 
+  //? if >=1.19.4 {
   @Override
   default ItemStack assemble(CraftingInput container, HolderLookup.Provider access) {
     return ItemStack.EMPTY;
   }
+  //?} else {
+  /*@Override
+  default ItemStack assemble(CraftingInput container) {
+    return ItemStack.EMPTY;
+  }
+  *///?}
 
   @Override
   default /*? if >=1.21.2 {*//*RecipeSerializer<? extends net.minecraft.world.item.crafting.CraftingRecipe>*//*?} else {*/RecipeSerializer<?>/*?}*/ getSerializer() {

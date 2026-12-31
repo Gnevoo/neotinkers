@@ -12,6 +12,7 @@ import net.minecraft.network.chat.TextColor;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.item.ArmorItem;
+//? if >=1.19.4
 import net.minecraft.world.item.armortrim.TrimMaterial;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.ApiStatus.Internal;
@@ -75,6 +76,9 @@ public interface TrimModifierModel extends ModifierModel {
         TrimTexture texture = cache.get(materialId);
         if (texture == null) {
           texture = TrimTexture.EMPTY;
+          //? if <1.19.4 {
+          /*// armor trims do not exist before 1.19.4, so no trim material is ever written
+          *///?} else {
           Level level = Minecraft.getInstance().level;
           if (level != null) {
             // find the material, if missing we use the base texture
@@ -104,6 +108,7 @@ public interface TrimModifierModel extends ModifierModel {
             // cache the texture, has the effect of caching empty if the material was missing
             cache.put(materialId, texture);
           }
+          //?}
         }
         // no texture here mean the material is unknown, otherwise add it
         if (texture.sprite != null) {

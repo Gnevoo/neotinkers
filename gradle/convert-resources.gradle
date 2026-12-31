@@ -8,6 +8,7 @@ def isUpgrade1215 = stonecutter.eval(stonecutter.current.version, '>=1.21.5')
 def isDowngrade = stonecutter.eval(stonecutter.current.version, '<1.20.5')
 def isPreShortGrass = stonecutter.eval(stonecutter.current.version, '<1.20.3')
 def isPre120 = stonecutter.eval(stonecutter.current.version, '<1.20')
+def isPre1194 = stonecutter.eval(stonecutter.current.version, '<1.19.4')
 def hasItemFiles = stonecutter.eval(stonecutter.current.version, '>=1.21.4')
 def hasEggTextures = stonecutter.eval(stonecutter.current.version, '>=1.21.5')
 
@@ -182,6 +183,21 @@ if (isPre120) {
         'trim_templates', 'trimmable_armor', 'vibration_resonators', 'villager_plantable_seeds',
         'wall_hanging_signs'
     ].collect { "minecraft:$it".toString() })
+}
+if (isPre1194) {
+    // Vanilla ids added in 1.19.4 compared with 1.19.3
+    def cherry = ['boat', 'button', 'chest_boat', 'door', 'fence', 'fence_gate', 'hanging_sign', 'leaves', 'log', 'planks', 'pressure_plate',
+        'sapling', 'sign', 'slab', 'stairs', 'trapdoor', 'wall_hanging_sign', 'wall_sign', 'wood'].collect { "cherry_$it" }
+    def trims = ['coast', 'dune', 'eye', 'rib', 'sentry', 'snout', 'spire', 'tide', 'vex', 'ward', 'wild'].collect { "${it}_armor_trim_smithing_template" }
+    def missing1194 = cherry + trims + [
+        'brush', 'decorated_pot', 'netherite_upgrade_smithing_template', 'pink_petals', 'pottery_shard_archer', 'pottery_shard_arms_up',
+        'pottery_shard_prize', 'pottery_shard_skull', 'potted_cherry_sapling', 'potted_torchflower', 'sniffer_spawn_egg', 'stripped_cherry_log',
+        'stripped_cherry_wood', 'suspicious_sand', 'torchflower', 'torchflower_crop', 'torchflower_seeds',
+        'block_display', 'interaction', 'item_display', 'sniffer', 'text_display'
+    ]
+    missingIds.addAll(missing1194.collect { "minecraft:$it".toString() })
+    // smelts_to_glass and the tags of the tools are in src/compat
+    missing120Tags.addAll(['breaks_decorated_pots', 'cherry_logs', 'decorated_pot_shards', 'dismounts_underwater', 'fall_damage_immune', 'tools'].collect { "minecraft:$it".toString() })
 }
 
 def renameIds = { String text ->
@@ -432,14 +448,23 @@ stripMissingFromRecipeIngredients = { node ->
         return node
     }
     if (node instanceof List) {
-        return node.collect { stripMissingFromRecipeIngredients(it) }
+        return (isPre1194 ? node.findAll { !isMissingEntry(it) } : node).collect { stripMissingFromRecipeIngredients(it) }
     }
     return node
+}
+
+// if nothing is left of an ingredient
+def isMissingIngredient = { value ->
+    def options = value instanceof List ? value : value instanceof Map && value['fabric:type'] == 'fabric:any' ? value.ingredients : [value]
+    return !options.isEmpty() && options.every { isMissingEntry(it) }
 }
 
 def shouldDeleteDowngraded = { String path, Map data ->
     if (path ==~ /data\/[^\/]+\/recipes?\/.*/) {
         if (isMissingEntry(data.result)) {
+            return true
+        }
+        if (isPre1194 && [data.ingredient, data.cast].any { it != null && isMissingIngredient(it) }) {
             return true
         }
         def ings = data.ingredients instanceof List ? data.ingredients : (data.ingredient != null ? [data.ingredient] : null)
@@ -486,6 +511,9 @@ def downgradeData = { String path, String text ->
     if (path ==~ /data\/[^\/]+\/worldgen\/.*/) {
         return JsonOutput.prettyPrint(JsonOutput.toJson(downgradeWorldgen(new JsonSlurper().parseText(renamed))))
     }
+    if (isPre1194 && path ==~ /data\/[^\/]+\/mantle\/remove_recipes\/.*/) {
+        return JsonOutput.prettyPrint(JsonOutput.toJson(stripMissingFromRecipeIngredients(new JsonSlurper().parseText(renamed))))
+    }
     if (!(isRecipe || isLoot || isAdv || isTag || isTrim)) {
         return renamed
     }
@@ -506,6 +534,10 @@ def downgradeData = { String path, String text ->
             }
             if (parsed.ingredients instanceof List) {
                 parsed.ingredients = parsed.ingredients.collect { stripMissingFromRecipeIngredients(it) }
+            }
+            if (isPre1194 && parsed.type == 'tconstruct:modifier' && parsed.inputs instanceof List) {
+                // upgrades to netherite only took the ingot before 1.19.4
+                parsed.inputs = parsed.inputs.findAll { !isMissingEntry(it) }
             }
         }
     } else if (isLoot) {
@@ -529,6 +561,10 @@ def downgradeData = { String path, String text ->
 // tags only this version needs, such as the conventional ones its Fabric API does not have. Added to the generated ones
 // The Fabric API of 1.19.4 has the same conventional tags as the one of 1.20.1
 def extraTags = rootProject.fileTree("src/compat/${isPre120 ? '1.20.1' : project.name}") { include 'data/*/tags/**/*.json' }
+if (isPre1194) {
+    // and vanilla tags of 1.19.4 that our recipes use
+    extraTags += rootProject.fileTree('src/compat/1.19.3') { include 'data/*/tags/**/*.json' }
+}
 
 tasks.named('processResources') {
     inputs.file(rootProject.file('gradle/convert-resources.gradle'))
@@ -567,6 +603,18 @@ tasks.named('processResources') {
                 }
             }
             deleted.each { it.delete() }
+        }
+        if (isPre1194) {
+            // armor has no trims, and the game leaves out the whole file if it does not know one of the types
+            fileTree(destinationDir).matching { include 'assets/*/atlases/*.json' }.each { file ->
+                def atlas = new JsonSlurper().parse(file)
+                atlas.sources = atlas.sources.findAll { it.type != 'minecraft:paletted_permutations' && !it.resource?.startsWith('minecraft:trims/') }
+                if (atlas.sources.isEmpty()) {
+                    file.delete()
+                } else {
+                    file.setText(JsonOutput.prettyPrint(JsonOutput.toJson(atlas)), 'UTF-8')
+                }
+            }
         }
         if (hasItemFiles) {
             fileTree(destinationDir).matching { include 'assets/*/models/item/*.json' }.each { file ->

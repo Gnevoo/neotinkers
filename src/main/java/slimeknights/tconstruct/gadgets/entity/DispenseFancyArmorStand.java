@@ -25,7 +25,12 @@ public class DispenseFancyArmorStand extends DefaultDispenseItemBehavior {
     Direction direction = source.state().getValue(DispenserBlock.FACING);
     BlockPos blockpos = source.pos().relative(direction);
     ServerLevel server = source.level();
+    //? if <1.19.4 {
+    /*// spawn configs did not exist before 1.19.4, use the vanilla stack config as the armor stand item does
+    Consumer<FancyArmorStandEntity> consumer = EntityType.appendCustomEntityStackConfig(stand -> stand.setYRot(direction.toYRot()), server, stack, null);
+    *///?} else {
     Consumer<FancyArmorStandEntity> consumer = EntityType.appendDefaultStackConfig(stand -> stand.setYRot(direction.toYRot()), server, stack, null);
+    //?}
     FancyArmorStandEntity stand = TinkerGadgets.armorStandEntity.get().spawn(server, /*? if <1.20.5 {*//*stack.getTag(), *//*?}*/consumer, blockpos, MobSpawnType.DISPENSER, false, false);
     if (stand != null) {
       stack.shrink(1);

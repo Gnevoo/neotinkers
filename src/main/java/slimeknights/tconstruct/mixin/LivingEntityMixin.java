@@ -131,7 +131,11 @@ public abstract class LivingEntityMixin {
   }
 
   /** Our shields may block just a part of the damage. Vanilla sets the damage to 0 when blocking, so this gives back the rest. */
+  //? if <1.19.4 {
+  /*@Inject(method = "hurt", at = @At(value = "FIELD", target = "Lnet/minecraft/world/entity/LivingEntity;animationSpeed:F", opcode = Opcodes.PUTFIELD))
+  *///?} else {
   @Inject(method = /*? if >=1.21.2 {*//*"hurtServer"*//*?} else {*/"hurt"/*?}*/, at = @At(value = "FIELD", target = "Lnet/minecraft/tags/DamageTypeTags;IS_FREEZING:Lnet/minecraft/tags/TagKey;", opcode = Opcodes.GETSTATIC))
+  //?}
   private void tconstruct$takeUnblockedDamage(/*? if >=1.21.2 {*//*net.minecraft.server.level.ServerLevel level, DamageSource source, float damage*//*?} else {*/DamageSource source, float damage/*?}*/, CallbackInfoReturnable<Boolean> cir, @Share("unblocked") LocalFloatRef unblocked, @Local(argsOnly = true) LocalFloatRef amount, @Local(ordinal = 0) LocalBooleanRef fullyBlocked, @Local(ordinal = 2) LocalFloatRef blockedAmount) {
     if (unblocked.get() > 0) {
       amount.set(unblocked.get());

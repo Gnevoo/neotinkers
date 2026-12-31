@@ -179,7 +179,9 @@ public class ProxyItemTank<T extends MantleBlockEntity & IFluidTankUpdater> exte
   public Iterator<StorageView<FluidVariant>> iterator() {
     return getItemTank().iterator();
   }
+  //?}
 
+  //? if >=1.19.4 && <1.21.5 {
   @Override
   public Iterator<StorageView<FluidVariant>> nonEmptyIterator() {
     return getItemTank().nonEmptyIterator();

@@ -133,7 +133,7 @@ public class AutosmeltModule implements ModifierModule, ProcessLootModifierHook 
     if (recipe != null) {
       // fetch recipe result, may be input sensitive
       INVENTORY.setStack(stack);
-      ItemStack output = recipe.assemble(new SingleRecipeInput(INVENTORY.getStack()), world.registryAccess());
+      ItemStack output = recipe.assemble(new SingleRecipeInput(INVENTORY.getStack())/*? if >=1.19.4 {*/, world.registryAccess()/*?}*/);
       INVENTORY.setStack(ItemStack.EMPTY);
       // scale the stack size based on the input size
       if (stack.getCount() > 1) {

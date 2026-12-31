@@ -9,7 +9,11 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+//? if <1.19.4 {
+/*import net.minecraft.network.protocol.game.ClientboundPlayerPositionPacket.RelativeArgument;
+*///?} else {
 import net.minecraft.world.entity.RelativeMovement;
+//?}
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
 import slimeknights.tconstruct.common.Sounds;
@@ -19,7 +23,14 @@ import java.util.EnumSet;
 import java.util.Set;
 
 public class TeleportHelper {
+  //? if <1.19.4 {
+  /*private static final Set<RelativeArgument> PACKET_FLAGS = EnumSet.of(
+    RelativeArgument.X, RelativeArgument.Y,
+    RelativeArgument.Z, RelativeArgument.X_ROT,
+    RelativeArgument.Y_ROT);
+  *///?} else {
   private static final Set<RelativeMovement> PACKET_FLAGS = EnumSet.of(RelativeMovement.X, RelativeMovement.Y, RelativeMovement.Z, RelativeMovement.X_ROT, RelativeMovement.Y_ROT);
+  //?}
 
   /** Randomly teleports an entity, mostly copied from chorus fruit */
   @CanIgnoreReturnValue

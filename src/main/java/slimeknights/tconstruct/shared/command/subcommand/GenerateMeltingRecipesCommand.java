@@ -195,7 +195,7 @@ public class GenerateMeltingRecipesCommand {
       if (skipRecipes.contains(recipeHolder.id()/*? if >=1.21.2 {*//*.location()*//*?}*/)) {
         continue;
       }
-      ItemStack resultStack = /*? if >=1.21.2 {*//*slimeknights.mantle.recipe.helper.RecipeHelper.getResultItem(recipe, access)*//*?} else {*/recipe.getResultItem(access)/*?}*/;
+      ItemStack resultStack = /*? if >=1.21.2 {*//*slimeknights.mantle.recipe.helper.RecipeHelper.getResultItem(recipe, access)*//*?} elif >=1.19.4 {*/recipe.getResultItem(access)/*?} else {*//*recipe.getResultItem()*//*?}*/;
       // don't bother with results that have NBT unless its a damagable item, in which case we ignore NBT and hope for the best
       // also skip anything already meltable
       Item result = resultStack.getItem();

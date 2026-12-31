@@ -286,7 +286,7 @@ public class CombatFishingHook extends FishingHook implements ProjectileWithKnoc
       float scale = 0.1f;
       if (this.knockback > 0) {
         // use the normalized distance for the punch bonus, keep the original 0.1 as scale of total for vanilla consistency
-        scale += this.knockback * 0.25f * Mth.invSqrt(knockback.lengthSqr());
+        scale += this.knockback * 0.25f * /*? if <1.19.4 {*//*Mth.fastInvSqrt*//*?} else {*/Mth.invSqrt/*?}*/(knockback.lengthSqr());
       }
       target.setDeltaMovement(target.getDeltaMovement().add(knockback.scale(scale)));
 

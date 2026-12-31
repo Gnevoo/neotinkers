@@ -115,6 +115,7 @@ public class TinkerTabsWidget implements Renderable, GuiEventListener, Narratabl
     return mouseX >= this.leftPos - 1 && mouseX < this.guiRight() + 1 && mouseY >= this.topPos - 1 && mouseY < this.guiBottom() + 1;
   }
 
+  //? if >=1.19.4 {
   @Override
   public void setFocused(boolean pFocused) {
     // TODO: do I need to do anything with focusing?
@@ -124,6 +125,7 @@ public class TinkerTabsWidget implements Renderable, GuiEventListener, Narratabl
   public boolean isFocused() {
     return false;
   }
+  //?}
 
   @Override
   public boolean mouseClicked(double mouseX, double mouseY, int mouseButton) {

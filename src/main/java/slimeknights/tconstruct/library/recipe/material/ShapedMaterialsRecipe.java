@@ -56,6 +56,9 @@ public class ShapedMaterialsRecipe extends ShapedRecipe implements MaterialsCraf
   //? if <1.20.3 {
   /*private final ShapedRecipePattern pattern;
   *///?}
+  //? if <1.19.4 {
+  /*private final boolean showNotification;
+  *///?}
   public ShapedMaterialsRecipe(String group, CraftingBookCategory category, ShapedRecipePattern pattern, ItemStack result, boolean showNotification, List<Ingredient> parts, List<MaterialVariantId> extraMaterials) {
     //? if >=1.20.3 {
     super(group, category, pattern, result, showNotification);
@@ -86,7 +89,20 @@ public class ShapedMaterialsRecipe extends ShapedRecipe implements MaterialsCraf
   }
   //?}
 
-  //? if <1.20.2 {
+  //? if <1.19.4 {
+  /*public ShapedMaterialsRecipe(net.minecraft.resources.ResourceLocation id, String group, CraftingBookCategory category, ShapedRecipePattern pattern, ItemStack result, boolean showNotification, List<Ingredient> parts, List<MaterialVariantId> extraMaterials) {
+    super(id, group, category, pattern.width(), pattern.height(), pattern.ingredients(), result);
+    this.pattern = pattern;
+    this.showNotification = showNotification;
+    this.parts = parts;
+    this.checkRepeats = parts.stream().unordered().distinct().count() == parts.size();
+    this.extraMaterials = extraMaterials;
+  }
+
+  private ShapedMaterialsRecipe withId(net.minecraft.resources.ResourceLocation id) {
+    return new ShapedMaterialsRecipe(id, getGroup(), category(), pattern, result, showNotification, parts, extraMaterials);
+  }
+  *///?} elif <1.20.2 {
   /*public ShapedMaterialsRecipe(net.minecraft.resources.ResourceLocation id, String group, CraftingBookCategory category, ShapedRecipePattern pattern, ItemStack result, boolean showNotification, List<Ingredient> parts, List<MaterialVariantId> extraMaterials) {
     super(id, group, category, pattern.width(), pattern.height(), pattern.ingredients(), result, showNotification);
     this.pattern = pattern;
@@ -214,9 +230,16 @@ public class ShapedMaterialsRecipe extends ShapedRecipe implements MaterialsCraf
     return stack;
   }
 
-  @Override
+  //? if <1.19.4 {
+  /*@Override
+  public ItemStack assemble(CraftingInput inventory) {
+    return assemble(inventory, (net.minecraft.core.RegistryAccess) null);
+  }
+
+  *///?}
+  /*? if >=1.19.4 {*/@Override/*?}*/
   public ItemStack assemble(CraftingInput inventory, HolderLookup.Provider registryAccess) {
-    return assemble(super.assemble(inventory, registryAccess), inventory, parts, parts.size(), checkRepeats, extraMaterials);
+    return assemble(super.assemble(inventory/*? if >=1.19.4 {*/, registryAccess/*?}*/), inventory, parts, parts.size(), checkRepeats, extraMaterials);
   }
 
   @Override
@@ -239,7 +262,7 @@ public class ShapedMaterialsRecipe extends ShapedRecipe implements MaterialsCraf
       CraftingBookCategory.CODEC.fieldOf("category").orElse(CraftingBookCategory.MISC).forGetter(ShapedRecipe::category),
       ShapedRecipePattern.MAP_CODEC.forGetter(r -> r.pattern),
       /*? if >=1.20.5 {*/ItemStack.STRICT_CODEC/*?} elif >=1.20.3 {*//*ItemStack.ITEM_WITH_COUNT_CODEC*//*?} else {*//*slimeknights.mantle.compat.recipe.ShapedRecipePattern.ITEM_WITH_COUNT_CODEC*//*?}*/.fieldOf("result").forGetter(r -> r.result),
-      Codec.BOOL.optionalFieldOf("show_notification", true).forGetter(ShapedRecipe::showNotification),
+      Codec.BOOL.optionalFieldOf("show_notification", true).forGetter(/*? if <1.19.4 {*//*r -> r.showNotification*//*?} else {*/ShapedRecipe::showNotification/*?}*/),
       /*? if >=1.20.2 {*/Ingredient.CODEC/*?} else {*//*slimeknights.mantle.data.MantleCodecs.INGREDIENT*//*?}*/.listOf().fieldOf("parts").forGetter(r -> r.parts),
       EXTRA_MATERIALS.optionalFieldOf(EXTRA_MATERIALS_KEY, List.of()).forGetter(r -> r.extraMaterials)
     ).apply(inst, ShapedMaterialsRecipe::new));
@@ -304,7 +327,7 @@ public class ShapedMaterialsRecipe extends ShapedRecipe implements MaterialsCraf
       if (!linked) {
         return recipe;
       }
-      return new ShapedMaterialsRecipe(recipe.getGroup(), recipe.category(), recipe.pattern, recipe.result, recipe.showNotification(), List.copyOf(parts), recipe.extraMaterials);
+      return new ShapedMaterialsRecipe(recipe.getGroup(), recipe.category(), recipe.pattern, recipe.result, /*? if <1.19.4 {*//*recipe.showNotification*//*?} else {*/recipe.showNotification()/*?}*/, List.copyOf(parts), recipe.extraMaterials);
     }
 
     //? if >=1.20.5 {
@@ -398,7 +421,7 @@ public class ShapedMaterialsRecipe extends ShapedRecipe implements MaterialsCraf
         buffer.writeVarInt(indices.get(ingredient));
       }
       ItemStack.STREAM_CODEC.encode(buffer, recipe.result);
-      buffer.writeBoolean(recipe.showNotification());
+      buffer.writeBoolean(/*? if <1.19.4 {*//*recipe.showNotification*//*?} else {*/recipe.showNotification()/*?}*/);
       buffer.writeVarInt(recipe.parts.size());
       for (Ingredient part : recipe.parts) {
         buffer.writeVarInt(indices.get(part));

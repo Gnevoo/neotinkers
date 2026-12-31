@@ -76,7 +76,7 @@ public class CraftingStationBlockEntity extends RetexturedTableBlockEntity imple
 
       // if we have a recipe, fetch its result
       if (recipe != null) {
-        result = recipe.value().assemble(input, level.registryAccess());
+        result = recipe.value().assemble(input/*? if >=1.19.4 {*/, level.registryAccess()/*?}*/);
 
         // sync if the recipe is different
         if (recipe != lastRecipe) {
@@ -86,7 +86,7 @@ public class CraftingStationBlockEntity extends RetexturedTableBlockEntity imple
       }
     }
     else if (this.lastRecipe != null && this.lastRecipe.value().matches(input, this.level)) {
-      result = this.lastRecipe.value().assemble(input, level.registryAccess());
+      result = this.lastRecipe.value().assemble(input/*? if >=1.19.4 {*/, level.registryAccess()/*?}*/);
     }
     return result;
   }
@@ -107,7 +107,7 @@ public class CraftingStationBlockEntity extends RetexturedTableBlockEntity imple
 
     // Limited crafting is not enforced: the game rule is client side only and the station cannot sync it, so the
     // station treats crafting like a furnace instead.
-    return recipe.value().assemble(input, level.registryAccess());
+    return recipe.value().assemble(input/*? if >=1.19.4 {*/, level.registryAccess()/*?}*/);
   }
 
   /**

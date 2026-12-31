@@ -118,6 +118,7 @@ public class SideButtonsWidget<T extends Button> implements Renderable, GuiEvent
   }
 
   // TODO: do I need to use these?
+  //? if >=1.19.4 {
   @Override
   public void setFocused(boolean pFocused) {}
 
@@ -125,4 +126,5 @@ public class SideButtonsWidget<T extends Button> implements Renderable, GuiEvent
   public boolean isFocused() {
     return false;
   }
+  //?}
 }

@@ -243,7 +243,7 @@ public class VisualTour implements ClientModInitializer {
   /** Draws the contents of all our creative tabs */
   private void items() {
     expand(0, () -> {
-      CreativeModeTabs.tryRebuildTabContents(client.level.enabledFeatures(), true, client.level.registryAccess());
+      CreativeModeTabs.tryRebuildTabContents(client.level.enabledFeatures(), true/*? if >=1.19.4 {*/, client.level.registryAccess()/*?}*/);
       //? if >=1.20 {
       for (CreativeModeTab tab : BuiltInRegistries.CREATIVE_MODE_TAB) {
         ResourceLocation id = BuiltInRegistries.CREATIVE_MODE_TAB.getKey(tab);

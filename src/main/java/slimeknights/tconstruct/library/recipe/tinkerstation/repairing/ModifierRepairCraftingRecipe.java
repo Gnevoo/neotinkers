@@ -72,7 +72,14 @@ public class ModifierRepairCraftingRecipe extends CustomRecipe implements IModif
     return (tool.isBroken() || tool.getDamage() > 0) && tool.getModifierLevel(modifier) > 0;
   }
 
-  @Override
+  //? if <1.19.4 {
+  /*@Override
+  public ItemStack assemble(CraftingInput inv) {
+    return assemble(inv, (net.minecraft.core.RegistryAccess) null);
+  }
+
+  *///?}
+  /*? if >=1.19.4 {*/@Override/*?}*/
   public ItemStack assemble(CraftingInput inv, HolderLookup.Provider access) {
     ToolFound inputs = OverslimeCraftingTableRecipe.findTool(inv, TOOLS, ingredient);
     if (inputs == null) {

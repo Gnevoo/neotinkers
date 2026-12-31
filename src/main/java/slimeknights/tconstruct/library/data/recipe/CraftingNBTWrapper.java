@@ -36,7 +36,7 @@ public record CraftingNBTWrapper(RecipeOutput base, DataComponentPatch component
   public void accept(ResourceLocation id, Recipe<?> recipe, @Nullable AdvancementHolder advancement) {
     if (!components.isEmpty()) {
       // getResultItem returns the stored result field for shaped/shapeless recipes, ignoring the provider
-      ItemStack result = /*? if >=1.21.2 {*//*slimeknights.mantle.recipe.helper.RecipeHelper.getResultItem(recipe, null)*//*?} else {*/recipe.getResultItem(null)/*?}*/;
+      ItemStack result = /*? if >=1.21.2 {*//*slimeknights.mantle.recipe.helper.RecipeHelper.getResultItem(recipe, null)*//*?} elif >=1.19.4 {*/recipe.getResultItem(null)/*?} else {*//*recipe.getResultItem()*//*?}*/;
       if (result != null && !result.isEmpty()) {
         result.applyComponents(components);
       }

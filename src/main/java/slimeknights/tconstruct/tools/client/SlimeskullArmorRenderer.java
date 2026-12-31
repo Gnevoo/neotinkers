@@ -18,6 +18,7 @@ import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+//? if >=1.19.4
 import net.minecraft.world.entity.WalkAnimationState;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.item.ItemStack;
@@ -92,9 +93,15 @@ public class SlimeskullArmorRenderer extends MultilayerArmorRenderer {
     // handle head rotation directly as it fixes issues with dragon heads
     // could fix it directly, but saves us some math to handle here
     matrices.mulPose((new Quaternionf()).rotationZYX(0, armorModel.head.yRot, armorModel.head.xRot));
+    //? if <1.19.4 {
+    /*// walk animation states do not exist before 1.19.4, the position lives on the entity
+    float walkState = entity.getVehicle() instanceof LivingEntity vehicle ? vehicle.animationPosition : entity.animationPosition;
+    skull.setupAnim(walkState, 0, 0);
+    *///?} else {
     //? if <1.21.2
     WalkAnimationState walkState = entity.getVehicle() instanceof LivingEntity vehicle ? vehicle.walkAnimation : entity.walkAnimation;
     skull.setupAnim(/*? if >=1.21.2 {*//*entity.wornHeadAnimationPos*//*?} else {*/walkState.position()/*?}*/, 0, 0);
+    //?}
     //? if >=1.21.2 {
     /*if (skull instanceof slimeknights.tconstruct.world.client.CustomSkullModel custom) {
       custom.renderSkull(matrices, buffer, light, OverlayTexture.NO_OVERLAY, getHeadColor(stack));

@@ -30,7 +30,12 @@ public class ThrownShurikenRenderer<T extends Projectile & ToolProjectile> exten
       matrixStackIn.mulPose(Axis.ZP.rotationDegrees((entity.tickCount + partialTicks) * 30 % 360));
       matrixStackIn.translate(-0.03125, -0.09375, 0);
       // TODO: custom display properties?
+      //? if <1.19.4 {
+      /*// renderStatic has no level on this version
+      this.itemRenderer.renderStatic(entity.getDisplayTool(), ItemDisplayContext.GROUND, packedLightIn, OverlayTexture.NO_OVERLAY, matrixStackIn, bufferIn, entity.getId());
+      *///?} else {
       this.itemRenderer.renderStatic(entity.getDisplayTool(), ItemDisplayContext.GROUND, packedLightIn, OverlayTexture.NO_OVERLAY, matrixStackIn, bufferIn, entity.level(), entity.getId());
+      //?}
       matrixStackIn.popPose();
       super.render(entity, entityYaw, partialTicks, matrixStackIn, bufferIn, packedLightIn);
     }

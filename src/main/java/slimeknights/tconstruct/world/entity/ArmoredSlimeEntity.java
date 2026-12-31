@@ -240,7 +240,13 @@ public abstract class ArmoredSlimeEntity extends Slime {
     // from Entity
     this.setRemoved(reason);
     // from LivingEntity
+    //? if <1.19.4 {
+    /*for (net.minecraft.world.entity.ai.memory.MemoryModuleType<?> memory : this.brain.getMemories().keySet()) {
+      this.brain.eraseMemory(memory);
+    }
+    *///?} else {
     this.brain.clearMemories();
+    //?}
   }
 
   @Override

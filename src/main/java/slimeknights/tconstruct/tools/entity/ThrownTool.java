@@ -202,7 +202,7 @@ public class ThrownTool extends ThrownTrident implements ToolProjectile {
         ToolDamageUtil.damage(getTool(), 1, getOwner() instanceof LivingEntity l ? l : null, getPickupItemStackOrigin());
         // update the stack so visual changes to the tool render (e.g. broken or fluid)
         // need to force since its the same instance, just NBT changes
-        this.entityData.set(STACK, getPickupItemStackOrigin(), true);
+        syncStack();
       }
       dealtDamage = true;
     }
@@ -270,7 +270,7 @@ public class ThrownTool extends ThrownTrident implements ToolProjectile {
         }
         // update the stack so visual changes to the tool render (e.g. broken or fluid)
         // need to force since its the same instance, just NBT changes
-        this.entityData.set(STACK, getPickupItemStackOrigin(), true);
+        syncStack();
       }
     }
   }
@@ -334,7 +334,7 @@ public class ThrownTool extends ThrownTrident implements ToolProjectile {
                 // update the stack so visual changes to the tool render (e.g. broken or fluid)
                 // need to force since its the same instance, just NBT changes
                 if (!level.isClientSide) {
-                  this.entityData.set(STACK, getPickupItemStackOrigin(), true);
+                  syncStack();
                 }
                 return;
               }
@@ -450,5 +450,16 @@ public class ThrownTool extends ThrownTrident implements ToolProjectile {
     if (tag.contains(KEY_TASKS, CompoundTag.TAG_LIST)) {
       this.tasks = Schedule.deserialize(tag.getList(KEY_TASKS, CompoundTag.TAG_COMPOUND));
     }
+  }
+
+  /** Sends the stack again after a change of its data, as it is still the same instance */
+  private void syncStack() {
+    //? if <1.19.4 {
+    /*ItemStack stack = getPickupItemStackOrigin();
+    // the method that forces the update does not exist, so make the value different
+    this.entityData.set(STACK, ItemStack.EMPTY);
+    this.entityData.set(STACK, stack);
+    *///?} else
+    this.entityData.set(STACK, getPickupItemStackOrigin(), true);
   }
 }
