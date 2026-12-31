@@ -160,36 +160,38 @@ public class ToolBuildingCategory extends AbstractRecipeCategory<ToolBuildingRec
     PoseStack renderPose = graphics.pose();
     //?}
     renderPose.pushPose();
-    renderPose.translate(5, 6.5, 0);
+    // between 1.21.2 and 1.21.5 the depth counts: leave the item behind the ones in the slots
+    renderPose.translate(5, 6.5, /*? if >=1.21.2 <1.21.6 {*//*-100*//*?} else {*/0/*?}*/);
     renderPose.scale(3.7f, 3.7f, 1.0f);
     graphics.renderItem(outputStack, 0, 0);
     renderPose.popPose();
 
     // next, overlay the item with transparent grey, makes it appear transparent
+    // since 1.21.2 the textures of JEI ignore the color, so draw them ourselves
     //? if >=1.21.6 {
     /*// drawing happens in call order
     *///?} elif >=1.21.2 {
-    /*// the depth cannot be ignored there: draw above the item
+    /*// the depth cannot be ignored there: draw above the item and below the slots
     renderPose.pushPose();
-    renderPose.translate(0, 0, 200);
+    renderPose.translate(0, 0, 100);
     *///?} else {
     RenderSystem.enableBlend();
     RenderSystem.disableDepthTest();
     //?}
     graphics.setColor(1, 1, 1, 0.82f);
-    itemCover.draw(graphics, 5, 6);
+    /*? if >=1.21.2 {*//*graphics.blit(BACKGROUND_LOC, 5, 6, 122, 77, 70, 60);*//*?} else {*/itemCover.draw(graphics, 5, 6);/*?}*/
 
     // next, draw slot backgrounds very transparent
     graphics.setColor(1, 1, 1, 0.28f);
     for (LayoutSlot layoutSlot : recipe.getLayoutSlots()) {
       // need to offset by 1 because the inventory slot icons are 18x18
-      this.slotBg.draw(graphics, layoutSlot.getX() + X_OFFSET - 1, layoutSlot.getY() + Y_OFFSET - 1);
+      /*? if >=1.21.2 {*//*graphics.blit(BACKGROUND_LOC, layoutSlot.getX() + X_OFFSET - 1, layoutSlot.getY() + Y_OFFSET - 1, 144, 59, SLOT_SIZE, SLOT_SIZE);*//*?} else {*/this.slotBg.draw(graphics, layoutSlot.getX() + X_OFFSET - 1, layoutSlot.getY() + Y_OFFSET - 1);/*?}*/
     }
     // finally, draw slot borders opaque
     graphics.setColor(1, 1, 1, 1);
     for (LayoutSlot layoutSlot : recipe.getLayoutSlots()) {
       // need to offset by 1 because the inventory slot icons are 18x18
-      this.slotBorder.draw(graphics, layoutSlot.getX() + X_OFFSET - 1, layoutSlot.getY() + Y_OFFSET - 1);
+      /*? if >=1.21.2 {*//*graphics.blit(BACKGROUND_LOC, layoutSlot.getX() + X_OFFSET - 1, layoutSlot.getY() + Y_OFFSET - 1, 162, 59, SLOT_SIZE, SLOT_SIZE);*//*?} else {*/this.slotBorder.draw(graphics, layoutSlot.getX() + X_OFFSET - 1, layoutSlot.getY() + Y_OFFSET - 1);/*?}*/
     }
     //? if <1.21.2 {
     RenderSystem.disableBlend();

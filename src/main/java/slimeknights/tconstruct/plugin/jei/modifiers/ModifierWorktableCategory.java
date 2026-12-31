@@ -41,7 +41,7 @@ public class ModifierWorktableCategory extends AbstractRecipeCategory<IModifierW
   public void createRecipeExtras(IRecipeExtrasBuilder builder, IModifierWorktableRecipe recipe, IFocusGroup focuses) {
     builder.addText(recipe.getTitle(), 115, 9)
       .setPosition(3, 2)
-      .setColor(0x404040);
+      .setColor(0xFF404040);
     //? if >=1.21.2 {
     /*slimeknights.tconstruct.plugin.jei.util.RecipeWidget.addTooltip(builder, 0, 2, 121, 11, tooltip -> tooltip.add(recipe.getDescription(null)));
     *///?} else {
