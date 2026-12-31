@@ -705,8 +705,8 @@ public class ToolModel implements UnbakedGeometry {
           posMatrix.transformPosition(quad.position0(), new Vector3f()), posMatrix.transformPosition(quad.position1(), new Vector3f()),
           posMatrix.transformPosition(quad.position2(), new Vector3f()), posMatrix.transformPosition(quad.position3(), new Vector3f()),
           quad.packedUV0(), quad.packedUV1(), quad.packedUV2(), quad.packedUV3(),
-          quad.tintIndex(), Direction.rotate(posMatrix, quad.direction()), quad.sprite(), quad.shade(), quad.lightEmission());
-        QuadTransforms.setColor(moved, QuadTransforms.getColor(quad));
+          /^? if >=26.1 {^//^Direction.rotate(posMatrix, quad.direction()), quad.materialInfo());^//^?} else {^/quad.tintIndex(), Direction.rotate(posMatrix, quad.direction()), quad.sprite(), quad.shade(), quad.lightEmission());/^?}^/
+        /^? if >=26.1 {^//^slimeknights.tconstruct.library.client.ModelCompat.copyData(quad, moved);^//^?} else {^/QuadTransforms.setColor(moved, QuadTransforms.getColor(quad));/^?}^/
         result.add(moved);
         *///?} else {
         int[] vertices = Arrays.copyOf(quad.getVertices(), quad.getVertices().length);
@@ -777,8 +777,13 @@ public class ToolModel implements UnbakedGeometry {
           Int2IntMap tints = ammoColor != null ? new Int2IntArrayMap() : null;
           Int2IntFunction colorGetter = ammoColor != null ? tint -> 0xFF000000 | ammoColor.getColor(ammo, tint) : null;
           ammoQuads = ammoQuads.stream().map(quad -> {
-            if (quad.isTinted()) {
-              //? if >=1.21.11 {
+            if (/*? if >=26.1 {*//*quad.materialInfo().isTinted()*//*?} else {*/quad.isTinted()/*?}*/) {
+              //? if >=26.1 {
+              /*BakedQuad.MaterialInfo material = quad.materialInfo();
+              BakedQuad copy = new BakedQuad(quad.position0(), quad.position1(), quad.position2(), quad.position3(), quad.packedUV0(), quad.packedUV1(), quad.packedUV2(), quad.packedUV3(),
+                quad.direction(), /^? if >=26.3 {^//^new BakedQuad.MaterialInfo(material.sprite(), material.layer(), material.itemRenderType(), material.itemGlintRenderType(), material.itemGlintSpecialRenderType(), -1, material.shadeDirectionOverride(), material.lightEmission())^//^?} else {^/new BakedQuad.MaterialInfo(material.sprite(), material.layer(), material.itemRenderType(), -1, material.shade(), material.lightEmission())/^?}^/);
+              slimeknights.tconstruct.library.client.ModelCompat.copyData(quad, copy);
+              *///?} elif >=1.21.11 {
               /*BakedQuad copy = new BakedQuad(quad.position0(), quad.position1(), quad.position2(), quad.position3(), quad.packedUV0(), quad.packedUV1(), quad.packedUV2(), quad.packedUV3(),
                 -1, quad.direction(), quad.sprite(), quad.shade(), quad.lightEmission());
               QuadTransforms.setColor(copy, QuadTransforms.getColor(quad));
@@ -787,7 +792,7 @@ public class ToolModel implements UnbakedGeometry {
               BakedQuad copy = new BakedQuad(vertices, -1, quad./*? if >=1.21.5 {*//*direction()*//*?} else {*/getDirection()/*?}*/, /*? if >=1.21.5 {*//*quad.sprite(), quad.shade(), quad.lightEmission()*//*?} elif >=1.21.2 {*//*quad.getSprite(), quad.isShade(), quad.getLightEmission()*//*?} else {*/quad.getSprite(), quad.isShade()/*?}*/);
               //?}
               if (tints != null) {
-                QuadTransforms.setColor(copy, tints.computeIfAbsent(quad.getTintIndex(), colorGetter));
+                QuadTransforms.setColor(copy, tints.computeIfAbsent(/*? if >=26.1 {*//*quad.materialInfo().tintIndex()*//*?} else {*/quad.getTintIndex()/*?}*/, colorGetter));
               }
               return copy;
             }

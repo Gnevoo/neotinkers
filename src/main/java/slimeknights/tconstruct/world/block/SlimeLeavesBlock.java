@@ -15,7 +15,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import slimeknights.tconstruct.common.TinkerTags;
 
 public class SlimeLeavesBlock extends LeavesBlock {
-  //? if >=1.21.5 {
+  //? if >=1.21.5 <26.3 {
 /*public static final MapCodec<SlimeLeavesBlock> CODEC = RecordCodecBuilder.mapCodec(inst -> inst.group(
     propertiesCodec(),
     StringRepresentable.fromEnum(FoliageType::values).fieldOf("foliage").forGetter(SlimeLeavesBlock::getFoliageType)
@@ -24,7 +24,7 @@ public class SlimeLeavesBlock extends LeavesBlock {
   @Getter
   private final FoliageType foliageType;
   public SlimeLeavesBlock(Properties properties, FoliageType foliageType) {
-    super(/*? if >=1.21.5 {*//*0.0F, *//*?}*/properties);
+    super(/*? if >=26.4 {*//*java.util.Optional.empty(), *//*?} elif >=26.3 {*//*net.minecraft.world.level.block.sounds.AmbientLeavesBlockSoundPlayer.noAmbientSound(), *//*?} elif >=1.21.5 {*//*0.0F, *//*?}*/properties);
     this.foliageType = foliageType;
   }
 
@@ -71,13 +71,13 @@ public class SlimeLeavesBlock extends LeavesBlock {
     return updateDistance(this.defaultBlockState().setValue(PERSISTENT, Boolean.TRUE), context.getLevel(), context.getClickedPos());
   }
 
-  //? if >=1.21.5 {
-/*// slime leaves drop no leaf particles
-@Override
+  //? if >=1.21.5 <26.3 {
+/*@Override
 public MapCodec<? extends LeavesBlock> codec() {
   return CODEC;
 }
 
+// slime leaves drop no leaf particles
 @Override
 protected void spawnFallingLeavesParticle(net.minecraft.world.level.Level level, BlockPos pos, RandomSource random) {}
 *///?}

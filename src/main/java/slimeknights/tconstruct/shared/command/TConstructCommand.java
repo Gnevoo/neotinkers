@@ -8,9 +8,11 @@ import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+//? if <26.4 {
 import net.minecraft.commands.synchronization.ArgumentTypeInfo;
 import net.minecraft.commands.synchronization.ArgumentTypeInfos;
 import net.minecraft.commands.synchronization.SingletonArgumentInfo;
+//?}
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -68,12 +70,18 @@ public class TConstructCommand {
    * @param argument       Argument instance
    * @param <A>  Argument type
    */
+  //? if >=26.4 {
+  /*private static <A extends slimeknights.tconstruct.shared.command.argument.TinkerArgument<?>> void registerArgument(String name, Class<A> argumentClass, Supplier<A> argument) {
+    slimeknights.tconstruct.shared.command.argument.TinkerArgument.register(TConstruct.getResource(name), argument.get());
+  }
+  *///?} else {
   private static <A extends ArgumentType<?>> void registerArgument(String name, Class<A> argumentClass, Supplier<A> argument) {
     SingletonArgumentInfo<A> info = SingletonArgumentInfo.contextFree(argument);
     ArgumentTypeInfo<?,?> entry = info;
     Registry.register(BuiltInRegistries.COMMAND_ARGUMENT_TYPE, TConstruct.getResource(name), entry);
     ArgumentTypeInfos.BY_CLASS.put(argumentClass, entry);
   }
+  //?}
 
   /** Registers a sub command for the root Mantle command */
   private static void register(LiteralArgumentBuilder<CommandSourceStack> root, String name, Consumer<LiteralArgumentBuilder<CommandSourceStack>> consumer) {

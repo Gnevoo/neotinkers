@@ -9,7 +9,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DispenserBlock;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 
@@ -23,6 +22,8 @@ public class PlaceBlockDispenserBehavior extends OptionalDispenseItemBehavior {
 
   @Override
   protected ItemStack execute(BlockSource source, ItemStack stack) {
+    //? if >=26.4
+    //this.setSuccess(false);
     Level level = source.level();
     BlockPos target = source.pos().relative(source.state().getValue(DispenserBlock.FACING));
     if (level.isEmptyBlock(target) && stack.getItem() instanceof BlockItem blockItem) {
@@ -36,8 +37,7 @@ public class PlaceBlockDispenserBehavior extends OptionalDispenseItemBehavior {
           block.setPlacedBy(level, target, state, null, stack);
         }
         level.gameEvent(null, GameEvent.BLOCK_PLACE, target);
-        SoundType sound = state.getSoundType();
-        level.playSound(null, target, state.getSoundType().getPlaceSound(), SoundSource.BLOCKS, (sound.getVolume() + 1.0F) / 2.0F, sound.getPitch() * 0.8F);
+        level.playSound(null, target, slimeknights.tconstruct.library.utils.BlockSounds.getPlace(level, state), SoundSource.BLOCKS, (slimeknights.tconstruct.library.utils.BlockSounds.getVolume(level, state) + 1.0F) / 2.0F, slimeknights.tconstruct.library.utils.BlockSounds.getPitch(level, state) * 0.8F);
       }
       stack.shrink(1);
       this.setSuccess(true);

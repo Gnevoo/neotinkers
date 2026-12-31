@@ -63,7 +63,7 @@ public class FancyItemFrameEntity extends ItemFrame {
   }
 
   @Override
-  public InteractionResult interact(Player player, InteractionHand hand) {
+  public InteractionResult interact(Player player, InteractionHand hand/*? if >=26.1 {*//*, net.minecraft.world.phys.Vec3 location*//*?}*/) {
     if (!player.isShiftKeyDown() && getFrameId() == FrameType.CLEAR.getId() && !getItem().isEmpty()) {
       BlockPos behind = blockPosition().relative(getDirection().getOpposite());
       Level level = level();
@@ -75,7 +75,7 @@ public class FancyItemFrameEntity extends ItemFrame {
         }
       }
     }
-    return super.interact(player, hand);
+    return super.interact(player, hand/*? if >=26.1 {*//*, location*//*?}*/);
   }
 
   @Override

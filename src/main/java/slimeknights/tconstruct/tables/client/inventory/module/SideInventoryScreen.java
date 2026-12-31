@@ -105,10 +105,12 @@ public class SideInventoryScreen<P extends MultiModuleScreen<?>, C extends Abstr
     return this.firstSlotId <= slot.getContainerSlot() && this.lastSlotId > slot.getContainerSlot();
   }
 
+  //? if <26.4 {
   @Override
   public boolean isHovering(Slot slotIn, double mouseX, double mouseY) {
     return super.isHovering(slotIn, mouseX, mouseY) && this.shouldDrawSlot(slotIn);
   }
+  //?}
 
   public void updateSlotCount(int newSlotCount) {
     // don't do extra stuff if it's not needed
@@ -246,7 +248,7 @@ public class SideInventoryScreen<P extends MultiModuleScreen<?>, C extends Abstr
   }
 
   @Override
-  public void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
+  public void /*? if >=26.4 {*//*extractLabels(GuiGraphics graphics)*//*?} else {*/renderLabels(GuiGraphics graphics, int mouseX, int mouseY)/*?}*/ {
     if (this.shouldDrawName()) {
       //? if >=1.21.6 {
       /*slimeknights.mantle.client.GuiCompat.drawString(graphics, this.font, this.getTitle().getString(), this.border.w, this.border.h - 1, 0x404040, false);

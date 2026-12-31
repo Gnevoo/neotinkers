@@ -23,8 +23,11 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.common.network.InventorySlotSyncPacket;
+import slimeknights.tconstruct.fluids.TinkerFluids;
+import slimeknights.tconstruct.gadgets.TinkerGadgets;
 import slimeknights.tconstruct.smeltery.TinkerSmeltery;
 import slimeknights.tconstruct.smeltery.block.FaucetBlock;
+import slimeknights.tconstruct.smeltery.block.component.SearedTankBlock;
 import slimeknights.tconstruct.tables.TinkerTables;
 
 import java.util.ArrayList;
@@ -93,6 +96,39 @@ public class PlacementGameTests implements FabricGameTest {
       drops.forEach(ItemEntity::discard);
     }
     helper.succeed();
+  }
+
+  /** Dispensers empty our buckets, place our tanks and throw our projectiles, instead of dropping the item */
+  @GameTest(template = EMPTY_STRUCTURE)
+  public void dispensersUseOurItems(GameTestHelper helper) {
+    BlockPos bucket = GROUND.north(2);
+    BlockPos tank = GROUND;
+    BlockPos ball = GROUND.south(2);
+    dispense(helper, bucket, new ItemStack(TinkerFluids.moltenIron.asItem()));
+    dispense(helper, tank, new ItemStack(TinkerSmeltery.searedTank.get(SearedTankBlock.TankType.FUEL_TANK)));
+    dispense(helper, ball, new ItemStack(TinkerGadgets.glowBall));
+    helper.succeedWhen(() -> {
+      helper.assertTrue(getDispensed(helper, ball).isEmpty(), "The projectile is still in the dispenser");
+      helper.assertTrue(getDispensed(helper, tank).isEmpty(), "The tank is still in the dispenser");
+      helper.assertTrue(getDispensed(helper, bucket).is(Items.BUCKET), "The dispenser has " + getDispensed(helper, bucket) + " instead of an empty bucket");
+      BlockState fluid = helper.getLevel().getBlockState(helper.absolutePos(bucket.above()));
+      helper.assertTrue(fluid.getFluidState().getType() == TinkerFluids.moltenIron.get(), "The bucket placed " + fluid);
+      BlockState placed = helper.getLevel().getBlockState(helper.absolutePos(tank.above()));
+      helper.assertTrue(placed.getBlock() instanceof SearedTankBlock, "The tank placed " + placed);
+      List<ItemEntity> drops = helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(helper.absolutePos(GROUND)).inflate(4));
+      helper.assertTrue(drops.isEmpty(), "Dropped " + drops);
+    });
+  }
+
+  /** Puts a dispenser looking up with the item, and power below */
+  private static void dispense(GameTestHelper helper, BlockPos pos, ItemStack stack) {
+    helper.setBlock(pos, Blocks.DISPENSER.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP));
+    ((Container) helper.getLevel().getBlockEntity(helper.absolutePos(pos))).setItem(0, stack);
+    helper.setBlock(pos.below(), Blocks.REDSTONE_BLOCK);
+  }
+
+  private static ItemStack getDispensed(GameTestHelper helper, BlockPos pos) {
+    return ((Container) helper.getLevel().getBlockEntity(helper.absolutePos(pos))).getItem(0);
   }
 
   /** Controllers look at the player, and faucets away from the block they are placed on */

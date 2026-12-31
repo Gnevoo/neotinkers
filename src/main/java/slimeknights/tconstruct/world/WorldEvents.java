@@ -43,7 +43,8 @@ public class WorldEvents {
   }
 
 
-  /* Trades */
+  /* Trades, they are data since 26.1 */
+  //? if <26.1 {
 
   /** Level of the rare trades of the wandering trader */
   private static final int RARE_TRADES = 2;
@@ -71,4 +72,5 @@ public class WorldEvents {
       trades.addAll(Collections.nCopies(weight, AncientToolItemListing.INSTANCE));
     }
   }
+  //?}
 }

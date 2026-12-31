@@ -39,12 +39,15 @@ import java.util.function.Predicate;
 /** Extension of {@link MangroveRootPlacer} to allow more root variants */
 public class ExtraRootVariantPlacer extends MangroveRootPlacer {
   public static final MapCodec<ExtraRootVariantPlacer> CODEC = RecordCodecBuilder.mapCodec(inst -> rootPlacerParts(inst).and(inst.group(
-    MangroveRootPlacement.CODEC.fieldOf("mangrove_root_placement").forGetter(p -> p.mangroveRootPlacement),
+    MangroveRootPlacement.CODEC.fieldOf("mangrove_root_placement").forGetter(p -> p.placement),
     RootVariant.CODEC.listOf().fieldOf("root_variants").forGetter(p -> p.rootVariants))).apply(inst, ExtraRootVariantPlacer::new));
 
+  /** Copy of the mangrove placement to save it, as the one of the parent is private in newer versions */
+  private final MangroveRootPlacement placement;
   private final List<RootVariant> rootVariants;
-  public ExtraRootVariantPlacer(IntProvider pTrunkOffset, BlockStateProvider pRootProvider, Optional<AboveRootPlacement> pAboveRootPlacement, MangroveRootPlacement mangrovePlacement, List<RootVariant> rootVariants) {
+  public ExtraRootVariantPlacer(IntProvider pTrunkOffset, /*? if >=26.3 {*//*net.minecraft.core.Holder<BlockStateProvider>*//*?} else {*/BlockStateProvider/*?}*/ pRootProvider, Optional<AboveRootPlacement> pAboveRootPlacement, MangroveRootPlacement mangrovePlacement, List<RootVariant> rootVariants) {
     super(pTrunkOffset, pRootProvider, pAboveRootPlacement, mangrovePlacement);
+    this.placement = mangrovePlacement;
     this.rootVariants = rootVariants;
   }
 
@@ -54,10 +57,10 @@ public class ExtraRootVariantPlacer extends MangroveRootPlacer {
   }
 
   @Override
-  protected void placeRoot(LevelSimulatedReader level, BiConsumer<BlockPos,BlockState> placer, RandomSource pRandom, BlockPos pos, TreeConfiguration pTreeConfig) {
+  protected void placeRoot(/*? if >=26.1 {*//*net.minecraft.world.level.WorldGenLevel*//*?} else {*/LevelSimulatedReader/*?}*/ level, BiConsumer<BlockPos,BlockState> placer, RandomSource pRandom, BlockPos pos, TreeConfiguration pTreeConfig) {
     for (RootVariant variant : rootVariants) {
       if (level.isStateAtPosition(pos, variant)) {
-        placer.accept(pos, this.getPotentiallyWaterloggedState(level, pos, variant.state.getState(pRandom, pos)));
+        placer.accept(pos, this.getPotentiallyWaterloggedState(level, pos, variant.state.getState(/*? if >=26.1 {*//*level, *//*?}*/pRandom, pos)));
         return;
       }
     }
@@ -154,11 +157,11 @@ public class ExtraRootVariantPlacer extends MangroveRootPlacer {
       List<RootVariant> rootVariants = this.rootVariants.build();
       if (rootVariants.isEmpty()) throw new IllegalStateException("Must have at least one root variant");
       RootVariant first = rootVariants.get(0);
-      MangroveRootPlacement mangrovePlacement = new MangroveRootPlacement(canGrowThrough, first.holder, first.state, maxRootWidth, maxRootLength, randomSkewChance);
+      MangroveRootPlacement mangrovePlacement = new MangroveRootPlacement(canGrowThrough, first.holder, /*? if >=26.3 {*//*net.minecraft.core.Holder.direct(first.state)*//*?} else {*/first.state/*?}*/, maxRootWidth, maxRootLength, randomSkewChance);
       if (rootVariants.size() == 1) {
-        return new MangroveRootPlacer(trunkOffset, roots, Optional.ofNullable(aboveRootPlacement), mangrovePlacement);
+        return new MangroveRootPlacer(trunkOffset, /*? if >=26.3 {*//*net.minecraft.core.Holder.direct(roots)*//*?} else {*/roots/*?}*/, Optional.ofNullable(aboveRootPlacement), mangrovePlacement);
       }
-      return new ExtraRootVariantPlacer(trunkOffset, roots, Optional.ofNullable(aboveRootPlacement), mangrovePlacement, rootVariants.stream().skip(1).toList());
+      return new ExtraRootVariantPlacer(trunkOffset, /*? if >=26.3 {*//*net.minecraft.core.Holder.direct(roots)*//*?} else {*/roots/*?}*/, Optional.ofNullable(aboveRootPlacement), mangrovePlacement, rootVariants.stream().skip(1).toList());
     }
 
     /** Builds the placer into an optional */

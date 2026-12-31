@@ -1,6 +1,10 @@
 package slimeknights.tconstruct.world.worldgen.trees;
 
 import net.minecraft.world.level.block.grower.TreeGrower;
+//? if >=26.3 {
+/*import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
+*///?}
 //? if <1.20.3 {
 /*import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.RandomSource;
@@ -19,7 +23,31 @@ public final class SlimeTree {
   private SlimeTree() {}
 
   /** Tree grower for each foliage type, keyed by name so the vanilla codec can resolve it */
-  //? if >=1.20.3 {
+  //? if >=26.4 {
+  /*public static final TreeGrower EARTH = simple(TinkerStructures.earthSlimeTree);
+  public static final TreeGrower SKY = simple(TinkerStructures.skySlimeTree);
+  // ender picks the tall variant 85% of the time
+  public static final TreeGrower ENDER = new TreeGrower(
+    net.minecraft.util.random.WeightedList.<ResourceKey<ConfiguredFeature<?,?>>>builder().add(TinkerStructures.enderSlimeTree, 15).add(TinkerStructures.enderSlimeTreeTall, 85).build(),
+    net.minecraft.util.random.WeightedList.of(), net.minecraft.util.random.WeightedList.of(), TinkerStructures.enderSlimeTree);
+
+  /^* Creates a grower for a single tree ^/
+  private static TreeGrower simple(ResourceKey<ConfiguredFeature<?,?>> tree) {
+    return new TreeGrower(net.minecraft.util.random.WeightedList.of(tree), net.minecraft.util.random.WeightedList.of(), net.minecraft.util.random.WeightedList.of(), tree);
+  }
+  *///?} elif >=26.3 {
+  /*public static final TreeGrower EARTH = simple("tconstruct:earth_slime", TinkerStructures.earthSlimeTree);
+  public static final TreeGrower SKY = simple("tconstruct:sky_slime", TinkerStructures.skySlimeTree);
+  // ender picks the tall variant 85% of the time
+  public static final TreeGrower ENDER = new TreeGrower("tconstruct:ender_slime",
+    net.minecraft.util.random.WeightedList.<ResourceKey<ConfiguredFeature<?,?>>>builder().add(TinkerStructures.enderSlimeTree, 15).add(TinkerStructures.enderSlimeTreeTall, 85).build(),
+    net.minecraft.util.random.WeightedList.of(), net.minecraft.util.random.WeightedList.of(), TinkerStructures.enderSlimeTree);
+
+  /^* Creates a grower for a single tree ^/
+  private static TreeGrower simple(String name, ResourceKey<ConfiguredFeature<?,?>> tree) {
+    return new TreeGrower(name, net.minecraft.util.random.WeightedList.of(tree), net.minecraft.util.random.WeightedList.of(), net.minecraft.util.random.WeightedList.of(), tree);
+  }
+  *///?} elif >=1.20.3 {
   public static final TreeGrower EARTH = new TreeGrower("tconstruct:earth_slime", Optional.empty(), Optional.of(TinkerStructures.earthSlimeTree), Optional.empty());
   public static final TreeGrower SKY = new TreeGrower("tconstruct:sky_slime", Optional.empty(), Optional.of(TinkerStructures.skySlimeTree), Optional.empty());
   // ender picks the tall variant 85% of the time, modeled with the secondary tree chance

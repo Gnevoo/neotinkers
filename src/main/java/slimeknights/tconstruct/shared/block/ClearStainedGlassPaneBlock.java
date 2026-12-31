@@ -15,10 +15,17 @@ public class ClearStainedGlassPaneBlock extends ClearGlassPaneBlock implements B
     this.glassColor = glassColor;
   }
 
+  //? if >=26.4 {
+  /*@Override
+  public int getColor() {
+    return getBeaconColor();
+  }
+  *///?} else {
   @Override
   public DyeColor getColor() {
     return this.glassColor.getDye();
   }
+  //?}
 
   @Override
   public int getBeaconColor() {

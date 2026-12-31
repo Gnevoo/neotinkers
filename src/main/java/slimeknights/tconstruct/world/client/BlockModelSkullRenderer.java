@@ -20,16 +20,17 @@ import slimeknights.tconstruct.smeltery.client.util.TintedVertexBuilder;
 //? if <1.21.2
 @RequiredArgsConstructor
 public class BlockModelSkullRenderer extends SkullModelBase/*? if >=1.21.2 {*//* implements CustomSkullModel*//*?}*/ {
+  //? if <26.1
   private final ItemRenderer itemRenderer;
   private final BakedModel model;
   private final ItemStack stack;
   private float yRot = 0;
   private float xRot = 0;
 
-  public BlockModelSkullRenderer(ItemRenderer itemRenderer, ItemStack stack) {
+  public BlockModelSkullRenderer(/*? if <26.1 {*/ItemRenderer itemRenderer, /*?}*/ItemStack stack) {
     //? if >=1.21.2 {
     /*super(new net.minecraft.client.model.geom.ModelPart(java.util.List.of(), java.util.Map.of()));
-    this.itemRenderer = itemRenderer;
+    /^? if <26.1 {^/this.itemRenderer = itemRenderer;/^?}^/
     this.model = /^? if >=1.21.4 {^//^slimeknights.mantle.client.model.item.OverridesItemModel.getModel(stack, null, null, 0)^//^?} else {^/itemRenderer.getModel(stack, null, null, 0)/^?}^/;
     this.stack = stack;
     *///?} else
@@ -82,7 +83,9 @@ public class BlockModelSkullRenderer extends SkullModelBase/*? if >=1.21.2 {*//*
       int blue = color & 255;
       buffer = new TintedVertexBuilder(buffer, red, green, blue, alpha);
     }
-    //? if >=1.21.5 {
+    //? if >=26.1 {
+    /*slimeknights.tconstruct.library.client.ModelCompat.renderQuads(poseStack, buffer, model.getAllQuads(), light, overlay);
+    *///?} elif >=1.21.5 {
     /*ItemRenderer.renderQuadList(poseStack, buffer, model.getAllQuads(), new int[0], light, overlay);
     *///?} else {
     itemRenderer.renderModelLists(model, /*? if >=1.21.4 {*//*new int[0]*//*?} else {*/stack/*?}*/, light, overlay, poseStack, buffer);

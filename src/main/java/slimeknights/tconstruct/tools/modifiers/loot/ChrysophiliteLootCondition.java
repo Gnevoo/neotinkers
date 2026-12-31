@@ -14,7 +14,7 @@ import slimeknights.tconstruct.tools.TinkerModifiers;
 import java.util.Set;
 
 /** Condition to check if the enemy has the chrysophilite modifier */
-public class ChrysophiliteLootCondition implements LootItemCondition {
+public class ChrysophiliteLootCondition implements LootItemCondition/*? if >=26.4 {*//*.ContextUser*//*?}*/ {
   public static final ChrysophiliteLootCondition INSTANCE = new ChrysophiliteLootCondition();
   /** Codec for this condition, it has no fields so always returns the singleton */
   public static final MapCodec<ChrysophiliteLootCondition> CODEC = MapCodec.unit(INSTANCE);
@@ -27,12 +27,24 @@ public class ChrysophiliteLootCondition implements LootItemCondition {
   }
 
   @Override
-  public Set<LootContextParam<?>> getReferencedContextParams() {
+  public Set<LootContextParam<?>> /*? if >=26.4 {*//*requiredContextParams()*//*?} else {*/getReferencedContextParams()/*?}*/ {
     return ImmutableSet.of(LootContextParams.THIS_ENTITY);
   }
 
+  //? if >=26.4 {
+  /*@Override
+  public void validate(net.minecraft.world.level.storage.loot.ValidationContext context) {}
+  *///?}
+
+  //? if >=26.1 {
+  /*@Override
+  public MapCodec<ChrysophiliteLootCondition> codec() {
+    return CODEC;
+  }
+  *///?} else {
   @Override
   public LootItemConditionType getType() {
     return TinkerModifiers.chrysophiliteLootCondition.get();
   }
+  //?}
 }

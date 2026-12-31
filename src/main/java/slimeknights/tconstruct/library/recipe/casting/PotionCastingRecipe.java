@@ -49,6 +49,7 @@ public class PotionCastingRecipe implements ICastingRecipe, IMultiRecipe<IDispla
   /** Tag key written by the molten potion fluid, see {@code PotionFluidType}. TODO(neoport): migrate potion fluid storage to the {@code PotionContents} data component. */
   protected static final String TAG_POTION = "Potion";
 
+  //? if <26.1
   @Getter
   protected final TypeAwareRecipeSerializer<?> serializer;
   /** Recipe ID, retained for JEI display purposes (vanilla 1.21 recipes no longer expose their own ID). */
@@ -75,6 +76,13 @@ public class PotionCastingRecipe implements ICastingRecipe, IMultiRecipe<IDispla
     this.coolingTime = coolingTime;
     CastingRecipeLookup.registerCastable(result);
   }
+
+  //? if >=26.1 {
+  /*@Override
+  public net.minecraft.world.item.crafting.RecipeSerializer<? extends net.minecraft.world.item.crafting.Recipe<ICastingContainer>> getSerializer() {
+    return serializer.toSerializer();
+  }
+  *///?}
 
   @Override
   public RecipeType<?> getType() {

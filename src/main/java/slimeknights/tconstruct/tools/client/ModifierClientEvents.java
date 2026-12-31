@@ -13,6 +13,7 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
+//? if <26.3
 import net.minecraft.client.renderer.ItemInHandRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.network.chat.contents.TranslatableContents;
@@ -102,7 +103,7 @@ public class ModifierClientEvents {
    * Determines whether to render the given hand based on modifiers, called by a mixin of the item in hand renderer
    * @return  True to skip the vanilla rendering
    */
-  public static boolean renderHand(Player player, InteractionHand hand, ItemStack held, PoseStack matrices, /*? if >=1.21.9 {*//*net.minecraft.client.renderer.SubmitNodeCollector*//*?} else {*/MultiBufferSource/*?}*/ buffer, int light, float equipProgress, float swingProgress) {
+  public static boolean renderHand(Player player, InteractionHand hand, ItemStack held, PoseStack matrices, /*? if >=26.3 {*//*java.util.function.Consumer<HumanoidArm> renderArm*//*?} elif >=1.21.9 {*//*net.minecraft.client.renderer.SubmitNodeCollector buffer, int light, float equipProgress, float swingProgress*//*?} else {*/MultiBufferSource buffer, int light, float equipProgress, float swingProgress/*?}*/) {
     // when firing your melee weapon with ballista, don't render it in the other hand; makes it look like you duplicated your weapon
     ItemStack opposite = player.getItemInHand(Util.getOpposite(hand));
     if (!held.isEmpty() && !opposite.isEmpty() && opposite.is(TinkerTags.Items.BALLISTAS) && ModifierUtil.getPersistentInt(opposite, ModifiableBowItem.KEY_BALLISTA, 0) == ModifiableBowItem.FLAG_BALLISTA_HELD) {
@@ -128,7 +129,11 @@ public class ModifierClientEvents {
       if (hand == InteractionHand.OFF_HAND) {
         side = side.getOpposite();
       }
+      //? if >=26.3 {
+      /*renderArm.accept(side);
+      *///?} else {
       Minecraft.getInstance().getEntityRenderDispatcher().getItemInHandRenderer().renderPlayerArm(matrices, buffer, light, equipProgress, swingProgress, side);
+      //?}
       matrices.popPose();
       return held.isEmpty();
     }
@@ -291,14 +296,14 @@ public class ModifierClientEvents {
         int x = scaledWidth / 2 + (rightHanded ? -117 : 101);
         int y = scaledHeight - 38;
         graphics.blit(Icons.ICONS, x - 3, y - 3, emptyOffhand ? 211 : 189, 0, SLOT_BACKGROUND_SIZE, SLOT_BACKGROUND_SIZE, 256, 256);
-        mc.gui.renderSlot(graphics, x, y, partialTicks, player, nextOffhand, 11);
+        mc.gui.renderSlot(graphics, x, y, /*? if <26.4 {*/partialTicks, /*?}*/player, nextOffhand, 11);
       }
       // want to the side above the normal offhand item
       if (renderSleeves) {
         int x = scaledWidth / 2 + (rightHanded ? -136 : 120);
         int y = scaledHeight - 19;
         graphics.blit(Icons.ICONS, x - 3, y - 3, emptyOffhand ? 211 : rightHanded ? 145 : 123, 0, SLOT_BACKGROUND_SIZE, SLOT_BACKGROUND_SIZE, 256, 256);
-        mc.gui.renderSlot(graphics, x, y, partialTicks, player, currentSleeve, 11);
+        mc.gui.renderSlot(graphics, x, y, /*? if <26.4 {*/partialTicks, /*?}*/player, currentSleeve, 11);
       }
 
       // TODO: cannot remember why this was needed before. Reconfirm if bug still exists.
@@ -345,10 +350,14 @@ public class ModifierClientEvents {
         // the texture includes the 7 pixel border around the map on each side
         slimeknights.mantle.client.GuiCompat.setColor(graphics, 1.0F, 1.0F, 1.0F, 1.0F);
         net.minecraft.resources.ResourceLocation background = net.minecraft.resources.ResourceLocation.withDefaultNamespace(data == null ? "textures/map/map_background.png" : "textures/map/map_background_checkerboard.png");
+        /^? if >=26.4 {^/
+        /^graphics.blit(background, -MAP_PADDING, -MAP_PADDING, MAP_SIZE - MAP_PADDING, MAP_SIZE - MAP_PADDING, 0, 1, 0, 1);
+        ^//^?} else {^/
         com.mojang.blaze3d.textures.GpuTexture backgroundTexture = Minecraft.getInstance().getTextureManager().getTexture(background).getTexture();
         int texWidth = backgroundTexture.getWidth(0);
         int texHeight = backgroundTexture.getHeight(0);
         slimeknights.mantle.client.GuiCompat.blit(graphics, background, -MAP_PADDING, -MAP_PADDING, MAP_SIZE, MAP_SIZE, 0, 0, texWidth, texHeight, texWidth, texHeight);
+        /^?}^/
 
         // draw map if present
         if (data != null && index != null) {
@@ -442,13 +451,13 @@ public class ModifierClientEvents {
         xStart += 3; yStart += 3; // offset from item start instead of frame start
         for (int r = 0; r < lastRow; r++) {
           for (int c = 0; c < columns; c++) {
-            mc.gui.renderSlot(graphics, xStart + c * SLOT_BACKGROUND_SIZE, yStart + r * SLOT_BACKGROUND_SIZE, partialTicks, player, itemFrames.get(i), i);
+            mc.gui.renderSlot(graphics, xStart + c * SLOT_BACKGROUND_SIZE, yStart + r * SLOT_BACKGROUND_SIZE, /*? if <26.4 {*/partialTicks, /*?}*/player, itemFrames.get(i), i);
             i++;
           }
         }
         // align last row
         for (int c = 0; c < inLastRow; c++) {
-          mc.gui.renderSlot(graphics, xStart + c * SLOT_BACKGROUND_SIZE + lastRowOffset, yStart + lastRow * SLOT_BACKGROUND_SIZE, partialTicks, player, itemFrames.get(i), i);
+          mc.gui.renderSlot(graphics, xStart + c * SLOT_BACKGROUND_SIZE + lastRowOffset, yStart + lastRow * SLOT_BACKGROUND_SIZE, /*? if <26.4 {*/partialTicks, /*?}*/player, itemFrames.get(i), i);
           i++;
         }
       }

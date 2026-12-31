@@ -23,14 +23,14 @@ import java.util.List;
 /** Draws the charge of the helmet over the icon of its effect, and hides effects that should not show in the HUD */
 @Mixin(Gui.class)
 public class GuiMixin {
-  @ModifyExpressionValue(method = "renderEffects", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;getActiveEffects()Ljava/util/Collection;"))
+  @ModifyExpressionValue(method = /*? if >=26.1 {*//*"extractEffects"*//*?} else {*/"renderEffects"/*?}*/, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;getActiveEffects()Ljava/util/Collection;"))
   private Collection<MobEffectInstance> tconstruct$filterHidden(Collection<MobEffectInstance> original) {
     return TinkerEffect.removeHidden(original);
   }
 
   //? if >=1.21.6 {
-  /*@Inject(method = "renderEffects", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;blitSprite(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/ResourceLocation;IIIII)V", shift = At.Shift.AFTER))
-  private void tconstruct$renderHelmetCharge(GuiGraphics graphics, DeltaTracker delta, CallbackInfo ci, @Local MobEffectInstance effect, @Local(ordinal = 2) int x, @Local(ordinal = 3) int y) {
+  /*@Inject(method = /^? if >=26.1 {^//^"extractEffects"^//^?} else {^/"renderEffects"/^?}^/, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;blitSprite(" + /^? if >=26.4 {^//^"Lnet/minecraft/client/gui/GuiPipeline;"^//^?} else {^/"Lcom/mojang/blaze3d/pipeline/RenderPipeline;"/^?}^/ + "Lnet/minecraft/resources/ResourceLocation;IIIII)V", shift = At.Shift.AFTER))
+  private void tconstruct$renderHelmetCharge(GuiGraphics graphics, /^? if <26.4 {^/DeltaTracker delta, /^?}^/CallbackInfo ci, @Local MobEffectInstance effect, @Local(ordinal = 2) int x, @Local(ordinal = 3) int y) {
     if (effect.getEffect().value() instanceof HelmetChargingEffect) {
       HelmetChargingOverlay.render(graphics, effect.getDuration(), x + 3, y + 3);
     }
@@ -51,9 +51,9 @@ public class GuiMixin {
   //?}
 
   //? if >=1.21 {
-  @Inject(method = "renderItemHotbar", at = @At("TAIL"))
-  private void tconstruct$renderHotbar(GuiGraphics graphics, DeltaTracker delta, CallbackInfo ci) {
-    ModifierClientEvents.renderHotbar(graphics, delta);
+  @Inject(method = /*? if >=26.1 {*//*"extractItemHotbar"*//*?} else {*/"renderItemHotbar"/*?}*/, at = @At("TAIL"))
+  private void tconstruct$renderHotbar(GuiGraphics graphics, /*? if <26.4 {*/DeltaTracker delta, /*?}*/CallbackInfo ci) {
+    ModifierClientEvents.renderHotbar(graphics, /*? if >=26.4 {*//*net.minecraft.client.Minecraft.getInstance().getDeltaTracker()*//*?} else {*/delta/*?}*/);
   }
   //?} elif >=1.20.5 {
   /*@Inject(method = "renderItemHotbar", at = @At("TAIL"))

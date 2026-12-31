@@ -100,6 +100,15 @@ public abstract class TinkerModule {
   /** Adds the data generators of this module */
   protected void generateData(FabricDataGenerator.Pack pack) {}
 
+  //? if >=26.1 {
+  /*/^* Registers a serializer that knows its recipe type. Minecraft made its serializers a record, so the registered one is created from ours. ^/
+  protected static <T extends net.minecraft.world.item.crafting.Recipe<?>> java.util.function.Supplier<slimeknights.mantle.recipe.helper.TypeAwareRecipeSerializer<T>> registerTyped(String name, java.util.function.Supplier<slimeknights.mantle.recipe.helper.TypeAwareRecipeSerializer<T>> constructor) {
+    java.util.function.Supplier<slimeknights.mantle.recipe.helper.TypeAwareRecipeSerializer<T>> serializer = com.google.common.base.Suppliers.memoize(constructor::get);
+    RECIPE_SERIALIZERS.register(name, () -> serializer.get().toSerializer());
+    return serializer;
+  }
+  *///?}
+
   /**
    * We use this builder to ensure that our blocks all have the most important properties set.
    * This way it'll stick out if a block doesn't have a sound set.

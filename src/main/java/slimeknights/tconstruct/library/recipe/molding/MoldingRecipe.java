@@ -31,8 +31,9 @@ public class MoldingRecipe implements ICommonRecipe<IMoldingContainer> {
 
   @Getter
   private final RecipeType<?> type;
+  //? if <26.1
   @Getter
-  private final RecipeSerializer<?> serializer;
+  private final TypeAwareRecipeSerializer<?> serializer;
   @Getter
   private final ResourceLocation id;
   @Getter
@@ -52,6 +53,13 @@ public class MoldingRecipe implements ICommonRecipe<IMoldingContainer> {
     this.patternConsumed = pattern != Ingredient.EMPTY && patternConsumed;
     this.recipeOutput = recipeOutput;
   }
+
+  //? if >=26.1 {
+  /*@Override
+  public net.minecraft.world.item.crafting.RecipeSerializer<? extends net.minecraft.world.item.crafting.Recipe<IMoldingContainer>> getSerializer() {
+    return serializer.toSerializer();
+  }
+  *///?}
 
   @Override
   public boolean matches(IMoldingContainer inv, Level worldIn) {

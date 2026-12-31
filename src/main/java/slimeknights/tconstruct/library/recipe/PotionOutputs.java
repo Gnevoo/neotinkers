@@ -62,6 +62,42 @@ public final class PotionOutputs {
     }
   }
 
+  //? if >=26.1 {
+  /*/^* Item output that moves its potion on first use, as stacks cannot be made while data loads ^/
+  private static class LazyPotionItem extends ItemOutput {
+    private final ItemOutput base;
+    @Nullable
+    private ItemStack cachedStack;
+
+    private LazyPotionItem(ItemOutput base) {
+      this.base = base;
+    }
+
+    @Override
+    public ItemStack get() {
+      if (cachedStack == null) {
+        cachedStack = LegacyData.potionFromRecipeNbt(base.get());
+      }
+      return cachedStack;
+    }
+
+    @Override
+    public net.minecraft.world.item.Item getItem() {
+      return base.getItem();
+    }
+
+    @Override
+    public int getCount() {
+      return base.getCount();
+    }
+
+    @Override
+    public JsonElement serialize(boolean writeCount) {
+      return ItemOutput.fromStack(LegacyData.potionToRecipeNbt(get())).serialize(writeCount);
+    }
+  }
+  *///?}
+
   /** Fluid output from a stack with its potion in the potion contents component */
   private static class PotionFluid extends FluidOutput {
     private final FluidStack stack;
@@ -137,6 +173,11 @@ public final class PotionOutputs {
 
     /** Puts the potion back into the NBT for Mantle to write */
     private static ItemOutput toNbt(ItemOutput output) {
+      //? if >=26.1 {
+      /*if (output instanceof LazyPotionItem lazy) {
+        return ItemOutput.fromStack(LegacyData.potionToRecipeNbt(lazy.get()));
+      }
+      *///?}
       return output instanceof PotionItem potion ? ItemOutput.fromStack(LegacyData.potionToRecipeNbt(potion.stack)) : output;
     }
 
@@ -144,7 +185,7 @@ public final class PotionOutputs {
     public ItemOutput deserialize(JsonObject json, TypedMap context) {
       ItemOutput output = base.deserialize(json, context);
       // tag outputs cannot be resolved while recipes load
-      return json.has("tag") ? output : fromNbt(output);
+      return json.has("tag") ? output : /*? if >=26.1 {*//*new LazyPotionItem(output)*//*?} else {*/fromNbt(output)/*?}*/;
     }
 
     @Override

@@ -103,8 +103,13 @@ public class ArmorTrimRecipe implements ITinkerStationRecipe, IMultiRecipe<IDisp
     java.util.Optional<ResourceLocation> key = holder.unwrapKey().map(net.minecraft.resources.ResourceKey::location);
     if (key.isPresent()) {
       for (net.minecraft.world.item.Item item : BuiltInRegistries.ITEM) {
+        /^? if >=26.1 {^/
+        /^net.minecraft.core.Holder<TrimMaterial> provides = item.components().get(net.minecraft.core.component.DataComponents.PROVIDES_TRIM_MATERIAL);
+        if (provides != null && provides.unwrapKey().equals(holder.unwrapKey())) {
+        ^//^?} else {^/
         net.minecraft.world.item.component.ProvidesTrimMaterial provides = item.components().get(net.minecraft.core.component.DataComponents.PROVIDES_TRIM_MATERIAL);
         if (provides != null && provides.material().key().map(net.minecraft.resources.ResourceKey::location).filter(key.get()::equals).isPresent()) {
+        /^?}^/
           return List.of(new ItemStack(item));
         }
       }
@@ -132,7 +137,9 @@ public class ArmorTrimRecipe implements ITinkerStationRecipe, IMultiRecipe<IDisp
       return RecipeResult.pass();
     }
     // validate the material nad pattern items
-    //? if >=1.21.5 {
+    //? if >=26.1 {
+    /*net.minecraft.core.Holder<TrimMaterial> material = trimItems.material.get(net.minecraft.core.component.DataComponents.PROVIDES_TRIM_MATERIAL);
+    *///?} elif >=1.21.5 {
     /*net.minecraft.core.Holder<TrimMaterial> material = TrimMaterials.getFromIngredient(access, trimItems.material).orElse(null);
     *///?} else {
     Reference<TrimMaterial> material = TrimMaterials.getFromIngredient(access, trimItems.material).orElse(null);

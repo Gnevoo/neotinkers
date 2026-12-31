@@ -104,7 +104,7 @@ public class PartBuilderContainerMenu extends TabbedContainerMenu<PartBuilderBlo
   /** Slot for the material, which wants to force a screen update */
   private class MaterialSlot extends PartBuilderSlot {
     public MaterialSlot(PartBuilderBlockEntity tile, int index, int xPosition, int yPosition) {
-      super(tile, index, xPosition, yPosition);
+      super(tile, index, xPosition, yPosition );
     }
 
     @Override

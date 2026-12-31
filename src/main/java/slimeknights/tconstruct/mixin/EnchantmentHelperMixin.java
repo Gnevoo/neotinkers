@@ -17,11 +17,11 @@ import slimeknights.tconstruct.library.tools.item.DurableToolItem;
 public abstract class EnchantmentHelperMixin {
   @Inject(method = "getItemEnchantmentLevel", at = @At("HEAD"), cancellable = true)
   //? if >=1.21 {
-  private static void tconstruct$getLevel(Holder<Enchantment> enchantment, ItemStack stack, CallbackInfoReturnable<Integer> cir) {
+  private static void tconstruct$getLevel(Holder<Enchantment> enchantment, /*? if >=26.1 {*//*net.minecraft.world.item.ItemInstance instance*//*?} else {*/ItemStack stack/*?}*/, CallbackInfoReturnable<Integer> cir) {
   //?} else {
   /*private static void tconstruct$getLevel(Enchantment enchantment, ItemStack stack, CallbackInfoReturnable<Integer> cir) {
   *///?}
-    if (stack.getItem() instanceof DurableToolItem tool) {
+    if (/*? if >=26.1 {*//*instance instanceof ItemStack stack && *//*?}*/stack.getItem() instanceof DurableToolItem tool) {
       //? if >=1.21 {
       cir.setReturnValue(tool.getEnchantmentLevel(stack, enchantment));
       //?} else {

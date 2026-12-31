@@ -30,7 +30,7 @@ abstract class MatchToolMixin {
     if (original/*? if >=1.20.2 {*/ || predicate.isEmpty()/*?}*/) {
       return original;
     }
-    ItemStack tool = context.getParamOrNull(LootContextParams.TOOL);
+    ItemStack tool = /*? if >=26.1 {*//*slimeknights.tconstruct.library.utils.ItemCompat.getTool(context)*//*?} else {*/context.getParamOrNull(LootContextParams.TOOL)/*?}*/;
     return tool != null && tool.is(TinkerTags.Items.MODIFIABLE)
       && ToolActions.SHEARS_DIG.canPerform(tool)
       && predicate/*? if >=1.20.2 {*/.get()/*?}*/./*? if >=1.20.5 {*/test/*?} else {*//*matches*//*?}*/(new ItemStack(Items.SHEARS));

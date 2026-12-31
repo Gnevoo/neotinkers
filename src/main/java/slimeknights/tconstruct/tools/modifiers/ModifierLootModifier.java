@@ -44,7 +44,7 @@ public class ModifierLootModifier extends LootModifier {
   @Override
   protected ObjectArrayList<ItemStack> doApply(ObjectArrayList<ItemStack> generatedLoot, LootContext context) {
     // tool is for harvest
-    ItemStack stack = context.getParamOrNull(LootContextParams.TOOL);
+    ItemStack stack = /*? if >=26.1 {*//*slimeknights.tconstruct.library.utils.ItemCompat.getTool(context)*//*?} else {*/context.getParamOrNull(LootContextParams.TOOL)/*?}*/;
 
     // if null, try killer entity
     if (stack == null) {

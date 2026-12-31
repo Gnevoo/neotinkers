@@ -4,7 +4,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
-import slimeknights.mantle.data.loadable.common.ItemStackLoadable;
+import slimeknights.mantle.recipe.helper.ItemOutput;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
 import slimeknights.mantle.fluid.FluidStack;
 import slimeknights.tconstruct.library.fluid.FluidAction;
@@ -18,18 +18,18 @@ import slimeknights.tconstruct.library.modifiers.fluid.FluidEffectContext.Entity
  * Effect to clear all effects using the given stack
  * @param stack  Stack used for curing, standard is milk bucket
  */
-public record CureEffectsFluidEffect(ItemStack stack) implements FluidEffect<FluidEffectContext.Entity> {
-  public static final RecordLoadable<CureEffectsFluidEffect> LOADER = RecordLoadable.create(ItemStackLoadable.REQUIRED_ITEM.requiredField("item", e -> e.stack), CureEffectsFluidEffect::new);
+public record CureEffectsFluidEffect(ItemOutput stack) implements FluidEffect<FluidEffectContext.Entity> {
+  public static final RecordLoadable<CureEffectsFluidEffect> LOADER = RecordLoadable.create(ItemOutput.Loadable.REQUIRED_ITEM.requiredField("item", e -> e.stack), CureEffectsFluidEffect::new);
 
   public CureEffectsFluidEffect(ItemLike item) {
-    this(new ItemStack(item));
+    this(ItemOutput.fromItem(item));
   }
 
   @Override
   public float apply(FluidStack fluid, EffectLevel level, Entity context, FluidAction action) {
     LivingEntity target = context.getLivingTarget();
     if (target != null && level.isFull()) {
-      Item item = stack.getItem();
+      Item item = stack.get().getItem();
       // when simulating, search the effects list directly for curative effects
       // may still be wrong if the event cancels things though, no way to safely simulate it
       if (action.simulate()) {

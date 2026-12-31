@@ -56,7 +56,7 @@ public class TinkerPredicate {
 
   /** @deprecated use {@link BlockPredicate#BLOCKS_MOTION} */
   @Deprecated
-  public static BlockPredicate BLOCKS_MOTION = BlockPredicate.simple(BlockStateBase::blocksMotion);
+  public static BlockPredicate BLOCKS_MOTION = /*? if >=26.3 {*//*BlockPredicate.simple(BlockPredicate.BLOCKS_MOTION::matches)*//*?} else {*/BlockPredicate.simple(BlockStateBase::blocksMotion)/*?}*/;
   /** @deprecated use {@link BlockPredicate#CAN_BE_REPLACED} */
   @Deprecated
   public static BlockPredicate CAN_BE_REPLACED = BlockPredicate.simple(BlockStateBase::canBeReplaced);

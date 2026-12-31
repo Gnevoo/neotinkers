@@ -15,7 +15,7 @@ import slimeknights.tconstruct.world.TinkerWorld;
 
 
 public class SlimeTallGrassBlock extends BushBlock {
-  //? if >=1.20.3 {
+  //? if >=1.20.3 <26.3 {
   public static final MapCodec<SlimeTallGrassBlock> CODEC = RecordCodecBuilder.mapCodec(inst -> inst.group(
     propertiesCodec(),
     StringRepresentable.fromEnum(FoliageType::values).fieldOf("foliage").forGetter(SlimeTallGrassBlock::getFoliageType)
@@ -31,14 +31,14 @@ public class SlimeTallGrassBlock extends BushBlock {
     this.foliageType = foliageType;
   }
 
-  //? if >=1.21.5 {
+  //? if >=1.21.5 <26.3 {
 /*// BushBlock made codec() public in 1.21.5 and narrowed the return type to MapCodec<BushBlock>
 @Override
 @SuppressWarnings("unchecked")
 public MapCodec<BushBlock> codec() {
   return (MapCodec<BushBlock>)(MapCodec<?>)CODEC;
 }
-*///?} elif >=1.20.3 {
+*///?} elif >=1.20.3 <1.21.5 {
   @Override
   protected MapCodec<? extends BushBlock> codec() {
     return CODEC;

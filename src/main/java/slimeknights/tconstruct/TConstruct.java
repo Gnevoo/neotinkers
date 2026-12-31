@@ -79,6 +79,9 @@ public class TConstruct implements ModInitializer {
     TinkerTags.init();
     TinkerNetwork.registerPackets();
 
+    //? if >=26.4 {
+    /*slimeknights.tconstruct.library.utils.dispenser.DefaultDispenseItemBehavior.init();
+    *///?}
     TinkerModule.setupAll(modules);
     ToolDefinitionLoader.init();
     StationSlotLayoutLoader.init();

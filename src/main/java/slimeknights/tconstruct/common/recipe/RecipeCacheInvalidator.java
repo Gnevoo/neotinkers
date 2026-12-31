@@ -11,8 +11,8 @@ import slimeknights.mantle.data.listener.ReloadListeners;
 import slimeknights.mantle.recipe.helper.RecipeHelper;
 import slimeknights.tconstruct.TConstruct;
 
-import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
  * Class that handles notifying recipe caches that they need to invalidate
@@ -20,7 +20,8 @@ import java.util.List;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class RecipeCacheInvalidator implements IEarlySafeManagerReloadListener {
   private static final RecipeCacheInvalidator INSTANCE = new RecipeCacheInvalidator();
-  private static final List<BooleanConsumer> listeners = new ArrayList<>();
+  /** Caches add themselves when their class loads, which may be in another thread while the listeners run */
+  private static final List<BooleanConsumer> listeners = new CopyOnWriteArrayList<>();
   /** True while a server is running in this process, used to detect an integrated server */
   private static volatile boolean serverRunning = false;
 
@@ -70,8 +71,27 @@ public class RecipeCacheInvalidator implements IEarlySafeManagerReloadListener {
     }
   }
 
+  /**
+   * Clears the caches that recipes fill while they are being read, called before that happens.
+   * Since Minecraft 26.3 recipes are read before the reload listeners run and from several threads, so methods adding to the caches are synchronized.
+   */
+  public static void beforeRecipes() {
+    for (BooleanConsumer runnable : listeners) {
+      if (runnable instanceof DuelSidedListener) {
+        runnable.accept(false);
+      }
+    }
+  }
+
   @Override
   public void onReloadSafe(ResourceManager resourceManager) {
+    //? if >=26.3 {
+    /*for (BooleanConsumer runnable : listeners) {
+      if (!(runnable instanceof DuelSidedListener)) {
+        runnable.accept(false);
+      }
+    }
+    *///?} else
     reload(false);
   }
 

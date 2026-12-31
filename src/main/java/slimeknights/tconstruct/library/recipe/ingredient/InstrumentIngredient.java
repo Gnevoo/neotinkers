@@ -73,7 +73,21 @@ public class InstrumentIngredient implements CustomIngredient {
     if (stack == null || !stack.is(item)) {
       return false;
     }
-    //? if >=1.21.5 {
+    //? if >=26.1 {
+    /*net.minecraft.world.item.component.InstrumentComponent component = stack.get(DataComponents.INSTRUMENT);
+    if (component != null) {
+      Holder<Instrument> instrument = component.instrument();
+      // if we just want the instrument to match, can just compare by key
+      if (this.instrument != null) {
+        return instrument.is(this.instrument);
+      }
+      assert this.ignore != null;
+      // must be registered (not an inline instrument) and not in the tag
+      return instrument.unwrapKey().isPresent() && !instrument.is(ignore);
+    }
+    // if no instrument, its fine as long as we don't have a specific instrument
+    return this.instrument == null;
+    *///?} elif >=1.21.5 {
     /*// 1.21.5: the instrument data component wraps an either holder
     net.minecraft.world.item.component.InstrumentComponent component = stack.get(DataComponents.INSTRUMENT);
     if (component != null) {

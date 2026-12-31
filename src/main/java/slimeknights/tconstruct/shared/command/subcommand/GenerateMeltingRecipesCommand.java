@@ -142,7 +142,7 @@ public class GenerateMeltingRecipesCommand {
       public void accept(ResourceLocation id, Recipe<?> recipe, @Nullable AdvancementHolder advancement) {
         Path path = data.resolve(/*? if >=1.21.2 {*//*id.location().getNamespace() + "/recipe/" + id.location().getPath()*//*?} else {*/id.getNamespace() + "/recipes/" + id.getPath()/*?}*/ + ".json");
         // serialize the recipe via its codec to a generated datapack JSON
-        if (GeneratePackHelper.saveJson(Recipe.CODEC.encodeStart(/*? if >=1.20.5 {*/access.createSerializationContext(JsonOps.INSTANCE)/*?} else {*//*net.minecraft.resources.RegistryOps.create(JsonOps.INSTANCE, access)*//*?}*/, recipe).getOrThrow(/*? if >=1.20.5 {*/JsonParseException::new/*?} else {*//*false, error -> { throw new JsonParseException(error); }*//*?}*/), path)) {
+        if (GeneratePackHelper.saveJson(Recipe./*? if >=26.3 {*//*DIRECT_CODEC*//*?} else {*/CODEC/*?}*/.encodeStart(/*? if >=1.20.5 {*/access.createSerializationContext(JsonOps.INSTANCE)/*?} else {*//*net.minecraft.resources.RegistryOps.create(JsonOps.INSTANCE, access)*//*?}*/, recipe).getOrThrow(/*? if >=1.20.5 {*/JsonParseException::new/*?} else {*//*false, error -> { throw new JsonParseException(error); }*//*?}*/), path)) {
           successes.increment();
         }
       }
@@ -167,7 +167,17 @@ public class GenerateMeltingRecipesCommand {
       }
       *///?}
 
-      //? if >=1.21.2 {
+      //? if >=26.3 {
+      /*@Override
+      public <S> net.minecraft.core.HolderGetter<S> lookup(net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<? extends S>> key) {
+        return access.lookupOrThrow(key);
+      }
+
+      @Override
+      public <S> java.util.stream.Stream<net.minecraft.core.Holder.Reference<S>> listContextElements(net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<? extends S>> key) {
+        return access.<S>lookupOrThrow(key).listElements();
+      }
+      *///?} elif >=1.21.2 {
       /*@Override
       public void includeRootAdvancement() {}
       *///?}

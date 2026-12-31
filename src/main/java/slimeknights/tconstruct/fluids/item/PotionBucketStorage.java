@@ -60,7 +60,7 @@ public record PotionBucketStorage(ContainerItemContext context) implements Inser
     }
     Item potionBucket = TinkerFluids.potion.asItem();
     //? if >=1.20.5 {
-    return context.exchange(ItemVariant.of(potionBucket, resource.getComponents()), 1, transaction) == 1 ? FluidConstants.BUCKET : 0;
+    return context.exchange(ItemVariant.of(potionBucket, /*? if >=26.1 {*//*resource.getComponentsPatch()*//*?} else {*/resource.getComponents()/*?}*/), 1, transaction) == 1 ? FluidConstants.BUCKET : 0;
     //?} else {
     /*net.minecraft.world.item.ItemStack stack = new net.minecraft.world.item.ItemStack(potionBucket);
     stack.set(DataComponents.POTION_CONTENTS, slimeknights.tconstruct.fluids.fluids.PotionFluidType.getContents(resource));

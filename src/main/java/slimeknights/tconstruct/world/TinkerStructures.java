@@ -36,7 +36,11 @@ import slimeknights.tconstruct.world.data.StructureRepalleter;
 @SuppressWarnings("unused")
 public final class TinkerStructures extends TinkerModule {
   static final Logger log = Util.getLogger("tinker_structures");
+  //? if >=26.3 {
+  /*private static final SynchronizedDeferredRegister<com.mojang.serialization.MapCodec<? extends Feature>> FEATURES = SynchronizedDeferredRegister.create(Registries.FEATURE_TYPE, TConstruct.MOD_ID);
+  *///?} else {
   private static final SynchronizedDeferredRegister<Feature<?>> FEATURES = SynchronizedDeferredRegister.create(Registries.FEATURE, TConstruct.MOD_ID);
+  //?}
   private static final SynchronizedDeferredRegister<StructureType<?>> STRUCTURE_TYPE = SynchronizedDeferredRegister.create(Registries.STRUCTURE_TYPE, TConstruct.MOD_ID);
   private static final SynchronizedDeferredRegister<StructurePieceType> STRUCTURE_PIECE = SynchronizedDeferredRegister.create(Registries.STRUCTURE_PIECE, TConstruct.MOD_ID);
   private static final SynchronizedDeferredRegister<TreeDecoratorType<?>> TREE_DECORATORS = SynchronizedDeferredRegister.create(Registries.TREE_DECORATOR_TYPE, TConstruct.MOD_ID);
@@ -52,10 +56,17 @@ public final class TinkerStructures extends TinkerModule {
   /*
    * Features
    */
+  //? if >=26.3 {
+  /*/^* Overworld variant of slimy trees ^/
+  public static final RegistryEntry<com.mojang.serialization.MapCodec<? extends Feature>, com.mojang.serialization.MapCodec<SlimeTreeFeature>> slimeTree = FEATURES.register("slime_tree", () -> SlimeTreeFeature.CODEC);
+  /^* Nether variant of slimy trees ^/
+  public static final RegistryEntry<com.mojang.serialization.MapCodec<? extends Feature>, com.mojang.serialization.MapCodec<SlimeFungusFeature>> slimeFungus = FEATURES.register("slime_fungus", () -> SlimeFungusFeature.CODEC);
+  *///?} else {
   /** Overworld variant of slimy trees */
   public static final RegistryEntry<Feature<?>, SlimeTreeFeature> slimeTree = FEATURES.register("slime_tree", () -> new SlimeTreeFeature(SlimeTreeConfig.CODEC));
   /** Nether variant of slimy trees */
   public static final RegistryEntry<Feature<?>, SlimeFungusFeature> slimeFungus = FEATURES.register("slime_fungus", () -> new SlimeFungusFeature(SlimeFungusConfig.CODEC));
+  //?}
 
   /* Greenheart trees */
   public static final ResourceKey<ConfiguredFeature<?,?>> earthSlimeTree = key(Registries.CONFIGURED_FEATURE, "earth_slime_tree");

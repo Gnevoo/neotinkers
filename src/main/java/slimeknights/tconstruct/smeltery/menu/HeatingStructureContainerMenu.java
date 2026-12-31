@@ -275,7 +275,7 @@ public class HeatingStructureContainerMenu extends TriggeringMultiModuleContaine
     private final TransferDirectionSupplier directionSupplier;
     private final Player player;
     public BucketInputSlot(Container pContainer, int pX, int pY, Storage<FluidVariant> tank, TransferDirectionSupplier directionSupplier, Player player) {
-      super(pContainer, 0, pX, pY);
+      super(pContainer, 0, pX, pY );
       this.tank = tank;
       this.directionSupplier = directionSupplier;
       this.player = player;
@@ -312,7 +312,7 @@ public class HeatingStructureContainerMenu extends TriggeringMultiModuleContaine
     private final TransferDirectionSupplier directionSupplier;
     private final Player player;
     public BucketResultSlot(Container pContainer, int pX, int pY, Storage<FluidVariant> tank, TransferDirectionSupplier directionSupplier, Player player) {
-      super(pContainer, 1, pX, pY);
+      super(pContainer, 1, pX, pY );
       this.tank = tank;
       this.directionSupplier = directionSupplier;
       this.player = player;

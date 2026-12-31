@@ -73,5 +73,5 @@ public class ScalingChestScreen<T extends BlockEntity> extends DynamicContainerS
   }
 
   @Override
-  protected void renderLabels(GuiGraphics graphics, int x, int y) {}
+  protected void /*? if >=26.4 {*//*extractLabels(GuiGraphics graphics)*//*?} else {*/renderLabels(GuiGraphics graphics, int x, int y)/*?}*/ {}
 }

@@ -51,10 +51,22 @@ public class AddToolDataFunction extends LootItemConditionalFunction {
     return new AddToolDataFunction.Builder();
   }
 
+  //? if >=26.1 {
+  /*@Override
+  public MapCodec<AddToolDataFunction> codec() {
+    return CODEC;
+  }
+  *///?} else {
   @Override
   public LootItemFunctionType<AddToolDataFunction> getType() {
     return TinkerTools.lootAddToolData.get();
   }
+  //?}
+
+  //? if >=26.4 {
+  /*@Override
+  protected void validateCustom(net.minecraft.world.level.storage.loot.ValidationContext context) {}
+  *///?}
 
   @Override
   protected ItemStack run(ItemStack stack, LootContext context) {

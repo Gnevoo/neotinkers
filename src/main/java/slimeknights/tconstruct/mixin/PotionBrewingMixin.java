@@ -1,3 +1,4 @@
+//? if <26.3 {
 package slimeknights.tconstruct.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
@@ -30,3 +31,4 @@ public class PotionBrewingMixin {
     }
   }
 }
+//?}

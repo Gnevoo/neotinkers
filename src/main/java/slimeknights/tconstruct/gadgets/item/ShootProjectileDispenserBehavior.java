@@ -41,6 +41,9 @@ public class ShootProjectileDispenserBehavior extends DefaultDispenseItemBehavio
 
   @Override
   protected void playSound(BlockSource pSource) {
+    //? if >=26.4 {
+    /*playLaunchSound(pSource);
+    *///?} else
     pSource.level().levelEvent(LevelEvent.SOUND_DISPENSER_PROJECTILE_LAUNCH, pSource.pos(), 0);
   }
 }

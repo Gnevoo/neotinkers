@@ -80,7 +80,7 @@ public class WorldClientEvents extends ClientEventBase {
     EntityRendererRegistry.register(TinkerWorld.terracubeEntity.get(), TerracubeRenderer::new);
 
     // skull textures
-    registerHeadModel(TinkerHeadType.BLAZE, MaterialIds.blaze, ResourceLocation.parse("textures/entity/blaze.png"));
+    registerHeadModel(TinkerHeadType.BLAZE, MaterialIds.blaze, ResourceLocation.parse(/*? if >=26.1 {*//*"textures/entity/blaze/blaze.png"*//*?} else {*/"textures/entity/blaze.png"/*?}*/));
     registerHeadModel(TinkerHeadType.ENDERMAN, MaterialIds.enderPearl, TConstruct.getResource("textures/entity/skull/enderman.png"));
     SlimeskullArmorRenderer.registerHeadModel(MaterialIds.dragonScale, modelSet -> new DragonSkullModel(modelSet.bakeLayer(ModelLayers.DRAGON_SKULL)), ResourceLocation.parse("textures/entity/enderdragon/dragon.png"));
     SlimeskullArmorRenderer.registerHeadModel(MaterialIds.gunpowder, ModelLayers.CREEPER_HEAD, ResourceLocation.parse("textures/entity/creeper/creeper.png"));

@@ -26,17 +26,17 @@ public class BlockMixin {
 
   @WrapOperation(
     method = "dropResources(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/entity/BlockEntity;Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/item/ItemStack;)V",
-    at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;spawnAfterBreak(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/item/ItemStack;Z)V"))
-  private static void tconstruct$setMultiplier(BlockState state, ServerLevel level, BlockPos pos, ItemStack tool, boolean dropExperience, Operation<Void> original, BlockState stateArg, Level levelArg, BlockPos posArg, BlockEntity blockEntity, Entity entity) {
+    at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;spawnAfterBreak(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/item/ItemStack;Z" + /*? if >=26.4 {*//*"Lnet/minecraft/world/entity/Entity;)V"*//*?} else {*/")V"/*?}*/))
+  private static void tconstruct$setMultiplier(BlockState state, ServerLevel level, BlockPos pos, ItemStack tool, boolean dropExperience, /*? if >=26.4 {*//*Entity breaker, *//*?}*/Operation<Void> original, BlockState stateArg, Level levelArg, BlockPos posArg, BlockEntity blockEntity, Entity entity) {
     if (entity instanceof Player player) {
       tconstruct$experienceMultiplier = ModifierEvents.getBlockExperienceMultiplier(player);
       try {
-        original.call(state, level, pos, tool, dropExperience);
+        original.call(state, level, pos, tool, dropExperience/*? if >=26.4 {*//*, breaker*//*?}*/);
       } finally {
         tconstruct$experienceMultiplier = 1;
       }
     } else {
-      original.call(state, level, pos, tool, dropExperience);
+      original.call(state, level, pos, tool, dropExperience/*? if >=26.4 {*//*, breaker*//*?}*/);
     }
   }
 

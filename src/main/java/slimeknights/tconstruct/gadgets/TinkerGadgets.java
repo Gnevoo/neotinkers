@@ -9,7 +9,6 @@ import net.minecraft.world.item.CreativeModeTab.ItemDisplayParameters;
 import net.minecraft.world.item.CreativeModeTab.Output;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Item.Properties;
-import net.minecraft.world.level.block.ComposterBlock;
 import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -18,6 +17,7 @@ import net.minecraft.world.level.material.PushReaction;
 import slimeknights.mantle.registration.RegistryEntry;
 import slimeknights.mantle.registration.object.EnumObject;
 import slimeknights.mantle.registration.object.ItemObject;
+import slimeknights.tconstruct.library.utils.ItemDefaults;
 import slimeknights.tconstruct.common.TinkerModule;
 import slimeknights.tconstruct.gadgets.block.FoodCakeBlock;
 import slimeknights.tconstruct.gadgets.block.FoodCakeBlock.EffectCombination;
@@ -155,8 +155,8 @@ public final class TinkerGadgets extends TinkerModule {
     // 1.21 armor stands also set step height to 0, use the vanilla attributes so fancy stands match
     FabricDefaultAttributeRegistry.register(armorStandEntity.get(), /*? if >=1.20.5 {*/ArmorStand.createAttributes()/*?} else {*//*ArmorStand.createLivingAttributes()*//*?}*/);
 
-    cake.forEach(block -> ComposterBlock.add(1.0f, block));
-    ComposterBlock.add(1.0f, magmaCake.get());
+    cake.forEach(block -> ItemDefaults.setCompostable(block, 1.0f));
+    ItemDefaults.setCompostable(magmaCake.get(), 1.0f);
 
     DispenserBlock.registerBehavior(glowBall, new ShootProjectileDispenserBehavior(glowBallEntity.get()));
     DispenserBlock.registerBehavior(efln, new ShootProjectileDispenserBehavior(eflnEntity.get()));

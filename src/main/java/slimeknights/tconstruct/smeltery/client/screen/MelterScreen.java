@@ -49,7 +49,21 @@ public class MelterScreen extends AbstractContainerScreen<MelterContainerMenu> i
     this.renderTooltip(graphics, x, y);
   }
 
-  @Override
+  //? if >=26.4 {
+  /*@Override
+  public void extractBackground(GuiGraphics graphics) {
+    super.extractBackground(graphics);
+    this.renderBg(graphics, graphics.partialTicks(), graphics.mouseX(), graphics.mouseY());
+  }
+  *///?} elif >=26.1 {
+  /*@Override
+  public void extractBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+    super.extractBackground(graphics, mouseX, mouseY, partialTicks);
+    this.renderBg(graphics, partialTicks, mouseX, mouseY);
+  }
+  *///?}
+
+  /*? if <26.1 {*/@Override/*?}*/
   protected void renderBg(GuiGraphics graphics, float partialTicks, int mouseX, int mouseY) {
     GuiUtil.drawBackground(graphics, this, BACKGROUND);
 
@@ -61,8 +75,15 @@ public class MelterScreen extends AbstractContainerScreen<MelterContainerMenu> i
   }
 
   @Override
+  //? if >=26.4 {
+  /*protected void extractLabels(GuiGraphics graphics) {
+    super.extractLabels(graphics);
+    int mouseX = graphics.mouseX();
+    int mouseY = graphics.mouseY();
+  *///?} else {
   protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
     super.renderLabels(graphics, mouseX, mouseY);
+  //?}
     int checkX = mouseX - this.leftPos;
     int checkY = mouseY - this.topPos;
 
@@ -80,8 +101,10 @@ public class MelterScreen extends AbstractContainerScreen<MelterContainerMenu> i
     }
   }
 
+  //? if <26.4
   @Override
   protected void renderTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
+    //? if <26.4
     super.renderTooltip(graphics, mouseX, mouseY);
 
     // tank tooltip

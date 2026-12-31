@@ -34,8 +34,14 @@ public class ShapedMaterialRecipe extends ShapedRecipe {
   //? if <1.20.3 {
   /*private final ShapedRecipePattern pattern;
   *///?}
+  //? if >=26.1
+  /*private final ItemStack result;*/
   public ShapedMaterialRecipe(String group, CraftingBookCategory category, ShapedRecipePattern pattern, ItemStack result, boolean showNotification, List<MaterialVariantId> extraMaterials) {
-    //? if >=1.20.3 {
+    //? if >=26.1 {
+    /*super(new net.minecraft.world.item.crafting.Recipe.CommonInfo(showNotification), new net.minecraft.world.item.crafting.CraftingRecipe.CraftingBookInfo(category, group), pattern, net.minecraft.world.item.ItemStackTemplate.fromNonEmptyStack(result));
+    this.result = result;
+    this.extraMaterials = extraMaterials;
+    *///?} elif >=1.20.3 {
     super(group, category, pattern, result, showNotification);
     this.extraMaterials = extraMaterials;
     //?} elif >=1.20.2 {
@@ -49,7 +55,7 @@ public class ShapedMaterialRecipe extends ShapedRecipe {
 
   public ShapedMaterialRecipe(ShapedRecipe recipe, List<MaterialVariantId> extraMaterials) {
     //? if >=1.20.3 {
-    this(recipe.getGroup(), recipe.category(), recipe.pattern, recipe.result, recipe.showNotification(), extraMaterials);
+    this(recipe.getGroup(), recipe.category(), recipe.pattern, recipe.result/*? if >=26.1 {*//*.create()*//*?}*/, recipe.showNotification(), extraMaterials);
     //?} else {
     /*this(recipe.getGroup(), recipe.category(), ShapedRecipePattern.fromShaped(recipe), recipe.result, recipe.showNotification(), extraMaterials);
     *///?}
@@ -140,8 +146,8 @@ public class ShapedMaterialRecipe extends ShapedRecipe {
   }
 
   @Override
-  public ItemStack assemble(CraftingInput inventory, HolderLookup.Provider registryAccess) {
-    ItemStack stack = super.assemble(inventory, registryAccess);
+  /*? if >=26.1 {*//*public ItemStack assemble(CraftingInput inventory)*//*?} else {*/public ItemStack assemble(CraftingInput inventory, HolderLookup.Provider registryAccess)/*?}*/ {
+    ItemStack stack = super.assemble(inventory/*? if <26.1 {*/, registryAccess/*?}*/);
     MaterialVariantId material = findMaterial(inventory);
     if (material != null) {
       setMaterial(stack, material);

@@ -89,7 +89,12 @@ public class AntigravityEffect extends TinkerEffect {
           if (height > 0.0F) {
             hit.getBlock().fallOn(level, hit, above, living, height);
           }
+          //? if >=26.2 {
+          /*float bounce = living.isSuppressingBounce() ? 0 : hit.getBlock().getBounceRestitution();
+          living.setDeltaMovement(velocity.x, -lastVelocity.twoTicks * bounce, velocity.z);
+          *///?} else {
           hit.getBlock().updateEntityAfterFallOn(level, living);
+          //?}
         }
         lastVelocity.update(0);
       } else {

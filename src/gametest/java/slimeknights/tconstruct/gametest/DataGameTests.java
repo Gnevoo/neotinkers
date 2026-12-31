@@ -4,6 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.JsonOps;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
@@ -102,7 +103,7 @@ public class DataGameTests implements FabricGameTest {
     for (RecipeHolder<?> recipe : TestRecipes.all(helper)) {
       ResourceLocation id = recipe.id()/*? if >=1.21.11 {*//*.identifier()*//*?} elif >=1.21.2 {*//*.location()*//*?}*/;
       if (id.getNamespace().equals(TConstruct.MOD_ID) && id.getPath().matches("tables/.*_forge(_material)?") && recipe.value() instanceof net.minecraft.world.item.crafting.ShapedRecipe shaped) {
-        net.minecraft.network.chat.Component name = /*? if >=1.21.2 {*//*shaped.result*//*?} else {*/shaped.getResultItem(helper.getLevel().registryAccess())/*?}*/.getHoverName();
+        net.minecraft.network.chat.Component name = /*? if >=26.1 {*//*shaped.result.create()*//*?} elif >=1.21.2 {*//*shaped.result*//*?} else {*/shaped.getResultItem(helper.getLevel().registryAccess())/*?}*/.getHoverName();
         helper.assertTrue(name.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents text && text.getKey().equals("block.tconstruct.tool_forge"), "Wrong name in " + id + ": " + name);
         forges++;
       }
@@ -138,8 +139,8 @@ public class DataGameTests implements FabricGameTest {
     List<String> ignored = new ArrayList<>();
     int advancements = findIgnoredFields(helper, /*? if >=1.21 {*/"advancement"/*?} else {*//*"advancements"*//*?}*/, /*? if >=1.20.3 {*/net.minecraft.advancements.Advancement.CODEC/*?} else {*//*advancementCodec(helper)*//*?}*/, ignored);
     int tables = findIgnoredFields(helper, /*? if >=1.21 {*/"loot_table"/*?} else {*//*"loot_tables"*//*?}*/, /*? if >=1.20.5 {*/net.minecraft.world.level.storage.loot.LootTable.DIRECT_CODEC/*?} elif >=1.20.2 {*//*net.minecraft.world.level.storage.loot.LootTable.CODEC*//*?} else {*//*slimeknights.mantle.compat.loot.LootCompat.LOOT_TABLE_CODEC*//*?}*/, ignored);
-    helper.assertTrue(advancements > 50 && tables > 50, "Only checked " + advancements + " advancements and " + tables + " loot tables");
     helper.assertTrue(ignored.isEmpty(), "" + ignored.size() + " fields that the game does not read: " + ignored.subList(0, Math.min(30, ignored.size())));
+    helper.assertTrue(advancements > 50 && tables > 50, "Only checked " + advancements + " advancements and " + tables + " loot tables");
     helper.succeed();
   }
 
@@ -162,7 +163,7 @@ public class DataGameTests implements FabricGameTest {
   *///?}
 
   private static <T> int findIgnoredFields(GameTestHelper helper, String folder, Codec<T> codec, List<String> ignored) throws IOException {
-    DynamicOps<JsonElement> ops = net.minecraft.resources.RegistryOps.create(JsonOps.INSTANCE, helper.getLevel().registryAccess());
+    DynamicOps<JsonElement> ops = net.minecraft.resources.RegistryOps.create(JsonOps.INSTANCE, helper.getLevel()/*? if >=26.3 {*//*.getServer().reloadableRegistries().lookup()*//*?} else {*/.registryAccess()/*?}*/);
     int checked = 0;
     for (Map.Entry<ResourceLocation,Resource> entry : FileToIdConverter.json(folder).listMatchingResources(helper.getLevel().getServer().getResourceManager()).entrySet()) {
       if (!entry.getKey().getNamespace().equals(TConstruct.MOD_ID)) {
@@ -174,9 +175,10 @@ public class DataGameTests implements FabricGameTest {
         if (json.has("fabric:load_conditions")) {
           continue;
         }
-        T value = codec.parse(ops, json).result().orElse(null);
+        DataResult<T> result = codec.parse(ops, json);
+        T value = result.result().orElse(null);
         if (value == null) {
-          ignored.add(entry.getKey() + " does not load");
+          ignored.add(entry.getKey() + " does not load: " + result.error().map(error -> error.message()).orElse(""));
           continue;
         }
         JsonElement written = codec.encodeStart(ops, value).result().orElse(null);

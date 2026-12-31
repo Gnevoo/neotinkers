@@ -63,7 +63,7 @@ public enum BannerModule implements ModifierModule, DisplayNameModifierHook, Too
     ListTag patterns = tool.getPersistentData().getList(patternKey(entry.getId()), ListTag.TAG_COMPOUND);
     if (!patterns.isEmpty()) {
       //? if >=1.21.5 {
-      /*return name.copy().withStyle(name.getStyle().withColor(DyeColor.byId(patterns.getCompoundOrEmpty(0).getIntOr(KEY_DYE, 0)).getTextColor()));*/
+      /*return name.copy().withStyle(name.getStyle().withColor(/^? if >=26.4 {^//^net.minecraft.util.CommonColors.TEXTURE_TINT_COLORS.pick(^//^?}^/DyeColor.byId(patterns.getCompoundOrEmpty(0).getIntOr(KEY_DYE, 0))/^? if >=26.4 {^//^)^//^?} else {^/.getTextColor()/^?}^/));*/
       //?} else {
       return name.copy().withStyle(name.getStyle().withColor(DyeColor.byId(patterns.getCompound(0).getInt(KEY_DYE)).getTextColor()));
       //?}

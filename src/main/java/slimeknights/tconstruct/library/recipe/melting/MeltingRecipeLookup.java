@@ -57,7 +57,7 @@ public class MeltingRecipeLookup {
   });
 
   /** Adds a fluid to the lookup */
-  public static void addMeltingFluid(Ingredient ingredient, FluidOutput result, int temperature) {
+  public static synchronized void addMeltingFluid(Ingredient ingredient, FluidOutput result, int temperature) {
     if (meltingFrozen || RecipeCacheInvalidator.skipRegistration()) {
       return;
     }

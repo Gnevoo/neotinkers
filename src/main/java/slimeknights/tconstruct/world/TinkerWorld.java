@@ -7,8 +7,10 @@ import net.minecraft.world.entity.SpawnPlacements;
 import com.google.common.collect.ImmutableSet;
 import net.minecraft.core.Direction;
 import net.minecraft.core.dispenser.BlockSource;
+//? if <26.4 {
 import net.minecraft.core.dispenser.DispenseItemBehavior;
 import net.minecraft.core.dispenser.OptionalDispenseItemBehavior;
+//?}
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.Registries;
@@ -35,7 +37,6 @@ import net.minecraft.world.item.StandingAndWallBlockItem;
 import net.minecraft.world.item.crafting.FireworkStarRecipe;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.ComposterBlock;
 import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.block.FireBlock;
 import net.minecraft.world.level.block.FlowerPotBlock;
@@ -67,6 +68,7 @@ import slimeknights.tconstruct.common.TinkerTags;
 import slimeknights.tconstruct.common.registration.GeodeItemObject;
 import slimeknights.tconstruct.common.registration.GeodeItemObject.BudSize;
 import slimeknights.tconstruct.library.json.loot.equipment.MobEquipmentManager;
+import slimeknights.tconstruct.library.utils.ItemDefaults;
 import slimeknights.tconstruct.library.utils.Util;
 import slimeknights.tconstruct.shared.TinkerCommons;
 import slimeknights.tconstruct.shared.TinkerMaterials;
@@ -116,6 +118,9 @@ import slimeknights.tconstruct.world.data.WorldRecipeProvider;
  */
 @SuppressWarnings("unused")
 public final class TinkerWorld extends TinkerModule {
+  //? if >=26.1 {
+  /*public static final Object ancientToolTrade = LOOT_FUNCTIONS.register("ancient_tool_trade", () -> slimeknights.tconstruct.world.logic.AncientToolItemListing.CODEC);
+  *///?}
   public TinkerWorld() {
     MobEquipmentManager.init();
   }
@@ -339,19 +344,23 @@ public final class TinkerWorld extends TinkerModule {
     SpawnPlacements.register(enderSlimeEntity.get(), /*? if >=1.20.5 {*/SpawnPlacementTypes.ON_GROUND/*?} else {*//*SpawnPlacements.Type.ON_GROUND*//*?}*/, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new SlimePlacementPredicate<>(TinkerTags.Blocks.ENDER_SLIME_SPAWN));
     SpawnPlacements.register(terracubeEntity.get(),  /*? if >=1.20.5 {*/SpawnPlacementTypes.ON_GROUND/*?} else {*//*SpawnPlacements.Type.ON_GROUND*//*?}*/, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, TerracubeEntity::canSpawnHere);
     BiomeContents.init();
+    //? if <26.1
     WorldEvents.init();
 
     // compostables
-    slimeLeaves.forEach((type, block) -> ComposterBlock.COMPOSTABLES.put(block, type.isNether() ? 0.85f : 0.35f));
-    slimeSapling.forEach(block -> ComposterBlock.COMPOSTABLES.put(block, 0.35f));
-    slimeTallGrass.forEach(block -> ComposterBlock.COMPOSTABLES.put(block, 0.35f));
-    slimeFern.forEach(block -> ComposterBlock.COMPOSTABLES.put(block, 0.65f));
-    slimeGrassSeeds.forEach(block -> ComposterBlock.COMPOSTABLES.put(block, 0.35F));
-    ComposterBlock.COMPOSTABLES.put(skySlimeVine.asItem(), 0.5f);
-    ComposterBlock.COMPOSTABLES.put(enderSlimeVine.asItem(), 0.5f);
-    ComposterBlock.COMPOSTABLES.put(enderbarkRoots.asItem(), 0.4f);
+    slimeLeaves.forEach((type, block) -> ItemDefaults.setCompostable(block, type.isNether() ? 0.85f : 0.35f));
+    slimeSapling.forEach(block -> ItemDefaults.setCompostable(block, 0.35f));
+    slimeTallGrass.forEach(block -> ItemDefaults.setCompostable(block, 0.35f));
+    slimeFern.forEach(block -> ItemDefaults.setCompostable(block, 0.65f));
+    slimeGrassSeeds.forEach(block -> ItemDefaults.setCompostable(block, 0.35F));
+    ItemDefaults.setCompostable(skySlimeVine.asItem(), 0.5f);
+    ItemDefaults.setCompostable(enderSlimeVine.asItem(), 0.5f);
+    ItemDefaults.setCompostable(enderbarkRoots.asItem(), 0.4f);
 
     // head equipping
+    //? if >=26.4 {
+    /*TinkerWorld.heads.forEach(head -> slimeknights.tconstruct.library.utils.dispenser.DefaultDispenseItemBehavior.setBehavior(head, net.minecraft.core.dispenser.DispenseBehaviorIds.EQUIPMENT));
+    *///?} else {
     DispenseItemBehavior dispenseArmor = new OptionalDispenseItemBehavior() {
       @Override
       protected ItemStack execute(BlockSource source, ItemStack stack) {
@@ -360,10 +369,13 @@ public final class TinkerWorld extends TinkerModule {
       }
     };
     TinkerWorld.heads.forEach(head -> DispenserBlock.registerBehavior(head, dispenseArmor));
+    //?}
     // heads in firework stars
-    //? if >=1.21.2
+    //? if >=1.21.2 <26.1
     /*FireworkStarRecipe.SHAPE_BY_ITEM = new java.util.HashMap<>(FireworkStarRecipe.SHAPE_BY_ITEM);*/
+    //? if <26.1 {
     TinkerWorld.heads.forEach(head -> FireworkStarRecipe.SHAPE_BY_ITEM.put(head.asItem(), /*? if >=1.20.5 {*/FireworkExplosion.Shape.CREEPER/*?} else {*//*net.minecraft.world.item.FireworkRocketItem.Shape.CREEPER*//*?}*/));
+    //?}
     // inject heads into the tile entity type
     ImmutableSet.Builder<Block> builder = ImmutableSet.builder();
     builder.addAll(BlockEntityType.SKULL.validBlocks);

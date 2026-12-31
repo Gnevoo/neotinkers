@@ -39,6 +39,9 @@ public class ModifiableArrowDispenserBehavior extends DefaultDispenseItemBehavio
 
   @Override
   protected void playSound(BlockSource source) {
+    //? if >=26.4 {
+    /*playLaunchSound(source);
+    *///?} else
     source.level().levelEvent(LevelEvent.SOUND_DISPENSER_PROJECTILE_LAUNCH, source.pos(), 0);
   }
 }

@@ -97,12 +97,17 @@ public class ToolContainerScreen extends AbstractContainerScreen<ToolContainerMe
   }
 
   @Override
+  //? if >=26.4 {
+  /*protected void slotClicked(net.minecraft.client.gui.components.inventory.SlotWidget widget, int slotId, int index, ClickType type) {
+    Slot slot = widget == null ? null : widget.slot();
+  *///?} else {
   protected void slotClicked(Slot slot, int slotId, int index, ClickType type) {
+  //?}
     // disallow swapping the tool slot
-    if (type == ClickType.SWAP && slot.container == menu.getPlayer().getInventory() && slot.getContainerSlot() == menu.getSlotIndex()) {
+    if (type == ClickType.SWAP && slot != null && slot.container == menu.getPlayer().getInventory() && slot.getContainerSlot() == menu.getSlotIndex()) {
       return;
     }
-    super.slotClicked(slot, slotId, index, type);
+    super.slotClicked(/*? if >=26.4 {*//*widget*//*?} else {*/slot/*?}*/, slotId, index, type);
   }
 
   @Override
@@ -114,7 +119,21 @@ public class ToolContainerScreen extends AbstractContainerScreen<ToolContainerMe
     this.renderTooltip(graphics, mouseX, mouseY);
   }
 
-  @Override
+  //? if >=26.4 {
+  /*@Override
+  public void extractBackground(GuiGraphics graphics) {
+    super.extractBackground(graphics);
+    this.renderBg(graphics, graphics.partialTicks(), graphics.mouseX(), graphics.mouseY());
+  }
+  *///?} elif >=26.1 {
+  /*@Override
+  public void extractBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+    super.extractBackground(graphics, mouseX, mouseY, partialTicks);
+    this.renderBg(graphics, partialTicks, mouseX, mouseY);
+  }
+  *///?}
+
+  /*? if <26.1 {*/@Override/*?}*/
   protected void renderBg(GuiGraphics graphics, float partialTicks, int x, int y) {
     int xStart = (this.width - this.imageWidth) / 2;
     int yStart = (this.height - this.imageHeight) / 2;
@@ -232,15 +251,24 @@ public class ToolContainerScreen extends AbstractContainerScreen<ToolContainerMe
   }
 
   @Override
+  //? if >=26.4 {
+  /*protected void extractLabels(GuiGraphics graphics) {
+    super.extractLabels(graphics);
+    int mouseX = graphics.mouseX();
+    int mouseY = graphics.mouseY();
+  *///?} else {
   protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
     super.renderLabels(graphics, mouseX, mouseY);
+  //?}
     if (tank != null) {
       tank.highlightHoveredFluid(graphics, mouseX - this.leftPos, mouseY - this.topPos);
     }
   }
 
+  //? if <26.4
   @Override
   protected void renderTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
+    //? if <26.4
     super.renderTooltip(graphics, mouseX, mouseY);
 
     if (tank != null) {

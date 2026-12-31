@@ -1,3 +1,4 @@
+//? if <26.4 {
 package slimeknights.tconstruct.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
@@ -27,3 +28,4 @@ public abstract class BeaconBlockEntityMixin {
   }
   *///?}
 }
+//?}

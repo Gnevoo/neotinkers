@@ -18,7 +18,7 @@ public class SearedGlassBlock extends SearedBlock {
   }
 
   @Override
-  public boolean propagatesSkylightDown(BlockState state, BlockGetter reader, BlockPos pos) {
+  /*? if >=26.1 {*//*public boolean propagatesSkylightDown(BlockState state)*//*?} else {*/public boolean propagatesSkylightDown(BlockState state, BlockGetter reader, BlockPos pos)/*?}*/ {
     return true;
   }
 

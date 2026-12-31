@@ -36,6 +36,13 @@ public class SlimesteelBlock extends Block implements StickyBlock {
     }
   }
 
+  //? if >=26.2 {
+  /*@Override
+  public float getBounceRestitution() {
+    // Minecraft bounces the entity
+    return 0.75f;
+  }
+  *///?} else {
   @Override
   public void updateEntityAfterFallOn(BlockGetter worldIn, Entity entity) {
     if (entity.isSuppressingBounce()) {
@@ -48,6 +55,7 @@ public class SlimesteelBlock extends Block implements StickyBlock {
       }
     }
   }
+  //?}
 
   @Override
   protected boolean isPathfindable(BlockState state, PathComputationType type) {

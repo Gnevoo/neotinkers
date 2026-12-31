@@ -37,7 +37,7 @@ public class SlimeArmorLayer<M extends EntityModel<? super SlimeRenderState>> ex
   private final HumanoidModel<HumanoidRenderState> armorModel;
   public final Map<Type,SkullModelBase> skullModels/^? if >=1.21.4 {^//^ = new java.util.HashMap<>()^//^?} else {^//^?}^/;
   private final EquipmentLayerRenderer equipmentRenderer;
-  private final ItemRenderer itemRenderer;
+  /^? if <26.1 {^/private final ItemRenderer itemRenderer;/^?}^/
   private final boolean lavaSlime;
   /^? if >=1.21.9 {^/
   /^private final net.minecraft.client.renderer.PlayerSkinRenderCache playerSkinRenderCache;
@@ -51,7 +51,7 @@ public class SlimeArmorLayer<M extends EntityModel<? super SlimeRenderState>> ex
     this.armorModel = new HumanoidModel<>(context.bakeLayer(/^? if >=1.21.9 {^//^ModelLayers.PLAYER_ARMOR.head()^//^?} else {^/ModelLayers.PLAYER_OUTER_ARMOR/^?}^/));
     /^? if >=1.21.4 {^//^this.modelSet = context.getModelSet();^//^?} else {^/this.skullModels = SkullBlockRenderer.createSkullRenderers(context.getModelSet());/^?}^/
     this.equipmentRenderer = context.getEquipmentRenderer();
-    this.itemRenderer = context.getItemRenderer();
+    /^? if <26.1 {^/this.itemRenderer = context.getItemRenderer();/^?}^/
     this.lavaSlime = lavaSlime;
     /^? if >=1.21.9 {^/
     /^this.playerSkinRenderCache = context.getPlayerSkinRenderCache();
@@ -90,7 +90,7 @@ public class SlimeArmorLayer<M extends EntityModel<? super SlimeRenderState>> ex
         } else {
           renderType = SkullBlockRenderer.getSkullRenderType(type, null);
         }
-        SkullBlockRenderer.submitSkull(null, 180.0F, state.wornHeadAnimationPos, matrices, collector, packedLight, this.skullModels.computeIfAbsent(type, key -> SkullBlockRenderer.createModel(modelSet, key)), renderType, state.outlineColor, null);
+        SkullBlockRenderer.submitSkull(/^¹? if <26.1 {¹^/null, 180.0F, /^¹?}¹^/state.wornHeadAnimationPos, matrices, collector, packedLight, this.skullModels.computeIfAbsent(type, key -> SkullBlockRenderer.createModel(modelSet, key)), renderType, state.outlineColor, null);
       } else if (!state.headItem.isEmpty()) {
         CustomHeadLayer.translateToHead(matrices, CustomHeadLayer.Transforms.DEFAULT);
         state.headItem.submit(matrices, collector, packedLight, OverlayTexture.NO_OVERLAY, state.outlineColor);

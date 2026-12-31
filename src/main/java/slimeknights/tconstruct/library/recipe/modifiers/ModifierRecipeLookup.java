@@ -45,7 +45,7 @@ public class ModifierRecipeLookup {
    * Stores a salvage recipe
    * @param salvage  Salvage recipe
    */
-  public static void addSalvage(ModifierSalvage salvage) {
+  public static synchronized void addSalvage(ModifierSalvage salvage) {
     if (RecipeCacheInvalidator.skipRegistration()) {
       return;
     }
@@ -78,7 +78,7 @@ public class ModifierRecipeLookup {
    * @param slotType  Slot type for the modifier, use null for slotless
    * @param modifier  Modifier in that slot
    */
-  public static void addRecipeModifier(@Nullable SlotType slotType, LazyModifier modifier) {
+  public static synchronized void addRecipeModifier(@Nullable SlotType slotType, LazyModifier modifier) {
     if (RecipeCacheInvalidator.skipRegistration()) {
       return;
     }

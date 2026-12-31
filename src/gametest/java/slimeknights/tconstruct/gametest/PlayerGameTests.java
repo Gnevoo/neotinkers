@@ -30,7 +30,7 @@ public class PlayerGameTests implements FabricGameTest {
   /** Hits the player, returning the health lost */
   private static float hit(ServerPlayer player, DamageSource source) {
     player.setHealth(player.getMaxHealth());
-    player.invulnerableTime = 0;
+    slimeknights.tconstruct.library.tools.helper.ToolAttackUtil.setDamageCooldown(player, 0);
     player.hurt(source, 6);
     return player.getMaxHealth() - player.getHealth();
   }

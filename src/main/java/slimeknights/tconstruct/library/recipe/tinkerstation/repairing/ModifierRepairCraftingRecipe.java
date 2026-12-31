@@ -50,7 +50,9 @@ public class ModifierRepairCraftingRecipe extends CustomRecipe implements IModif
   @Getter
   private final int repairAmount;
   public ModifierRepairCraftingRecipe(ResourceLocation idIn, ModifierId modifier, Ingredient ingredient, int repairAmount) {
-    //? if >=1.20.2 {
+    //? if >=26.1 {
+    /*super();
+    *///?} elif >=1.20.2 {
     super(CraftingBookCategory.EQUIPMENT);
     //?} else {
     /*super(idIn, CraftingBookCategory.EQUIPMENT);
@@ -73,7 +75,7 @@ public class ModifierRepairCraftingRecipe extends CustomRecipe implements IModif
   }
 
   @Override
-  public ItemStack assemble(CraftingInput inv, HolderLookup.Provider access) {
+  /*? if >=26.1 {*//*public ItemStack assemble(CraftingInput inv)*//*?} else {*/public ItemStack assemble(CraftingInput inv, HolderLookup.Provider access)/*?}*/ {
     ToolFound inputs = OverslimeCraftingTableRecipe.findTool(inv, TOOLS, ingredient);
     if (inputs == null) {
       TConstruct.LOG.error("Recipe repair on {} failed to find items after matching", id);

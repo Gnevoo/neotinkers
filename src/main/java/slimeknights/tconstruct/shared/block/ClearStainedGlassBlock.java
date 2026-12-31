@@ -17,10 +17,17 @@ public class ClearStainedGlassBlock extends TransparentBlock implements BeaconTi
     this.glassColor = glassColor;
   }
 
+  //? if >=26.4 {
+  /*@Override
+  public int getColor() {
+    return getBeaconColor();
+  }
+  *///?} else {
   @Override
   public DyeColor getColor() {
     return this.glassColor.getDye();
   }
+  //?}
 
   @Override
   public int getBeaconColor() {
