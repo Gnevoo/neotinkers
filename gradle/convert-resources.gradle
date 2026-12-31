@@ -14,6 +14,7 @@ def isPre1194 = stonecutter.eval(stonecutter.current.version, '<1.19.4')
 def isPre1193 = stonecutter.eval(stonecutter.current.version, '<1.19.3')
 def isPre119 = stonecutter.eval(stonecutter.current.version, '<1.19')
 def isPre1182 = stonecutter.eval(stonecutter.current.version, '<1.18.2')
+def isPre117 = stonecutter.eval(stonecutter.current.version, '<1.17')
 def hasItemFiles = stonecutter.eval(stonecutter.current.version, '>=1.21.4')
 def hasEggTextures = stonecutter.eval(stonecutter.current.version, '>=1.21.5')
 
@@ -262,7 +263,44 @@ if (isPre1182) {
     missingIds << 'minecraft:music_disc_otherside'
 }
 
+if (isPre117) {
+    // Vanilla ids added in 1.17 compared with 1.16.5. Neo Tinkers' adds its own copper
+    missingIds.addAll([
+        'amethyst_block', 'amethyst_bud', 'amethyst_cluster', 'amethyst_shard', 'axolotl_bucket', 'axolotl_spawn_egg', 'azalea', 'azalea_leaves',
+        'big_dripleaf', 'black_candle', 'blue_candle', 'brown_candle', 'budding_amethyst', 'bundle', 'calcite', 'candle', 'chiseled_deepslate',
+        'cobbled_deepslate', 'cobbled_deepslate_slab', 'cobbled_deepslate_stairs', 'cobbled_deepslate_wall', 'cracked_deepslate_bricks',
+        'cracked_deepslate_tiles', 'cut_copper', 'cut_copper_slab', 'cut_copper_stairs', 'cyan_candle', 'deepslate', 'deepslate_bricks',
+        'deepslate_brick_slab', 'deepslate_brick_stairs', 'deepslate_brick_wall', 'deepslate_coal_ore', 'deepslate_copper_ore',
+        'deepslate_diamond_ore', 'deepslate_emerald_ore', 'deepslate_gold_ore', 'deepslate_iron_ore', 'deepslate_lapis_ore',
+        'deepslate_redstone_ore', 'deepslate_tiles', 'deepslate_tile_slab', 'deepslate_tile_stairs', 'deepslate_tile_wall', 'dripstone_block',
+        'exposed_copper', 'exposed_cut_copper', 'exposed_cut_copper_slab', 'exposed_cut_copper_stairs', 'flowering_azalea',
+        'flowering_azalea_leaves', 'glow_berries', 'glow_ink_sac', 'glow_item_frame', 'glow_lichen', 'glow_squid_spawn_egg', 'goat_spawn_egg',
+        'gray_candle', 'green_candle', 'hanging_roots', 'infested_deepslate', 'large_amethyst_bud', 'light', 'light_blue_candle',
+        'light_gray_candle', 'lightning_rod', 'lime_candle', 'magenta_candle', 'medium_amethyst_bud', 'moss_block', 'moss_carpet', 'orange_candle',
+        'oxidized_copper', 'oxidized_cut_copper', 'oxidized_cut_copper_slab', 'oxidized_cut_copper_stairs', 'pink_candle', 'pointed_dripstone',
+        'polished_deepslate', 'polished_deepslate_slab', 'polished_deepslate_stairs', 'polished_deepslate_wall', 'powder_snow_bucket',
+        'purple_candle', 'raw_copper', 'raw_copper_block', 'raw_gold', 'raw_gold_block', 'raw_iron', 'raw_iron_block', 'red_candle', 'rooted_dirt',
+        'sculk_sensor', 'small_amethyst_bud', 'small_dripleaf', 'smooth_basalt', 'spore_blossom', 'spyglass', 'tinted_glass', 'tuff',
+        'waxed_copper_block', 'waxed_cut_copper', 'waxed_cut_copper_slab', 'waxed_cut_copper_stairs', 'waxed_exposed_copper',
+        'waxed_exposed_cut_copper', 'waxed_exposed_cut_copper_slab', 'waxed_exposed_cut_copper_stairs', 'waxed_oxidized_copper',
+        'waxed_oxidized_cut_copper', 'waxed_oxidized_cut_copper_slab', 'waxed_oxidized_cut_copper_stairs', 'waxed_weathered_copper',
+        'waxed_weathered_cut_copper', 'waxed_weathered_cut_copper_slab', 'waxed_weathered_cut_copper_stairs', 'weathered_copper',
+        'weathered_cut_copper', 'weathered_cut_copper_slab', 'weathered_cut_copper_stairs', 'white_candle', 'yellow_candle',
+        'big_dripleaf_stem', 'cave_vines', 'cave_vines_plant', 'powder_snow', 'powder_snow_cauldron', 'axolotl', 'glow_squid', 'goat'
+    ].collect { "minecraft:$it".toString() })
+    // the tags of the ores and others that our data uses are in src/compat
+    missing120Tags.addAll([
+        'candle_cakes', 'candles', 'cave_vines', 'crystal_sound_blocks', 'deepslate_ore_replaceables', 'dripstone_replaceable_blocks',
+        'features_cannot_replace', 'geode_invalid_blocks', 'inside_step_sound_blocks', 'lava_pool_stone_replaceables', 'lush_ground_replaceable',
+        'moss_replaceable', 'occludes_vibration_signals', 'small_dripleaf_placeable', 'axolotl_always_hostiles', 'axolotl_hunt_targets',
+        'powder_snow_walkable_mobs', 'axolotl_tempt_items'
+    ].collect { "minecraft:$it".toString() })
+}
+
 def renameIds = { String text ->
+    if (isPre117) {
+        text = text.replaceAll(/"(#?)minecraft:copper_(ingot|block|ore)"/, '"$1tconstruct:copper_$2"').replace('"minecraft:dirt_path"', '"minecraft:grass_path"')
+    }
     if (isPre1193) {
         // Neo Tinkers' has its own head of a piglin where Minecraft does not
         text = text.replace('"minecraft:piglin_head"', '"tconstruct:piglin_head"')
@@ -544,6 +582,42 @@ def isMissingIngredient = { value ->
     return !options.isEmpty() && options.every { isMissingEntry(it) }
 }
 
+// predicates only had one item or block
+def downgradePredicates
+downgradePredicates = { node ->
+    if (node instanceof Map && !(node.type instanceof String && node.type.startsWith('mantle:'))) {
+        [items: 'item', blocks: 'block'].each { plural, single ->
+            def value = node[plural]
+            if (value instanceof List && value.every { it instanceof String }) {
+                if (value.size() != 1) {
+                    throw new GradleException("Cannot convert the predicate $node")
+                }
+                node.remove(plural)
+                node[single] = value[0]
+            }
+        }
+        node.values().each { downgradePredicates(it) }
+    } else if (node instanceof List) {
+        node.each { downgradePredicates(it) }
+    }
+}
+
+// functions that set the count always replaced it, and the one for looting only had the random number
+def stripAdd
+stripAdd = { node ->
+    if (node instanceof Map) {
+        if (node.function == 'minecraft:set_count' && node.remove('add')) {
+            throw new GradleException("Cannot convert the function $node")
+        }
+        if (node.function == 'minecraft:looting_enchant' && node.count instanceof Map && node.count.remove('type') != 'minecraft:uniform') {
+            throw new GradleException("Cannot convert the function $node")
+        }
+        node.values().each { stripAdd(it) }
+    } else if (node instanceof List) {
+        node.each { stripAdd(it) }
+    }
+}
+
 def shouldDeleteDowngraded = { String path, Map data ->
     if (path ==~ /data\/[^\/]+\/recipes?\/.*/) {
         if (isMissingEntry(data.result)) {
@@ -614,12 +688,31 @@ def pre119Worldgen = { String path, Map data ->
             data.config.sapling_provider = [type: 'minecraft:simple_state_provider', state: [Name: 'minecraft:oak_sapling', Properties: [stage: '0']]]
         }
     }
+    if (isPre117) {
+        if (data.type == 'minecraft:geode') {
+            // there was no calcite either
+            data = new JsonSlurper().parseText(JsonOutput.toJson(data).replace('minecraft:calcite', 'minecraft:diorite').replace('minecraft:smooth_basalt', 'minecraft:polished_basalt'))
+            data.type = 'tconstruct:geode'
+        } else if (data.type == 'minecraft:ore') {
+            data.config.putAll(data.config.remove('targets')[0])
+        } else if (data.type == 'minecraft:tree') {
+            data = new JsonSlurper().parseText(JsonOutput.toJson(data).replace('minecraft:random_spread_foliage_placer', 'tconstruct:random_spread').replace('minecraft:randomized_int_state_provider', 'tconstruct:randomized_int'))
+            ['sapling_provider', 'dirt_provider', 'force_dirt'].each { data.config.remove(it) }
+            data.config.leaves_provider = data.config.remove('foliage_provider')
+            data.config.max_water_depth = 0
+            data.config.heightmap = 'OCEAN_FLOOR'
+        }
+    }
     return data
 }
 // items of 1.19 that a modifier needs
 def oldIngredients = ['minecraft:echo_shard': 'minecraft:totem_of_undying', 'minecraft:recovery_compass': 'minecraft:totem_of_undying', 'minecraft:sculk_vein': 'minecraft:soul_soil']
 
 // modifiers for features that do not exist before 1.19.4. Without recipes and tags, neither the books nor the tables show them
+// and items of 1.17 that recipes need, there is no amethyst but there is quartz
+def oldIngredients117 = [amethyst_shard: 'quartz', amethyst_block: 'quartz_block', spyglass: 'glass_pane', powder_snow_bucket: 'blue_ice', pointed_dripstone: 'prismarine_shard',
+    amethyst_cluster: 'nether_quartz_ore', sculk_sensor: 'phantom_membrane', smooth_basalt: 'polished_basalt']
+
 def missingModifiers = ['tconstruct:brushing', 'tconstruct:trim']
 
 def downgradeData = { String path, String text ->
@@ -636,6 +729,25 @@ def downgradeData = { String path, String text ->
     }
     if (isPre119 && path ==~ /data\/tconstruct\/recipes?\/tools\/modifiers\/.*/) {
         oldIngredients.each { item, old -> renamed = renamed.replace("\"$item\"", "\"$old\"") }
+    }
+    if (isPre117) {
+        if (path ==~ /data\/tconstruct\/recipes?\/(?:smeltery\/(?:melting|casting)\/amethyst\/.*|tools\/materials\/amethyst\.json|tools\/modifiers\/ability\/crystalshot_amethyst\.json)/) {
+            return null
+        }
+        if (path ==~ /data\/tconstruct\/(?:recipes?\/(?:tools\/modifiers|common)|advancements?\/recipes)\/.*/) {
+            renamed = renamed.replace('"minecraft:lightning_rod"', '"tconstruct:copper_block"')
+            oldIngredients117.each { item, old -> renamed = renamed.replace("\"minecraft:$item\"", "\"minecraft:$old\"") }
+        }
+        if (path ==~ /data\/tconstruct\/advancements?\/internal\/walk_on_powder_snow\.json/) {
+            // there is no such snow
+            return null
+        }
+        if (path ==~ /data\/tconstruct\/recipes?\/smeltery\/alloys\/molten_amethyst_bronze\.json/) {
+            renamed = renamed.replace('"tconstruct:molten_amethyst"', '"tconstruct:molten_quartz"')
+        }
+        if (path ==~ /data\/tconstruct\/tinkering\/materials\/definition\/amethyst\.json/) {
+            renamed = renamed.replaceAll(/"hidden":\s*false/, '"hidden": true')
+        }
     }
     if (isPre119 && path ==~ /data\/tconstruct\/tinkering\/(?:enchantments_to_modifiers|modifiers\/swift_sneak)\.json/) {
         // LocalPlayerMixin does the same as the enchantment
@@ -670,6 +782,13 @@ def downgradeData = { String path, String text ->
     def isTag = path ==~ /data\/[^\/]+\/tags\/.*/
     def isTrim = path ==~ /data\/[^\/]+\/trim_material\/.*/
     if (path ==~ /data\/[^\/]+\/tinkering\/.*/) {
+        if (isPre117) {
+            renamed = renamed.replaceAll(/,\s*"minecraft:glow_lichen"/, '')
+        }
+        if (isPre117 && path.endsWith('/modifiers/stripping.json')) {
+            // our copper platforms are the only ones to scrape, without their own sounds
+            renamed = renamed.replaceAll(/minecraft:item\.axe\.(?:scrape|wax_off)/, 'minecraft:item.axe.strip')
+        }
         // the slot of the armor of animals, always after others
         return renamed.replaceAll(/,\s*"body"/, '')
     }
@@ -692,6 +811,9 @@ def downgradeData = { String path, String text ->
     }
     if (isRecipe) {
         downgradeRecipe(parsed)
+        if (isPre117 && parsed.entity instanceof Map && parsed.entity.types instanceof List) {
+            parsed.entity.types = parsed.entity.types.findAll { !(it in missingIds) }
+        }
         if (isPre120) {
             ['ingredient', 'cast'].each { key ->
                 if (parsed[key] != null) {
@@ -715,6 +837,9 @@ def downgradeData = { String path, String text ->
         }
         downgradeLootNode(parsed)
         downgradeEntityPredicates(parsed)
+        if (isPre117) {
+            stripAdd(parsed)
+        }
     } else if (isAdv) {
         if (isPre1194 && path.endsWith('/smeltery/abilities.json')) {
             // it needs every ability
@@ -728,6 +853,9 @@ def downgradeData = { String path, String text ->
         downgradeTag(parsed)
     } else if (isTrim) {
         downgradeTrimMaterial(parsed)
+    }
+    if (isPre117 && (isLoot || isAdv)) {
+        downgradePredicates(parsed)
     }
     return JsonOutput.prettyPrint(JsonOutput.toJson(parsed))
 }
@@ -794,13 +922,26 @@ if (isPre1182) {
     // the common tags of the Fabric API came with 1.18.2
     extraTags += rootProject.fileTree('src/compat/1.17.1') { include 'data/*/tags/**/*.json' }
 }
+if (isPre117) {
+    extraTags += rootProject.fileTree('src/compat/1.16.5') { include 'data/*/tags/**/*.json' }
+}
 
 tasks.named('processResources') {
     inputs.file(rootProject.file('gradle/convert-resources.gradle'))
+    if (isPre117) {
+        // the copper
+        from(rootProject.file('src/compat/1.16.5')) {
+            exclude 'data/*/tags/**'
+        }
+    }
     inputs.files(extraTags)
     exclude '.cache/**'
     if (isPre119) {
         exclude 'data/**/tags/instrument/**'
+    }
+    if (isPre117) {
+        // there is no such snow, its advancement goes away below
+        exclude 'data/**/adventure_walk_on_powder_snow_with_leather_boots.mcfunction'
     }
     if (isPre1193) {
         // there were no hanging signs
@@ -882,6 +1023,25 @@ tasks.named('processResources') {
                 }
             }
         }
+        if (isPre117) {
+            // the model of the buds of the game
+            fileTree(new File(destinationDir, 'assets/tconstruct/models/item/base/geode')).each { file ->
+                file.setText(file.getText('UTF-8').replaceAll(/"(?:minecraft:)?item\/amethyst_bud"/, '"minecraft:item/generated"'), 'UTF-8')
+            }
+            // the amethyst sounds like glass and chimes
+            def sounds = new File(destinationDir, 'assets/tconstruct/sounds.json')
+            sounds.setText(sounds.getText('UTF-8').replaceAll(/block\/amethyst_cluster\/break(\d)/) { all, index -> "random/glass${index == '4' ? '1' : index}" }
+                .replace('block/amethyst/shimmer', 'note/icechime'), 'UTF-8')
+            // block, ingot and ore
+            def copper = [en_us: ['Block of Copper', 'Copper Ingot', 'Copper Ore'], de_de: ['Kupferblock', 'Kupferbarren', 'Kupfererz'], fr_fr: ['Bloc de cuivre', 'Lingot de cuivre', 'Minerai de cuivre'],
+                it_it: ['Blocco di rame', 'Lingotto di rame', 'Minerale di rame'], pt_br: ['Bloco de Cobre', 'Lingote de Cobre', 'Minério de Cobre'], ja_jp: ['銅ブロック', '銅インゴット', '銅鉱石'],
+                ko_kr: ['구리 블록', '구리괴', '구리 광석'], ru_ru: ['Медный блок', 'Медный слиток', 'Медная руда'], pl_pl: ['Blok miedzi', 'Sztabka miedzi', 'Ruda miedzi']]
+            ['es_es', 'es_mx', 'es_ar', 'es_cl'].each { copper[it] = ['Bloque de Cobre', 'Lingote de Cobre', 'Mineral de Cobre'] }
+            copper.each { language, name ->
+                def file = new File(destinationDir, "assets/tconstruct/lang/${language}.json")
+                file.setText(file.getText('UTF-8').replaceFirst(/\{/, "{\n  \"block.tconstruct.copper_block\": \"${name[0]}\",\n  \"item.tconstruct.copper_ingot\": \"${name[1]}\",\n  \"block.tconstruct.copper_ore\": \"${name[2]}\","), 'UTF-8')
+            }
+        }
         if (isPre1193) {
             // the head of a piglin has the same files as the other ones
             ['assets/tconstruct/blockstates/piglin_brute_head.json', 'assets/tconstruct/blockstates/piglin_brute_wall_head.json',
@@ -921,7 +1081,7 @@ tasks.named('processResources') {
                 return
             }
             def file = new File(destinationDir, extra.path)
-            def tag = new JsonSlurper().parse(extra.file)
+            def tag = new JsonSlurper().parseText(renameIds(extra.file.getText('UTF-8')))
             if (isPre120) {
                 tag.values = tag.values.findAll { !isMissingEntry(it) }
             }

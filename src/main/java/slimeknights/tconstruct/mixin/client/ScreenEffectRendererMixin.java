@@ -35,11 +35,11 @@ abstract class ScreenEffectRendererMixin {
   *///?} else {
   @WrapOperation(
     method = "renderScreenEffect",
-    at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/ScreenEffectRenderer;renderTex(Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;Lcom/mojang/blaze3d/vertex/PoseStack;"/*? if >=1.21.4 {*//* + "Lnet/minecraft/client/renderer/MultiBufferSource;"*//*?} else {*//*?}*/ + ")V")
+    at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/ScreenEffectRenderer;renderTex("/*? if <1.17 {*//* + "Lnet/minecraft/client/Minecraft;"*//*?}*/ + "Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;Lcom/mojang/blaze3d/vertex/PoseStack;"/*? if >=1.21.4 {*//* + "Lnet/minecraft/client/renderer/MultiBufferSource;"*//*?} else {*//*?}*/ + ")V")
   )
-  private /*? if <1.21.6 {*/static /*?}*/void tconstruct$renderBlockOverlay(TextureAtlasSprite texture, PoseStack poseStack, /*? if >=1.21.4 {*//*net.minecraft.client.renderer.MultiBufferSource buffer, *//*?} else {*//*?}*/Operation<Void> original, /*? if <1.21.6 {*/@Local(argsOnly = true) Minecraft minecraft, /*?}*/@Local Player player, @Local BlockState blockState) {
+  private /*? if <1.21.6 {*/static /*?}*/void tconstruct$renderBlockOverlay(/*? if <1.17 {*//*Minecraft client, *//*?}*/TextureAtlasSprite texture, PoseStack poseStack, /*? if >=1.21.4 {*//*net.minecraft.client.renderer.MultiBufferSource buffer, *//*?} else {*//*?}*/Operation<Void> original, /*? if <1.21.6 {*/@Local(argsOnly = true) Minecraft minecraft, /*?}*/@Local Player player, @Local BlockState blockState) {
     if (!TransparentOverlay.render(/*? if >=1.21.6 {*//*Minecraft.getInstance()*//*?} else {*/minecraft/*?}*/, blockState, player, poseStack/*? if >=1.21.5 {*//*, buffer*//*?}*/)) {
-      original.call(texture, poseStack/*? if >=1.21.4 {*//*, buffer*//*?} else {*//*?}*/);
+      original.call(/*? if <1.17 {*//*client, *//*?}*/texture, poseStack/*? if >=1.21.4 {*//*, buffer*//*?} else {*//*?}*/);
     }
   }
   //?}

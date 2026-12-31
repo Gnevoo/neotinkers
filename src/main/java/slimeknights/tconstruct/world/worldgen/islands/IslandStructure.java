@@ -233,6 +233,7 @@ public class IslandStructure extends StructureFeature<IslandStructure.Config> {
       BlockPos targetPos = context.chunkPos().getMiddleBlockPosition(height);
       Mirror mirror = Util.getRandom(Mirror.values(), random);
       builder.addPiece(new IslandPiece(context.structureManager(), config, template.get(), targetPos, config.trees().getRandomValue(random).map(Holder::value).orElse(null), rotation, mirror));
+        /^? if <1.17 {^//^calculateBoundingBox();^//^?}^/
     }
   }
 
@@ -322,7 +323,8 @@ public class IslandStructure extends StructureFeature<NoneFeatureConfiguration> 
 
   // The sets of structures got a frequency in 1.19, the islands check it the same way
   @Override
-  protected boolean isFeatureChunk(ChunkGenerator generator, BiomeSource source, long seed, WorldgenRandom unused, ChunkPos chunk, Biome biome, ChunkPos potential, NoneFeatureConfiguration config, LevelHeightAccessor level) {
+  protected boolean isFeatureChunk(ChunkGenerator generator, BiomeSource source, long seed, WorldgenRandom unused, /^? if <1.17 {^//^int chunkX, int chunkZ, Biome biome, ChunkPos potential, NoneFeatureConfiguration config^//^?} else {^/ChunkPos chunk, Biome biome, ChunkPos potential, NoneFeatureConfiguration config, LevelHeightAccessor level/^?}^/) {
+    /^? if <1.17 {^//^ChunkPos chunk = new ChunkPos(chunkX, chunkZ);^//^?}^/
     WorldgenRandom random = new WorldgenRandom();
     random.setLargeFeatureWithSalt(seed, island.salt(), chunk.x, chunk.z);
     return random.nextFloat() < island.frequency() && chooseIsland(biome, random) == island;
@@ -361,21 +363,23 @@ public class IslandStructure extends StructureFeature<NoneFeatureConfiguration> 
   private static class Start extends StructureStart<NoneFeatureConfiguration> {
     private final IslandStructure structure;
 
-    private Start(StructureFeature<NoneFeatureConfiguration> structure, ChunkPos chunk, int references, long seed) {
-      super(structure, chunk, references, seed);
+    private Start(StructureFeature<NoneFeatureConfiguration> structure, /^? if <1.17 {^//^int chunkX, int chunkZ, net.minecraft.world.level.levelgen.structure.BoundingBox box^//^?} else {^/ChunkPos chunk/^?}^/, int references, long seed) {
+      super(structure, /^? if <1.17 {^//^chunkX, chunkZ, box^//^?} else {^/chunk/^?}^/, references, seed);
       this.structure = (IslandStructure) structure;
     }
 
     @Override
-    public void generatePieces(RegistryAccess access, ChunkGenerator generator, StructureManager manager, ChunkPos chunk, Biome biome, NoneFeatureConfiguration unused, LevelHeightAccessor level) {
+    public void generatePieces(RegistryAccess access, ChunkGenerator generator, StructureManager manager, /^? if <1.17 {^//^int chunkX, int chunkZ, Biome biome, NoneFeatureConfiguration unused^//^?} else {^/ChunkPos chunk, Biome biome, NoneFeatureConfiguration unused, LevelHeightAccessor level/^?}^/) {
+      /^? if <1.17 {^//^ChunkPos chunk = new ChunkPos(chunkX, chunkZ);^//^?}^/
       Config config = structure.island;
       Optional<ResourceLocation> template = config.templates().getRandomValue(random);
       if (template.isPresent()) {
         Rotation rotation = Rotation.getRandom(random);
-        int height = config.placement().getHeight(chunk, generator, level, rotation, random);
-        BlockPos targetPos = chunk.getMiddleBlockPosition(height);
+        int height = config.placement().getHeight(chunk, generator, /^? if <1.17 {^//^null^//^?} else {^/level/^?}^/, rotation, random);
+        BlockPos targetPos = /^? if <1.17 {^//^new BlockPos(chunk.getMinBlockX() + 8, height, chunk.getMinBlockZ() + 8)^//^?} else {^/chunk.getMiddleBlockPosition(height)/^?}^/;
         Mirror mirror = Util.getRandom(Mirror.values(), random);
-        addPiece(new IslandPiece(manager, config, template.get(), targetPos, config.trees().getRandomValue(random).map(access.registryOrThrow(Registry.CONFIGURED_FEATURE_REGISTRY)::get).orElse(null), rotation, mirror));
+        /^? if <1.17 {^//^this.pieces.add^//^?} else {^/addPiece/^?}^/(new IslandPiece(manager, config, template.get(), targetPos, config.trees().getRandomValue(random).map(/^? if <1.17 {^//^net.minecraft.data.BuiltinRegistries.CONFIGURED_FEATURE^//^?} else {^/access.registryOrThrow(Registry.CONFIGURED_FEATURE_REGISTRY)/^?}^/::get).orElse(null), rotation, mirror));
+        /^? if <1.17 {^//^calculateBoundingBox();^//^?}^/
       }
     }
   }

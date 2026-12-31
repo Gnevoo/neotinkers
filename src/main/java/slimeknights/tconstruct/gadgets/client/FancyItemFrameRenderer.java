@@ -27,7 +27,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
-public class FancyItemFrameRenderer<T extends FancyItemFrameEntity> extends ItemFrameRenderer<T> {
+public class FancyItemFrameRenderer<T extends FancyItemFrameEntity> extends /*? if <1.17 {*//*net.minecraft.client.renderer.entity.EntityRenderer*//*?} else {*/ItemFrameRenderer/*?}*/<T> {
   public static final Map<FrameType, ResourceLocation> LOCATIONS_MODEL = new EnumMap<>(FrameType.class);
   public static final Map<FrameType, ResourceLocation> LOCATIONS_MODEL_MAP = new EnumMap<>(FrameType.class);
   static {
@@ -48,9 +48,44 @@ public class FancyItemFrameRenderer<T extends FancyItemFrameEntity> extends Item
     return models;
   }
 
+  //? if <1.17 {
+  /*// the renderer of the game only took its own frame
+  private final net.minecraft.client.renderer.entity.ItemRenderer itemRenderer;
+
+  public FancyItemFrameRenderer(EntityRendererProvider.Context context) {
+    super(context);
+    this.itemRenderer = context.getItemRenderer();
+  }
+
+  @Override
+  public ResourceLocation getTextureLocation(T frame) {
+    return net.minecraft.world.inventory.InventoryMenu.BLOCK_ATLAS;
+  }
+
+  @Override
+  public Vec3 getRenderOffset(T frame, float partialTicks) {
+    return new Vec3(frame.getDirection().getStepX() * 0.3F, -0.25, frame.getDirection().getStepZ() * 0.3F);
+  }
+
+  // Only frames with a renamed item show a name, while looking at them
+  @Override
+  protected boolean shouldShowName(T frame) {
+    if (!net.minecraft.client.Minecraft.renderNames() || !frame.getItem().hasCustomHoverName() || this.entityRenderDispatcher.crosshairPickEntity != frame) {
+      return false;
+    }
+    float distance = frame.isDiscrete() ? 32.0F : 64.0F;
+    return this.entityRenderDispatcher.distanceToSqr(frame) < distance * distance;
+  }
+
+  @Override
+  protected void renderNameTag(T frame, net.minecraft.network.chat.Component name, PoseStack matrices, MultiBufferSource buffer, int light) {
+    super.renderNameTag(frame, frame.getItem().getHoverName(), matrices, buffer, light);
+  }
+  *///?} else {
   public FancyItemFrameRenderer(EntityRendererProvider.Context context) {
     super(context);
   }
+  //?}
 
   @Override
   protected int getBlockLightLevel(T frame, BlockPos pPos) {
@@ -193,7 +228,7 @@ public class FancyItemFrameRenderer<T extends FancyItemFrameEntity> extends Item
         *///?} else if >=1.20.5 {
         Minecraft.getInstance().gameRenderer.getMapRenderer().render(matrices, bufferIn, mapId, mapdata, true, light);
         //?} else {
-        /*Minecraft.getInstance().gameRenderer.getMapRenderer().render(matrices, bufferIn, mapId.id(), mapdata, true, light);
+        /*Minecraft.getInstance().gameRenderer.getMapRenderer().render(matrices, bufferIn, /^? if >=1.17 {^/mapId.id(), /^?}^/mapdata, true, light);
         *///?}
       } else {
         float scale = frameType == FrameType.CLEAR ? 0.75f : 0.5f;

@@ -75,7 +75,11 @@ public class LeaveVineDecorator extends TreeDecorator {
     }
   }
   //?} else {
-  /*@Override
+  /*/^? if <1.17 {^//^@Override
+  public void place(net.minecraft.world.level.WorldGenLevel level, RandomSource random, List<BlockPos> logs, List<BlockPos> leaves, java.util.Set<BlockPos> placed, net.minecraft.world.level.levelgen.structure.BoundingBox bounds) {
+    place(level, (pos, state) -> setBlock(level, pos, state, placed, bounds), random, logs, leaves);
+  }
+  ^//^?} else {^/@Override/^?}^/
   public void place(LevelSimulatedReader level, BiConsumer<BlockPos, BlockState> placer, RandomSource random, List<BlockPos> logPositions, List<BlockPos> leafPositions) {
     leafPositions.forEach(pos -> {
       for (Direction direction : Plane.HORIZONTAL) {

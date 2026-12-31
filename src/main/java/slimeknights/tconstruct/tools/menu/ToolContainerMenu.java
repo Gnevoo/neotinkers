@@ -279,7 +279,7 @@ public class ToolContainerMenu extends AbstractContainerMenu {
       //? if >=1.21 {
       /*? if >=1.21.2 {*//*if (player.level() instanceof net.minecraft.server.level.ServerLevel serverLevel) *//*?}*/CraftingMenu.slotChangedCraftingGrid(this, /*? if >=1.21.2 {*//*serverLevel*//*?} else {*/player.level()/*?}*/, player, craftingContainer, resultContainer, (RecipeHolder<CraftingRecipe>) null);
       //?} else {
-      /*CraftingMenu.slotChangedCraftingGrid(this, player.level(), player, craftingContainer, resultContainer);
+      /*CraftingMenu.slotChangedCraftingGrid(this/^? if <1.17 {^//^.containerId^//^?}^/, player.level(), player, craftingContainer, resultContainer);
       *///?}
     }
   }
@@ -291,7 +291,7 @@ public class ToolContainerMenu extends AbstractContainerMenu {
       resultContainer.clearContent();
     }
     if (craftingContainer != null) {
-      clearContainer(pPlayer, craftingContainer);
+      clearContainer(pPlayer, /*? if <1.17 {*//*pPlayer.level, *//*?}*/craftingContainer);
     }
   }
 

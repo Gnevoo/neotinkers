@@ -163,12 +163,12 @@ public class SlimeskullArmorRenderer extends MultilayerArmorRenderer {
 
   /** Registers a head model and texture, using the default skull model */
   public static void registerHeadModel(MaterialId materialId, ModelLayerLocation headModel, ResourceLocation texture) {
-    registerHeadModel(materialId, modelSet -> new SkullModel(modelSet.bakeLayer(headModel)), texture);
+    registerHeadModel(materialId, modelSet -> /*? if <1.17 {*//*modelSet.head(headModel)*//*?} else {*/new SkullModel(modelSet.bakeLayer(headModel))/*?}*/, texture);
   }
 
   /** Registers a head model and texture, using the piglin skull model */
   public static void registerPiglinHeadModel(MaterialId materialId, ModelLayerLocation headModel, ResourceLocation texture) {
-    registerHeadModel(materialId, modelSet -> new PiglinSkullModel(modelSet.bakeLayer(headModel)), texture);
+    registerHeadModel(materialId, modelSet -> new PiglinSkullModel(/*? if >=1.17 {*/modelSet.bakeLayer(headModel)/*?}*/), texture);
   }
 
   /** Registers a skull model using an item as the model */
@@ -193,7 +193,7 @@ public class SlimeskullArmorRenderer extends MultilayerArmorRenderer {
   private static SkullModelBase getHeadModel(MaterialId materialId) {
     if (HEAD_MODELS == null) {
       // vanilla rebakes these a lot, so figure we should at least do it every resource reload
-      EntityModelSet modelSet = Minecraft.getInstance().getEntityModels();
+      EntityModelSet modelSet = /*? if <1.17 {*//*EntityModelSet.INSTANCE*//*?} else {*/Minecraft.getInstance().getEntityModels()/*?}*/;
       ImmutableMap.Builder<MaterialId,SkullModelBase> models = ImmutableMap.builder();
       for (Entry<MaterialId,Function<EntityModelSet,? extends SkullModelBase>> entry : HEAD_MODEL_FACTORIES.entrySet()) {
         models.put(entry.getKey(), entry.getValue().apply(modelSet));

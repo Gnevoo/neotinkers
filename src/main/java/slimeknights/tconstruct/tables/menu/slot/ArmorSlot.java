@@ -41,7 +41,7 @@ public class ArmorSlot extends Slot {
 
   @Override
   public boolean mayPlace(ItemStack stack) {
-    return player.getEquipmentSlotForItem(stack) == slotType;
+    return /*? if <1.17 {*//*net.minecraft.world.entity.Mob.getEquipmentSlotForItem(stack)*//*?} else {*/player.getEquipmentSlotForItem(stack)/*?}*/ == slotType;
   }
 
   @Override

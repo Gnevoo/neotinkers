@@ -17,6 +17,7 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+//? if >=1.17
 import net.minecraft.world.level.block.GameMasterBlock;
 import net.minecraft.world.level.block.LevelEvent;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -108,7 +109,7 @@ public class ToolHarvestLogic {
 
   /** Asks other mods if the player may break the block, notifying them if not */
   private static boolean canBreakBlock(ServerLevel world, ServerPlayer player, BlockPos pos, BlockState state) {
-    if (state.getBlock() instanceof GameMasterBlock && !player.canUseGameMasterBlocks()) {
+    if (/*? if <1.17 {*//*(state.getBlock() instanceof net.minecraft.world.level.block.CommandBlock || state.getBlock() instanceof net.minecraft.world.level.block.StructureBlock || state.getBlock() instanceof net.minecraft.world.level.block.JigsawBlock)*//*?} else {*/state.getBlock() instanceof GameMasterBlock/*?}*/ && !player.canUseGameMasterBlocks()) {
       return false;
     }
     BlockEntity blockEntity = world.getBlockEntity(pos);

@@ -128,8 +128,15 @@ public class CombatFishingHookRenderer extends /*? if >=1.21.2 {*//*slimeknights
       float eyeHeight;
       if (this.entityRenderDispatcher.options.getCameraType().isFirstPerson() && player == Minecraft.getInstance().player) {
         double fov = 960.0 / this.entityRenderDispatcher.options./*? if <1.19 {*//*fov*//*?} else {*/fov().get()/*?}*/;
+        //? if <1.17 {
+        /*// the camera had no plane, and the width of the view was the only thing that counted
+        Vec3 point = new Vec3(sideOffset * -0.36 * 9.6 / fov, -0.045 * 9.6 / fov, 0.4);
+        point = point.xRot(-Mth.lerp(partialTicks, player.xRotO, player.getXRot()) * ((float)Math.PI / 180F));
+        point = point.yRot(-Mth.lerp(partialTicks, player.yRotO, player.getYRot()) * ((float)Math.PI / 180F));
+        *///?} else {
         Vec3 point = this.entityRenderDispatcher.camera.getNearPlane().getPointOnPlane(sideOffset * 0.525f, -0.1f);
         point = point.scale(fov);
+        //?}
         float attackSin = Mth.sin(Mth.sqrt(player.getAttackAnim(partialTicks)) * (float)Math.PI);
         point = point.yRot(attackSin * 0.5f);
         point = point.xRot(-attackSin * 0.7f);
@@ -160,6 +167,13 @@ public class CombatFishingHookRenderer extends /*? if >=1.21.2 {*//*slimeknights
       for (int i = 0; i < 16; i++) {
         FishingHookRenderer.stringVertex(hookXOff, hookYOff, hookZOff, consumer, lastPose, i / 16f, (i + 1) / 16f, width);
         FishingHookRenderer.stringVertex(hookXOff, hookYOff, hookZOff, consumer, lastPose, (i + 1) / 16f, i / 16f, width);
+      }
+      *///?} elif <1.17 {
+      /*consumer = buffer.getBuffer(RenderType.lines());
+      com.mojang.math.Matrix4f matrix = poseStack.last().pose();
+      for (int i = 0; i < 16; i++) {
+        FishingHookRenderer.stringVertex(hookXOff, hookYOff, hookZOff, consumer, matrix, i / 16f);
+        FishingHookRenderer.stringVertex(hookXOff, hookYOff, hookZOff, consumer, matrix, (i + 1) / 16f);
       }
       *///?} else {
       consumer = buffer.getBuffer(RenderType.lineStrip());

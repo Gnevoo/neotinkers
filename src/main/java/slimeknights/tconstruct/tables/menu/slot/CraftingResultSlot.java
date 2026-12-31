@@ -37,8 +37,10 @@ public class CraftingResultSlot extends ResultSlot {
   }
 
   @Override
-  public void onTake(Player playerIn, @Nonnull ItemStack stack) {
+  public /*? if <1.17 {*//*ItemStack*//*?} else {*/void/*?}*/ onTake(Player playerIn, @Nonnull ItemStack stack) {
     this.checkTakeAchievements(stack);
     this.callback.onCrafting(playerIn, stack, this.container);
+    //? if <1.17
+    /*return stack;*/
   }
 }

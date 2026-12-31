@@ -118,7 +118,8 @@ public class GenerateMeltingRecipesCommand {
     IJsonPredicate<Item> inputs;
     IJsonPredicate<Item> ignore;
     List<ResourceLocation> skipRecipes;
-    Optional<Resource> resource = level.getServer().getResourceManager().getResource(MELTING_CONFIGURATION);
+    net.minecraft.server.packs.resources.ResourceManager manager = level.getServer().getResourceManager();
+    Optional<Resource> resource = manager.getResource(MELTING_CONFIGURATION);
     config: {
       if (resource.isPresent()) {
         JsonObject configuration = JsonHelper.getJson(resource.get(), MELTING_CONFIGURATION);

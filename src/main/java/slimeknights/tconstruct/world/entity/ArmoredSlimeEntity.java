@@ -186,7 +186,7 @@ public abstract class ArmoredSlimeEntity extends Slime {
 
   @SuppressWarnings("IntegerDivisionInFloatingPointContext")
   @Override
-  public void remove(Entity.RemovalReason reason) {
+  public void remove(/*? if >=1.17 {*/Entity.RemovalReason reason/*?}*/) {
     // on death, split into multiple slimes, and let them inherit armor if it did not drop
     int size = this.getSize();
     Level level = /*? if <1.20 {*//*getCommandSenderWorld()*//*?} else {*/level()/*?}*/;
@@ -233,6 +233,9 @@ public abstract class ArmoredSlimeEntity extends Slime {
       }
     }
 
+    //? if <1.17 {
+    /*this.removed = true;
+    *///?} else {
     // calling supper does the split reason again, but we need to transfer armor
     // from LivingEntity
     if (reason == Entity.RemovalReason.KILLED || reason == Entity.RemovalReason.DISCARDED) {
@@ -251,6 +254,7 @@ public abstract class ArmoredSlimeEntity extends Slime {
     }
     *///?} else {
     this.brain.clearMemories();
+    //?}
     //?}
   }
 

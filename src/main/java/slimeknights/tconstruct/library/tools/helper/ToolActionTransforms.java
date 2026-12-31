@@ -6,6 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.AxeItem;
 //? if <26.3
 import net.minecraft.world.item.HoeItem;
+//? if >=1.17
 import net.minecraft.world.item.HoneycombItem;
 //? if <26.3
 import net.minecraft.world.item.ShovelItem;
@@ -84,7 +85,7 @@ public final class ToolActionTransforms {
     BlockPos pos = context.getClickedPos();
     //?}
     if (action == ToolActions.SHOVEL_DOUSE) {
-      CampfireBlock.dowse(context.getPlayer(), level, pos, state);
+      CampfireBlock.dowse(/*? if <1.17 {*//*level*//*?} else {*/context.getPlayer(), level/*?}*/, pos, state);
     }
     if (!level.isClientSide) {
       level.setBlock(pos, transformed, Block.UPDATE_ALL_IMMEDIATE);
@@ -140,21 +141,29 @@ public final class ToolActionTransforms {
   /** Gets the action to till the block, null if it cannot be tilled */
   @Nullable
   private static Consumer<UseOnContext> getTilling(BlockState state, UseOnContext context) {
+    //? if <1.17 {
+    /*BlockState tilled = HoeItem.TILLABLES.get(state.getBlock());
+    if (tilled == null || context.getClickedFace() == net.minecraft.core.Direction.DOWN || !context.getLevel().getBlockState(context.getClickedPos().above()).isAir()) {
+      return null;
+    }
+    return ctx -> ctx.getLevel().setBlock(ctx.getClickedPos(), tilled, 11);
+    *///?} else {
     Pair<Predicate<UseOnContext>,Consumer<UseOnContext>> tilling = HoeItem.TILLABLES.get(state.getBlock());
     return tilling != null && tilling.getFirst().test(context) ? tilling.getSecond() : null;
+    //?}
   }
 
   /** Gets the state after using the action, null if it does nothing to the block */
   @Nullable
   private static BlockState getTransformed(BlockState state, ToolAction action) {
     if (action == ToolActions.AXE_STRIP) {
-      return withProperties(AxeItem.STRIPPABLES.get(state.getBlock()), state);
+      return withProperties(/*? if <1.17 {*//*AxeItem.STRIPABLES*//*?} else {*/AxeItem.STRIPPABLES/*?}*/.get(state.getBlock()), state);
     }
     if (action == ToolActions.AXE_SCRAPE) {
       return WeatheringCopper.getPrevious(state).orElse(null);
     }
     if (action == ToolActions.AXE_WAX_OFF) {
-      return withProperties(HoneycombItem.WAX_OFF_BY_BLOCK.get().get(state.getBlock()), state);
+      return withProperties(/*? if <1.17 {*//*WeatheringCopper.WAX_OFF*//*?} else {*/HoneycombItem.WAX_OFF_BY_BLOCK.get()/*?}*/.get(state.getBlock()), state);
     }
     if (action == ToolActions.SHOVEL_FLATTEN) {
       return ShovelItem.FLATTENABLES.get(state.getBlock());

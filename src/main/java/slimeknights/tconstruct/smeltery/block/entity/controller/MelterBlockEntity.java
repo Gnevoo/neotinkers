@@ -26,7 +26,7 @@ import slimeknights.tconstruct.smeltery.menu.MelterContainerMenu;
 
 import javax.annotation.Nullable;
 
-public class MelterBlockEntity extends TinyMultiblockBlockEntity implements ITankInventoryBlockEntity, InventorySlotSyncPacket.Target/*? if <1.20 {*//*, net.fabricmc.fabric.api.rendering.data.v1.RenderAttachmentBlockEntity*//*?}*/ {
+public class MelterBlockEntity extends TinyMultiblockBlockEntity implements ITankInventoryBlockEntity, InventorySlotSyncPacket.Target/*? if <1.17 {*//*, slimeknights.mantle.compat.block.TickingBlockEntity*//*?}*//*? if <1.20 {*//*, net.fabricmc.fabric.api.rendering.data.v1.RenderAttachmentBlockEntity*//*?}*/ {
 
   /** Max capacity for the tank */
   private static final int TANK_CAPACITY = FluidValues.INGOT * 24;

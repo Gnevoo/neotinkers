@@ -33,8 +33,9 @@ public class BlockModelSkullRenderer extends SkullModelBase/*? if >=1.21.2 {*//*
     /^? if <26.1 {^/this.itemRenderer = itemRenderer;/^?}^/
     this.model = /^? if >=1.21.4 {^//^slimeknights.mantle.client.model.item.OverridesItemModel.getModel(stack, null, null, 0)^//^?} else {^/itemRenderer.getModel(stack, null, null, 0)/^?}^/;
     this.stack = stack;
-    *///?} else
-    this(itemRenderer, itemRenderer.getModel(stack, null, null, 0), stack);
+    *///?} else {
+    this(itemRenderer, itemRenderer.getModel(stack, null, null/*? if >=1.17 {*/, 0/*?}*/), stack);
+    //?}
   }
 
   //? if >=1.21.9 {

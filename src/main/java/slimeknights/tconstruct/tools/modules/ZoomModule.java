@@ -130,7 +130,7 @@ public enum ZoomModule implements ModifierModule, GeneralInteractionModifierHook
 
   @Override
   public UseAnim getUseAction(IToolStackView tool, ModifierEntry modifier) {
-    return ModifierUtil.blockWhileCharging(tool, UseAnim.SPYGLASS);
+    return ModifierUtil.blockWhileCharging(tool, /*? if <1.17 {*//*UseAnim.BOW*//*?} else {*/UseAnim.SPYGLASS/*?}*/);
   }
 
   @Override

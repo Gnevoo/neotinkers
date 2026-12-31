@@ -119,7 +119,7 @@ public class MultilayerArmorRenderer implements ArmorRenderer {
     copyProperties(contextModel, model);
     *///?} else {
     HumanoidModel</*? if >=1.21.2 {*//*net.minecraft.client.renderer.entity.state.HumanoidRenderState*//*?} else {*/LivingEntity/*?}*/> model = ARMOR_MODELS.computeIfAbsent(/*? if >=1.21.2 {*//*baby ? (slot == EquipmentSlot.LEGS ? ModelLayers.ZOMBIE_BABY_INNER_ARMOR : ModelLayers.ZOMBIE_BABY_OUTER_ARMOR) : *//*?}*/slot == EquipmentSlot.LEGS ? ModelLayers.PLAYER_INNER_ARMOR : ModelLayers.PLAYER_OUTER_ARMOR,
-      layer -> new HumanoidModel<>(Minecraft.getInstance().getEntityModels().bakeLayer(layer)));
+      layer -> new HumanoidModel<>(/*? if <1.17 {*//*layer == ModelLayers.PLAYER_INNER_ARMOR ? 0.5F : 1.0F*//*?} else {*/Minecraft.getInstance().getEntityModels().bakeLayer(layer)/*?}*/));
     contextModel.copyPropertiesTo(model);
     //?}
     model.setAllVisible(false);
@@ -150,7 +150,7 @@ public class MultilayerArmorRenderer implements ArmorRenderer {
   /** Gets the elytra model in the pose of the entity */
   private static /*? if >=1.21.2 {*//*ElytraModel*//*?} else {*/ElytraModel<LivingEntity>/*?}*/ getWings(/*? if >=1.21.2 {*//*net.minecraft.client.renderer.entity.state.HumanoidRenderState*//*?} else {*/LivingEntity/*?}*/ entity, EntityModel</*? if >=1.21.2 {*//*net.minecraft.client.renderer.entity.state.HumanoidRenderState*//*?} else {*/LivingEntity/*?}*/> armorModel) {
     if (wingsModel == null) {
-      wingsModel = /*? if >=1.21.2 {*//*new ElytraModel(*//*?} else {*/new ElytraModel<>(/*?}*/Minecraft.getInstance().getEntityModels().bakeLayer(ModelLayers.ELYTRA));
+      wingsModel = /*? if >=1.21.2 {*//*new ElytraModel(*//*?} else {*/new ElytraModel<>(/*?}*//*? if >=1.17 {*/Minecraft.getInstance().getEntityModels().bakeLayer(ModelLayers.ELYTRA)/*?}*/);
     }
     //? if >=1.21.2 {
     /*wingsModel.setupAnim(entity);

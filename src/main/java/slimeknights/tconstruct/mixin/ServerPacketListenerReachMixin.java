@@ -18,12 +18,14 @@ abstract class ServerPacketListenerReachMixin {
 
   @ModifyExpressionValue(method = "handleUseItemOn", at = /^? if <1.19 {^//^@At(value = "CONSTANT", args = "doubleValue=64.0")^//^?} else {^/@At(value = "FIELD", target = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;MAX_INTERACTION_DISTANCE:D")/^?}^/)
   private double tconstruct$blockRange(double original) {
-    return Mth.square(Math.sqrt(original) + TinkerAttributes.getBonus(this.player, TinkerAttributes.BLOCK_INTERACTION_RANGE));
+    double range = Math.sqrt(original) + TinkerAttributes.getBonus(this.player, TinkerAttributes.BLOCK_INTERACTION_RANGE);
+    return range * range;
   }
 
   @ModifyExpressionValue(method = "handleInteract", at = /^? if <1.19 {^//^@At(value = "CONSTANT", args = "doubleValue=36.0")^//^?} else {^/@At(value = "FIELD", target = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;MAX_INTERACTION_DISTANCE:D")/^?}^/)
   private double tconstruct$entityRange(double original) {
-    return Mth.square(Math.sqrt(original) + TinkerAttributes.getBonus(this.player, TinkerAttributes.ENTITY_INTERACTION_RANGE));
+    double range = Math.sqrt(original) + TinkerAttributes.getBonus(this.player, TinkerAttributes.ENTITY_INTERACTION_RANGE);
+    return range * range;
   }
 }
 *///?}

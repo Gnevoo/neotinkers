@@ -14,7 +14,7 @@ import slimeknights.tconstruct.shared.effect.ReturningEffect;
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityEffectMixin {
   @Inject(method = "onEffectAdded", at = @At("RETURN"))
-  private void tconstruct$onEffectAdded(MobEffectInstance instance, Entity source, CallbackInfo ci) {
+  private void tconstruct$onEffectAdded(MobEffectInstance instance, /^? if >=1.17 {^/Entity source, /^?}^/CallbackInfo ci) {
     if (instance.getEffect() instanceof ReturningEffect effect) {
       effect.onEffectAdded((LivingEntity)(Object)this, instance.getAmplifier());
     }

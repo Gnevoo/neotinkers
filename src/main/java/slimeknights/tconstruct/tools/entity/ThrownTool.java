@@ -374,12 +374,13 @@ public class ThrownTool extends ThrownTrident implements ToolProjectile {
     return inventory.add(pickup);
   }
 
+  //? if >=1.17
   @Override
   protected boolean tryPickup(Player player) {
     return switch (this.pickup) {
       case ALLOWED -> addToInventory(player);
       case CREATIVE_ONLY -> player.getAbilities().instabuild;
-      default -> this.isNoPhysics() && this.ownedBy(player) && addToInventory(player);
+      default -> this.isNoPhysics() && /*? if <1.17 {*//*this.getOwner() == player*//*?} else {*/this.ownedBy(player)/*?}*/ && addToInventory(player);
     };
   }
 

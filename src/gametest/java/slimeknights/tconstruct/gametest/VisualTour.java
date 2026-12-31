@@ -49,8 +49,8 @@ import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import slimeknights.mantle.client.book.data.BookData;
 import slimeknights.mantle.client.screen.book.BookScreen;
 import slimeknights.mantle.fluid.FluidStack;
@@ -74,7 +74,7 @@ import java.util.stream.IntStream;
  * Only runs with the system property {@code tconstruct.visual_tour}, see {@code docs/IN_GAME_TESTS.md}.
  */
 public class VisualTour implements ClientModInitializer {
-  private static final Logger LOG = LoggerFactory.getLogger("VisualTour");
+  private static final Logger LOG = LogManager.getLogger("VisualTour");
   /** Enables the tour, the value is {@code true} for everything, or the names of the parts split by commas */
   private static final String PROPERTY = "tconstruct.visual_tour";
   /** Position of the first block, far from the spawn so no slime islands or structures are around */
@@ -211,7 +211,7 @@ public class VisualTour implements ClientModInitializer {
   }
 
   private void screenshot(int wait, String name) {
-    step(wait, () -> Screenshot.grab(client.gameDirectory, name + ".png", client.getMainRenderTarget(), /*? if >=1.21.6 {*//*1, *//*?}*/message -> {}));
+    step(wait, () -> Screenshot.grab(client.gameDirectory, name + ".png", /*? if <1.17 {*//*client.getMainRenderTarget().width, client.getMainRenderTarget().height, *//*?}*/client.getMainRenderTarget(), /*? if >=1.21.6 {*//*1, *//*?}*/message -> {}));
   }
 
   private void look(double x, double y, double z, float yaw, float pitch) {
@@ -269,7 +269,7 @@ public class VisualTour implements ClientModInitializer {
     for (Item item : BuiltInRegistries.ITEM) {
       ItemStack stack = new ItemStack(item);
       if (isOurs(BuiltInRegistries.ITEM.getKey(item).getNamespace())) {
-        BakedModel model = /*? if >=1.21.4 {*//*slimeknights.mantle.client.model.item.OverridesItemModel.getModel(stack, client.level, client.player, 0)*//*?} else {*/client.getItemRenderer().getModel(stack, client.level, client.player, 0)/*?}*/;
+        BakedModel model = /*? if >=1.21.4 {*//*slimeknights.mantle.client.model.item.OverridesItemModel.getModel(stack, client.level, client.player, 0)*//*?} else {*/client.getItemRenderer().getModel(stack, client.level, client.player/*? if >=1.17 {*/, 0/*?}*/)/*?}*/;
         if (model == missing || /*? if >=1.21.4 {*//*!(stack.is(net.minecraft.tags.ItemTags.SKULLS))*//*?} else {*/!model.isCustomRenderer()/*?}*/ && model.getParticleIcon() == missing.getParticleIcon()) {
           LOG.error("VISUAL TOUR: missing item model {}", item);
         }
@@ -526,7 +526,7 @@ public class VisualTour implements ClientModInitializer {
     BlockPos start = ORIGIN.offset(0, 0, -200);
     step(0, () -> look(start.getX() + 0.5, start.getY(), start.getZ() + 0.5, 180, 0));
     // the chunks have to load first
-    step(40, () -> {
+    step(120, () -> {
       commands("fill %d %d %d %d %d %d minecraft:iron_block".formatted(start.getX() - 3, start.getY(), start.getZ() - 3, start.getX() + 3, start.getY() + 4, start.getZ() - 3));
       MinecraftServer server = client.getSingleplayerServer();
       server.execute(() -> server.getPlayerList().getPlayers().get(0).setItemInHand(InteractionHand.MAIN_HAND, tool(BuiltInRegistries.ITEM.get(TConstruct.getResource("sledge_hammer")))));

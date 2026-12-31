@@ -36,7 +36,7 @@ import java.util.Map;
 /**
  * Logic for channel fluid transfer
  */
-public class ChannelBlockEntity extends MantleBlockEntity implements IFluidPacketReceiver {
+public class ChannelBlockEntity extends MantleBlockEntity implements IFluidPacketReceiver/*? if <1.17 {*//*, slimeknights.mantle.compat.block.TickingBlockEntity*//*?}*/ {
 	/** Channel internal tank */
 	private final ChannelTank tank = new ChannelTank(FaucetBlockEntity.MB_PER_TICK * 4, this);
 	/** Storage to return from channel top */

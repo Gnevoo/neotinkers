@@ -22,7 +22,7 @@ import javax.annotation.Nullable;
 /**
  * Dedicated alloying block
  */
-public class AlloyerBlockEntity extends TinyMultiblockBlockEntity {
+public class AlloyerBlockEntity extends TinyMultiblockBlockEntity /*? if <1.17 {*//*implements slimeknights.mantle.compat.block.TickingBlockEntity *//*?}*/{
   /** Max capacity for the tank */
   private static final int TANK_CAPACITY = TankType.INGOT_TANK.getCapacity();
   /** Name of the container */

@@ -10,6 +10,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.animal.Cow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import slimeknights.tconstruct.common.TinkerEffect;
 import slimeknights.tconstruct.library.materials.definition.MaterialVariant;
@@ -93,12 +94,21 @@ public class ToolGameTests implements FabricGameTest {
     helper.assertBlockPresent(Blocks.STRIPPED_OAK_LOG, TARGET);
     helper.assertTrue(player.getMainHandItem().getDamageValue() > 0, "The axe took no damage");
 
-    helper.setBlock(TARGET, Blocks.EXPOSED_COPPER);
+    //? if >=1.17 {
+    Block copper = Blocks.COPPER_BLOCK, exposed = Blocks.EXPOSED_COPPER, waxed = Blocks.WAXED_COPPER_BLOCK;
+    //?} else {
+    /*// only our platforms are of copper there
+    var unaffected = slimeknights.tconstruct.compat.old.WeatheringCopper.WeatherState.UNAFFECTED;
+    Block copper = slimeknights.tconstruct.shared.TinkerCommons.copperPlatform.get(unaffected);
+    Block exposed = slimeknights.tconstruct.shared.TinkerCommons.copperPlatform.get(slimeknights.tconstruct.compat.old.WeatheringCopper.WeatherState.EXPOSED);
+    Block waxed = slimeknights.tconstruct.shared.TinkerCommons.waxedCopperPlatform.get(unaffected);
+    *///?}
+    helper.setBlock(TARGET, exposed);
     TestPlayers.useOn(helper, player, TARGET);
-    helper.assertBlockPresent(Blocks.COPPER_BLOCK, TARGET);
-    helper.setBlock(TARGET, Blocks.WAXED_COPPER_BLOCK);
+    helper.assertBlockPresent(copper, TARGET);
+    helper.setBlock(TARGET, waxed);
     TestPlayers.useOn(helper, player, TARGET);
-    helper.assertBlockPresent(Blocks.COPPER_BLOCK, TARGET);
+    helper.assertBlockPresent(copper, TARGET);
     TestPlayers.remove(player);
     helper.succeed();
   }

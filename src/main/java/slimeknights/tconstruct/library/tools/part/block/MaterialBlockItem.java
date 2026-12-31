@@ -83,8 +83,10 @@ public class MaterialBlockItem extends BlockItem implements IMaterialItem {
   }
   //?} else {
   /*@Override
-  public void verifyTagAfterLoad(CompoundTag nbt) {
+  public /^? if <1.17 {^//^boolean^//^?} else {^/void/^?}^/ verifyTagAfterLoad(CompoundTag nbt) {
     MaterialItem.verifyTag(nbt);
+    //? if <1.17
+    /^return true;^/
   }
   *///?}
 }

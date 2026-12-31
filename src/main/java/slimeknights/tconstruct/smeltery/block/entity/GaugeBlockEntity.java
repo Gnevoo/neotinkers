@@ -14,7 +14,7 @@ import slimeknights.tconstruct.smeltery.TinkerSmeltery;
 /** Block entity for obsidian gauges, providing the neighbor fluid storage for rendering */
 public class GaugeBlockEntity extends BlockEntity {
   public GaugeBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
-    super(type, pos, state);
+    /*? if <1.17 {*//*super(type)*//*?} else {*/super(type, pos, state)/*?}*/;
   }
 
   public GaugeBlockEntity(BlockPos pos, BlockState state) {

@@ -176,6 +176,8 @@ public final class TinkerCommons extends TinkerModule {
     PathTypeBlock.registerAll();
 
     // makes axes and honeycombs work on the platforms
+    //? if <1.17
+    /*OxidizableBlocksRegistry.init();*/
     WeatherState[] ages = WeatherState.values();
     for (int i = 0; i < ages.length; i++) {
       if (i > 0) {

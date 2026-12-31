@@ -51,7 +51,7 @@ public class TeleportHelper {
 
     RandomSource random = living.getRandom();
     float minHeight = level.getMinBuildHeight();
-    float maxHeight = (level instanceof ServerLevel server ? (level.getMinBuildHeight() + server.getLogicalHeight()) : level.getMaxBuildHeight()) - 1;
+    float maxHeight = (level instanceof ServerLevel server ? (level.getMinBuildHeight() + /*? if <1.17 {*//*server.dimensionType().logicalHeight()*//*?} else {*/server.getLogicalHeight()/*?}*/) : level.getMaxBuildHeight()) - 1;
     for(int i = 0; i < chances; ++i) {
       double x = posX + (random.nextDouble() - 0.5D) * diameter;
       double y = Mth.clamp(posY + (double)(random.nextInt(diameter) - 8), minHeight, maxHeight);

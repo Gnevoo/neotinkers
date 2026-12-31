@@ -16,7 +16,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.biome.Biome.BiomeCategory;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.levelgen.GenerationStep;
-import net.minecraft.world.level.levelgen.VerticalAnchor;
+/^? if >=1.17 {^/import net.minecraft.world.level.levelgen.VerticalAnchor;/^?}^/
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.feature.ConfiguredStructureFeature;
 import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
@@ -55,13 +55,21 @@ public final class OldWorldgen {
     load("feature", ConfiguredFeature.DIRECT_CODEC).forEach((id, feature) -> Registry.register(BuiltinRegistries.CONFIGURED_FEATURE, id, feature));
     ISLANDS.putAll(load("island", IslandStructure.Config.CODEC));
 
-    place("cobalt_ore_small", feature("cobalt_ore_small").rangeUniform(VerticalAnchor.aboveBottom(8), VerticalAnchor.belowTop(8)).squared().count(5));
+    /^? if <1.17 {^//^place("copper_ore", range("copper_ore", 40, 99).squared().count(20));
+    place("cobalt_ore_small", range("cobalt_ore_small", 8, 119).squared().count(5));
+    place("cobalt_ore_large", feature("cobalt_ore_large").decorated(net.minecraft.world.level.levelgen.placement.FeatureDecorator.DEPTH_AVERAGE
+      .configured(new net.minecraft.world.level.levelgen.placement.DepthAverageConfigation(20, 13))).squared().count(3));
+    place("earth_geode", range("earth_geode", 6, 54).squared().chance(256));
+    place("sky_geode", range("sky_geode", 16, 54).squared().chance(128));
+    place("ichor_geode", range("ichor_geode", 79, 111).squared().chance(52));
+    place("ender_geode", range("ender_geode", 16, 64).squared().chance(256));
+    ^//^?} else {^/place("cobalt_ore_small", feature("cobalt_ore_small").rangeUniform(VerticalAnchor.aboveBottom(8), VerticalAnchor.belowTop(8)).squared().count(5));
     place("cobalt_ore_large", feature("cobalt_ore_large").rangeTriangle(VerticalAnchor.absolute(8), VerticalAnchor.absolute(32)).squared().count(3));
     place("earth_geode", feature("earth_geode").rangeUniform(VerticalAnchor.aboveBottom(6), VerticalAnchor.aboveBottom(54)).squared().rarity(256));
-    // the world has less depth than in 1.18
     place("sky_geode", feature("sky_geode").rangeUniform(VerticalAnchor.aboveBottom(16), VerticalAnchor.aboveBottom(54)).squared().rarity(128));
     place("ichor_geode", feature("ichor_geode").rangeUniform(VerticalAnchor.belowTop(48), VerticalAnchor.belowTop(16)).squared().rarity(52));
     place("ender_geode", feature("ender_geode").rangeUniform(VerticalAnchor.aboveBottom(16), VerticalAnchor.aboveBottom(64)).squared().rarity(256));
+    /^?}^/
 
     islands(30, 9,
       new Variant(island("earth_slime_island"), 1, List.of(BiomeCategory.OCEAN)),
@@ -72,6 +80,13 @@ public final class OldWorldgen {
     islands(15, 7, new Variant(island("blood_island"), 1, List.of(BiomeCategory.NETHER)));
     islands(25, 6, new Variant(island("end_slime_island"), 1, List.of(BiomeCategory.THEEND)));
   }
+
+  /^? if <1.17 {^//^// Any height between two
+  private static ConfiguredFeature<?,?> range(String name, int min, int max) {
+    return feature(name).decorated(net.minecraft.world.level.levelgen.placement.FeatureDecorator.RANGE
+      .configured(new net.minecraft.world.level.levelgen.feature.configurations.RangeDecoratorConfiguration(min, min, max + 1)));
+  }
+  ^//^?}^/
 
   private static ConfiguredFeature<?,?> feature(String name) {
     ConfiguredFeature<?,?> feature = BuiltinRegistries.CONFIGURED_FEATURE.get(TConstruct.getResource(name));

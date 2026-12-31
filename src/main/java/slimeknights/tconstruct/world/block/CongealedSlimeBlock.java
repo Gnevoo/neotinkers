@@ -76,10 +76,10 @@ public class CongealedSlimeBlock extends Block implements PathTypeBlock {
 //? if >=1.21.5 {
 /*public void fallOn(Level worldIn, BlockState state, BlockPos pos, Entity entityIn, double fallDistance) {
 *///?} else {
-  public void fallOn(Level worldIn, BlockState state, BlockPos pos, Entity entityIn, float fallDistance) {
+  public void fallOn(Level worldIn, /*? if >=1.17 {*/BlockState state, /*?}*/BlockPos pos, Entity entityIn, float fallDistance) {
   //?}
     // no fall damage on congealed slime
-    entityIn.causeFallDamage(fallDistance, 0.0F, worldIn.damageSources().fall());
+    entityIn.causeFallDamage(fallDistance, 0.0F/*? if >=1.17 {*/, worldIn.damageSources().fall()/*?}*/);
   }
 
   @Override

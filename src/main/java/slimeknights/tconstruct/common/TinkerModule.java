@@ -1,6 +1,7 @@
 package slimeknights.tconstruct.common;
 
 import java.util.List;
+//? if >=1.17
 import net.fabricmc.fabric.api.datagen.v1.FabricDataGenerator;
 import net.minecraft.core.HolderSet.Named;
 import net.minecraft.core.Registry;
@@ -91,9 +92,11 @@ public abstract class TinkerModule {
   protected static final Supplier<Item> TOOLTIP_ITEM = () -> new TooltipItem(ITEM_PROPS);
 
   /** Adds the data generators of all modules to the pack */
+  //? if >=1.17 {
   public static void generateAll(List<TinkerModule> modules, FabricDataGenerator.Pack pack) {
     modules.forEach(module -> module.generateData(pack));
   }
+  //?}
 
   /** Sets up all modules, called once their objects are registered */
   public static void setupAll(List<TinkerModule> modules) {
@@ -108,6 +111,7 @@ public abstract class TinkerModule {
   protected void setup() {}
 
   /** Adds the data generators of this module */
+  //? if >=1.17
   protected void generateData(FabricDataGenerator.Pack pack) {}
 
   //? if >=26.1 {

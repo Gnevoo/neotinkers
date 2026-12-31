@@ -101,7 +101,7 @@ public class TankItem extends BlockTooltipItem /*? if <1.18 {*//*implements slim
   }
   //?} else {
   /*@Override
-  public void verifyTagAfterLoad(CompoundTag tag) {
+  public /^? if <1.17 {^//^boolean^//^?} else {^/void/^?}^/ verifyTagAfterLoad(CompoundTag tag) {
     // tank items saved by 1.20.1 hold the fluid in the legacy format
     if (tag.contains(NBTTags.TANK, Tag.TAG_COMPOUND)) {
       CompoundTag tank = tag.getCompound(NBTTags.TANK);
@@ -109,6 +109,8 @@ public class TankItem extends BlockTooltipItem /*? if <1.18 {*//*implements slim
         tag.put(NBTTags.TANK, LegacyData.upgradeTank(tank));
       }
     }
+    //? if <1.17
+    /^return true;^/
   }
   *///?}
 
@@ -197,7 +199,7 @@ public class TankItem extends BlockTooltipItem /*? if <1.18 {*//*implements slim
           // this won't run twice as we will be returning true regardless
           /*? if >=1.19.3 {*/if (slotStack.isItemEnabled(player.level().enabledFeatures()))/*?}*/ {
             AbstractContainerMenu menu = player.containerMenu;
-            slotStack.overrideOtherStackedOnMe(held, slot, action, player, new SlotAccess() {
+            /*? if <1.17 {*//*slotStack.getItem().overrideOtherStackedOnMe(slotStack, held*//*?} else {*/slotStack.overrideOtherStackedOnMe(held/*?}*/, slot, action, player, new SlotAccess() {
               @Override
               public ItemStack get() {
                 return menu.getCarried();

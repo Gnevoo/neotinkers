@@ -761,7 +761,7 @@ public class ToolModel implements UnbakedGeometry {
       List<BakedQuad> leftAmmoQuads = List.of();
       if (!ammo.isEmpty()) {
         // find ammo model, this automatically resolves ammo overrides
-        BakedModel ammoModel = /*? if >=1.21.4 {*//*slimeknights.mantle.client.model.item.OverridesItemModel.getModel(ammo, null, null, seed)*//*?} else {*/Minecraft.getInstance().getItemRenderer().getModel(ammo, null, null, seed)/*?}*/;
+        BakedModel ammoModel = /*? if >=1.21.4 {*//*slimeknights.mantle.client.model.item.OverridesItemModel.getModel(ammo, null, null, seed)*//*?} else {*/Minecraft.getInstance().getItemRenderer().getModel(ammo, null, null/*? if >=1.17 {*/, seed/*?}*/)/*?}*/;
         if (ammoModel != /*? if >=1.21.5 {*//*BakedModel.missing()*//*?} else {*/Minecraft.getInstance().getModelManager().getMissingModel()/*?}*/) {
           // get all the quads for the ammo model
           List<BakedQuad> ammoQuads = new ArrayList<>();
@@ -906,7 +906,7 @@ public class ToolModel implements UnbakedGeometry {
 
       // render special model
       try {
-        return cache.get(new ToolCacheKey(materialIds, builder.build()), () -> bakeDynamic(materialIds, tool, ammo, seed));
+        return cache.get(new ToolCacheKey(materialIds, builder.build()), () -> bakeDynamic(materialIds, tool, ammo, /*? if <1.17 {*//*0*//*?} else {*/seed/*?}*/));
       } catch (ExecutionException e) {
         TConstruct.LOG.error("Failed to get tool model from cache", e);
         return originalModel;

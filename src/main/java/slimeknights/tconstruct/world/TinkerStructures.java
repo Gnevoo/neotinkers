@@ -76,6 +76,13 @@ public final class TinkerStructures extends TinkerModule {
   /*public static final RegistryEntry<net.minecraft.world.level.levelgen.feature.trunkplacers.TrunkPlacerType<?>, net.minecraft.world.level.levelgen.feature.trunkplacers.TrunkPlacerType<slimeknights.tconstruct.compat.EnderbarkTrunkPlacer>> enderbarkTrunkPlacer = TRUNK_PLACERS.register("enderbark", () -> new net.minecraft.world.level.levelgen.feature.trunkplacers.TrunkPlacerType<>(slimeknights.tconstruct.compat.EnderbarkTrunkPlacer.CODEC));
   public static final RegistryEntry<TreeDecoratorType<?>, TreeDecoratorType<slimeknights.tconstruct.compat.AttachedToLeavesDecorator>> attachedToLeaves = TREE_DECORATORS.register("attached_to_leaves", () -> new TreeDecoratorType<>(slimeknights.tconstruct.compat.AttachedToLeavesDecorator.CODEC));
   *///?}
+  //? if <1.17 {
+  /*private static final SynchronizedDeferredRegister<net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacerType<?>> FOLIAGE_PLACERS = SynchronizedDeferredRegister.create(Registry.FOLIAGE_PLACER_TYPE_REGISTRY, TConstruct.MOD_ID);
+  private static final SynchronizedDeferredRegister<net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProviderType<?>> STATE_PROVIDERS = SynchronizedDeferredRegister.create(Registry.BLOCK_STATE_PROVIDER_TYPE_REGISTRY, TConstruct.MOD_ID);
+  public static final RegistryEntry<net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacerType<?>, net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacerType<slimeknights.tconstruct.compat.old.RandomSpreadFoliagePlacer>> randomSpreadFoliage = FOLIAGE_PLACERS.register("random_spread", () -> new net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacerType<>(slimeknights.tconstruct.compat.old.RandomSpreadFoliagePlacer.CODEC));
+  public static final RegistryEntry<net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProviderType<?>, net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProviderType<slimeknights.tconstruct.compat.old.RandomizedIntProvider>> randomizedInt = STATE_PROVIDERS.register("randomized_int", () -> new net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProviderType<>(slimeknights.tconstruct.compat.old.RandomizedIntProvider.CODEC));
+  public static final RegistryEntry<Feature<?>, slimeknights.tconstruct.compat.old.GeodeFeature> geode = FEATURES.register("geode", slimeknights.tconstruct.compat.old.GeodeFeature::new);
+  *///?}
 
   /*
    * Features

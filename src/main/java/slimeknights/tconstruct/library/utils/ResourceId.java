@@ -54,7 +54,7 @@ public abstract class ResourceId extends ResourceLocation {
    */
   @Nullable
   protected static <T extends ResourceLocation> T tryParse(String string, BiFunction<String,String,T> constructor) {
-    String[] parts = IdParser.decompose(DEFAULT_NAMESPACE, string, ':');
+    String[] parts = IdParser.decompose(/*? if <1.17 {*//*"minecraft"*//*?} else {*/DEFAULT_NAMESPACE/*?}*/, string, ':');
     return tryBuild(parts[0], parts[1], constructor);
   }
 

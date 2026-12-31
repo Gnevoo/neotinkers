@@ -405,7 +405,7 @@ public class ModifierClientEvents {
           *///?} else if >=1.20.5 {
           Minecraft.getInstance().gameRenderer.getMapRenderer().render(poseStack, buffer, index, data, false, light);
           //?} else {
-          /*Minecraft.getInstance().gameRenderer.getMapRenderer().render(poseStack, buffer, index.id(), data, false, light);
+          /*Minecraft.getInstance().gameRenderer.getMapRenderer().render(poseStack, buffer, /^? if >=1.17 {^/index.id(), /^?}^/data, false, light);
           *///?}
         }
         //?}
