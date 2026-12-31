@@ -270,6 +270,12 @@ stonecutter.parameters {
                 replace('graphics.blit(', 'slimeknights.mantle.client.GuiCompat.blit(graphics, ')
                 replace('graphics.blitSprite(', 'slimeknights.mantle.client.GuiCompat.blitSprite(graphics, ')
                 replace('graphics.setColor(', 'slimeknights.mantle.client.GuiCompat.setColor(graphics, ')
+                // JEI
+                replace('mezz.jei.api.recipe.RecipeType<', 'mezz.jei.api.recipe.types.IRecipeType<')
+                replace('RecipeIngredientRole.CATALYST', 'RecipeIngredientRole.CRAFTING_STATION')
+                replace('IIngredientSubtypeInterpreter.NONE', 'null')
+                replace('default String apply(T ingredient, UidContext context)', 'default Object getSubtypeData(T ingredient, UidContext context)')
+                replace('public String apply(ItemStack ', 'public Object getSubtypeData(ItemStack ')
                 // recipes, the client does not have a recipe manager
                 replace('net.minecraft.world.item.crafting.RecipeManager;', 'net.minecraft.world.item.crafting.RecipeMap;')
                 replace('level.getRecipeManager().getRecipeFor(', 'slimeknights.mantle.recipe.helper.RecipeHelper.getRecipeFor(slimeknights.mantle.recipe.helper.RecipeHelper.recipes(level), ')
@@ -341,6 +347,7 @@ stonecutter.parameters {
                 replace('SoundEvents.GENERIC_EAT', 'SoundEvents.GENERIC_EAT.value()')
             }
             regex(true) {
+                replace('IIngredientSubtypeInterpreter(?!\\.NONE)', 'ISubtypeInterpreter', '', '')
                 replace('RecipeHelper\\.recipes\\(([\\w.]+(?:\\(\\))?)\\)\\.getRecipeFor\\(', 'RecipeHelper.getRecipeFor(slimeknights.mantle.recipe.helper.RecipeHelper.recipes($1), ', '', '')
                 replace('RecipeHelper\\.recipes\\((\\w+)\\)(\\s*)\\.getAllRecipesFor\\(', 'RecipeHelper.recipes($1)$2.byType(', '', '')
                 replace('((?:\\w+\\.)?(?:getLevel|level)\\(\\))\\.getRecipeManager\\(\\)', 'slimeknights.mantle.recipe.helper.RecipeHelper.recipes($1)', '', '')

@@ -8,6 +8,7 @@ import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import slimeknights.tconstruct.plugin.jei.util.RecipeCompat;
 import slimeknights.mantle.client.SafeClientAccess;
 import slimeknights.tconstruct.tables.TinkerTables;
 import slimeknights.tconstruct.tables.menu.CraftingStationContainerMenu;
@@ -31,7 +32,7 @@ public class CraftingStationTransferInfo implements IRecipeTransferInfo<Crafting
   }
 
   @Override
-  public RecipeType<RecipeHolder<CraftingRecipe>> getRecipeType() {
+  public /*? if >=1.21.2 {*//*mezz.jei.api.recipe.types.IRecipeType*//*?} else {*/RecipeType/*?}*/<RecipeHolder<CraftingRecipe>> getRecipeType() {
     return RecipeTypes.CRAFTING;
   }
 
@@ -74,6 +75,6 @@ public class CraftingStationTransferInfo implements IRecipeTransferInfo<Crafting
 
   @Override
   public boolean canHandle(CraftingStationContainerMenu container, RecipeHolder<CraftingRecipe> holder) {
-    return holder.value().canCraftInDimensions(3, 3);
+    return RecipeCompat.fits(holder.value(), 3, 3);
   }
 }

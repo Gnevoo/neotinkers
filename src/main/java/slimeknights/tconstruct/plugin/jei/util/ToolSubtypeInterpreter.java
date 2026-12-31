@@ -41,6 +41,6 @@ public enum ToolSubtypeInterpreter implements IIngredientSubtypeInterpreter<Item
         return builder.toString();
       }
     }
-    return NONE;
+    return /*? if >=1.21.2 {*//*null*//*?} else {*/NONE/*?}*/;
   }
 }

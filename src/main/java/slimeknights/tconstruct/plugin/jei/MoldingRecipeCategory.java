@@ -13,6 +13,7 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.crafting.Ingredient;
+import slimeknights.tconstruct.plugin.jei.util.RecipeWidget;
 import slimeknights.mantle.client.SafeClientAccess;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.recipe.TinkerRecipeTypes;
@@ -37,14 +38,14 @@ public class MoldingRecipeCategory extends AbstractRecipeCategory<MoldingRecipe>
 
   @Override
   public void createRecipeExtras(IRecipeExtrasBuilder builder, MoldingRecipe recipe, IFocusGroup focuses) {
-    builder.addRecipeArrowWidget().setPosition(24, 23);
-    builder.addDrawableWidget(recipe.getPattern().isEmpty() ? upArrow : downArrow).setPosition(8, 17);
+    RecipeWidget.arrow(builder).setPosition(24, 23);
+    RecipeWidget.drawable(builder, recipe.getPattern().isEmpty() ? upArrow : downArrow).setPosition(8, 17);
     IDrawable block = recipe.getType() == TinkerRecipeTypes.MOLDING_BASIN.get() ? basin : table;
-    builder.addDrawableWidget(block).setPosition(3, 40);
+    RecipeWidget.drawable(builder, block).setPosition(3, 40);
 
     // if no mold, we "pickup" the item, so draw no table
     if (!recipe.getPattern().isEmpty()) {
-      builder.addDrawableWidget(block).setPosition(51, 40);
+      RecipeWidget.drawable(builder, block).setPosition(51, 40);
     }
   }
 

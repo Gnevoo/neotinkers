@@ -16,6 +16,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
+import slimeknights.tconstruct.plugin.jei.util.RecipeWidget;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.materials.definition.MaterialVariantId;
 import slimeknights.tconstruct.library.modifiers.hook.build.CraftCountModifierHook;
@@ -62,9 +63,9 @@ public class ToolBuildingCategory extends AbstractRecipeCategory<ToolBuildingRec
 
   @Override
   public void createRecipeExtras(IRecipeExtrasBuilder builder, ToolBuildingRecipe recipe, IFocusGroup focuses) {
-    builder.addRecipeArrowWidget().setPosition(74, 22);
+    RecipeWidget.arrow(builder).setPosition(74, 22);
     if (recipe.requiresAnvil()) {
-      builder.addDrawableWidget(anvil).setPosition(76, 44).setTooltip(ANVIL);
+      RecipeWidget.drawable(builder, anvil).setPosition(76, 44).setTooltip(ANVIL);
     }
   }
 
@@ -153,7 +154,11 @@ public class ToolBuildingCategory extends AbstractRecipeCategory<ToolBuildingRec
   public void draw(ToolBuildingRecipe recipe, IRecipeSlotsView recipeSlotsView, GuiGraphics graphics, double mouseX, double mouseY) {
     // first, draw the item background
     ItemStack outputStack = recipe.getOutput() instanceof IModifiableDisplay modifiable ? modifiable.getRenderTool() : recipe.getOutput().asItem().getDefaultInstance();
+    //? if >=1.21.6 {
+    /*slimeknights.mantle.client.GuiPose renderPose = slimeknights.mantle.client.GuiPose.of(graphics);
+    *///?} else {
     PoseStack renderPose = graphics.pose();
+    //?}
     renderPose.pushPose();
     renderPose.translate(5, 6.5, 0);
     renderPose.scale(3.7f, 3.7f, 1.0f);
@@ -161,8 +166,16 @@ public class ToolBuildingCategory extends AbstractRecipeCategory<ToolBuildingRec
     renderPose.popPose();
 
     // next, overlay the item with transparent grey, makes it appear transparent
+    //? if >=1.21.6 {
+    /*// drawing happens in call order
+    *///?} elif >=1.21.2 {
+    /*// the depth cannot be ignored there: draw above the item
+    renderPose.pushPose();
+    renderPose.translate(0, 0, 200);
+    *///?} else {
     RenderSystem.enableBlend();
     RenderSystem.disableDepthTest();
+    //?}
     graphics.setColor(1, 1, 1, 0.82f);
     itemCover.draw(graphics, 5, 6);
 
@@ -178,8 +191,13 @@ public class ToolBuildingCategory extends AbstractRecipeCategory<ToolBuildingRec
       // need to offset by 1 because the inventory slot icons are 18x18
       this.slotBorder.draw(graphics, layoutSlot.getX() + X_OFFSET - 1, layoutSlot.getY() + Y_OFFSET - 1);
     }
+    //? if <1.21.2 {
     RenderSystem.disableBlend();
     RenderSystem.enableDepthTest();
+    //?} elif <1.21.6 {
+    /*graphics.flush();
+    renderPose.popPose();
+    *///?}
   }
 
   @Override

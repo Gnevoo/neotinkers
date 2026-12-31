@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.plugin.jei.entity;
 
+import slimeknights.tconstruct.plugin.jei.util.RecipeWidget;
 import slimeknights.tconstruct.plugin.jei.util.JeiFluids;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
@@ -54,7 +55,7 @@ public class EntityMeltingRecipeCategory extends AbstractRecipeCategory<EntityMe
 
   @Override
   public void createRecipeExtras(IRecipeExtrasBuilder builder, EntityMeltingRecipe recipe, IFocusGroup focuses) {
-    builder.addDrawableWidget(arrow).setPosition(71, 21);
+    RecipeWidget.drawable(builder, arrow).setPosition(71, 21);
     builder.addText(Component.literal(Float.toString(recipe.getDamage() / 2f)), 84, 9)
       .setPosition(0, 8)
       .setColor(Color.RED.getRGB())

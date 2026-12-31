@@ -23,10 +23,12 @@ public class PatternIngredientHelper implements IIngredientHelper<Pattern> {
     return pattern.getDisplayName().getString();
   }
 
+  //? if <1.21.2 {
   @Override
   public String getUniqueId(Pattern pattern, UidContext context) {
     return pattern.toString();
   }
+  //?}
 
   @Override
   public Object getUid(Pattern pattern, UidContext context) {

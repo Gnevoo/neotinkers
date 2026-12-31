@@ -7,6 +7,7 @@ import mezz.jei.api.recipe.category.extensions.vanilla.crafting.ICraftingCategor
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import slimeknights.tconstruct.plugin.jei.util.RecipeCompat;
 import slimeknights.mantle.client.SafeClientAccess;
 import slimeknights.tconstruct.library.recipe.ingredient.MaterialValueIngredient;
 import slimeknights.tconstruct.library.recipe.material.MaterialRecipeCache;
@@ -34,11 +35,18 @@ public class ShapedMaterialExtension implements ICraftingCategoryExtension<Shape
     return holder.value().getHeight();
   }
 
+  //? if >=1.21.2 {
+  /*@Override
+  public List<net.minecraft.world.item.crafting.display.SlotDisplay> getIngredients(RecipeHolder<ShapedMaterialRecipe> holder) {
+    return RecipeCompat.getDisplays(holder.value());
+  }
+  *///?}
+
   @Override
   public void setRecipe(RecipeHolder<ShapedMaterialRecipe> holder, IRecipeLayoutBuilder builder, ICraftingGridHelper craftingGridHelper, IFocusGroup focusGroup) {
     ShapedMaterialRecipe recipe = holder.value();
     MaterialValueIngredient materials = recipe.getMaterial();
-    ItemStack plainResult = recipe.getResultItem(Objects.requireNonNull(SafeClientAccess.getRegistryAccess()));
+    ItemStack plainResult = RecipeCompat.getResult(recipe);
     List<ItemStack> result;
     if (materials != null) {
       result = MaterialRecipeCache.getAllRecipes().stream().filter(materials::test).flatMap(mat -> {
@@ -50,7 +58,7 @@ public class ShapedMaterialExtension implements ICraftingCategoryExtension<Shape
     } else {
       result = List.of(plainResult);
     }
-    List<Ingredient> inputs = recipe.getIngredients();
+    List<Ingredient> inputs = RecipeCompat.getIngredients(recipe);
     int[] materialSlots = IntStream.range(0, inputs.size()).filter(i -> inputs.get(i).getCustomIngredient() instanceof MaterialValueIngredient).toArray();
     MaterialsCraftingExtension.setRecipe(recipe.getWidth(), recipe.getHeight(), builder, craftingGridHelper, recipe, result, plainResult, materialSlots);
   }

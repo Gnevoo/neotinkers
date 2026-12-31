@@ -16,6 +16,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import org.jetbrains.annotations.ApiStatus.Internal;
 import org.jetbrains.annotations.Nullable;
+import slimeknights.tconstruct.plugin.jei.util.RecipeCompat;
+import slimeknights.tconstruct.plugin.jei.util.RecipeWidget;
 import slimeknights.tconstruct.library.recipe.tinkerstation.IDisplayCraftingTinkering;
 import slimeknights.tconstruct.plugin.jei.modifiers.AbstractTinkerStationCategory.RecipeLayout;
 import slimeknights.tconstruct.plugin.jei.util.CategoryUtil;
@@ -48,10 +50,19 @@ public class ToolTinkeringExtension implements ICraftingCategoryExtension<IDispl
     errorArrow = helper.createDrawable(AbstractTinkerStationCategory.BACKGROUND_LOC, 144, 33, 22, 17);
   }
 
+  //? if <1.21.2 {
   @Override
   public Optional<ResourceLocation> getRegistryName(RecipeHolder<IDisplayCraftingTinkering> holder) {
     return Optional.of(holder.id());
   }
+  //?}
+
+  //? if >=1.21.2 {
+  /*@Override
+  public List<net.minecraft.world.item.crafting.display.SlotDisplay> getIngredients(RecipeHolder<IDisplayCraftingTinkering> holder) {
+    return RecipeCompat.getDisplays(holder.value());
+  }
+  *///?}
 
   @Override
   public void setRecipe(RecipeHolder<IDisplayCraftingTinkering> holder, IRecipeLayoutBuilder builder, ICraftingGridHelper craftingGridHelper, IFocusGroup focuses) {
@@ -126,7 +137,7 @@ public class ToolTinkeringExtension implements ICraftingCategoryExtension<IDispl
     IDisplayCraftingTinkering recipe = holder.value();
     // add title and tooltip via an icon
     if (information != null) {
-      builder.addDrawableWidget(information).setPosition(56, 0).setTooltip(recipe.getInformation());
+      RecipeWidget.drawable(builder, information).setPosition(56, 0).setTooltip(recipe.getInformation());
     }
     Component variantText = recipe.getVariant();
     if (variantText != null) {
