@@ -215,6 +215,8 @@ if (convertsResources) {
 processResources {
     dependsOn compileJava
     def classes = compileJava.destinationDirectory
+    // the list depends on the mixins that this version compiles
+    inputs.files(classes.asFileTree.matching { include '**/mixin/**' })
     doLast {
         def file = new File(destinationDir, 'tconstruct.mixins.json')
         def config = new groovy.json.JsonSlurper().parse(file)
