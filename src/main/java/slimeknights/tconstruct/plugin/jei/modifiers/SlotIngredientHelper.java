@@ -41,7 +41,7 @@ public class SlotIngredientHelper implements IIngredientHelper<SlotCount> {
   }
 
   @Override
-  public String getUniqueId(SlotCount slots, UidContext context) {
+  public /*? if >=1.21.2 {*//*Object getUid*//*?} else {*/String getUniqueId/*?}*/(SlotCount slots, UidContext context) {
     return getName(slots);
   }
 

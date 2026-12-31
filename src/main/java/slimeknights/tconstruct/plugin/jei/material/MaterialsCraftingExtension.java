@@ -12,6 +12,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import slimeknights.tconstruct.plugin.jei.util.RecipeCompat;
 import slimeknights.mantle.client.SafeClientAccess;
 import slimeknights.mantle.plugin.jei.MantleJEIConstants;
 import slimeknights.tconstruct.TConstruct;
@@ -94,8 +95,15 @@ public class MaterialsCraftingExtension<T extends CraftingRecipe & MaterialsCraf
   /** Gets a modifiable list of inputs to the given recipe */
   private static List<List<ItemStack>> getInputs(CraftingRecipe recipe) {
     // using Collectors.toList to ensure we can mutate the list
-    return recipe.getIngredients().stream().map(ingredient -> List.of(ingredient.getItems())).collect(Collectors.toList());
+    return RecipeCompat.getIngredients(recipe).stream().map(ingredient -> List.of(ingredient.getItems())).collect(Collectors.toList());
   }
+
+  //? if >=1.21.2 {
+  /*@Override
+  public List<net.minecraft.world.item.crafting.display.SlotDisplay> getIngredients(RecipeHolder<T> holder) {
+    return RecipeCompat.getDisplays(holder.value());
+  }
+  *///?}
 
   @Override
   public void setRecipe(RecipeHolder<T> holder, IRecipeLayoutBuilder builder, ICraftingGridHelper craftingGridHelper, IFocusGroup focuses) {
@@ -103,7 +111,7 @@ public class MaterialsCraftingExtension<T extends CraftingRecipe & MaterialsCraf
     if (!isValid(recipe)) {
       return;
     }
-    ItemStack plainResult = recipe.getResultItem(Objects.requireNonNull(SafeClientAccess.getRegistryAccess()));
+    ItemStack plainResult = RecipeCompat.getResult(recipe);
     List<List<ItemStack>> inputs = getInputs(recipe);
 
     // if we have a focused tool, use it to filter the inputs to match
@@ -143,7 +151,7 @@ public class MaterialsCraftingExtension<T extends CraftingRecipe & MaterialsCraf
         int width = getWidth(holder);
         int height = getHeight(holder);
         if (width <= 0 || height <= 0) {
-          width = height = CategoryUtil.getShapelessSize(recipe.getIngredients().size());
+          width = height = CategoryUtil.getShapelessSize(RecipeCompat.getIngredients(recipe).size());
         }
         // find input materials and use to set the output
         List<int[]> partSlots = getPartSlots(recipe);
@@ -157,7 +165,7 @@ public class MaterialsCraftingExtension<T extends CraftingRecipe & MaterialsCraf
           variants.add(MaterialRecipeCache.getMaterial(stack));
         }
         variants.addAll(recipe.getExtraMaterials());
-        ItemStack plainResult = recipe.getResultItem(Objects.requireNonNull(SafeClientAccess.getRegistryAccess()));
+        ItemStack plainResult = RecipeCompat.getResult(recipe);
         resultSlot.createDisplayOverrides().addItemStack(new MaterialIdNBT(variants).updateStack(plainResult.copy()));
       }
     }
