@@ -10,6 +10,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
+import slimeknights.tconstruct.plugin.jei.util.RecipeWidget;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
 import slimeknights.tconstruct.library.modifiers.ModifierHooks;
@@ -70,13 +71,13 @@ public class ModifierRecipeCategory extends AbstractTinkerStationCategory<IDispl
     ModifierEntry result = recipe.getDisplayResult();
     Component requirementsError = result.getHook(ModifierHooks.REQUIREMENTS).requirementsError(result);
     if (requirementsError != null) {
-      builder.addDrawableWidget(requirements).setPosition(66, 58).setTooltip(requirementsError);
+      RecipeWidget.drawable(builder, requirements).setPosition(66, 58).setTooltip(requirementsError);
     }
     if (recipe.isIncremental()) {
-      builder.addDrawableWidget(incremental).setPosition(83, 59).setTooltip(ModifierDisplay.TEXT_INCREMENTAL);
+      RecipeWidget.drawable(builder, incremental).setPosition(83, 59).setTooltip(ModifierDisplay.TEXT_INCREMENTAL);
     }
     if (recipe.getSlots() == null) {
-      builder.addDrawableWidget(SLOTLESS)
+      RecipeWidget.drawable(builder, SLOTLESS)
         .setPosition(102, 58)
         .setTooltip(SlotDisplay.TEXT_FREE);
     }

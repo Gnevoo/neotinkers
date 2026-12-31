@@ -1,6 +1,7 @@
 package slimeknights.tconstruct.plugin.jei.melting;
 
 import lombok.RequiredArgsConstructor;
+import slimeknights.tconstruct.plugin.jei.util.RecipeWidget;
 import slimeknights.tconstruct.plugin.jei.util.JeiFluids;
 import mezz.jei.api.gui.builder.ITooltipBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
@@ -9,10 +10,8 @@ import mezz.jei.api.gui.ingredient.IRecipeSlotDrawable;
 import mezz.jei.api.gui.ingredient.IRecipeSlotView;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.gui.placement.HorizontalAlignment;
-import mezz.jei.api.gui.widgets.IDrawableWidget;
 import mezz.jei.api.gui.widgets.IRecipeExtrasBuilder;
 import mezz.jei.api.gui.widgets.IRecipeWidget;
-import mezz.jei.api.gui.widgets.IRecipeWidgetTooltipCallback;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeType;
@@ -35,6 +34,7 @@ import slimeknights.tconstruct.plugin.jei.util.FluidTooltipCallback;
 
 import java.awt.Color;
 import java.util.List;
+import java.util.function.Consumer;
 
 /** Shared logic between melting and foundry */
 public abstract class AbstractMeltingCategory extends AbstractRecipeCategory<IDisplayableMeltingRecipe> {
@@ -77,7 +77,7 @@ public abstract class AbstractMeltingCategory extends AbstractRecipeCategory<IDi
 
     // includes both the static arrow background and animated foreground
     int time = recipe.getTime();
-    IDrawableWidget arrow = builder.addAnimatedRecipeArrowWidget(time * 4).setPosition(56, 18);
+    RecipeWidget arrow = RecipeWidget.animatedArrow(builder, time * 4).setPosition(56, 18);
     // add time as a tooltip on the arrow
     if (recipe.isTimeDynamic() && fluid != null) {
       arrow.setTooltip(new MeltingArrowTooltip(recipe, fluid));
@@ -87,7 +87,7 @@ public abstract class AbstractMeltingCategory extends AbstractRecipeCategory<IDi
     }
 
     if (recipe.getOreType() != null) {
-      builder.addDrawableWidget(plus).setPosition(83, 26).setTooltip(TOOLTIP_ORE);
+      RecipeWidget.drawable(builder, plus).setPosition(83, 26).setTooltip(TOOLTIP_ORE);
     }
     // draw temperature above the recipe, animated if requested
     if (recipe.isTemperatureDynamic() && fluid != null) {
@@ -135,9 +135,9 @@ public abstract class AbstractMeltingCategory extends AbstractRecipeCategory<IDi
   }
 
   /** Handles the tooltip for the arrow */
-  private record MeltingArrowTooltip(IDisplayableMeltingRecipe recipe, IRecipeSlotDrawable fluidSlot) implements IRecipeWidgetTooltipCallback {
+  private record MeltingArrowTooltip(IDisplayableMeltingRecipe recipe, IRecipeSlotDrawable fluidSlot) implements Consumer<ITooltipBuilder> {
     @Override
-    public void onTooltip(ITooltipBuilder tooltip) {
+    public void accept(ITooltipBuilder tooltip) {
       FluidStack fluid = JeiFluids.getDisplayed(fluidSlot);
       tooltip.add(Component.translatable(KEY_COOLING_TIME, recipe.getTime(fluid) / 4));
     }

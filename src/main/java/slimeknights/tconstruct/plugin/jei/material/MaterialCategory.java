@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.plugin.jei.material;
 
+import slimeknights.tconstruct.plugin.jei.util.RecipeWidget;
 import slimeknights.tconstruct.plugin.jei.util.JeiFluids;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.builder.IRecipeSlotBuilder;
@@ -134,8 +135,10 @@ public class MaterialCategory extends AbstractRecipeCategory<IDisplayMaterialRec
     int value = recipe.getValue();
     if (value > 0) {
       builder.addText(Component.translatable(MaterialDisplay.KEY_VALUE, value), 111, 9)
-        .setPosition(21, 11).setColor(Color.GRAY.getRGB())
-        .setTooltip(MaterialDisplay.VALUE_TOOLTIP);
+        .setPosition(21, 11).setColor(Color.GRAY.getRGB())/*? if <1.21.2 {*/
+        .setTooltip(MaterialDisplay.VALUE_TOOLTIP)/*?}*/;
+      //? if >=1.21.2
+      /*RecipeWidget.addTooltip(builder, 21, 11, 111, 9, tooltip -> tooltip.add(MaterialDisplay.VALUE_TOOLTIP));*/
     } else {
       IRecipeSlotView fluid = CategoryUtil.findSlot(builder.getRecipeSlots().getSlots(), FLUID_SLOT);
       if (fluid != null) {
@@ -145,9 +148,9 @@ public class MaterialCategory extends AbstractRecipeCategory<IDisplayMaterialRec
     // craftable icon
     if (!recipe.getDisplayItems().isEmpty()) {
       if (recipe.getMaterial().get().isCraftable()) {
-        builder.addDrawableWidget(partBuilder).setPosition(21, 20).setTooltip(MaterialDisplay.CRAFTABLE);
+        RecipeWidget.drawable(builder, partBuilder).setPosition(21, 20).setTooltip(MaterialDisplay.CRAFTABLE);
       } else {
-        builder.addDrawableWidget(castingTable).setPosition(21, 20).setTooltip(MaterialDisplay.UNCRAFTABLE);
+        RecipeWidget.drawable(builder, castingTable).setPosition(21, 20).setTooltip(MaterialDisplay.UNCRAFTABLE);
       }
     }
   }
@@ -159,10 +162,12 @@ public class MaterialCategory extends AbstractRecipeCategory<IDisplayMaterialRec
       return rectangle.position();
     }
 
+    //? if <1.21.2 {
     @Override
     public @Nullable ScreenRectangle getScreenRectangle() {
       return rectangle;
     }
+    //?}
 
     @Override
     public void drawWidget(GuiGraphics graphics, double mouseX, double mouseY) {

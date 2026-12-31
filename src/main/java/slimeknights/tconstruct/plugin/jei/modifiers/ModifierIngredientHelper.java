@@ -32,10 +32,12 @@ public class ModifierIngredientHelper implements IIngredientHelper<ModifierEntry
     return entry.getDisplayName().getString();
   }
 
+  //? if <1.21.2 {
   @Override
   public String getUniqueId(ModifierEntry entry, UidContext context) {
     return entry.getId().toString();
   }
+  //?}
 
   @Override
   public Object getUid(ModifierEntry entry, UidContext context) {

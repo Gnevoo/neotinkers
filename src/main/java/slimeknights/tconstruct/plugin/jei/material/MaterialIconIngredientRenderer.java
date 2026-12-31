@@ -34,8 +34,10 @@ public enum MaterialIconIngredientRenderer implements IIngredientRenderer<Materi
 
   @Override
   public void render(GuiGraphics graphics, MaterialVariant material, int posX, int posY) {
+    //? if <1.21.5
     RenderSystem.enableDepthTest();
     graphics.renderFakeItem(stackCache.computeIfAbsent(material.getVariant(), stackGetter), posX, posY);
+    //? if <1.21.5
     RenderSystem.disableBlend();
   }
 

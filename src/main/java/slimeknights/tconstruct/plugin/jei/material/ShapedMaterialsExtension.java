@@ -2,6 +2,7 @@ package slimeknights.tconstruct.plugin.jei.material;
 
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import slimeknights.tconstruct.plugin.jei.util.RecipeCompat;
 import slimeknights.tconstruct.library.recipe.material.ShapedMaterialsRecipe;
 
 import java.util.List;
@@ -16,7 +17,7 @@ public class ShapedMaterialsExtension extends MaterialsCraftingExtension<ShapedM
 
   @Override
   protected int[] getMaterialSlots(ShapedMaterialsRecipe recipe, Ingredient part) {
-    List<Ingredient> inputs = recipe.getIngredients();
+    List<Ingredient> inputs = RecipeCompat.getIngredients(recipe);
     return IntStream.range(0, inputs.size()).filter(i -> inputs.get(i) == part).toArray();
   }
 

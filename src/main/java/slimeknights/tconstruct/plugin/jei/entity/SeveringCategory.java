@@ -11,6 +11,7 @@ import mezz.jei.api.recipe.category.AbstractRecipeCategory;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
+import slimeknights.tconstruct.plugin.jei.util.RecipeWidget;
 import slimeknights.mantle.plugin.jei.MantleJEIConstants;
 import slimeknights.mantle.plugin.jei.entity.EntityIngredientRenderer;
 import slimeknights.mantle.recipe.ingredient.EntityIngredient;
@@ -34,7 +35,7 @@ public class SeveringCategory extends AbstractRecipeCategory<SeveringRecipe> {
 
   @Override
   public void createRecipeExtras(IRecipeExtrasBuilder builder, SeveringRecipe recipe, IFocusGroup focuses) {
-    builder.addRecipeArrowWidget().setPosition(42, 10);
+    RecipeWidget.arrow(builder).setPosition(42, 10);
   }
 
   @Override

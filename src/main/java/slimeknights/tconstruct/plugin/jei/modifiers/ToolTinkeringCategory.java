@@ -32,7 +32,9 @@ public class ToolTinkeringCategory extends AbstractTinkerStationCategory<IDispla
     // add title and tooltip
     builder.addText(recipe.getTitle(), 124, 10)
       .setShadow(true).setColor(Color.WHITE.getRGB())
-      .setTextAlignment(HorizontalAlignment.CENTER).setPosition(3, 3)
-      .setTooltip(recipe.getTooltip());
+      .setTextAlignment(HorizontalAlignment.CENTER).setPosition(3, 3)/*? if <1.21.2 {*/
+      .setTooltip(recipe.getTooltip())/*?}*/;
+    //? if >=1.21.2
+    /*slimeknights.tconstruct.plugin.jei.util.RecipeWidget.addTooltip(builder, 3, 3, 124, 10, tooltip -> tooltip.add(recipe.getTooltip()));*/
   }
 }
