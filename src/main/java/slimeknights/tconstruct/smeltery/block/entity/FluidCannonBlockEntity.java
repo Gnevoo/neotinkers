@@ -209,4 +209,15 @@ public class FluidCannonBlockEntity extends TankBlockEntity implements ITankInve
   public Container getSyncedContainer() {
     return itemHandler;
   }
+
+  //? if >=1.21.5 {
+  /*@Override
+  public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+    // this block entity is not a Container, so drop the stored item before it is removed
+    if (level != null) {
+      net.minecraft.world.Containers.dropContents(level, pos, itemHandler);
+    }
+    super.preRemoveSideEffects(pos, state);
+  }
+  *///?}
 }
