@@ -130,7 +130,7 @@ public class NetworkGameTests implements FabricGameTest {
     List<String> errors = new ArrayList<>();
     int count = 0;
     for (RecipeHolder<?> recipe : helper.getLevel()./*? if >=1.21.2 {*//*getServer().getRecipeManager().getRecipes()*//*?} else {*/getRecipeManager().getRecipes()/*?}*/) {
-      if (recipe.id()/*? if >=1.21.2 {*//*.location()*//*?}*/.getNamespace().equals(TConstruct.MOD_ID)) {
+      if (recipe.id()/*? if >=1.21.11 {*//*.identifier()*//*?} elif >=1.21.2 {*//*.location()*//*?}*/.getNamespace().equals(TConstruct.MOD_ID)) {
         roundTrip(helper, errors, recipe.id().toString(), /*? if >=1.20.5 {*/RecipeHolder.STREAM_CODEC/*?} else {*//*RECIPE_CODEC*//*?}*/, recipe);
         count++;
       }

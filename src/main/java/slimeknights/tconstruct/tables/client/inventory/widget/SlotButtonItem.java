@@ -40,7 +40,7 @@ public class SlotButtonItem extends Button {
   }
 
   @Override
-  public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+  public void /*? if >=1.21.11 {*//*renderContents*//*?} else {*/renderWidget/*?}*/(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
       int x = getX();
       int y = getY();
       if (this.pressed) {

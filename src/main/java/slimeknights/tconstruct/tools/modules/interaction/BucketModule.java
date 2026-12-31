@@ -117,7 +117,7 @@ public record BucketModule(IJsonPredicate<Fluid> fluids) implements ModifierModu
 
     // if water, evaporate
     boolean placed = false;
-    if (world.dimensionType().ultraWarm() && fluid.is(FluidTags.WATER)) {
+    if (/*? if >=1.21.11 {*//*world.environmentAttributes().getValue(net.minecraft.world.attribute.EnvironmentAttributes.WATER_EVAPORATES, target)*//*?} else {*/world.dimensionType().ultraWarm()/*?}*/ && fluid.is(FluidTags.WATER)) {
       world.playSound(player, target, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.5F, 2.6F + (world.random.nextFloat() - world.random.nextFloat()) * 0.8F);
       for(int l = 0; l < 8; ++l) {
         world.addParticle(ParticleTypes.LARGE_SMOKE, target.getX() + Math.random(), target.getY() + Math.random(), target.getZ() + Math.random(), 0.0D, 0.0D, 0.0D);

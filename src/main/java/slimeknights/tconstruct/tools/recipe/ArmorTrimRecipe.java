@@ -157,7 +157,7 @@ public class ArmorTrimRecipe implements ITinkerStationRecipe, IMultiRecipe<IDisp
     ToolStack tool = inv.getTinkerable().copy();
     ModDataNBT persistentData = tool.getPersistentData();
     ModifierId modifier = TinkerModifiers.trim.getId();
-    persistentData.putString(TrimModule.materialKey(modifier), material/*? if >=1.21.5 {*//*.unwrapKey().orElseThrow()*//*?} else {*/.key()/*?}*/.location().toString());
+    persistentData.putString(TrimModule.materialKey(modifier), material/*? if >=1.21.5 {*//*.unwrapKey().orElseThrow()*//*?} else {*/.key()/*?}*/./*? if >=1.21.11 {*//*identifier*//*?} else {*/location/*?}*/().toString());
     if (pattern != null) {
       persistentData.putString(TrimModule.patternKey(modifier), pattern.key().location().toString());
     }
@@ -238,7 +238,7 @@ public class ArmorTrimRecipe implements ITinkerStationRecipe, IMultiRecipe<IDisp
       //?}
       this.variant = material.description().plainCopy();
 
-      String materialName = holder/*? if >=1.21.5 {*//*.unwrapKey().orElseThrow()*//*?} else {*/.key()/*?}*/.location().toString();
+      String materialName = holder/*? if >=1.21.5 {*//*.unwrapKey().orElseThrow()*//*?} else {*/.key()/*?}*/./*? if >=1.21.11 {*//*identifier*//*?} else {*/location/*?}*/().toString();
       List<ModifierEntry> results = List.of(RESULT);
       ResourceLocation key = TrimModule.materialKey(TinkerModifiers.trim.getId());
       toolWithModifier = tools.stream().map(stack -> IDisplayModifierRecipe.withModifiers(stack, results, data -> data.putString(key, materialName))).toList();
@@ -289,7 +289,7 @@ public class ArmorTrimRecipe implements ITinkerStationRecipe, IMultiRecipe<IDisp
       // store into tool NBT
       ModDataNBT persistentData = tool.getPersistentData();
       ModifierId modifier = TinkerModifiers.trim.getId();
-      persistentData.putString(TrimModule.materialKey(modifier), material/*? if >=1.21.5 {*//*.unwrapKey().orElseThrow()*//*?} else {*/.key()/*?}*/.location().toString());
+      persistentData.putString(TrimModule.materialKey(modifier), material/*? if >=1.21.5 {*//*.unwrapKey().orElseThrow()*//*?} else {*/.key()/*?}*/./*? if >=1.21.11 {*//*identifier*//*?} else {*/location/*?}*/().toString());
       // skip pattern, it doesn't show on the item, and it saves us a lookup
 
       // add the modifier if missing

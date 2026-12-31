@@ -117,13 +117,13 @@ public record ShieldBannerModifierSpriteSource(int cropX, int cropY, int cropWid
 
   /** Generates a cropped sprite lazily */
   @RequiredArgsConstructor
-  private class BannerModifierSpriteSupplier implements SpriteSupplier {
+  private class BannerModifierSpriteSupplier implements /*? if >=1.21.11 {*//*DiscardableLoader*//*?} else {*/SpriteSupplier/*?}*/ {
     private final LazyLoadedImage original;
     private final ResourceLocation input, output;
 
     @Nullable
     @Override
-    public SpriteContents apply(SpriteResourceLoader loader) {
+    public SpriteContents /*? if >=1.21.11 {*//*get*//*?} else {*/apply/*?}*/(SpriteResourceLoader loader) {
       try {
         // its possible the original is bigger than we expect due to HD pack, if so scale it accordingly
         // we only support scaling if it is a multiple of width

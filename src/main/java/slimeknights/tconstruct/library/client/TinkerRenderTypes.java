@@ -10,25 +10,36 @@ import slimeknights.tconstruct.TConstruct;
 
 import java.util.OptionalDouble;
 
-public /*? if >=1.21.5 {*//*abstract *//*?}*/class TinkerRenderTypes extends RenderType {
-  //? if >=1.21.5 {
+public /*? if >=1.21.5 {*//*abstract *//*?}*/class TinkerRenderTypes /*? if <1.21.11 {*/extends RenderType /*?}*/{
+  //? if >=1.21.11 {
+  /*private TinkerRenderTypes() {}
+  *///?} elif >=1.21.5 {
   /*private TinkerRenderTypes(String name, int bufferSize, boolean affectsCrumbling, boolean sort, Runnable setupState, Runnable clearState) {
     super(name, bufferSize, affectsCrumbling, sort, setupState, clearState);
   }
-
-  private static final com.mojang.blaze3d.pipeline.RenderPipeline ERROR_BLOCK_PIPELINE = net.minecraft.client.renderer.RenderPipelines.register(
-    com.mojang.blaze3d.pipeline.RenderPipeline.builder(net.minecraft.client.renderer.RenderPipelines.LINES_SNIPPET)
-      .withLocation(TConstruct.getResource("pipeline/error_block"))
-      .withDepthTestFunction(com.mojang.blaze3d.platform.DepthTestFunction.NO_DEPTH_TEST)
-      .build());
   *///?} else {
   public TinkerRenderTypes(String name, VertexFormat format, Mode mode, int bufferSize, boolean affectsCrumbling, boolean sort, Runnable setupState, Runnable clearState) {
     super(name, format, mode, bufferSize, affectsCrumbling, sort, setupState, clearState);
   }
   //?}
 
-  /** Render type for the error block that is seen through everything, mostly based on {@link RenderType#LINES} */
   //? if >=1.21.5 {
+  /*private static final com.mojang.blaze3d.pipeline.RenderPipeline ERROR_BLOCK_PIPELINE = net.minecraft.client.renderer.RenderPipelines.register(
+    com.mojang.blaze3d.pipeline.RenderPipeline.builder(net.minecraft.client.renderer.RenderPipelines.LINES_SNIPPET)
+      .withLocation(TConstruct.getResource("pipeline/error_block"))
+      .withDepthTestFunction(com.mojang.blaze3d.platform.DepthTestFunction.NO_DEPTH_TEST)
+      .build());
+  *///?}
+
+  /** Render type for the error block that is seen through everything, mostly based on {@link RenderType#LINES} */
+  //? if >=1.21.11 {
+  /*public static final RenderType ERROR_BLOCK = RenderType.create(
+    TConstruct.resourceString("lines"),
+    net.minecraft.client.renderer.rendertype.RenderSetup.builder(ERROR_BLOCK_PIPELINE)
+      .setLayeringTransform(net.minecraft.client.renderer.rendertype.LayeringTransform.VIEW_OFFSET_Z_LAYERING)
+      .setOutputTarget(net.minecraft.client.renderer.rendertype.OutputTarget.ITEM_ENTITY_TARGET)
+      .createRenderSetup());
+  *///?} elif >=1.21.5 {
   /*public static final RenderType ERROR_BLOCK = RenderType.create(
     TConstruct.resourceString("lines"), 1536, ERROR_BLOCK_PIPELINE,
     RenderType.CompositeState.builder()

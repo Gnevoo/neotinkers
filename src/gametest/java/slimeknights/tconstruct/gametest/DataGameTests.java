@@ -63,7 +63,7 @@ public class DataGameTests implements FabricGameTest {
   @GameTest(template = EMPTY_STRUCTURE)
   public void everyRecipeLoads(GameTestHelper helper) throws IOException {
     Set<ResourceLocation> loaded = helper.getLevel()./*? if >=1.21.2 {*//*getServer().getRecipeManager().getRecipes()*//*?} else {*/getRecipeManager().getRecipes()/*?}*/.stream()
-      .map(recipe -> recipe.id()/*? if >=1.21.2 {*//*.location()*//*?}*/).collect(Collectors.toSet());
+      .map(recipe -> recipe.id()/*? if >=1.21.11 {*//*.identifier()*//*?} elif >=1.21.2 {*//*.location()*//*?}*/).collect(Collectors.toSet());
     FileToIdConverter files = FileToIdConverter.json(/*? if >=1.21 {*/"recipe"/*?} else {*//*"recipes"*//*?}*/);
     List<ResourceLocation> missing = new ArrayList<>();
     for (Map.Entry<ResourceLocation,Resource> entry : files.listMatchingResources(helper.getLevel().getServer().getResourceManager()).entrySet()) {
@@ -86,9 +86,9 @@ public class DataGameTests implements FabricGameTest {
   public void modifierRecipesHaveTools(GameTestHelper helper) {
     List<ResourceLocation> broken = new ArrayList<>();
     for (RecipeHolder<?> recipe : helper.getLevel()./*? if >=1.21.2 {*//*getServer().getRecipeManager().getRecipes()*//*?} else {*/getRecipeManager().getRecipes()/*?}*/) {
-      if (recipe.value() instanceof IDisplayModifierRecipe display && recipe.id()/*? if >=1.21.2 {*//*.location()*//*?}*/.getNamespace().equals(TConstruct.MOD_ID)
+      if (recipe.value() instanceof IDisplayModifierRecipe display && recipe.id()/*? if >=1.21.11 {*//*.identifier()*//*?} elif >=1.21.2 {*//*.location()*//*?}*/.getNamespace().equals(TConstruct.MOD_ID)
         && (display.getToolWithoutModifier().isEmpty() || display.getToolWithModifier().isEmpty())) {
-        broken.add(recipe.id()/*? if >=1.21.2 {*//*.location()*//*?}*/);
+        broken.add(recipe.id()/*? if >=1.21.11 {*//*.identifier()*//*?} elif >=1.21.2 {*//*.location()*//*?}*/);
       }
     }
     helper.assertTrue(broken.isEmpty(), "Modifier recipes without tools: " + broken);
@@ -201,7 +201,7 @@ public class DataGameTests implements FabricGameTest {
     List<ResourceLocation> broken = new ArrayList<>();
     for (RecipeHolder<?> recipe : helper.getLevel()./*? if >=1.21.2 {*//*getServer().getRecipeManager().getRecipes()*//*?} else {*/getRecipeManager().getRecipes()/*?}*/) {
       if (recipe.value() instanceof IDisplayModifierRecipe display && display.getModifier() == ModifierManager.INSTANCE.getDefaultValue()) {
-        broken.add(recipe.id()/*? if >=1.21.2 {*//*.location()*//*?}*/);
+        broken.add(recipe.id()/*? if >=1.21.11 {*//*.identifier()*//*?} elif >=1.21.2 {*//*.location()*//*?}*/);
       }
     }
     helper.assertTrue(broken.isEmpty(), "Recipes with missing modifiers: " + broken);

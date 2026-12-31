@@ -1,5 +1,9 @@
 accessWidener v2 named
+#? if >=1.21.11 {
+#accessible class net/minecraft/client/renderer/rendertype/RenderSetup$TextureBinding
+#?} else {
 accessible class net/minecraft/client/renderer/RenderType$CompositeRenderType
+#?}
 accessible class net/minecraft/resources/ResourceLocation
 accessible class net/minecraft/world/level/storage/loot/functions/ApplyBonusCount$BinomialWithBonusCount
 accessible class net/minecraft/world/level/storage/loot/functions/ApplyBonusCount$Formula
@@ -15,10 +19,16 @@ accessible field net/minecraft/client/renderer/ItemInHandRenderer MAP_BACKGROUND
 accessible field net/minecraft/client/renderer/ItemInHandRenderer MAP_BACKGROUND_CHECKERBOARD Lnet/minecraft/client/renderer/RenderType;
 accessible field net/minecraft/client/renderer/LevelRenderer destroyingBlocks Lit/unimi/dsi/fastutil/ints/Int2ObjectMap;
 accessible field net/minecraft/client/renderer/LevelRenderer renderBuffers Lnet/minecraft/client/renderer/RenderBuffers;
+#? if >=1.21.11 {
+#accessible field net/minecraft/client/renderer/rendertype/RenderSetup textures Ljava/util/Map;
+#accessible field net/minecraft/client/renderer/rendertype/RenderType name Ljava/lang/String;
+#accessible field net/minecraft/client/renderer/rendertype/RenderType state Lnet/minecraft/client/renderer/rendertype/RenderSetup;
+#?} else {
 accessible field net/minecraft/client/renderer/RenderStateShard name Ljava/lang/String;
 accessible field net/minecraft/client/renderer/RenderStateShard$TextureStateShard texture Ljava/util/Optional;
 accessible field net/minecraft/client/renderer/RenderType$CompositeRenderType state Lnet/minecraft/client/renderer/RenderType$CompositeState;
 accessible field net/minecraft/client/renderer/RenderType$CompositeState textureState Lnet/minecraft/client/renderer/RenderStateShard$EmptyTextureStateShard;
+#?}
 accessible field net/minecraft/client/renderer/Sheets SHIELD_MATERIALS Ljava/util/Map;
 accessible field net/minecraft/client/renderer/block/model/BlockElementFace texture Ljava/lang/String;
 accessible field net/minecraft/client/renderer/entity/ItemFrameRenderer blockRenderer Lnet/minecraft/client/renderer/block/BlockRenderDispatcher;
@@ -119,7 +129,11 @@ accessible method net/minecraft/client/renderer/ItemInHandRenderer renderPlayerA
 accessible method net/minecraft/client/renderer/LevelRenderer renderHitOutline (Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;Lnet/minecraft/world/entity/Entity;DDDLnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)V
 #?}
 accessible method net/minecraft/client/renderer/block/model/ItemModelGenerator processFrames (ILjava/lang/String;Lnet/minecraft/client/renderer/texture/SpriteContents;)Ljava/util/List;
+#? if >=1.21.11 {
+#accessible method net/minecraft/client/renderer/entity/FishingHookRenderer stringVertex (FFFLcom/mojang/blaze3d/vertex/VertexConsumer;Lcom/mojang/blaze3d/vertex/PoseStack$Pose;FFF)V
+#?} else {
 accessible method net/minecraft/client/renderer/entity/FishingHookRenderer stringVertex (FFFLcom/mojang/blaze3d/vertex/VertexConsumer;Lcom/mojang/blaze3d/vertex/PoseStack$Pose;FF)V
+#?}
 #? if >=1.21 <1.21.9 {
 accessible method net/minecraft/client/renderer/entity/ItemRenderer getArmorFoilBuffer (Lnet/minecraft/client/renderer/MultiBufferSource;Lnet/minecraft/client/renderer/RenderType;Z)Lcom/mojang/blaze3d/vertex/VertexConsumer;
 #?} elif <1.21 {

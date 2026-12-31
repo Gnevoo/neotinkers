@@ -58,7 +58,7 @@ public class ToolStackItemPredicate /*? if >=1.21.5 {*//*implements DataComponen
 
   /** Registered sub-predicate type; the instance here must be the one put into {@code BuiltInRegistries.ITEM_SUB_PREDICATE_TYPE} (see TinkerTools). */
   //? if >=1.21.5 {
-  /*public static final DataComponentPredicate.Type<ToolStackItemPredicate> TYPE = new DataComponentPredicate.Type<>(CODEC);
+  /*public static final DataComponentPredicate.Type<ToolStackItemPredicate> TYPE = new DataComponentPredicate./^? if >=1.21.11 {^//^ConcreteType^//^?} else {^/Type/^?}^/<>(CODEC);
   *///?} elif >=1.20.5 {
   public static final ItemSubPredicate.Type<ToolStackItemPredicate> TYPE = new ItemSubPredicate.Type<>(CODEC);
   //?}

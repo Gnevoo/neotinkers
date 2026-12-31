@@ -124,10 +124,20 @@ public abstract class ToolTableScreen<T extends BlockEntity, C extends TabbedCon
       graphics.blit(ICON_TEXTURE, armorStandX - 16, armorStandY - 16, 0, 184, 32, 32);
       // the preview takes the screen rectangle it occupies: 1.6 blocks wide and 2.4 blocks tall, the feet are 0.2 blocks above the bottom
       int scale = this.armorStandScale;
+      /^? if >=1.21.11 {^/
+      /^net.minecraft.client.renderer.entity.state.EntityRenderState state = Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(this.armorStandPreview).createRenderState(this.armorStandPreview, 1);
+      state.lightCoords = net.minecraft.client.renderer.LightTexture.FULL_BRIGHT;
+      state.shadowPieces.clear();
+      state.outlineColor = 0;
+      graphics.submitEntityRenderState(state, scale, ARMOR_STAND_TRANSLATION, pose, null,
+        this.armorStandX - scale * 4 / 5, this.armorStandY - scale * 11 / 5,
+        this.armorStandX + scale * 4 / 5, this.armorStandY + scale / 5);
+      ^//^?} else {^/
       InventoryScreen.renderEntityInInventory(graphics,
         this.armorStandX - scale * 4 / 5, this.armorStandY - scale * 11 / 5,
         this.armorStandX + scale * 4 / 5, this.armorStandY + scale / 5,
         scale, ARMOR_STAND_TRANSLATION, pose, null, this.armorStandPreview);
+      /^?}^/
       *///?} else {
       InventoryScreen.renderEntityInInventory(graphics, this.armorStandX, this.armorStandY, this.armorStandScale, ARMOR_STAND_TRANSLATION, pose, null, this.armorStandPreview);
 

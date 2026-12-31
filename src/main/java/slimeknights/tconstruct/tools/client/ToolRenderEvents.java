@@ -120,7 +120,7 @@ public class ToolRenderEvents {
       if (world.getWorldBorder().isWithinBounds(pos)) {
         rendered++;
         //? if >=1.21.9 {
-        /*net.minecraft.client.renderer.ShapeRenderer.renderShape(matrices, vertexBuilder, world.getBlockState(pos).getShape(world, pos, net.minecraft.world.phys.shapes.CollisionContext.of(viewEntity)), pos.getX() - x, pos.getY() - y, pos.getZ() - z, net.minecraft.util.ARGB.color(102, 0xFF000000));
+        /*net.minecraft.client.renderer.ShapeRenderer.renderShape(matrices, vertexBuilder, world.getBlockState(pos).getShape(world, pos, net.minecraft.world.phys.shapes.CollisionContext.of(viewEntity)), pos.getX() - x, pos.getY() - y, pos.getZ() - z, net.minecraft.util.ARGB.color(102, 0xFF000000)/^? if >=1.21.11 {^//^, Minecraft.getInstance().getWindow().getAppropriateLineWidth()^//^?}^/);
         *///?} else {
         worldRender.renderHitOutline(matrices, vertexBuilder, viewEntity, x, y, z, pos, world.getBlockState(pos)/*? if >=1.21.2 {*//*, net.minecraft.util.ARGB.color(102, 0xFF000000)*//*?}*/);
         //?}

@@ -166,7 +166,7 @@ public class GenerateMeltingRecipesCommand {
     for (RecipeHolder<T> recipeHolder : level.getRecipeManager().getAllRecipesFor((RecipeType<T>) recipeType.value())) {
       Recipe<?> recipe = recipeHolder.value();
       // skip any recipes that are specifically blacklisted
-      if (skipRecipes.contains(recipeHolder.id()/*? if >=1.21.2 {*//*.location()*//*?}*/)) {
+      if (skipRecipes.contains(recipeHolder.id()/*? if >=1.21.11 {*//*.identifier()*//*?} elif >=1.21.2 {*//*.location()*//*?}*/)) {
         continue;
       }
       ItemStack resultStack = /*? if >=1.21.2 {*//*slimeknights.mantle.recipe.helper.RecipeHelper.getResultItem(recipe, access)*//*?} else {*/recipe.getResultItem(access)/*?}*/;
