@@ -13,6 +13,8 @@
     "DefaultAttributesMixin",
     "EnchantmentHelperMixin",
     "EnderManMixin",
+    "EntityAttachmentsMixin",
+    "MobConversionMixin",
     "GrindstoneMenuMixin",
     "IngredientTagValueMixin",
     "InventoryMixin",

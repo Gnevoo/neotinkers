@@ -17,7 +17,11 @@ public class ServerPlayerGameModeMixin {
   @Shadow @Final
   protected ServerPlayer player;
 
+  //? if >=1.20.3 {
   @Inject(method = "destroyBlock", cancellable = true, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/Block;playerWillDestroy(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/entity/player/Player;)Lnet/minecraft/world/level/block/state/BlockState;"))
+  //?} else {
+  /*@Inject(method = "destroyBlock", cancellable = true, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/Block;playerWillDestroy(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/entity/player/Player;)V"))
+  *///?}
   private void tconstruct$breakWithTool(BlockPos pos, CallbackInfoReturnable<Boolean> cir) {
     if (ToolHarvestLogic.handleBlockBreak(player, pos)) {
       cir.setReturnValue(true);

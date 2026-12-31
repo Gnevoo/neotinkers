@@ -38,7 +38,11 @@ public class SlimeNyliumBlock extends Block implements BonemealableBlock {
   }
 
   @Override
+  //? if >=1.20.2 {
   public boolean isValidBonemealTarget(LevelReader worldIn, BlockPos pos, BlockState state) {
+  //?} else {
+  /*public boolean isValidBonemealTarget(LevelReader worldIn, BlockPos pos, BlockState state, boolean isClient) {
+  *///?}
     return worldIn.getBlockState(pos.above()).isAir();
   }
 

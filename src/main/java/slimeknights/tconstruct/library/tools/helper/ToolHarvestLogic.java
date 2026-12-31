@@ -90,7 +90,11 @@ public class ToolHarvestLogic {
       // break logic of the block: particles for others, piglin anger, game event, the other half of beds, doors and tall plants
       ServerPlayer player = context.getPlayer();
       if (player != null) {
+        //? if >=1.20.3 {
         state = state.getBlock().playerWillDestroy(world, pos, state, player);
+        //?} else {
+        /*state.getBlock().playerWillDestroy(world, pos, state, player);
+        *///?}
       }
       removed = world.removeBlock(pos, false);
     }

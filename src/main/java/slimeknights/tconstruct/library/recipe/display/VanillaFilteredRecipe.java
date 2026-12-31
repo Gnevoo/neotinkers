@@ -24,7 +24,11 @@ public interface VanillaFilteredRecipe<T extends FilteredRecipe> {
   /** Gets a  modifiable list of filtered recipes matching the given recipe type. */
   static <T extends FilteredRecipe, I extends RecipeInput, R extends Recipe<I>> List<T> getRecipes(RegistryAccess access, RecipeManager manager, RecipeType<R> type, Class<T> recipeClass) {
     // 1.21: RecipeManager#byType is private, getAllRecipesFor returns the recipe holders
+    //? if >=1.20.2 {
     return manager.getAllRecipesFor(type).stream().map(RecipeHolder::value)
+    //?} else {
+    /*return manager.getAllRecipesFor(type).stream()
+    *///?}
       .flatMap(recipe -> recipe instanceof VanillaFilteredRecipe<?> filtered ? filtered.getFilteredRecipes(access).stream() : Stream.empty())
       .filter(recipeClass::isInstance).map(recipeClass::cast).collect(Collectors.toList());
   }

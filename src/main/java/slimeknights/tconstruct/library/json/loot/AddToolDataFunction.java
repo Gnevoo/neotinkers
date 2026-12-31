@@ -41,7 +41,7 @@ public class AddToolDataFunction extends LootItemConditionalFunction {
   private final List<RandomMaterial> materials;
 
   protected AddToolDataFunction(List<LootItemCondition> conditionsIn, float damage, List<RandomMaterial> materials) {
-    super(conditionsIn);
+    super(conditionsIn/*? if <1.20.2 {*//*.toArray(new LootItemCondition[0])*//*?}*/);
     this.damage = damage;
     this.materials = materials;
   }
@@ -109,7 +109,7 @@ public class AddToolDataFunction extends LootItemConditionalFunction {
 
     @Override
     public LootItemFunction build() {
-      return new AddToolDataFunction(getConditions(), damage, materials.build());
+      return new AddToolDataFunction(/*? if >=1.20.2 {*/getConditions()/*?} else {*//*List.of(getConditions())*//*?}*/, damage, materials.build());
     }
   }
 }

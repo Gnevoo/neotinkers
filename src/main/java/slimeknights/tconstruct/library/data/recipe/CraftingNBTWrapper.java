@@ -44,6 +44,102 @@ public record CraftingNBTWrapper(RecipeOutput base, DataComponentPatch component
     base.accept(id, recipe, advancement);
   }
 
+  //? if <1.20.3 {
+  /*// Applies the patch to the recipe's result JSON, writing the item tag as result NBT
+  private void applyResultComponents(com.google.gson.JsonObject json) {
+    com.google.gson.JsonObject result = net.minecraft.util.GsonHelper.getAsJsonObject(json, "result", null);
+    if (result == null || !result.has("item")) {
+      return;
+    }
+    ItemStack stack = new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(new ResourceLocation(net.minecraft.util.GsonHelper.getAsString(result, "item"))), net.minecraft.util.GsonHelper.getAsInt(result, "count", 1));
+    stack.applyComponents(components);
+    net.minecraft.nbt.CompoundTag tag = stack.getTag();
+    if (tag != null && !tag.isEmpty()) {
+      result.add("nbt", net.minecraft.nbt.NbtOps.INSTANCE.convertTo(com.mojang.serialization.JsonOps.INSTANCE, tag));
+    }
+  }
+  *///?}
+
+  //? if <1.20.2 {
+  /*@Override
+  public void accept(net.minecraft.data.recipes.FinishedRecipe finished) {
+    if (components.isEmpty()) {
+      base.accept(finished);
+      return;
+    }
+    net.fabricmc.fabric.api.resource.conditions.v1.ConditionJsonProvider[] conditions = net.fabricmc.fabric.impl.datagen.FabricDataGenHelper.consumeConditions(finished);
+    net.minecraft.data.recipes.FinishedRecipe wrapped = new net.minecraft.data.recipes.FinishedRecipe() {
+      @Override
+      public void serializeRecipeData(com.google.gson.JsonObject json) {
+        finished.serializeRecipeData(json);
+        applyResultComponents(json);
+      }
+
+      @Override
+      public ResourceLocation getId() {
+        return finished.getId();
+      }
+
+      @Override
+      public net.minecraft.world.item.crafting.RecipeSerializer<?> getType() {
+        return finished.getType();
+      }
+
+      @Nullable
+      @Override
+      public com.google.gson.JsonObject serializeAdvancement() {
+        return finished.serializeAdvancement();
+      }
+
+      @Nullable
+      @Override
+      public ResourceLocation getAdvancementId() {
+        return finished.getAdvancementId();
+      }
+    };
+    if (conditions != null) {
+      net.fabricmc.fabric.impl.datagen.FabricDataGenHelper.addConditions(wrapped, conditions);
+    }
+    base.accept(wrapped);
+  }
+  *///?} elif <1.20.3 {
+  /*@Override
+  public void accept(net.minecraft.data.recipes.FinishedRecipe finished) {
+    if (components.isEmpty()) {
+      base.accept(finished);
+      return;
+    }
+    net.fabricmc.fabric.api.resource.conditions.v1.ConditionJsonProvider[] conditions = net.fabricmc.fabric.impl.datagen.FabricDataGenHelper.consumeConditions(finished);
+    net.minecraft.data.recipes.FinishedRecipe wrapped = new net.minecraft.data.recipes.FinishedRecipe() {
+      @Override
+      public void serializeRecipeData(com.google.gson.JsonObject json) {
+        finished.serializeRecipeData(json);
+        applyResultComponents(json);
+      }
+
+      @Override
+      public ResourceLocation id() {
+        return finished.id();
+      }
+
+      @Override
+      public net.minecraft.world.item.crafting.RecipeSerializer<?> type() {
+        return finished.type();
+      }
+
+      @Nullable
+      @Override
+      public net.minecraft.advancements.AdvancementHolder advancement() {
+        return finished.advancement();
+      }
+    };
+    if (conditions != null) {
+      net.fabricmc.fabric.impl.datagen.FabricDataGenHelper.addConditions(wrapped, conditions);
+    }
+    base.accept(wrapped);
+  }
+  *///?}
+
   /** Creates a wrapped recipe output, applying the given data components to results passed through it */
   public static RecipeOutput wrap(RecipeOutput base, DataComponentPatch components) {
     return new CraftingNBTWrapper(base, components);

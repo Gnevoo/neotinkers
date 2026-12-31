@@ -30,7 +30,11 @@ accessible field net/minecraft/client/renderer/entity/layers/HumanoidArmorLayer 
 #?}
 accessible field net/minecraft/data/loot/BlockLootSubProvider NORMAL_LEAVES_STICK_CHANCES [F
 accessible field net/minecraft/resources/ResourceLocation ERROR_INVALID Lcom/mojang/brigadier/exceptions/SimpleCommandExceptionType;
+#? if >=1.20.2 {
 accessible field net/minecraft/server/network/ServerCommonPacketListenerImpl connection Lnet/minecraft/network/Connection;
+#?} else {
+#accessible field net/minecraft/server/network/ServerGamePacketListenerImpl connection Lnet/minecraft/network/Connection;
+#?}
 accessible field net/minecraft/world/effect/MobEffectInstance duration I
 accessible field net/minecraft/world/entity/LivingEntity jumping Z
 accessible field net/minecraft/world/entity/LivingEntity lastHurt F
@@ -46,6 +50,10 @@ accessible field net/minecraft/world/entity/projectile/Projectile leftOwner Z
 accessible field net/minecraft/world/entity/projectile/ThrownTrident ID_FOIL Lnet/minecraft/network/syncher/EntityDataAccessor;
 accessible field net/minecraft/world/entity/projectile/ThrownTrident ID_LOYALTY Lnet/minecraft/network/syncher/EntityDataAccessor;
 accessible field net/minecraft/world/entity/projectile/ThrownTrident dealtDamage Z
+#? if <1.20.3 {
+#accessible field net/minecraft/world/entity/projectile/ThrownTrident tridentItem Lnet/minecraft/world/item/ItemStack;
+#accessible method net/minecraft/world/entity/projectile/ThrownTrident getPickupItem ()Lnet/minecraft/world/item/ItemStack;
+#?}
 accessible field net/minecraft/world/inventory/AbstractContainerMenu menuType Lnet/minecraft/world/inventory/MenuType;
 accessible field net/minecraft/world/inventory/ResultSlot craftSlots Lnet/minecraft/world/inventory/CraftingContainer;
 accessible field net/minecraft/world/inventory/ResultSlot player Lnet/minecraft/world/entity/player/Player;
@@ -57,7 +65,9 @@ accessible field net/minecraft/world/item/crafting/FireworkStarRecipe SHAPE_BY_I
 #? if >=1.21.2
 #mutable field net/minecraft/world/item/crafting/FireworkStarRecipe SHAPE_BY_ITEM Ljava/util/Map;
 accessible field net/minecraft/world/item/crafting/ShapedRecipe result Lnet/minecraft/world/item/ItemStack;
+#? if >=1.20.3 {
 accessible field net/minecraft/world/item/crafting/ShapedRecipePattern data Ljava/util/Optional;
+#?}
 accessible field net/minecraft/world/item/crafting/ShapelessRecipe result Lnet/minecraft/world/item/ItemStack;
 #? if >=1.21.2 {
 #accessible field net/minecraft/world/level/ServerExplosion damageCalculator Lnet/minecraft/world/level/ExplosionDamageCalculator;
@@ -85,8 +95,17 @@ accessible field net/minecraft/world/level/block/entity/BlockEntityType validBlo
 accessible field net/minecraft/world/level/block/state/properties/IntegerProperty max I
 accessible field net/minecraft/world/level/block/state/properties/IntegerProperty min I
 accessible field net/minecraft/world/level/levelgen/feature/rootplacers/MangroveRootPlacer mangroveRootPlacement Lnet/minecraft/world/level/levelgen/feature/rootplacers/MangroveRootPlacement;
+#? if >=1.20.2 {
 accessible field net/minecraft/world/level/storage/loot/LootPool entries Ljava/util/List;
+#?} else {
+#accessible field net/minecraft/world/level/storage/loot/LootPool entries [Lnet/minecraft/world/level/storage/loot/entries/LootPoolEntryContainer;
+#?}
+#? if >=1.20.2 {
 accessible field net/minecraft/world/level/storage/loot/functions/ApplyBonusCount FORMULA_CODEC Lcom/mojang/serialization/MapCodec;
+#?} else {
+#accessible field net/minecraft/world/level/storage/loot/functions/ApplyBonusCount FORMULAS Ljava/util/Map;
+#accessible class net/minecraft/world/level/storage/loot/functions/ApplyBonusCount$FormulaDeserializer
+#?}
 #? if >=1.21 {
 accessible method net/minecraft/client/gui/Gui renderSlot (Lnet/minecraft/client/gui/GuiGraphics;IILnet/minecraft/client/DeltaTracker;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/ItemStack;I)V
 #?} else {
@@ -261,7 +280,9 @@ mutable field net/minecraft/world/inventory/Slot y I
 #?} else {
 accessible method net/minecraft/client/renderer/block/model/ItemOverrides <init> ()V
 #?}
+#? if >=1.20.3 {
 accessible field net/minecraft/world/item/crafting/ShapedRecipe pattern Lnet/minecraft/world/item/crafting/ShapedRecipePattern;
+#?}
 accessible field net/minecraft/commands/synchronization/ArgumentTypeInfos BY_CLASS Ljava/util/Map;
 accessible class net/minecraft/client/renderer/block/model/ItemTransforms$Deserializer
 accessible field net/minecraft/core/MappedRegistry frozen Z
@@ -281,9 +302,18 @@ accessible method net/minecraft/world/level/block/TntBlock explode (Lnet/minecra
 #?}
 #? if >=1.21.2 <1.21.6
 #accessible field net/minecraft/client/gui/GuiGraphics bufferSource Lnet/minecraft/client/renderer/MultiBufferSource$BufferSource;
+#? if >=1.20.3 <1.20.5
+#accessible field net/minecraft/world/entity/projectile/AbstractArrow pickupItemStack Lnet/minecraft/world/item/ItemStack;
 #? if <1.20.5 {
 #accessible field net/minecraft/world/item/Item BASE_ATTACK_DAMAGE_UUID Ljava/util/UUID;
 #accessible field net/minecraft/world/item/Item BASE_ATTACK_SPEED_UUID Ljava/util/UUID;
-#accessible field net/minecraft/world/entity/projectile/AbstractArrow pickupItemStack Lnet/minecraft/world/item/ItemStack;
 #accessible method net/minecraft/world/entity/ai/attributes/AttributeInstance removeModifier (Lnet/minecraft/world/entity/ai/attributes/AttributeModifier;)V
+#?}
+#? if <1.20.3
+#accessible field net/minecraft/client/renderer/texture/atlas/SpriteSources TYPES Lcom/google/common/collect/BiMap;
+#? if <1.20.3
+#accessible method net/minecraft/world/level/block/FireBlock setFlammable (Lnet/minecraft/world/level/block/Block;II)V
+#? if <1.20.2 {
+#accessible method net/minecraft/world/level/block/Blocks never (Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;)Z
+#accessible method net/minecraft/world/level/block/Blocks never (Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/EntityType;)Ljava/lang/Boolean;
 #?}
