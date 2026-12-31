@@ -59,6 +59,7 @@
     "client.AbstractClientPlayerMixin",
     "client.BlockModelMixin",
     "client.ClientPacketListenerMixin",
+    "client.ContainerScreenTickMixin",
     "client.CreativeModeInventoryScreenMixin",
     "client.EffectRenderingInventoryScreenMixin",
     "client.GameRendererReachMixin",
@@ -78,7 +79,8 @@
     "client.SkullBlockRendererMixin",
     "client.SlimeRenderStateMixin",
     "client.TextureAtlasMixin",
-    "client.UnbakedModelMixin"
+    "client.UnbakedModelMixin",
+    "old.OldHumanoidArmorLayerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

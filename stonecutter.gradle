@@ -147,6 +147,11 @@ stonecutter.parameters {
                 replace('Lnet/minecraft/tags/TagKey;', 'Lnet/minecraft/tags/Tag;')
                 if (current.parsed.matches('<1.18')) {
                     replace('.byNameCodec()', '')
+                    // the ones of rendering.v1 came with 1.17.1
+                    replace('net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry', 'net.fabricmc.fabric.api.client.rendereregistry.v1.EntityRendererRegistry')
+                    replace(' EntityRendererRegistry.register(', ' EntityRendererRegistry.INSTANCE.register(')
+                    replace('net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry', 'net.fabricmc.fabric.api.client.rendereregistry.v1.EntityModelLayerRegistry')
+                    replace('net.fabricmc.fabric.api.client.rendering.v1.ArmorRenderer', 'slimeknights.tconstruct.compat.old.client.ArmorRenderer')
                     replace('be.getBlockPos(), be.getType(), ', 'be.getBlockPos(), slimeknights.mantle.block.entity.MantleBlockEntity.SYNC_TYPE, ')
                     replace('BlockStateProvider.simple(', 'slimeknights.tconstruct.compat.OldMethods.simpleProvider(')
                 }

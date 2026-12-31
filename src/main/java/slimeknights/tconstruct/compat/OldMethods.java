@@ -33,6 +33,20 @@ public final class OldMethods {
   }
   ^///?}
 
+  //? if >=1.17 <1.18 {
+  /^// Changes the stack that the player carries. The packet had no number of state in 1.17
+  public static net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket carriedItem(net.minecraft.world.item.ItemStack stack) {
+    net.minecraft.network.FriendlyByteBuf buffer = new net.minecraft.network.FriendlyByteBuf(io.netty.buffer.Unpooled.buffer());
+    buffer.writeByte(-1);
+    if (!"1.17".equals(net.minecraft.SharedConstants.getCurrentVersion().getName())) {
+      buffer.writeVarInt(-1);
+    }
+    buffer.writeShort(-1);
+    buffer.writeItem(stack);
+    return new net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket(buffer);
+  }
+  ^///?}
+
   //? if <1.18 {
   /^// Waits to update a block or a fluid
   public static void scheduleTick(net.minecraft.world.level.LevelAccessor level, net.minecraft.core.BlockPos pos, net.minecraft.world.level.block.Block block, int delay) {

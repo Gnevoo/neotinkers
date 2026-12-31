@@ -211,8 +211,32 @@ public class VisualTour implements ClientModInitializer {
   }
 
   private void screenshot(int wait, String name) {
+    //? if <1.18 {
+    /*step(wait, () -> grab(name + ".png"));
+    *///?} else {
     step(wait, () -> Screenshot.grab(client.gameDirectory, name + ".png", client.getMainRenderTarget(), /*? if >=1.21.6 {*//*1, *//*?}*/message -> {}));
+    //?}
   }
+
+  //? if <1.18 {
+  /*// the method also takes the size on 1.17
+  private void grab(String name) {
+    java.util.function.Consumer<net.minecraft.network.chat.Component> receiver = message -> {};
+    try {
+      Screenshot.grab(client.gameDirectory, name, client.getMainRenderTarget(), receiver);
+    } catch (NoSuchMethodError e) {
+      for (java.lang.reflect.Method method : Screenshot.class.getMethods()) {
+        if (method.getParameterCount() == 6 && method.getParameterTypes()[1] == String.class) {
+          try {
+            method.invoke(null, client.gameDirectory, name, client.getWindow().getWidth(), client.getWindow().getHeight(), client.getMainRenderTarget(), receiver);
+          } catch (ReflectiveOperationException error) {
+            LOG.error("VISUAL TOUR: no screenshot", error);
+          }
+        }
+      }
+    }
+  }
+  *///?}
 
   private void look(double x, double y, double z, float yaw, float pitch) {
     // do not fall before the screenshot
