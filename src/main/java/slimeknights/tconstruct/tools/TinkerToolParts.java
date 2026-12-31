@@ -108,7 +108,7 @@ public final class TinkerToolParts extends TinkerModule {
   public static final RegistryEntry<? super BlockEntityType<MaterialBlockEntity>, BlockEntityType<MaterialBlockEntity>> materialBlock = BLOCK_ENTITIES.register("material_block", MaterialBlockEntity::new, fakeStorageBlock);
 
   // loot
-  public static final RegistryEntry<? super LootPoolEntryType, LootPoolEntryType> toolPartLootEntry = LOOT_ENTRIES.register("tool_part", () -> new LootPoolEntryType(ToolPartLootEntry.CODEC/*? if <1.20.5 {*//*.codec()*//*?}*/));
+  public static final RegistryEntry<? super LootPoolEntryType, LootPoolEntryType> toolPartLootEntry = LOOT_ENTRIES.register("tool_part", () -> new LootPoolEntryType(/*? if >=1.20.5 {*/ToolPartLootEntry.CODEC/*?} elif >=1.20.2 {*//*ToolPartLootEntry.CODEC.codec()*//*?} else {*//*slimeknights.mantle.compat.loot.LootCompat.codecSerializer(ToolPartLootEntry.CODEC.codec())*//*?}*/));
 
   /** Adds all relevant items to the creative tab */
   private static void addTabItems(ItemDisplayParameters itemDisplayParameters, CreativeModeTab.Output tab) {

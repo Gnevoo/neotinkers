@@ -1,7 +1,8 @@
 package slimeknights.tconstruct.tools.client;
 
-//? if <1.21.5
+//? if >=1.20.3 <1.21.5 {
 import net.fabricmc.fabric.api.client.rendering.v1.AtlasSourceTypeRegistry;
+//?}
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
@@ -15,6 +16,7 @@ import net.minecraft.client.renderer.texture.atlas.SpriteSource;
 //? if <1.21.5
 import net.minecraft.client.renderer.texture.atlas.SpriteSourceType;
 import net.minecraft.client.renderer.texture.atlas.sources.LazyLoadedImage;
+import net.minecraft.client.resources.metadata.animation.AnimationMetadataSection;
 import net.minecraft.client.resources.metadata.animation.FrameSize;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.resources.ResourceLocation;
@@ -76,9 +78,12 @@ public record ShieldBannerModifierSpriteSource(int cropX, int cropY, int cropWid
   public static void register() {
     //? if >=1.21.5 {
     /*net.fabricmc.fabric.api.client.rendering.v1.AtlasSourceRegistry.register(TConstruct.getResource("shield_banner_to_modifier"), CODEC);
-    *///?} else {
+    *///?} elif >=1.20.3 {
     AtlasSourceTypeRegistry.register(TConstruct.getResource("shield_banner_to_modifier"), TYPE);
-    //?}
+    //?} else {
+    /*// Fabric API has no registry for sprite source types before 1.20.3, add it to the vanilla map
+    net.minecraft.client.renderer.texture.atlas.SpriteSources.TYPES.put(TConstruct.getResource("shield_banner_to_modifier"), TYPE);
+    *///?}
   }
 
   @Override
@@ -123,7 +128,11 @@ public record ShieldBannerModifierSpriteSource(int cropX, int cropY, int cropWid
 
     @Nullable
     @Override
+    //? if >=1.20.2 {
     public SpriteContents apply(SpriteResourceLoader loader) {
+    //?} else {
+    /*public SpriteContents get() {
+    *///?}
       try {
         // its possible the original is bigger than we expect due to HD pack, if so scale it accordingly
         // we only support scaling if it is a multiple of width
@@ -134,7 +143,7 @@ public record ShieldBannerModifierSpriteSource(int cropX, int cropY, int cropWid
         } else {
           NativeImage generated = new NativeImage(outSize * scale, outSize * scale, true);
           original.copyRect(generated, cropX * scale, cropY * scale, offsetX * scale, offsetY * scale, cropWidth * scale, cropHeight * scale, false, false);
-          return new SpriteContents(this.output, new FrameSize(generated.getWidth(), generated.getHeight()), generated, ResourceMetadata.EMPTY);
+          return new SpriteContents(this.output, new FrameSize(generated.getWidth(), generated.getHeight()), generated, /*? if >=1.20.2 {*/ResourceMetadata.EMPTY/*?} else {*//*AnimationMetadataSection.EMPTY*//*?}*/);
         }
       } catch (IllegalArgumentException | IOException ex) {
         TConstruct.LOG.warn("Unable to crop {} to produce {}", this.input, this.output, ex);

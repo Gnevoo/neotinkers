@@ -71,7 +71,7 @@ public class CraftingStationBlockEntity extends RetexturedTableBlockEntity imple
       // if it does not match, find a new recipe
       // note we intentionally have no player access during matches, that could lead to an unstable recipe
       if (recipe == null || !recipe.value().matches(input, this.level)) {
-        recipe = manager.getRecipeFor(RecipeType.CRAFTING, input, this.level).orElse(null);
+        recipe = manager.getRecipeFor(RecipeType.CRAFTING, input, this.level)/*? if <1.20.2 {*//*.map(RecipeHolder::of)*//*?}*/.orElse(null);
       }
 
       // if we have a recipe, fetch its result
@@ -125,7 +125,7 @@ public class CraftingStationBlockEntity extends RetexturedTableBlockEntity imple
     // fire crafting events
     if (!recipe.value().isSpecial()) {
       // unlock the recipe if it was not unlocked, so it shows in the recipe book
-      player.awardRecipes(Collections.singleton(recipe));
+      player.awardRecipes(Collections.singleton(recipe/*? if <1.20.2 {*//*.value()*//*?}*/));
     }
     //? if >=1.21.5 {
     /*result.onCraftedBy(player, amount);

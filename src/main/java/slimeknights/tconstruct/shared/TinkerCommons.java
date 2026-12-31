@@ -150,12 +150,12 @@ public final class TinkerCommons extends TinkerModule {
   public static final RegistryEntry<ParticleType<?>, ParticleType<FluidParticleData>> fluidParticle = PARTICLE_TYPES.register("fluid", FluidParticleData.Type::new);
 
   /* Loot conditions */
-  public static final RegistryEntry<LootItemConditionType, LootItemConditionType> lootConfig = LOOT_CONDITIONS.register(ConfigEnabledCondition.ID.getPath(), () -> new LootItemConditionType(ConfigEnabledCondition.Loot.CODEC/*? if <1.20.5 {*//*.codec()*//*?}*/));
-  public static final RegistryEntry<LootItemConditionType, LootItemConditionType> lootBlockOrEntity = LOOT_CONDITIONS.register("block_or_entity", () -> new LootItemConditionType(BlockOrEntityCondition.CODEC/*? if <1.20.5 {*//*.codec()*//*?}*/));
+  public static final RegistryEntry<LootItemConditionType, LootItemConditionType> lootConfig = LOOT_CONDITIONS.register(ConfigEnabledCondition.ID.getPath(), () -> new LootItemConditionType(/*? if >=1.20.5 {*/ConfigEnabledCondition.Loot.CODEC/*?} elif >=1.20.2 {*//*ConfigEnabledCondition.Loot.CODEC.codec()*//*?} else {*//*slimeknights.mantle.compat.loot.LootCompat.codecSerializer(ConfigEnabledCondition.Loot.CODEC.codec())*//*?}*/));
+  public static final RegistryEntry<LootItemConditionType, LootItemConditionType> lootBlockOrEntity = LOOT_CONDITIONS.register("block_or_entity", () -> new LootItemConditionType(/*? if >=1.20.5 {*/BlockOrEntityCondition.CODEC/*?} elif >=1.20.2 {*//*BlockOrEntityCondition.CODEC.codec()*//*?} else {*//*slimeknights.mantle.compat.loot.LootCompat.codecSerializer(BlockOrEntityCondition.CODEC.codec())*//*?}*/));
   /** Old id of {@link slimeknights.mantle.loot.MantleLoot#HAS_CONTEXT_SET}, kept for data packs */
-  public static final RegistryEntry<LootItemConditionType, LootItemConditionType> hasLootContextSet = LOOT_CONDITIONS.register("has_context_set", () -> new LootItemConditionType(HasLootContextSetCondition.CODEC/*? if <1.20.5 {*//*.codec()*//*?}*/));
+  public static final RegistryEntry<LootItemConditionType, LootItemConditionType> hasLootContextSet = LOOT_CONDITIONS.register("has_context_set", () -> new LootItemConditionType(/*? if >=1.20.5 {*/HasLootContextSetCondition.CODEC/*?} elif >=1.20.2 {*//*HasLootContextSetCondition.CODEC.codec()*//*?} else {*//*slimeknights.mantle.compat.loot.LootCompat.codecSerializer(HasLootContextSetCondition.CODEC.codec())*//*?}*/));
   /** Old id of {@link slimeknights.mantle.loot.MantleLoot#TAG_PREFERENCE}, kept for data packs */
-  public static final RegistryEntry<LootPoolEntryType, LootPoolEntryType> lootTagPreference = LOOT_ENTRIES.register("tag_preference", () -> new LootPoolEntryType(TagPreferenceLootEntry.CODEC/*? if <1.20.5 {*//*.codec()*//*?}*/));
+  public static final RegistryEntry<LootPoolEntryType, LootPoolEntryType> lootTagPreference = LOOT_ENTRIES.register("tag_preference", () -> new LootPoolEntryType(/*? if >=1.20.5 {*/TagPreferenceLootEntry.CODEC/*?} elif >=1.20.2 {*//*TagPreferenceLootEntry.CODEC.codec()*//*?} else {*//*slimeknights.mantle.compat.loot.LootCompat.codecSerializer(TagPreferenceLootEntry.CODEC.codec())*//*?}*/));
 
   /* Slime Balls are edible, believe it or not */
   public static final EnumObject<SlimeType, Item> slimeball = new EnumObject.Builder<SlimeType, Item>(SlimeType.class)
@@ -187,7 +187,13 @@ public final class TinkerCommons extends TinkerModule {
 
   @Override
   protected void registerLoaders() {
+    //? if >=1.20.3 {
     Registry.register(BuiltInRegistries.TRIGGER_TYPES, CONTAINER_OPENED_TRIGGER.getId(), CONTAINER_OPENED_TRIGGER);
+    //?} elif >=1.20.2 {
+    /*net.minecraft.advancements.CriteriaTriggers.register(CONTAINER_OPENED_TRIGGER.getId().toString(), CONTAINER_OPENED_TRIGGER);
+    *///?} else {
+    /*net.minecraft.advancements.CriteriaTriggers.register(CONTAINER_OPENED_TRIGGER);
+    *///?}
     // mantle
     DamageSourcePredicate.LOADER.register(getResource("direct"), TinkerPredicate.DIRECT_DAMAGE.getLoader());
     // entity

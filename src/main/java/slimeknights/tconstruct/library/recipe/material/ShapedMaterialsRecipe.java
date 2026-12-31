@@ -53,13 +53,27 @@ public class ShapedMaterialsRecipe extends ShapedRecipe implements MaterialsCraf
   /** List of additional materials to add beyond the parts */
   @Getter
   private final List<MaterialVariantId> extraMaterials;
+  //? if <1.20.3 {
+  /*private final ShapedRecipePattern pattern;
+  *///?}
   public ShapedMaterialsRecipe(String group, CraftingBookCategory category, ShapedRecipePattern pattern, ItemStack result, boolean showNotification, List<Ingredient> parts, List<MaterialVariantId> extraMaterials) {
+    //? if >=1.20.3 {
     super(group, category, pattern, result, showNotification);
     this.parts = parts;
     this.checkRepeats = parts.stream().unordered().distinct().count() == parts.size();
     this.extraMaterials = extraMaterials;
+    //?} elif >=1.20.2 {
+    /*super(group, category, pattern.width(), pattern.height(), pattern.ingredients(), result, showNotification);
+    this.pattern = pattern;
+    this.parts = parts;
+    this.checkRepeats = parts.stream().unordered().distinct().count() == parts.size();
+    this.extraMaterials = extraMaterials;
+    *///?} else {
+    /*this(new net.minecraft.resources.ResourceLocation("tconstruct", "unknown"), group, category, pattern, result, showNotification, parts, extraMaterials);
+    *///?}
   }
 
+  //? if >=1.20.3 {
   /**
    * Wraps a vanilla shaped recipe, resolving the given part pattern characters into ingredients using the recipe's key.
    * Used by {@link MaterialsConsumerBuilder} during datagen.
@@ -70,7 +84,23 @@ public class ShapedMaterialsRecipe extends ShapedRecipe implements MaterialsCraf
   public ShapedMaterialsRecipe(ShapedRecipe recipe, String partPattern, List<MaterialVariantId> extraMaterials) {
     this(recipe.getGroup(), recipe.category(), recipe.pattern, recipe.result, recipe.showNotification(), resolveParts(recipe.pattern, partPattern), extraMaterials);
   }
+  //?}
 
+  //? if <1.20.2 {
+  /*public ShapedMaterialsRecipe(net.minecraft.resources.ResourceLocation id, String group, CraftingBookCategory category, ShapedRecipePattern pattern, ItemStack result, boolean showNotification, List<Ingredient> parts, List<MaterialVariantId> extraMaterials) {
+    super(id, group, category, pattern.width(), pattern.height(), pattern.ingredients(), result, showNotification);
+    this.pattern = pattern;
+    this.parts = parts;
+    this.checkRepeats = parts.stream().unordered().distinct().count() == parts.size();
+    this.extraMaterials = extraMaterials;
+  }
+
+  private ShapedMaterialsRecipe withId(net.minecraft.resources.ResourceLocation id) {
+    return new ShapedMaterialsRecipe(id, getGroup(), category(), pattern, result, showNotification(), parts, extraMaterials);
+  }
+  *///?}
+
+  //? if >=1.20.3 {
   /** Resolves the part pattern symbols into ingredients using the pattern's key map */
   private static List<Ingredient> resolveParts(ShapedRecipePattern pattern, String partPattern) {
     Map<Character,Ingredient> key = pattern.data.orElseThrow(() -> new IllegalStateException("Shaped material recipe pattern is missing its key data")).key();
@@ -85,6 +115,7 @@ public class ShapedMaterialsRecipe extends ShapedRecipe implements MaterialsCraf
     }
     return List.copyOf(parts);
   }
+  //?}
 
   @Override
   public int getPartCount() {
@@ -207,9 +238,9 @@ public class ShapedMaterialsRecipe extends ShapedRecipe implements MaterialsCraf
       Codec.STRING.optionalFieldOf("group", "").forGetter(ShapedRecipe::getGroup),
       CraftingBookCategory.CODEC.fieldOf("category").orElse(CraftingBookCategory.MISC).forGetter(ShapedRecipe::category),
       ShapedRecipePattern.MAP_CODEC.forGetter(r -> r.pattern),
-      ItemStack.STRICT_CODEC.fieldOf("result").forGetter(r -> r.result),
+      /*? if >=1.20.5 {*/ItemStack.STRICT_CODEC/*?} elif >=1.20.3 {*//*ItemStack.ITEM_WITH_COUNT_CODEC*//*?} else {*//*slimeknights.mantle.compat.recipe.ShapedRecipePattern.ITEM_WITH_COUNT_CODEC*//*?}*/.fieldOf("result").forGetter(r -> r.result),
       Codec.BOOL.optionalFieldOf("show_notification", true).forGetter(ShapedRecipe::showNotification),
-      Ingredient.CODEC.listOf().fieldOf("parts").forGetter(r -> r.parts),
+      /*? if >=1.20.2 {*/Ingredient.CODEC/*?} else {*//*slimeknights.mantle.data.MantleCodecs.INGREDIENT*//*?}*/.listOf().fieldOf("parts").forGetter(r -> r.parts),
       EXTRA_MATERIALS.optionalFieldOf(EXTRA_MATERIALS_KEY, List.of()).forGetter(r -> r.extraMaterials)
     ).apply(inst, ShapedMaterialsRecipe::new));
 
@@ -237,7 +268,12 @@ public class ShapedMaterialsRecipe extends ShapedRecipe implements MaterialsCraf
 
     /** Swaps each decoded part for the key ingredient written with the same JSON, so parts share instances with the grid */
     private static <T> ShapedMaterialsRecipe linkParts(DynamicOps<T> ops, MapLike<T> input, ShapedMaterialsRecipe recipe) {
+      //? if >=1.20.3 {
       Map<Character,Ingredient> key = recipe.pattern.data.map(ShapedRecipePattern.Data::key).orElse(null);
+      //?} else {
+      /*// the compat pattern hides its key data, so decode the key from the raw recipe JSON instead
+      Map<Character,Ingredient> key = ShapedRecipePattern.Data.MAP_CODEC.decode(ops, input).result().map(ShapedRecipePattern.Data::key).orElse(null);
+      *///?}
       T rawKey = input.get("key");
       T rawPartList = input.get("parts");
       if (key == null || rawKey == null || rawPartList == null) {
@@ -276,10 +312,27 @@ public class ShapedMaterialsRecipe extends ShapedRecipe implements MaterialsCraf
     public MapCodec<ShapedMaterialsRecipe> codec() {
       return CODEC;
     }
-    //?} else {
+    //?} elif >=1.20.2 {
     /*@Override
     public Codec<ShapedMaterialsRecipe> codec() {
       return CODEC.codec();
+    }
+    *///?} else {
+    /*@Override
+    public Codec<ShapedMaterialsRecipe> codec() {
+      return CODEC.codec();
+    }
+
+    @Override
+    public ShapedMaterialsRecipe fromJson(net.minecraft.resources.ResourceLocation id, com.google.gson.JsonObject json) {
+      return CODEC.codec().parse(com.mojang.serialization.JsonOps.INSTANCE, json)
+        .getOrThrow(false, msg -> { throw new com.google.gson.JsonParseException(msg); })
+        .withId(id);
+    }
+
+    @Override
+    public ShapedMaterialsRecipe fromNetwork(net.minecraft.resources.ResourceLocation id, net.minecraft.network.FriendlyByteBuf buffer) {
+      return LoggingRecipeSerializer.super.fromNetwork(id, buffer).withId(id);
     }
     *///?}
 

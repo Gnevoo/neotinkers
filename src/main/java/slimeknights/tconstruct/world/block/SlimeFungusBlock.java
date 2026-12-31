@@ -13,7 +13,11 @@ import slimeknights.tconstruct.world.TinkerWorld;
 /** Update of fungus that grows on slime soil instead */
 public class SlimeFungusBlock extends FungusBlock {
   public SlimeFungusBlock(Properties properties, ResourceKey<ConfiguredFeature<?,?>> fungusFeature) {
+    //? if >=1.20.3 {
     super(fungusFeature, TinkerWorld.slimeDirt.get(DirtType.ICHOR), properties);
+    //?} else {
+    /*super(properties, fungusFeature, TinkerWorld.slimeDirt.get(DirtType.ICHOR));
+    *///?}
   }
 
   @Override
@@ -22,7 +26,11 @@ public class SlimeFungusBlock extends FungusBlock {
   }
 
   @Override
+  //? if >=1.20.2 {
   public boolean isValidBonemealTarget(LevelReader worldIn, BlockPos pos, BlockState state) {
+  //?} else {
+  /*public boolean isValidBonemealTarget(LevelReader worldIn, BlockPos pos, BlockState state, boolean isClient) {
+  *///?}
     return worldIn.getBlockState(pos.below()).is(TinkerTags.Blocks.SLIMY_SOIL);
   }
 }

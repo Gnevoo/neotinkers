@@ -7,18 +7,25 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.phys.AABB;
 import slimeknights.tconstruct.TConstruct;
+import slimeknights.tconstruct.common.network.InventorySlotSyncPacket;
 import slimeknights.tconstruct.smeltery.TinkerSmeltery;
 import slimeknights.tconstruct.smeltery.block.FaucetBlock;
+import slimeknights.tconstruct.tables.TinkerTables;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -67,6 +74,24 @@ public class PlacementGameTests implements FabricGameTest {
     TConstruct.LOG.info("Placement test: placed {} blocks", placed);
     helper.assertTrue(placed > 250, "Only " + placed + " blocks could be placed");
     helper.assertTrue(errors.isEmpty(), "" + errors.size() + " errors, first: " + (errors.isEmpty() ? "" : errors.get(0)));
+    helper.succeed();
+  }
+
+  /** Breaking a block must drop the items it stores */
+  @GameTest(template = EMPTY_STRUCTURE)
+  public void brokenBlocksDropTheirItems(GameTestHelper helper) {
+    BlockPos pos = helper.absolutePos(GROUND);
+    for (Block block : List.of(TinkerSmeltery.searedFluidCannon.get(), TinkerSmeltery.scorchedFluidCannon.get(), TinkerSmeltery.scorchedProxyTank.get(), TinkerSmeltery.searedTable.get(), TinkerSmeltery.searedBasin.get(), TinkerTables.craftingStation.get(), TinkerTables.partBuilder.get())) {
+      helper.setBlock(GROUND, block);
+      BlockEntity be = helper.getLevel().getBlockEntity(pos);
+      Container items = be instanceof InventorySlotSyncPacket.Target target ? target.getSyncedContainer() : (Container)be;
+      items.setItem(0, new ItemStack(Items.DIAMOND));
+      helper.assertFalse(items.getItem(0).isEmpty(), "The item was not stored in " + block);
+      helper.getLevel().destroyBlock(pos, false);
+      List<ItemEntity> drops = helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(3), entity -> entity.getItem().is(Items.DIAMOND));
+      helper.assertTrue(drops.size() == 1, "Dropped " + drops.size() + " items from " + block);
+      drops.forEach(ItemEntity::discard);
+    }
     helper.succeed();
   }
 

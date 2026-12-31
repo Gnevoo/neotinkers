@@ -50,7 +50,11 @@ public class ModifierRepairCraftingRecipe extends CustomRecipe implements IModif
   @Getter
   private final int repairAmount;
   public ModifierRepairCraftingRecipe(ResourceLocation idIn, ModifierId modifier, Ingredient ingredient, int repairAmount) {
+    //? if >=1.20.2 {
     super(CraftingBookCategory.EQUIPMENT);
+    //?} else {
+    /*super(idIn, CraftingBookCategory.EQUIPMENT);
+    *///?}
     this.id = idIn;
     this.modifier = modifier;
     this.ingredient = ingredient;

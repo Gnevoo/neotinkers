@@ -39,7 +39,7 @@ private static final int[] SHAPE_MIN_Y = new int[]{13, 10, 7, 3, 0};
 private static final VoxelShape[] SHAPE_PER_AGE = Block.boxes(4, i -> Block.column(2.0, SHAPE_MIN_Y[i], 16.0));
 private static final VoxelShape SHAPE = Block.column(12.0, 0.0, 12.0);
 *///?}
-  public SlimePropaguleBlock(TreeGrower treeIn, FoliageType foliageType, Properties properties) {
+  public SlimePropaguleBlock(/*? if >=1.20.3 {*/TreeGrower/*?} else {*//*AbstractTreeGrower*//*?}*/ treeIn, FoliageType foliageType, Properties properties) {
     super(treeIn, foliageType, properties);
     this.registerDefaultState(this.stateDefinition.any().setValue(STAGE, 0).setValue(AGE, 0).setValue(WATERLOGGED, false).setValue(HANGING, false));
   }
@@ -112,7 +112,11 @@ private static final VoxelShape SHAPE = Block.column(12.0, 0.0, 12.0);
   }
 
   @Override
+  //? if >=1.20.2 {
   public boolean isValidBonemealTarget(LevelReader pLevel, BlockPos pPos, BlockState state) {
+  //?} else {
+  /*public boolean isValidBonemealTarget(LevelReader pLevel, BlockPos pPos, BlockState state, boolean isClient) {
+  *///?}
     return !state.getValue(HANGING) || state.getValue(AGE) != 4;
   }
 

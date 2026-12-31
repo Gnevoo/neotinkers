@@ -1,6 +1,11 @@
 package slimeknights.tconstruct.world.worldgen.trees;
 
 import net.minecraft.world.level.block.grower.TreeGrower;
+//? if <1.20.3 {
+/*import net.minecraft.resources.ResourceKey;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
+*///?}
 import slimeknights.tconstruct.world.TinkerStructures;
 import slimeknights.tconstruct.world.block.FoliageType;
 
@@ -14,13 +19,39 @@ public final class SlimeTree {
   private SlimeTree() {}
 
   /** Tree grower for each foliage type, keyed by name so the vanilla codec can resolve it */
+  //? if >=1.20.3 {
   public static final TreeGrower EARTH = new TreeGrower("tconstruct:earth_slime", Optional.empty(), Optional.of(TinkerStructures.earthSlimeTree), Optional.empty());
   public static final TreeGrower SKY = new TreeGrower("tconstruct:sky_slime", Optional.empty(), Optional.of(TinkerStructures.skySlimeTree), Optional.empty());
   // ender picks the tall variant 85% of the time, modeled with the secondary tree chance
   public static final TreeGrower ENDER = new TreeGrower("tconstruct:ender_slime", 0.85f, Optional.empty(), Optional.empty(), Optional.of(TinkerStructures.enderSlimeTree), Optional.of(TinkerStructures.enderSlimeTreeTall), Optional.empty(), Optional.empty());
+  //?} else {
+  /*public static final AbstractTreeGrower EARTH = new AbstractTreeGrower() {
+    @Override
+    protected ResourceKey<ConfiguredFeature<?, ?>> getConfiguredFeature(RandomSource random, boolean hasFlowers) {
+      return TinkerStructures.earthSlimeTree;
+    }
+  };
+  public static final AbstractTreeGrower SKY = new AbstractTreeGrower() {
+    @Override
+    protected ResourceKey<ConfiguredFeature<?, ?>> getConfiguredFeature(RandomSource random, boolean hasFlowers) {
+      return TinkerStructures.skySlimeTree;
+    }
+  };
+  // ender picks the tall variant 85% of the time
+  public static final AbstractTreeGrower ENDER = new AbstractTreeGrower() {
+    @Override
+    protected ResourceKey<ConfiguredFeature<?, ?>> getConfiguredFeature(RandomSource random, boolean hasFlowers) {
+      return random.nextFloat() < 0.85F ? TinkerStructures.enderSlimeTreeTall : TinkerStructures.enderSlimeTree;
+    }
+  };
+  *///?}
 
   /** Gets the tree grower for the given foliage type */
+  //? if >=1.20.3 {
   public static TreeGrower create(FoliageType foliageType) {
+  //?} else {
+  /*public static AbstractTreeGrower create(FoliageType foliageType) {
+  *///?}
     return switch (foliageType) {
       case EARTH -> EARTH;
       case SKY -> SKY;

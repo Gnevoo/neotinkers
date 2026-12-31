@@ -35,7 +35,11 @@ public class CraftingTableRepairKitRecipe extends CustomRecipe {
   @Getter
   private final ResourceLocation id;
   public CraftingTableRepairKitRecipe(ResourceLocation id) {
+    //? if >=1.20.2 {
     super(CraftingBookCategory.EQUIPMENT);
+    //?} else {
+    /*super(id, CraftingBookCategory.EQUIPMENT);
+    *///?}
     this.id = id;
   }
 

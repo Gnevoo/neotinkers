@@ -31,14 +31,41 @@ import java.util.List;
 public class ShapedMaterialRecipe extends ShapedRecipe {
   private MaterialValueIngredient material;
   private final List<MaterialVariantId> extraMaterials;
+  //? if <1.20.3 {
+  /*private final ShapedRecipePattern pattern;
+  *///?}
   public ShapedMaterialRecipe(String group, CraftingBookCategory category, ShapedRecipePattern pattern, ItemStack result, boolean showNotification, List<MaterialVariantId> extraMaterials) {
+    //? if >=1.20.3 {
     super(group, category, pattern, result, showNotification);
     this.extraMaterials = extraMaterials;
+    //?} elif >=1.20.2 {
+    /*super(group, category, pattern.width(), pattern.height(), pattern.ingredients(), result, showNotification);
+    this.pattern = pattern;
+    this.extraMaterials = extraMaterials;
+    *///?} else {
+    /*this(new net.minecraft.resources.ResourceLocation("tconstruct", "unknown"), group, category, pattern, result, showNotification, extraMaterials);
+    *///?}
   }
 
   public ShapedMaterialRecipe(ShapedRecipe recipe, List<MaterialVariantId> extraMaterials) {
+    //? if >=1.20.3 {
     this(recipe.getGroup(), recipe.category(), recipe.pattern, recipe.result, recipe.showNotification(), extraMaterials);
+    //?} else {
+    /*this(recipe.getGroup(), recipe.category(), ShapedRecipePattern.fromShaped(recipe), recipe.result, recipe.showNotification(), extraMaterials);
+    *///?}
   }
+
+  //? if <1.20.2 {
+  /*public ShapedMaterialRecipe(net.minecraft.resources.ResourceLocation id, String group, CraftingBookCategory category, ShapedRecipePattern pattern, ItemStack result, boolean showNotification, List<MaterialVariantId> extraMaterials) {
+    super(id, group, category, pattern.width(), pattern.height(), pattern.ingredients(), result, showNotification);
+    this.pattern = pattern;
+    this.extraMaterials = extraMaterials;
+  }
+
+  private ShapedMaterialRecipe withId(net.minecraft.resources.ResourceLocation id) {
+    return new ShapedMaterialRecipe(id, getGroup(), category(), pattern, result, showNotification(), extraMaterials);
+  }
+  *///?}
 
   /** Gets the material to match */
   @Nullable
@@ -137,7 +164,7 @@ public class ShapedMaterialRecipe extends ShapedRecipe {
       Codec.STRING.optionalFieldOf("group", "").forGetter(ShapedRecipe::getGroup),
       CraftingBookCategory.CODEC.fieldOf("category").orElse(CraftingBookCategory.MISC).forGetter(ShapedRecipe::category),
       ShapedRecipePattern.MAP_CODEC.forGetter(r -> r.pattern),
-      ItemStack.STRICT_CODEC.fieldOf("result").forGetter(r -> r.result),
+      /*? if >=1.20.5 {*/ItemStack.STRICT_CODEC/*?} elif >=1.20.3 {*//*ItemStack.ITEM_WITH_COUNT_CODEC*//*?} else {*//*slimeknights.mantle.compat.recipe.ShapedRecipePattern.ITEM_WITH_COUNT_CODEC*//*?}*/.fieldOf("result").forGetter(r -> r.result),
       Codec.BOOL.optionalFieldOf("show_notification", true).forGetter(ShapedRecipe::showNotification),
       EXTRA_MATERIALS.optionalFieldOf(MATERIAL_FIELD_KEY, List.of()).forGetter(r -> r.extraMaterials)
     ).apply(inst, ShapedMaterialRecipe::new));
@@ -147,10 +174,27 @@ public class ShapedMaterialRecipe extends ShapedRecipe {
     public MapCodec<ShapedMaterialRecipe> codec() {
       return CODEC;
     }
-    //?} else {
+    //?} elif >=1.20.2 {
     /*@Override
     public Codec<ShapedMaterialRecipe> codec() {
       return CODEC.codec();
+    }
+    *///?} else {
+    /*@Override
+    public Codec<ShapedMaterialRecipe> codec() {
+      return CODEC.codec();
+    }
+
+    @Override
+    public ShapedMaterialRecipe fromJson(net.minecraft.resources.ResourceLocation id, com.google.gson.JsonObject json) {
+      return CODEC.codec().parse(com.mojang.serialization.JsonOps.INSTANCE, json)
+        .getOrThrow(false, msg -> { throw new com.google.gson.JsonParseException(msg); })
+        .withId(id);
+    }
+
+    @Override
+    public ShapedMaterialRecipe fromNetwork(net.minecraft.resources.ResourceLocation id, net.minecraft.network.FriendlyByteBuf buffer) {
+      return LoggingRecipeSerializer.super.fromNetwork(id, buffer).withId(id);
     }
     *///?}
 
