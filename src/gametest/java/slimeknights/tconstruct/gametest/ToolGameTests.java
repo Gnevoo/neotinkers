@@ -5,9 +5,13 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.animal.Cow;
+import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
@@ -16,6 +20,7 @@ import slimeknights.tconstruct.common.TinkerEffect;
 import slimeknights.tconstruct.library.materials.definition.MaterialVariant;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
 import slimeknights.tconstruct.library.modifiers.ModifierHooks;
+import slimeknights.tconstruct.library.tools.definition.ModifiableArmorMaterial;
 import slimeknights.tconstruct.library.tools.helper.ToolBuildHandler;
 import slimeknights.tconstruct.library.tools.helper.ToolDamageUtil;
 import slimeknights.tconstruct.library.tools.item.IModifiable;
@@ -82,6 +87,33 @@ public class ToolGameTests implements FabricGameTest {
     float damage = cow.getMaxHealth() - cow.getHealth();
     helper.assertTrue(damage > 3, "The sword only did " + damage + " damage");
     helper.assertTrue(sword.getDamageValue() > 0, "The sword took no damage");
+    TestPlayers.remove(player);
+    helper.succeed();
+  }
+
+  /** Armor goes on by using it and by clicking the slot of the inventory, and comes off again */
+  @GameTest(template = EMPTY_STRUCTURE)
+  public void armorCanBeWorn(GameTestHelper helper) {
+    ServerPlayer player = TestPlayers.create(helper, TARGET, ItemStack.EMPTY);
+    for (ArmorItem.Type type : ModifiableArmorMaterial.ARMOR_TYPES) {
+      EquipmentSlot slot = type.getSlot();
+      for (IModifiable armor : List.of(TinkerTools.travelersGear.get(type), TinkerTools.plateArmor.get(type), TinkerTools.slimesuit.get(type))) {
+        ItemStack stack = ToolBuildHandler.buildItemRandomMaterials(armor, RandomSource.create());
+        helper.assertTrue(stack.isDamageableItem(), "No durability in " + stack);
+
+        player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        player.gameMode.useItem(player, helper.getLevel(), stack, InteractionHand.MAIN_HAND);
+        helper.assertTrue(player.getItemBySlot(slot).getItem() == armor && player.getMainHandItem().isEmpty(), "Using " + stack + " did not put it on");
+
+        // slots 5 to 8 are the armor from the head to the feet
+        int index = 8 - slot.getIndex();
+        player.inventoryMenu.clicked(index, 0, ClickType.PICKUP, player);
+        helper.assertTrue(player.getItemBySlot(slot).isEmpty() && player.inventoryMenu.getCarried().getItem() == armor, "Cannot take off " + armor);
+        player.inventoryMenu.clicked(index, 0, ClickType.PICKUP, player);
+        helper.assertTrue(player.getItemBySlot(slot).getItem() == armor && player.inventoryMenu.getCarried().isEmpty(), "The slot does not take " + armor);
+        player.setItemSlot(slot, ItemStack.EMPTY);
+      }
+    }
     TestPlayers.remove(player);
     helper.succeed();
   }

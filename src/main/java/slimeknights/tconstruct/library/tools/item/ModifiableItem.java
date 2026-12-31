@@ -75,10 +75,12 @@ public class ModifiableItem extends /*? if >=1.21.2 {*//*Item*//*?} else {*/Tier
   /** Cached tool for rendering on UIs */
   private ItemStack toolForRendering;
 
+  /** @param properties  Properties of the item. They are changed to go in the hands, so do not share them with armor */
   public ModifiableItem(Item.Properties properties, ToolDefinition toolDefinition) {
     this(properties, toolDefinition, 1);
   }
 
+  /** @param properties  Properties of the item. They are changed to go in the hands, so do not share them with armor */
   public ModifiableItem(Item.Properties properties, ToolDefinition toolDefinition, int maxStackSize) {
     //? if >=1.21.2 {
     /*super(properties.durability(0).equipmentSlot((entity, stack) -> stack.is(TinkerTags.Items.HELD_ARMOR) ? EquipmentSlot.OFFHAND : EquipmentSlot.MAINHAND));
