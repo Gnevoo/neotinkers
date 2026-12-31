@@ -209,7 +209,7 @@ public class TinkerTabsWidget implements Renderable, GuiEventListener, Narratabl
   }
 
   @Override
-  public NarrationPriority narrationPriority() {
+  public NarrationPriority narrationPriority(/*? if >=26.4 {*//*net.minecraft.client.gui.narration.NarrationTrigger trigger*//*?}*/) {
     return NarrationPriority.NONE;
   }
 

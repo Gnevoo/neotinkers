@@ -63,6 +63,11 @@ public class AddToolDataFunction extends LootItemConditionalFunction {
   }
   //?}
 
+  //? if >=26.4 {
+  /*@Override
+  protected void validateCustom(net.minecraft.world.level.storage.loot.ValidationContext context) {}
+  *///?}
+
   @Override
   protected ItemStack run(ItemStack stack, LootContext context) {
     if (stack.is(TinkerTags.Items.MODIFIABLE)) {

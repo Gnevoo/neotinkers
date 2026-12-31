@@ -76,7 +76,7 @@ public class InventorySlotSyncPacket implements ISimplePacket {
         if (container != null && packet.slot >= 0 && packet.slot < container.getContainerSize()) {
           container.setItem(packet.slot, packet.itemStack);
           //noinspection ConstantConditions
-          Minecraft.getInstance().levelRenderer.blockChanged(null, packet.pos, null, null, 0);
+          /*? if >=26.2 {*//*Minecraft.getInstance().levelExtractor.blockChanged(packet.pos, 0)*//*?} else {*/Minecraft.getInstance().levelRenderer.blockChanged(null, packet.pos, null, null, 0)/*?}*/;
         }
       }
     }

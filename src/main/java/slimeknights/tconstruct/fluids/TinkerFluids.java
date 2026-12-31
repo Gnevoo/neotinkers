@@ -4,7 +4,6 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.TagKey;
-import net.fabricmc.fabric.api.registry.FuelRegistry;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
@@ -13,8 +12,10 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.cauldron.CauldronInteraction;
 import net.minecraft.core.dispenser.BlockSource;
+//? if <26.4 {
 import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
 import net.minecraft.core.dispenser.DispenseItemBehavior;
+//?}
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.effect.MobEffect;
@@ -61,6 +62,7 @@ import slimeknights.tconstruct.fluids.util.BottleBrewingRecipe;
 import slimeknights.tconstruct.fluids.util.EmptyBottleIntoEmpty;
 import slimeknights.tconstruct.fluids.util.EmptyBottleIntoWater;
 import slimeknights.tconstruct.fluids.util.FillBottle;
+import slimeknights.tconstruct.library.utils.ItemDefaults;
 import slimeknights.tconstruct.library.materials.definition.MaterialId;
 import slimeknights.tconstruct.library.recipe.FluidValues;
 import slimeknights.tconstruct.shared.TinkerEffects;
@@ -242,7 +244,7 @@ public final class TinkerFluids extends TinkerModule {
   private static FluidAttributes.Properties powder(String name) {
     return FluidAttributes.Properties.create().descriptionId(TConstruct.makeDescriptionId("fluid", name))
                                .fillSound(SoundEvents.BUCKET_FILL_POWDER_SNOW)
-                               .emptySound(SoundEvents.BUCKET_EMPTY_POWDER_SNOW);
+                               .emptySound(SoundEvents.BUCKET_EMPTY_POWDER_SNOW/*? if >=26.4 {*//*.value()*//*?}*/);
   }
 
   /** Creates a builder for a hot with sounds and description */
@@ -281,7 +283,7 @@ public final class TinkerFluids extends TinkerModule {
     registerBrewingRecipes();
     registerItemStorages();
     // 150% efficiency compared to lava bucket, compare to casting blaze rods, which cast into 120%
-    FuelRegistry.INSTANCE.add(blazingBlood, 30000);
+    ItemDefaults.setFuel(blazingBlood, 30000);
 
     //? if >=1.20.3 {
     CauldronInteraction.WATER.map().put(splashBottle.get(), new FillBottle(Items.SPLASH_POTION));
@@ -300,6 +302,9 @@ public final class TinkerFluids extends TinkerModule {
     *///?}
 
     // dispense buckets
+    //? if >=26.4 {
+    /*var dispenseBucket = net.minecraft.core.dispenser.DispenseBehaviorIds.FILLED_BUCKET;
+    *///?} else {
     DispenseItemBehavior dispenseBucket = new DefaultDispenseItemBehavior() {
       private final DefaultDispenseItemBehavior defaultDispenseItemBehavior = new DefaultDispenseItemBehavior();
 
@@ -327,6 +332,7 @@ public final class TinkerFluids extends TinkerModule {
         }
       }
     };
+    //?}
     // slime
     DispenserBlock.registerBehavior(venom, dispenseBucket);
     DispenserBlock.registerBehavior(earthSlime, dispenseBucket);

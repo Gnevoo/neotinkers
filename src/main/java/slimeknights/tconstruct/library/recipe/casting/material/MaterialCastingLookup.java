@@ -118,7 +118,7 @@ public class MaterialCastingLookup {
   });
 
   /** Shared logic to register parts */
-  public static void registerItemCost(IMaterialItem item, int cost) {
+  public static synchronized void registerItemCost(IMaterialItem item, int cost) {
     if (RecipeCacheInvalidator.skipRegistration()) {
       return;
     }
@@ -139,7 +139,7 @@ public class MaterialCastingLookup {
    * Registers a fluid recipe to be detected
    * @param recipe  Recipe to add
    */
-  public static void registerFluid(MaterialFluidRecipe recipe) {
+  public static synchronized void registerFluid(MaterialFluidRecipe recipe) {
     if (RecipeCacheInvalidator.skipRegistration()) {
       return;
     }

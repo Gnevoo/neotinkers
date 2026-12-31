@@ -65,7 +65,7 @@ public class ToolRenderEvents {
    * @param worldRender  Renderer of the world
    * @param matrices     Transformations of the world being rendered
    */
-  public static void renderBlockHighlights(LevelRenderer worldRender, PoseStack matrices) {
+  public static void renderBlockHighlights(LevelRenderer worldRender, PoseStack matrices/*? if >=26.2 {*//*, net.minecraft.client.renderer.SubmitNodeCollector collector*//*?}*/) {
     Level world = Minecraft.getInstance().level;
     Player player = Minecraft.getInstance().player;
     if (world == null || player == null) {
@@ -103,8 +103,10 @@ public class ToolRenderEvents {
     }
 
     // set up renderer
+    //? if <26.2 {
     MultiBufferSource.BufferSource buffers = worldRender.renderBuffers.bufferSource();
     VertexConsumer vertexBuilder = buffers.getBuffer(RenderType.lines());
+    //?}
     matrices.pushPose();
 
     // start drawing
@@ -119,7 +121,12 @@ public class ToolRenderEvents {
       BlockPos pos = extraBlocks.next();
       if (world.getWorldBorder().isWithinBounds(pos)) {
         rendered++;
-        //? if >=1.21.9 {
+        //? if >=26.2 {
+        /*matrices.pushPose();
+        matrices.translate(pos.getX() - x, pos.getY() - y, pos.getZ() - z);
+        collector.submitShapeOutline(matrices, world.getBlockState(pos).getShape(world, pos, net.minecraft.world.phys.shapes.CollisionContext.of(viewEntity)), RenderType.lines(), net.minecraft.util.ARGB.color(102, 0xFF000000), Minecraft.getInstance().getWindow().getAppropriateLineWidth(), false);
+        matrices.popPose();
+        *///?} elif >=1.21.9 {
         /*net.minecraft.client.renderer.ShapeRenderer.renderShape(matrices, vertexBuilder, world.getBlockState(pos).getShape(world, pos, net.minecraft.world.phys.shapes.CollisionContext.of(viewEntity)), pos.getX() - x, pos.getY() - y, pos.getZ() - z, net.minecraft.util.ARGB.color(102, 0xFF000000)/^? if >=1.21.11 {^//^, Minecraft.getInstance().getWindow().getAppropriateLineWidth()^//^?}^/);
         *///?} else {
         worldRender.renderHitOutline(matrices, vertexBuilder, viewEntity, x, y, z, pos, world.getBlockState(pos)/*? if >=1.21.2 {*//*, net.minecraft.util.ARGB.color(102, 0xFF000000)*//*?}*/);
@@ -127,6 +134,7 @@ public class ToolRenderEvents {
       }
     } while(rendered < MAX_BLOCKS && extraBlocks.hasNext());
     matrices.popPose();
+    //? if <26.2
     buffers.endBatch();
   }
 
@@ -162,12 +170,19 @@ public class ToolRenderEvents {
     BlockHitResult blockTrace = (BlockHitResult)result;
     BlockPos target = blockTrace.getBlockPos();
     BlockDestructionProgress progress = null;
+    //? if >=26.2 {
+    /*java.util.SortedSet<BlockDestructionProgress> progresses = Minecraft.getInstance().level.destructionProgress().get(target.asLong());
+    if (progresses != null && !progresses.isEmpty()) {
+      progress = progresses.last();
+    }
+    *///?} else {
     for (Int2ObjectMap.Entry<BlockDestructionProgress> entry : Minecraft.getInstance().levelRenderer.destroyingBlocks.int2ObjectEntrySet()) {
       if (entry.getValue().getPos().equals(target)) {
         progress = entry.getValue();
         break;
       }
     }
+    //?}
     if (progress == null) {
       return;
     }
@@ -207,7 +222,13 @@ public class ToolRenderEvents {
       //? if >=26.1 {
       /*BlockState extra = world.getBlockState(pos);
       if (extra.getRenderShape() == net.minecraft.world.level.block.RenderShape.MODEL) {
+        /^? if >=26.2 {^/
+        /^java.util.List<net.minecraft.client.renderer.block.dispatch.BlockStateModelPart> parts = new java.util.ArrayList<>();
+        Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(extra).collectParts(net.minecraft.util.RandomSource.create(extra.getSeed(pos)), parts);
+        collector.submitBreakingBlockModel(matrices, parts, progress.getProgress()/^¹? if >=26.3 {¹^//^¹, true¹^//^¹?}¹^/);
+        ^//^?} else {^/
         collector.submitBreakingBlockModel(matrices, Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(extra), extra.getSeed(pos), progress.getProgress());
+        /^?}^/
       }
       *///?} elif >=1.20.5 {
       VertexConsumer blockBuilder = new SheetedDecalTextureGenerator(vertexBuilder, entry, 1);

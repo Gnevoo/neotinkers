@@ -14,6 +14,16 @@ public class BlockOrEntityCondition implements LootItemCondition {
   /** Unit codec always returning the singleton instance */
   public static final MapCodec<BlockOrEntityCondition> CODEC = MapCodec.unit(INSTANCE);
 
+  //? if >=26.4 {
+  /*@Override
+  public Boolean constantValue(LootItemCondition.ConstantConditionEvaluationContext context) {
+    return null;
+  }
+
+  @Override
+  public void validate(net.minecraft.world.level.storage.loot.ValidationContext context) {}
+  *///?}
+
   //? if >=26.1 {
   /*@Override
   public MapCodec<BlockOrEntityCondition> codec() {

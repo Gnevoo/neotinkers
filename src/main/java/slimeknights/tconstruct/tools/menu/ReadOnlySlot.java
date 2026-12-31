@@ -6,9 +6,15 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 public class ReadOnlySlot extends Slot {
+  //? if >=26.4 {
+  /*public ReadOnlySlot(Container inventoryIn, int index, int xPosition, int yPosition, Section section) {
+    super(inventoryIn, index, xPosition, yPosition, section);
+  }
+  *///?} else {
   public ReadOnlySlot(Container inventoryIn, int index, int xPosition, int yPosition) {
     super(inventoryIn, index, xPosition, yPosition);
   }
+  //?}
 
   @Override
   public boolean mayPlace(ItemStack stack) {

@@ -25,6 +25,11 @@ public record AncientToolItemListing(int index) implements LootItemFunction {
     ExtraCodecs.POSITIVE_INT.optionalFieldOf("index", 1).forGetter(AncientToolItemListing::index)
   ).apply(inst, AncientToolItemListing::new));
 
+  /^? if >=26.4 {^/
+  /^@Override
+  public void validate(net.minecraft.world.level.storage.loot.ValidationContext context) {}
+  ^//^?}^/
+
   @Override
   public MapCodec<AncientToolItemListing> codec() {
     return CODEC;
@@ -36,7 +41,7 @@ public record AncientToolItemListing(int index) implements LootItemFunction {
       return ItemStack.EMPTY;
     }
     // only one ancient tool per trader
-    if (context.getOptionalParameter(LootContextParams.THIS_ENTITY) instanceof AbstractVillager villager) {
+    if (context./^? if >=26.3 {^//^getOptional^//^?} else {^/getOptionalParameter/^?}^/(LootContextParams.THIS_ENTITY) instanceof AbstractVillager villager) {
       for (MerchantOffer offer : villager.getOffers()) {
         if (offer.getResult().is(TinkerTags.Items.TRADER_TOOLS)) {
           return ItemStack.EMPTY;

@@ -91,7 +91,7 @@ public class CompatGameTests implements FabricGameTest {
           if (!BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace().equals("minecraft")) {
             items++;
             metals.add(metal);
-            if (recipes.stream().noneMatch(recipe -> recipe.getInput().test(stack) && recipe.getOutput().getFluid().is(molten))) {
+            if (recipes.stream().noneMatch(recipe -> recipe.getInput().test(stack) && recipe.getOutput().getFluid().builtInRegistryHolder().is(molten))) {
               errors.add(stack.getItem() + " from " + tag.location());
             }
           }

@@ -81,7 +81,7 @@ public class MaterialRecipeCache {
   });
 
   /** Registers a recipe with the cache */
-  public static void registerRecipe(MaterialRecipe recipe) {
+  public static synchronized void registerRecipe(MaterialRecipe recipe) {
     if (recipe.getValue() > 0 && !RecipeCacheInvalidator.skipRegistration()) {
       // ensure c ache does not need to be cleared
       LISTENER.checkClear();
@@ -175,7 +175,7 @@ public class MaterialRecipeCache {
   /* Material variants */
 
   /** Registers a material variant for the lookups. */
-  public static void addKnownVariant(MaterialVariantId variant) {
+  public static synchronized void addKnownVariant(MaterialVariantId variant) {
     if (RecipeCacheInvalidator.skipRegistration()) {
       return;
     }

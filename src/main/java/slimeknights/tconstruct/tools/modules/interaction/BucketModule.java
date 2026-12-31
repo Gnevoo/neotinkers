@@ -74,7 +74,7 @@ public record BucketModule(IJsonPredicate<Fluid> fluids) implements ModifierModu
    */
   private static boolean cannotContainFluid(Level world, BlockPos pos, BlockState state, Fluid fluid) {
     Block block = state.getBlock();
-    return !(block instanceof LiquidBlockContainer container && container.canPlaceLiquid(/*? if >=1.20.2 {*/null, /*?}*/world, pos, state, fluid));
+    return !(block instanceof LiquidBlockContainer container && container.canPlaceLiquid(/*? if >=1.20.2 {*/null, /*?}*/world, pos, state, fluid/*? if >=26.4 {*//*.defaultFluidState()*//*?}*/));
   }
 
   @Override
@@ -117,7 +117,7 @@ public record BucketModule(IJsonPredicate<Fluid> fluids) implements ModifierModu
 
     // if water, evaporate
     boolean placed = false;
-    if (/*? if >=1.21.11 {*//*world.environmentAttributes().getValue(net.minecraft.world.attribute.EnvironmentAttributes.WATER_EVAPORATES, target)*//*?} else {*/world.dimensionType().ultraWarm()/*?}*/ && fluid.is(FluidTags.WATER)) {
+    if (/*? if >=1.21.11 {*//*world.environmentAttributes().getValue(net.minecraft.world.attribute.EnvironmentAttributes.WATER_EVAPORATES, target)*//*?} else {*/world.dimensionType().ultraWarm()/*?}*/ && fluid.builtInRegistryHolder().is(FluidTags.WATER)) {
       world.playSound(player, target, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.5F, 2.6F + (world.random.nextFloat() - world.random.nextFloat()) * 0.8F);
       for(int l = 0; l < 8; ++l) {
         world.addParticle(ParticleTypes.LARGE_SMOKE, target.getX() + Math.random(), target.getY() + Math.random(), target.getZ() + Math.random(), 0.0D, 0.0D, 0.0D);
@@ -176,7 +176,7 @@ public record BucketModule(IJsonPredicate<Fluid> fluids) implements ModifierModu
     // try to find a fluid here, which must also be valid
     FluidState fluidState = world.getFluidState(target);
     Fluid targetedFluid = fluidState.getType();
-    if (fluidState.isEmpty() || !fluids.matches(targetedFluid) || (!fluidStack.isEmpty() && !currentFluid.isSame(targetedFluid))) {
+    if (fluidState.isEmpty() || !fluids.matches(targetedFluid) || (!fluidStack.isEmpty() && /*? if >=26.4 {*//*currentFluid != targetedFluid*//*?} else {*/!currentFluid.isSame(targetedFluid)/*?}*/)) {
       return InteractionResult.PASS;
     }
 

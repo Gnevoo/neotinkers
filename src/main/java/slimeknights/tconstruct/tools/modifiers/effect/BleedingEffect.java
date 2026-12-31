@@ -36,9 +36,9 @@ public class BleedingEffect extends NoMilkEffect {
     DamageSource source = TinkerDamageTypes.source(target.level().registryAccess(), TinkerDamageTypes.BLEEDING, lastAttacker);
 
     // perform damage
-    int hurtResistantTime = target.invulnerableTime;
+    int hurtResistantTime = ToolAttackUtil.getDamageCooldown(target);
     ToolAttackUtil.attackEntitySecondary(source, 1, target, target, true);
-    target.invulnerableTime = hurtResistantTime;
+    ToolAttackUtil.setDamageCooldown(target, hurtResistantTime);
 
     // damage particles
     if (target.level() instanceof ServerLevel server) {

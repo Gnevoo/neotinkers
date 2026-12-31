@@ -14,10 +14,17 @@ import slimeknights.tconstruct.tools.client.ToolRenderEvents;
 // Shows the extra blocks a tool breaks. Fabric API has no events for this on 1.21.9
 @Mixin(LevelRenderer.class)
 abstract class LevelRendererMixin {
+  /^? if >=26.2 {^/
+  /^@Inject(method = "submitBlockOutline", at = @At(value = "FIELD", target = "Lnet/minecraft/client/renderer/state/level/CameraRenderState;pos:Lnet/minecraft/world/phys/Vec3;"))
+  private void tconstruct$highlightBlocks(PoseStack matrices, net.minecraft.client.renderer.SubmitNodeCollector collector, LevelRenderState state, CallbackInfo ci) {
+    ToolRenderEvents.renderBlockHighlights((LevelRenderer) (Object) this, matrices, collector);
+  }
+  ^//^?} else {^/
   @Inject(method = "renderBlockOutline", at = @At(value = "FIELD", target = /^? if >=26.1 {^//^"Lnet/minecraft/client/renderer/state/level/CameraRenderState;pos:Lnet/minecraft/world/phys/Vec3;"^//^?} else {^/"Lnet/minecraft/client/renderer/state/CameraRenderState;pos:Lnet/minecraft/world/phys/Vec3;"/^?}^/))
   private void tconstruct$highlightBlocks(MultiBufferSource.BufferSource buffers, PoseStack matrices, boolean translucent, LevelRenderState state, CallbackInfo ci) {
     ToolRenderEvents.renderBlockHighlights((LevelRenderer) (Object) this, matrices);
   }
+  /^?}^/
 
   /^? if >=26.1 {^/
   /^@Inject(method = "submitBlockDestroyAnimation", at = @At("TAIL"))

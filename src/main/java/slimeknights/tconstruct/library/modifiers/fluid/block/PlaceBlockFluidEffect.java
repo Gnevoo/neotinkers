@@ -144,10 +144,9 @@ public record PlaceBlockFluidEffect(@Nullable Block block, @Nullable SoundEvent 
       if (blockItem.place(placeContext).consumesAction()) {
         if (player instanceof ServerPlayer serverPlayer) {
           BlockState placed = world.getBlockState(clicked);
-          SoundType soundType = placed.getSoundType();
           serverPlayer.connection.send(new ClientboundSoundPacket(
-            BuiltInRegistries.SOUND_EVENT.wrapAsHolder(Objects.requireNonNullElse(sound, soundType.getPlaceSound())),
-            SoundSource.BLOCKS, clicked.getX(), clicked.getY(), clicked.getZ(), (soundType.getVolume() + 1.0F) / 2.0F, soundType.getPitch() * 0.8F, TConstruct.RANDOM.nextLong()));
+            BuiltInRegistries.SOUND_EVENT.wrapAsHolder(Objects.requireNonNullElse(sound, slimeknights.tconstruct.library.utils.BlockSounds.getPlace(world, placed))),
+            SoundSource.BLOCKS, clicked.getX(), clicked.getY(), clicked.getZ(), (slimeknights.tconstruct.library.utils.BlockSounds.getVolume(world, placed) + 1.0F) / 2.0F, slimeknights.tconstruct.library.utils.BlockSounds.getPitch(world, placed) * 0.8F, TConstruct.RANDOM.nextLong()));
         }
         return 1;
       }
@@ -203,8 +202,7 @@ public record PlaceBlockFluidEffect(@Nullable Block block, @Nullable SoundEvent 
       // resulting events
       LivingEntity placer = context.getEntity(); // possible that living is nonnull when player is null
       world.gameEvent(GameEvent.BLOCK_PLACE, clicked, GameEvent.Context.of(placer, placed));
-      SoundType sound = placed.getSoundType();
-      world.playSound(null, clicked, Objects.requireNonNullElse(this.sound, sound.getPlaceSound()), SoundSource.BLOCKS, (sound.getVolume() + 1.0F) / 2.0F, sound.getPitch() * 0.8F);
+      world.playSound(null, clicked, Objects.requireNonNullElse(this.sound, slimeknights.tconstruct.library.utils.BlockSounds.getPlace(world, placed)), SoundSource.BLOCKS, (slimeknights.tconstruct.library.utils.BlockSounds.getVolume(world, placed) + 1.0F) / 2.0F, slimeknights.tconstruct.library.utils.BlockSounds.getPitch(world, placed) * 0.8F);
 
       // stack might be empty if we failed to find an item form; only matters in null block form anyways
       if ((player == null || !player.getAbilities().instabuild) && !stack.isEmpty()) {

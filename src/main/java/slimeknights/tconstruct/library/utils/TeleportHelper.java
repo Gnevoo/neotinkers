@@ -51,7 +51,7 @@ public class TeleportHelper {
 
       level.gameEvent(GameEvent.TELEPORT, living.position(), GameEvent.Context.of(living));
       TeleportEvent event = factory.create(living, x, y, z);
-      if (event.fire() && living.randomTeleport(event.getTargetX(), event.getTargetY(), event.getTargetZ(), true)) {
+      if (event.fire() && living.randomTeleport(event.getTargetX(), event.getTargetY(), event.getTargetZ(), true/*? if >=26.3 {*//*, state -> false*//*?}*/)) {
         SoundEvent soundevent = Sounds.SLIME_TELEPORT.getSound();
         // sound where we left
         level.playSound(null, posX, posY, posZ, soundevent, living.getSoundSource(), 1.0F, 1.0F);

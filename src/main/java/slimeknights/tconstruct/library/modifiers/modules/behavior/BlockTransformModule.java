@@ -74,7 +74,7 @@ public interface BlockTransformModule extends ModifierModule, BlockInteractionMo
       // if the tool breaks or it was a campfire, we are done
       if (ToolDamageUtil.damage(tool, 1, player, stack, modifier.getId())) {
         if (player != null) {
-          player.onEquippedItemBroken(stack.getItem(), slotType);
+          /*? if >=26.3 {*//*player.onEquippedItemBroken(stack, slotType);*//*?} else {*/player.onEquippedItemBroken(stack.getItem(), slotType);/*?}*/
         }
         return InteractionResult.CONSUME;
       }
@@ -110,7 +110,7 @@ public interface BlockTransformModule extends ModifierModule, BlockInteractionMo
             // stop if the tool broke
             if (ToolDamageUtil.damage(tool, 1, player, stack, modifier.getId())) {
               if (player != null) {
-                player.onEquippedItemBroken(stack.getItem(), source.getSlot(context.getHand()));
+                /*? if >=26.3 {*//*player.onEquippedItemBroken(stack, source.getSlot(context.getHand()));*//*?} else {*/player.onEquippedItemBroken(stack.getItem(), source.getSlot(context.getHand()));/*?}*/
               }
               break;
             }

@@ -781,7 +781,7 @@ public class ToolModel implements UnbakedGeometry {
               //? if >=26.1 {
               /*BakedQuad.MaterialInfo material = quad.materialInfo();
               BakedQuad copy = new BakedQuad(quad.position0(), quad.position1(), quad.position2(), quad.position3(), quad.packedUV0(), quad.packedUV1(), quad.packedUV2(), quad.packedUV3(),
-                quad.direction(), new BakedQuad.MaterialInfo(material.sprite(), material.layer(), material.itemRenderType(), -1, material.shade(), material.lightEmission()));
+                quad.direction(), /^? if >=26.3 {^//^new BakedQuad.MaterialInfo(material.sprite(), material.layer(), material.itemRenderType(), material.itemGlintRenderType(), material.itemGlintSpecialRenderType(), -1, material.shadeDirectionOverride(), material.lightEmission())^//^?} else {^/new BakedQuad.MaterialInfo(material.sprite(), material.layer(), material.itemRenderType(), -1, material.shade(), material.lightEmission())/^?}^/);
               slimeknights.tconstruct.library.client.ModelCompat.copyData(quad, copy);
               *///?} elif >=1.21.11 {
               /*BakedQuad copy = new BakedQuad(quad.position0(), quad.position1(), quad.position2(), quad.position3(), quad.packedUV0(), quad.packedUV1(), quad.packedUV2(), quad.packedUV3(),

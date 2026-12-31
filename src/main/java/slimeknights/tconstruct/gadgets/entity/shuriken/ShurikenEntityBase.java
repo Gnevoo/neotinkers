@@ -73,7 +73,8 @@ public abstract class ShurikenEntityBase extends ThrowableItemProjectile impleme
 
     if (!level().isClientSide() && entity instanceof LivingEntity) {
       Vec3 motion = this.getDeltaMovement().normalize();
-      ((LivingEntity) entity).knockback(this.getKnockback(), -motion.x, -motion.z);
+      LivingEntity target = (LivingEntity) entity;
+      target.knockback(this.getKnockback(), -motion.x, -motion.z);
     }
   }
 

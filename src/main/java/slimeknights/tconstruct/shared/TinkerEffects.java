@@ -2,6 +2,7 @@ package slimeknights.tconstruct.shared;
 
 import net.minecraft.world.effect.MobEffect;
 //? if >=1.20.5 {
+//? if <26.3
 import net.fabricmc.fabric.api.registry.FabricBrewingRecipeRegistryBuilder;
 //?}
 import net.minecraft.core.Holder;
@@ -16,6 +17,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.Potion;
+//? if <26.3
 import net.minecraft.world.item.alchemy.PotionBrewing;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -71,7 +73,7 @@ public class TinkerEffects extends TinkerModule {
   public static final EnumObject<PotionType,Potion> enderferencePotion = POTIONS.registerTypes("enderference", enderference, 90 * 20, 0).withLong().build();
 
   public TinkerEffects() {
-    //? if >=1.20.5 {
+    //? if >=1.20.5 <26.3 {
     FabricBrewingRecipeRegistryBuilder.BUILD.register(TinkerEffects::registerBrewingRecipes);
     //?}
   }
@@ -97,7 +99,8 @@ public class TinkerEffects extends TinkerModule {
       PotionBrewing.addMix(normal, Items.GLOWSTONE_DUST, strong);
     }
   }
-  *///?} else {
+  *///?} elif <26.3 {
+  // brewing recipes are part of the data since Minecraft 26.3
   private static void registerBrewingRecipes(PotionBrewing.Builder builder) {
     brewing(builder, experiencedPotion,  Potions.AWKWARD, Ingredient.of(TinkerWorld.congealedSlime.get(SlimeType.EARTH)));
     brewing(builder, ricochetPotion,     Potions.AWKWARD, Ingredient.of(TinkerWorld.congealedSlime.get(SlimeType.SKY)));

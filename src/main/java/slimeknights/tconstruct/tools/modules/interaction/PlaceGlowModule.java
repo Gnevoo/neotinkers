@@ -55,9 +55,9 @@ public record PlaceGlowModule(int damage) implements ModifierModule, BlockIntera
         if (TinkerCommons.glowBlock.get().addGlow(world, pos, face.getOpposite())) {
           // damage the tool, showing animation if relevant
           if (damage > 0 && ToolDamageUtil.damage(tool, damage, player, context.getItemInHand(), modifier.getId()) && player != null) {
-            player.onEquippedItemBroken(tool.getItem(), source.getSlot(context.getHand()));
+            /*? if >=26.3 {*//*player.onEquippedItemBroken(context.getItemInHand(), source.getSlot(context.getHand()));*//*?} else {*/player.onEquippedItemBroken(tool.getItem(), source.getSlot(context.getHand()));/*?}*/
           }
-          world.playSound(null, pos, world.getBlockState(pos).getSoundType().getPlaceSound(), SoundSource.BLOCKS, 1.0f, 1.0f);
+          world.playSound(null, pos, slimeknights.tconstruct.library.utils.BlockSounds.getPlace(world, world.getBlockState(pos)), SoundSource.BLOCKS, 1.0f, 1.0f);
         }
       }
       return InteractionResult.sidedSuccess(context.getLevel().isClientSide);

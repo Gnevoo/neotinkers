@@ -46,7 +46,7 @@ public class CastingItemRenderTypeBuffer implements MultiBufferSource {
     /*if (alpha < 255 && MAKE_TRANSPARENT.contains(type.name)) {
       var texture = type.state.textures.get("Sampler0");
       if (texture != null) {
-        type = net.minecraft.client.renderer.rendertype.RenderTypes.itemEntityTranslucentCull(texture.location());
+        type = /^? if >=26.3 {^//^net.minecraft.client.renderer.rendertype.RenderTypes.entityTranslucentCull(texture.location())^//^?} else {^/net.minecraft.client.renderer.rendertype.RenderTypes.itemEntityTranslucentCull(texture.location())/^?}^/;
       }
     }
     *///?} else {

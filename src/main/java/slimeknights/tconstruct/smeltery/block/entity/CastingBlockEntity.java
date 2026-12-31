@@ -174,7 +174,8 @@ public abstract class CastingBlockEntity extends TableBlockEntity implements Wor
         recipe = findMoldingRecipe();
         if (recipe != null) {
           setItem(INPUT, ItemStack.EMPTY);
-          player.getInventory().placeItemBackInInventory(recipe.assemble(moldingInventory, level.registryAccess()));
+          ItemStack result = recipe.assemble(moldingInventory, level.registryAccess());
+          player.getInventory().placeItemBackInInventory(result);
           return;
         }
       }

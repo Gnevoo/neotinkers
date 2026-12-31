@@ -109,7 +109,12 @@ public class BaseTabbedScreen<TILE extends BlockEntity, CONTAINER extends Tabbed
     return areas;
   }
 
-  //? if >=1.21.9 {
+  //? if >=26.4 {
+  /*@Override
+  protected boolean hasClickedOutside(double mouseX, double mouseY) {
+    return super.hasClickedOutside(mouseX, mouseY) && !tabsScreen.isMouseOver(mouseX, mouseY);
+  }
+  *///?} elif >=1.21.9 {
   /*@Override
   protected boolean hasClickedOutside(double mouseX, double mouseY, int guiLeft, int guiTop) {
     return super.hasClickedOutside(mouseX, mouseY, guiLeft, guiTop)

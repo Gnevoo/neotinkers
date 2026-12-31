@@ -363,7 +363,7 @@ public abstract class AbstractMaterialContent extends PageContent {
         // get a list of all fluids from just visible recipes
         List<FluidStack> filtered = fluids.stream().filter(r -> !r.isHideInBook()).flatMap(recipe -> recipe.getFluids().stream()).toList();
         if (!filtered.isEmpty()) {
-          ItemElement elementItem = new TinkerItemElement(0, 0, 1, filtered.stream().map(fluid -> new ItemStack(fluid.getFluid().getBucket())).toList());
+          ItemElement elementItem = new TinkerItemElement(0, 0, 1, filtered.stream().map(fluid -> new ItemStack(slimeknights.tconstruct.library.utils.FluidCompat.getBucket(fluid.getFluid()))).toList());
           elementItem.tooltip = List.of(
             CASTABLE,
             Component.translatable(CAST_FROM, filtered.get(0).getHoverName()).withStyle(ChatFormatting.GRAY)

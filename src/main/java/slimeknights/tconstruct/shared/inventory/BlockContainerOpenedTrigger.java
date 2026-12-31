@@ -3,8 +3,10 @@ package slimeknights.tconstruct.shared.inventory;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.advancements.Criterion;
+//? if <26.3 {
 import net.minecraft.advancements.critereon.ContextAwarePredicate;
 import net.minecraft.advancements.critereon.EntityPredicate;
+//?}
 import net.minecraft.advancements.critereon.SimpleCriterionTrigger;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -67,7 +69,7 @@ public class BlockContainerOpenedTrigger extends SimpleCriterionTrigger<BlockCon
 
   /** Instance of this trigger */
   //? if >=1.20.2 {
-  public record Instance(Optional<ContextAwarePredicate> player, BlockEntityType<?> type) implements SimpleCriterionTrigger.SimpleInstance {
+  public record Instance(/*? if >=26.3 {*//*Optional<net.minecraft.core.Holder<net.minecraft.world.level.storage.loot.predicates.LootItemCondition>>*//*?} else {*/Optional<ContextAwarePredicate>/*?}*/ player, BlockEntityType<?> type) implements SimpleCriterionTrigger.SimpleInstance {
   //?} else {
   /*public static class Instance extends net.minecraft.advancements.critereon.AbstractCriterionTriggerInstance {
     private final BlockEntityType<?> type;
@@ -87,7 +89,7 @@ public class BlockContainerOpenedTrigger extends SimpleCriterionTrigger<BlockCon
   *///?}
     //? if >=1.20.3 {
     public static final Codec<Instance> CODEC = RecordCodecBuilder.create(inst -> inst.group(
-      EntityPredicate.ADVANCEMENT_CODEC.optionalFieldOf("player").forGetter(Instance::player),
+      /*? if >=26.3 {*//*net.minecraft.world.level.storage.loot.predicates.LootItemCondition.CODEC*//*?} else {*/EntityPredicate.ADVANCEMENT_CODEC/*?}*/.optionalFieldOf("player").forGetter(Instance::player),
       BuiltInRegistries.BLOCK_ENTITY_TYPE.byNameCodec().fieldOf("type").forGetter(Instance::type)
     ).apply(inst, Instance::new));
     //?}

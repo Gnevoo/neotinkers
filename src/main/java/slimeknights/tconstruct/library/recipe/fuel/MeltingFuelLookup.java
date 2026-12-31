@@ -45,7 +45,7 @@ public class MeltingFuelLookup {
    * Adds a melting fuel to the lookup
    * @param fuel   Fuel
    */
-  public static void addFuel(MeltingFuel fuel) {
+  public static synchronized void addFuel(MeltingFuel fuel) {
     // skip empty fuel, and the integrated client copy
     if (fuel.getRate() == 0 || RecipeCacheInvalidator.skipRegistration()) {
       return;

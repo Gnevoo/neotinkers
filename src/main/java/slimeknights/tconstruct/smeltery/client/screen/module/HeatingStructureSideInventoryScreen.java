@@ -35,8 +35,12 @@ public class HeatingStructureSideInventoryScreen extends SideInventoryScreen<Hea
   }
 
   @Override
+  //? if >=26.4 {
+  /*public void handleRenderHoveredTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
+  *///?} else {
   protected void renderTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
     super.renderTooltip(graphics, mouseX, mouseY);
+  //?}
     if (parent.melting != null) {
       parent.melting.drawHeatTooltips(graphics, mouseX, mouseY);
     }

@@ -68,7 +68,7 @@ public abstract class LivingEntityMixin {
   public abstract ItemStack getItemBlockingWith();
 
   @Shadow
-  protected abstract void blockUsingItem(ServerLevel level, LivingEntity attacker);
+  protected abstract void blockUsingItem(ServerLevel level, LivingEntity attacker/^? if >=26.3 {^//^, DamageSource source, float damage, boolean fully^//^?} elif >=26.2 {^//^, DamageSource source, float damage^//^?}^/);
 
   /^* Our tools block when a modifier starts it, not by having a component ^/
   @Inject(method = "getItemBlockingWith", at = @At("HEAD"), cancellable = true)
@@ -83,21 +83,21 @@ public abstract class LivingEntityMixin {
 
   /^* Our shields may block just a part of the damage ^/
   @Inject(method = "applyItemBlocking", at = @At("HEAD"), cancellable = true)
-  private void tconstruct$blockWithShield(ServerLevel level, DamageSource source, float damage, CallbackInfoReturnable<Float> cir) {
+  private void tconstruct$blockWithShield(ServerLevel level, DamageSource source, float damage, CallbackInfoReturnable</^? if >=26.4 {^//^java.util.Optional<Float>^//^?} else {^/Float/^?}^/> cir) {
     ItemStack stack = getItemBlockingWith();
     if (damage <= 0 || stack == null || !stack.is(slimeknights.tconstruct.common.TinkerTags.Items.MODIFIABLE)) {
       return;
     }
     LivingEntity self = tconstruct$self();
     if (!InteractionHandler.canShieldBlockSource(self, source) || !InteractionHandler.canShieldBlock(self, source)) {
-      cir.setReturnValue(0f);
+      cir.setReturnValue(/^? if >=26.4 {^//^java.util.Optional.empty()^//^?} else {^/0f/^?}^/);
       return;
     }
     float blocked = InteractionHandler.blockWithShield(self, damage);
     if (!source.is(net.minecraft.tags.DamageTypeTags.IS_PROJECTILE) && source.getDirectEntity() instanceof LivingEntity attacker) {
-      blockUsingItem(level, attacker);
+      blockUsingItem(level, attacker/^? if >=26.3 {^//^, source, damage, blocked >= damage^//^?} elif >=26.2 {^//^, source, damage^//^?}^/);
     }
-    cir.setReturnValue(Math.max(0, blocked));
+    cir.setReturnValue(/^? if >=26.4 {^//^blocked > 0 ? java.util.Optional.of(blocked) : java.util.Optional.empty()^//^?} else {^/Math.max(0, blocked)/^?}^/);
   }
 
   /^* Plays the sound of the vanilla shield, only used after blocking ^/
@@ -141,8 +141,8 @@ public abstract class LivingEntityMixin {
   }
   //?}
 
-  @Inject(method = "knockback", at = @At("HEAD"))
-  private void tconstruct$modifyKnockback(double strength, double x, double z, CallbackInfo ci, @Local(argsOnly = true, ordinal = 0) LocalDoubleRef strengthRef, @Local(argsOnly = true, ordinal = 1) LocalDoubleRef xRef, @Local(argsOnly = true, ordinal = 2) LocalDoubleRef zRef) {
+  @Inject(method = /*? if >=26.2 {*//*"knockback(DDDLnet/minecraft/world/damagesource/DamageSource;FZ)V"*//*?} else {*/"knockback"/*?}*/, at = @At("HEAD"))
+  private void tconstruct$modifyKnockback(double strength, double x, double z, /*? if >=26.2 {*//*DamageSource source, float damage, boolean blocked, *//*?}*/CallbackInfo ci, @Local(argsOnly = true, ordinal = 0) LocalDoubleRef strengthRef, @Local(argsOnly = true, ordinal = 1) LocalDoubleRef xRef, @Local(argsOnly = true, ordinal = 2) LocalDoubleRef zRef) {
     strengthRef.set(strength * ModifierEvents.getKnockbackMultiplier(tconstruct$self()));
     Vec3 direction = ModifierEvents.getKnockbackDirection(tconstruct$self(), new Vec3(x, 0, z));
     xRef.set(direction.x);
@@ -170,8 +170,13 @@ public abstract class LivingEntityMixin {
   }
 
   /** Teleport of endermen and chorus fruit, among others */
+  //? if >=26.3 {
+  /*@Inject(method = "randomTeleport(DDDZLjava/util/function/Predicate;)Z", at = @At("HEAD"), cancellable = true)
+  private void tconstruct$preventTeleport(double x, double y, double z, boolean broadcast, java.util.function.Predicate<net.minecraft.world.level.block.state.BlockState> forbidden, CallbackInfoReturnable<Boolean> cir) {
+  *///?} else {
   @Inject(method = "randomTeleport", at = @At("HEAD"), cancellable = true)
   private void tconstruct$preventTeleport(double x, double y, double z, boolean broadcast, CallbackInfoReturnable<Boolean> cir) {
+  //?}
     if (ModifierEvents.preventsTeleport(tconstruct$self())) {
       cir.setReturnValue(false);
     }
@@ -189,7 +194,7 @@ public abstract class LivingEntityMixin {
   }
 
   @ModifyReturnValue(method = "getVisibilityPercent", at = @At("RETURN"))
-  private double tconstruct$modifyVisibility(double original, @Nullable Entity lookingEntity) {
+  private double tconstruct$modifyVisibility(double original, /*? if >=26.3 {*//*net.minecraft.server.level.ServerLevel level, *//*?}*/@Nullable Entity lookingEntity) {
     return original * ToolEvents.getVisibilityMultiplier(tconstruct$self(), lookingEntity) * WorldEvents.getVisibilityMultiplier(tconstruct$self(), lookingEntity);
   }
 

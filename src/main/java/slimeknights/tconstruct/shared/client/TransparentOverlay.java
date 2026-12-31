@@ -30,6 +30,37 @@ import slimeknights.tconstruct.common.TinkerTags;
 public final class TransparentOverlay {
   private TransparentOverlay() {}
 
+  //? if >=26.2 {
+  /*/^* Hands over the overlay of the block blocking the player's view, called when vanilla would draw its own. True if vanilla must not draw ^/
+  public static boolean submit(net.minecraft.client.renderer.SubmitNodeCollector collector, PoseStack poseStack) {
+    Minecraft minecraft = Minecraft.getInstance();
+    Player player = minecraft.player;
+    if (player == null) {
+      return false;
+    }
+    BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+    for (int i = 0; i < 8; i++) {
+      pos.set(
+        player.getX() + ((i >> 0) % 2 - 0.5F) * player.getBbWidth() * 0.8F,
+        player.getEyeY() + ((i >> 1) % 2 - 0.5F) * 0.1F * player.getScale(),
+        player.getZ() + ((i >> 2) % 2 - 0.5F) * player.getBbWidth() * 0.8F);
+      BlockState state = player.level().getBlockState(pos);
+      if (state.getRenderShape() != net.minecraft.world.level.block.RenderShape.INVISIBLE && isViewBlocking(state, player, pos)) {
+        slimeknights.mantle.client.render.SubmitBufferSource buffers = new slimeknights.mantle.client.render.SubmitBufferSource(collector);
+        boolean rendered = render(minecraft, state, player, poseStack, buffers);
+        buffers.submit();
+        return rendered;
+      }
+    }
+    return false;
+  }
+  *///?}
+
+  /** Checks if the block blocks the view of a player standing in it */
+  private static boolean isViewBlocking(BlockState state, Player player, BlockPos pos) {
+    return state.isViewBlocking(player.level(), pos/*? if >=26.3 {*//*, AABB.ofSize(player.getEyePosition(), 0.1, 0.1, 0.1)*//*?}*/);
+  }
+
   /**
    * Renders the overlay of the block blocking the player's view, if it uses the transparent overlay
    * @param minecraft  Minecraft instance
@@ -51,7 +82,7 @@ public final class TransparentOverlay {
           player.getX() + ((i >> 0) % 2 - 0.5F) * player.getBbWidth() * 0.8F,
           player.getEyeY() + ((i >> 1) % 2 - 0.5F) * 0.1F * player.getScale(),
           player.getZ() + ((i >> 2) % 2 - 0.5F) * player.getBbWidth() * 0.8F);
-        if (state == level.getBlockState(mutablePos) && state.isViewBlocking(level, mutablePos)) {
+        if (state == level.getBlockState(mutablePos) && isViewBlocking(state, player, mutablePos)) {
           renderOverlay(minecraft, level, state, mutablePos.immutable(), player, poseStack/*? if >=1.21.5 {*//*, buffers*//*?}*/);
           break;
         }

@@ -452,7 +452,7 @@ public class TinkerStationScreen extends ToolTableScreen<TinkerStationBlockEntit
     this.buttonsScreen.render(graphics, mouseX, mouseY, partialTicks);
 
     // text field
-    if (textField != null && textField.visible) {
+    if (textField != null && textField./*? if >=26.4 {*//*isVisible()*//*?} else {*/visible/*?}*/) {
       TEXT_BOX.draw(graphics, this.cornerX + 79, this.cornerY + 5);
       this.textField.render(graphics, mouseX, mouseY, partialTicks);
     }
@@ -524,13 +524,13 @@ public class TinkerStationScreen extends ToolTableScreen<TinkerStationBlockEntit
 
   /** Returns true if a key changed that requires a display update */
   static boolean needsDisplayUpdate(int keyCode) {
-    if (keyCode == GLFW.GLFW_KEY_LEFT_SHIFT || keyCode == GLFW.GLFW_KEY_RIGHT_SHIFT) {
+    if (keyCode == /*? if >=26.3 {*//*InputConstants.KEY_LSHIFT*//*?} else {*/GLFW.GLFW_KEY_LEFT_SHIFT/*?}*/ || keyCode == /*? if >=26.3 {*//*InputConstants.KEY_RSHIFT*//*?} else {*/GLFW.GLFW_KEY_RIGHT_SHIFT/*?}*/) {
       return true;
     }
     if (/*? if >=1.21.9 {*//*net.minecraft.client.input.InputQuirks.REPLACE_CTRL_KEY_WITH_CMD_KEY*//*?} else {*/Minecraft.ON_OSX/*?}*/) {
-      return keyCode == GLFW.GLFW_KEY_LEFT_SUPER || keyCode == GLFW.GLFW_KEY_RIGHT_SUPER;
+      return keyCode == /*? if >=26.3 {*//*InputConstants.KEY_LGUI*//*?} else {*/GLFW.GLFW_KEY_LEFT_SUPER/*?}*/ || keyCode == /*? if >=26.3 {*//*InputConstants.KEY_RGUI*//*?} else {*/GLFW.GLFW_KEY_RIGHT_SUPER/*?}*/;
     }
-    return keyCode == GLFW.GLFW_KEY_LEFT_CONTROL || keyCode == GLFW.GLFW_KEY_RIGHT_CONTROL;
+    return keyCode == /*? if >=26.3 {*//*InputConstants.KEY_LCONTROL*//*?} else {*/GLFW.GLFW_KEY_LEFT_CONTROL/*?}*/ || keyCode == /*? if >=26.3 {*//*InputConstants.KEY_RCONTROL*//*?} else {*/GLFW.GLFW_KEY_RIGHT_CONTROL/*?}*/;
   }
 
   //? if >=1.21.9 {
@@ -585,6 +585,13 @@ public class TinkerStationScreen extends ToolTableScreen<TinkerStationBlockEntit
     //?}
   }
 
+  //? if >=26.4 {
+  /*@Override
+  protected boolean shouldDrawSlot(Slot slot) {
+    // don't draw dormant slots with no item
+    return !(slot instanceof TinkerStationSlot stationSlot && stationSlot.isDormant() && !slot.hasItem()) && super.shouldDrawSlot(slot);
+  }
+  *///?} else {
   @Override
   public void renderSlot(GuiGraphics graphics, Slot slotIn/*? if >=1.21.11 {*//*, int mouseX, int mouseY*//*?}*/) {
     // don't draw dormant slots with no item
@@ -593,6 +600,7 @@ public class TinkerStationScreen extends ToolTableScreen<TinkerStationBlockEntit
     }
     super.renderSlot(graphics, slotIn/*? if >=1.21.11 {*//*, mouseX, mouseY*//*?}*/);
   }
+  //?}
 
   @Override
   public boolean isHovering(Slot slotIn, double mouseX, double mouseY) {
@@ -652,8 +660,8 @@ public class TinkerStationScreen extends ToolTableScreen<TinkerStationBlockEntit
   }
 
   @Override
-  protected boolean hasClickedOutside(double mouseX, double mouseY, int guiLeft, int guiTop/*? if <1.21.9 {*/, int mouseButton/*?}*/) {
-    return super.hasClickedOutside(mouseX, mouseY, guiLeft, guiTop/*? if <1.21.9 {*/, mouseButton/*?}*/)
+  protected boolean hasClickedOutside(double mouseX, double mouseY/*? if <26.4 {*/, int guiLeft, int guiTop/*?}*//*? if <1.21.9 {*/, int mouseButton/*?}*/) {
+    return super.hasClickedOutside(mouseX, mouseY/*? if <26.4 {*/, guiLeft, guiTop/*?}*//*? if <1.21.9 {*/, mouseButton/*?}*/)
       && !this.buttonsScreen.isMouseOver(mouseX, mouseY);
   }
 

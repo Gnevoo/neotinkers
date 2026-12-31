@@ -33,6 +33,7 @@ import slimeknights.tconstruct.library.modifiers.hook.ranged.ProjectileLaunchMod
 import slimeknights.tconstruct.library.modifiers.modules.ModifierModule;
 import slimeknights.tconstruct.library.module.HookProvider;
 import slimeknights.tconstruct.library.module.ModuleHook;
+import slimeknights.tconstruct.library.tools.helper.ToolAttackUtil;
 import slimeknights.tconstruct.library.tools.nbt.IModDataView;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 import slimeknights.tconstruct.library.tools.nbt.ModDataNBT;
@@ -96,8 +97,8 @@ public enum TippedModule implements ModifierModule, ProjectileLaunchModifierHook
       if (id != null) {
         Entity source = projectile.getEffectSource();
         int divisor = getDivisor(modifier);
-        int oldHurtTime = target.invulnerableTime;
-        target.invulnerableTime = 0;
+        int oldHurtTime = ToolAttackUtil.getDamageCooldown(target);
+        ToolAttackUtil.setDamageCooldown(target, 0);
         // not a problem if the ID is invalid, will just do nothing
         Potion potion = BuiltInRegistries.POTION.get(id);
         if (potion == null) return false;
@@ -114,7 +115,7 @@ public enum TippedModule implements ModifierModule, ProjectileLaunchModifierHook
             target.addEffect(new MobEffectInstance(instance.getEffect(), Math.max(instance.mapDuration(i -> i / divisor), 1), instance.getAmplifier(), instance.isAmbient(), instance.isVisible()), source);
           }
         }
-        target.invulnerableTime = oldHurtTime;
+        ToolAttackUtil.setDamageCooldown(target, oldHurtTime);
       }
     }
     return false;

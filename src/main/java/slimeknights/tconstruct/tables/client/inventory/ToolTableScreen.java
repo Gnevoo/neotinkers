@@ -98,6 +98,8 @@ public abstract class ToolTableScreen<T extends BlockEntity, C extends TabbedCon
       assert this.minecraft != null;
       assert this.minecraft.level != null;
       this.armorStandPreview = new ArmorStand(this.minecraft.level, 0.0D, 0.0D, 0.0D);
+      // entities without an ID cannot be drawn since 26.2, the preview is never part of the world
+      this.armorStandPreview.setId(-1);
       this.armorStandPreview.setNoBasePlate(true);
       this.armorStandPreview.setShowArms(true);
       this.armorStandPreview.yBodyRot = 210.0F;

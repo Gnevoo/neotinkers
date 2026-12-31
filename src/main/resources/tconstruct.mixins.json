@@ -38,6 +38,7 @@
     "PistonStructureResolverMixin",
     "PlayerMixin",
     "PotionBrewingMixin",
+    "ReloadableRegistriesMixin",
     "PowderSnowBlockMixin",
     "ProjectileMixin",
     "ProjectileWeaponMixin",

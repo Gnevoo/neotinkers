@@ -146,7 +146,7 @@ public final class MaskedItemQuads {
       to = new Vector3f(edge * scaleX, 16f - start * scaleY, 8.5f);
       uvs = new BlockElementFace.UVs(anchor * scaleX, start * scaleY, (anchor + 1) * scaleX, end * scaleY);
     }
-    return new BlockElement(from, to, Map.of(side, new BlockElementFace(null, tintIndex, "layer0", uvs, com.mojang.math.Quadrant.R0)), null, true, 0);
+    return new BlockElement(from, to, Map.of(side, new BlockElementFace(null, tintIndex, "layer0", uvs, com.mojang.math.Quadrant.R0)), null, /^? if >=26.3 {^//^null^//^?} else {^/true/^?}^/, 0);
   }
   *///?}
 
@@ -205,7 +205,7 @@ public final class MaskedItemQuads {
     Map<Direction,BlockElementFace> faces = new EnumMap<>(Direction.class);
     faces.put(Direction.SOUTH, new BlockElementFace(null, tintIndex, "layer0", /*? if >=1.21.5 {*//*new BlockElementFace.UVs(u0, v0, u1, v1), com.mojang.math.Quadrant.R0*//*?} else {*/new BlockFaceUV(new float[]{u0, v0, u1, v1}, 0)/*?}*/));
     faces.put(Direction.NORTH, new BlockElementFace(null, tintIndex, "layer0", /*? if >=1.21.5 {*//*new BlockElementFace.UVs(u1, v0, u0, v1), com.mojang.math.Quadrant.R0*//*?} else {*/new BlockFaceUV(new float[]{u1, v0, u0, v1}, 0)/*?}*/));
-    return new BlockElement(from, to, faces, null, true/*? if >=1.21.2 {*//*, 0*//*?}*/);
+    return new BlockElement(from, to, faces, null, /*? if >=26.3 {*//*null*//*?} else {*/true/*?}*//*? if >=1.21.2 {*//*, 0*//*?}*/);
   }
 
   //? if >=1.21.5 {

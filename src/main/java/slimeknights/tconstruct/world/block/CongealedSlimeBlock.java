@@ -39,9 +39,16 @@ public class CongealedSlimeBlock extends Block implements PathTypeBlock {
   @Nullable
   @Override
   public PathType getPathType(BlockState state) {
-    return PathType.STICKY_HONEY;
+    return /*? if >=26.4 {*//*PathType.STICKY*//*?} else {*/PathType.STICKY_HONEY/*?}*/;
   }
 
+  //? if >=26.2 {
+  /*@Override
+  public float getBounceRestitution() {
+    // Minecraft bounces the entity
+    return 1f;
+  }
+  *///?} else {
   @Override
   public void updateEntityAfterFallOn(BlockGetter worldIn, Entity entity) {
     if (entity.isSuppressingBounce() || !(entity instanceof LivingEntity) && !(entity instanceof ItemEntity)) {
@@ -63,6 +70,7 @@ public class CongealedSlimeBlock extends Block implements PathTypeBlock {
       super.updateEntityAfterFallOn(worldIn, entity);
     }
   }
+  //?}
 
   @Override
 //? if >=1.21.5 {
@@ -93,7 +101,7 @@ public class CongealedSlimeBlock extends Block implements PathTypeBlock {
             entityIn.setDeltaMovement(new Vec3(velocity * Math.signum(direction.x()), motion.y(), motion.z()));
             entityIn.hurtMarked = true;
             if (velocity > 0.1) {
-              worldIn.playSound(null, pos, getSoundType(state).getStepSound(), SoundSource.BLOCKS, 1.0f, 1.0f);
+              worldIn.playSound(null, pos, slimeknights.tconstruct.library.utils.BlockSounds.getStep(worldIn, state), SoundSource.BLOCKS, 1.0f, 1.0f);
             }
           }
         } else {
@@ -101,7 +109,7 @@ public class CongealedSlimeBlock extends Block implements PathTypeBlock {
             entityIn.setDeltaMovement(new Vec3(motion.x(), motion.y(), velocity * Math.signum(direction.z())));
             entityIn.hurtMarked = true;
             if (velocity > 0.1) {
-              worldIn.playSound(null, pos, getSoundType(state).getStepSound(), SoundSource.BLOCKS, 1.0f, 1.0f);
+              worldIn.playSound(null, pos, slimeknights.tconstruct.library.utils.BlockSounds.getStep(worldIn, state), SoundSource.BLOCKS, 1.0f, 1.0f);
             }
           }
         }

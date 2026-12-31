@@ -357,8 +357,9 @@ public class ToolAttackUtil {
     // hurt resistance adjustment for high speed weapons
     float speed = tool.getStats().get(ToolStats.ATTACK_SPEED);
     int time = Math.round(20f / speed);
-    if (time < targetEntity.invulnerableTime) {
-      targetEntity.invulnerableTime = (targetEntity.invulnerableTime + time) / 2;
+    int hurtCooldown = getDamageCooldown(targetEntity);
+    if (time < hurtCooldown) {
+      setDamageCooldown(targetEntity, (hurtCooldown + time) / 2);
     }
 
     // final attack hooks
@@ -444,6 +445,26 @@ public class ToolAttackUtil {
     }
   }
 
+  /** Gets the ticks in which the entity only takes damage above that of the last attack */
+  public static int getDamageCooldown(Entity target) {
+    //? if >=26.3 {
+    /*return target instanceof LivingEntity living ? living.damageCooldownTime : 0;
+    *///?} else {
+    return target.invulnerableTime;
+    //?}
+  }
+
+  /** Sets the ticks in which the entity only takes damage above that of the last attack */
+  public static void setDamageCooldown(Entity target, int time) {
+    //? if >=26.3 {
+    /*if (target instanceof LivingEntity living) {
+      living.damageCooldownTime = time;
+    }
+    *///?} else {
+    target.invulnerableTime = time;
+    //?}
+  }
+
   /**
    * Hurts an entity, bypassing invulnerability timers.
    * @param target  Entity to damage
@@ -458,11 +479,11 @@ public class ToolAttackUtil {
     float oldLastDamage = living == null ? 0 : living.lastHurt;
 
     // set hurt resistance time to 0 because we always want to deal damage in traits
-    int lastInvulnerableTime = target.invulnerableTime;
-    target.invulnerableTime = 0;
+    int lastInvulnerableTime = getDamageCooldown(target);
+    setDamageCooldown(target, 0);
     boolean hit = target.hurt(source, damage);
     // reset to the old time so bows work right
-    target.invulnerableTime = lastInvulnerableTime;
+    setDamageCooldown(target, lastInvulnerableTime);
     // set total received damage, important for AI and stuff
     if (living != null) {
       living.lastHurt += oldLastDamage;

@@ -26,18 +26,27 @@ public class ItemCompat {
   @Nullable
   @SuppressWarnings("unchecked")
   public static <T> Optional<T> getPatched(ItemStack stack, DataComponentType<T> type) {
+    /^? if >=26.3 {^/
+    /^net.minecraft.core.component.DataComponentPatch.SplitResult split = stack.getComponentsPatch().split();
+    if (split.removed().contains(type)) {
+      return Optional.empty();
+    }
+    T value = split.added().get(type);
+    return value == null ? null : Optional.of(value);
+    ^//^?} else {^/
     for (Map.Entry<DataComponentType<?>,Optional<?>> entry : stack.getComponentsPatch().entrySet()) {
       if (entry.getKey() == type) {
         return (Optional<T>) entry.getValue();
       }
     }
     return null;
+    /^?}^/
   }
 
   /^* Gets the tool of the loot context, null if there is none ^/
   @Nullable
   public static ItemStack getTool(LootContext context) {
-    ItemInstance tool = context.getOptionalParameter(LootContextParams.TOOL);
+    ItemInstance tool = context./^? if >=26.3 {^//^getOptional^//^?} else {^/getOptionalParameter/^?}^/(LootContextParams.TOOL);
     if (tool instanceof ItemStackTemplate template) {
       return template.create();
     }

@@ -51,7 +51,7 @@ public class ConfigEnabledCondition implements ResourceCondition {
   }
 
   @Override
-  public boolean test(/*? if >=1.21.2 {*//*@Nullable net.minecraft.resources.RegistryOps.RegistryInfoLookup*//*?} else {*/@Nullable HolderLookup.Provider/*?}*/ registries) {
+  public boolean test(/*? if >=26.4 {*//*@Nullable net.minecraft.core.HolderGetter.Provider*//*?} elif >=1.21.2 {*//*@Nullable net.minecraft.resources.RegistryOps.RegistryInfoLookup*//*?} else {*/@Nullable HolderLookup.Provider/*?}*/ registries) {
     return supplier.getAsBoolean();
   }
 
@@ -110,6 +110,16 @@ public class ConfigEnabledCondition implements ResourceCondition {
   /** Loot condition reading the same options, separate as both condition types declare a {@code getType()} */
   public record Loot(ConfigEnabledCondition condition) implements LootItemCondition {
     public static final MapCodec<Loot> CODEC = ConfigEnabledCondition.CODEC.xmap(Loot::new, Loot::condition);
+
+    //? if >=26.4 {
+    /*@Override
+    public Boolean constantValue(LootItemCondition.ConstantConditionEvaluationContext context) {
+      return null;
+    }
+
+    @Override
+    public void validate(net.minecraft.world.level.storage.loot.ValidationContext context) {}
+    *///?}
 
     @Override
     public boolean test(LootContext context) {

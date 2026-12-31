@@ -8,12 +8,13 @@ import lombok.experimental.Accessors;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+//? if <26.3
 import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
 import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
 
-public class SlimeTreeConfig implements FeatureConfiguration {
+public class SlimeTreeConfig /*? if <26.3 {*/implements FeatureConfiguration /*?}*/{
 
-  public static final Codec<SlimeTreeConfig> CODEC = RecordCodecBuilder.create((treeConfig) -> treeConfig.group(
+  public static final /*? if >=26.3 {*//*com.mojang.serialization.MapCodec<SlimeTreeConfig> CODEC = RecordCodecBuilder.mapCodec(*//*?} else {*/Codec<SlimeTreeConfig> CODEC = RecordCodecBuilder.create(/*?}*/(treeConfig) -> treeConfig.group(
     BlockStateProvider.CODEC.fieldOf("trunk_provider").forGetter(instance -> instance.trunkProvider),
     BlockStateProvider.CODEC.fieldOf("leaves_provider").forGetter(instance -> instance.leavesProvider),
     BlockStateProvider.CODEC.fieldOf("vines_provider").forGetter(instance -> instance.vinesProvider),

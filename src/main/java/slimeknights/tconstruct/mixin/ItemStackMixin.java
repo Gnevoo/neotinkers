@@ -81,7 +81,7 @@ public abstract class ItemStackMixin {
     // vanilla forgets the entity if it is not a player, while modifiers need it
     if (getItem() instanceof DurableToolItem tool) {
       if (amount > 0 && !entity.level().isClientSide && !entity.hasInfiniteMaterials() && tool.damageTool(tconstruct$self(), amount, entity)) {
-        entity.onEquippedItemBroken(getItem(), slot);
+        entity.onEquippedItemBroken(/*? if >=26.3 {*//*tconstruct$self()*//*?} else {*/getItem()/*?}*/, slot);
       }
       ci.cancel();
     }

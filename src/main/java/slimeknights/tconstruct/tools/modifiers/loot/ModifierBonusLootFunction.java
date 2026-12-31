@@ -24,7 +24,7 @@ import java.util.List;
 import java.util.Set;
 
 /** Boosts drop rates based on modifier level */
-public class ModifierBonusLootFunction extends LootItemConditionalFunction {
+public class ModifierBonusLootFunction extends LootItemConditionalFunction/*? if >=26.4 {*//*.ContextUser*//*?}*/ {
   /** Codec for the modifier ID field, stored as a resource location to match the legacy JSON */
   private static final Codec<ModifierId> MODIFIER_CODEC = ResourceLocation.CODEC.xmap(ModifierId::new, id -> id);
 
@@ -82,7 +82,7 @@ public class ModifierBonusLootFunction extends LootItemConditionalFunction {
   //?}
 
   @Override
-  public Set<LootContextParam<?>> getReferencedContextParams() {
+  public Set<LootContextParam<?>> /*? if >=26.4 {*//*getRequiredParams()*//*?} else {*/getReferencedContextParams()/*?}*/ {
     return ImmutableSet.of(LootContextParams.TOOL);
   }
 

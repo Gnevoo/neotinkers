@@ -25,7 +25,17 @@ public record CraftingNBTWrapper(RecipeOutput base, DataComponentPatch component
     return base.advancement();
   }
 
-  //? if >=1.21.2 {
+  //? if >=26.3 {
+  /*@Override
+  public <S> net.minecraft.core.HolderGetter<S> lookup(net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<? extends S>> key) {
+    return base.lookup(key);
+  }
+
+  @Override
+  public <S> java.util.stream.Stream<net.minecraft.core.Holder.Reference<S>> listContextElements(net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<? extends S>> key) {
+    return base.listContextElements(key);
+  }
+  *///?} elif >=1.21.2 {
   /*@Override
   public void includeRootAdvancement() {
     base.includeRootAdvancement();

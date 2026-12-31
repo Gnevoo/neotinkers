@@ -136,9 +136,9 @@ public class ContainerFillingRecipe implements ICastingRecipe, IMultiRecipe<IDis
       List<FluidStack> fluids = BuiltInRegistries.FLUID.stream()
         .filter(fluid -> {
           // skip flowing fluids (redundant to source), fluids with no bucket (probably internal), and fluids hidden from recipe viewers (they be hidden)
-          if (fluid.isSource(fluid.defaultFluidState()) && !fluid.is(TinkerTags.Fluids.HIDE_IN_CREATIVE_TANKS)) {
+          if (/*? if >=26.4 {*//*fluid.defaultFluidState().isSource()*//*?} else {*/fluid.isSource(fluid.defaultFluidState())/*?}*/ && !fluid.builtInRegistryHolder().is(TinkerTags.Fluids.HIDE_IN_CREATIVE_TANKS)) {
             try {
-              Item bucket = fluid.getBucket();
+              Item bucket = slimeknights.tconstruct.library.utils.FluidCompat.getBucket(fluid);
               return bucket != Items.AIR && !bucket.builtInRegistryHolder().is(TinkerTags.Items.HIDDEN_IN_RECIPE_VIEWERS);
             } catch (Exception e) {
               // Registrate (popular dependency for making registration easier) is broken and throws in getBucket for fluids with no bucket

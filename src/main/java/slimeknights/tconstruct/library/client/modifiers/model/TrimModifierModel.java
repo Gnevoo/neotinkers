@@ -60,6 +60,14 @@ public interface TrimModifierModel extends ModifierModel {
   /** Gets the root texture for the given tool */
   ResourceLocation getRoot(boolean isLarge);
 
+  //? if >=26.3 {
+  /*/^* Gets the end of the name of the textures with the given palette, matching the ones in our atlas ^/
+  private static String getSuffix(ResourceLocation palette) {
+    String name = palette.getPath().substring(palette.getPath().lastIndexOf('/') + 1);
+    return palette.getNamespace().equals("minecraft") ? name : palette.getNamespace() + '_' + name;
+  }
+  *///?}
+
   /** If true, missing textures warn. If false, missing textures log to debug. */
   boolean warnOnMissingTexture();
 
@@ -83,7 +91,7 @@ public interface TrimModifierModel extends ModifierModel {
               // base location is based on the armor type
               ResourceLocation root = getRoot(isLarge);
               // specific location based on the material
-              ResourceLocation path = root.withSuffix("_" + material./*? if >=1.21.5 {*//*assets().base().suffix()*//*?} else {*/assetName()/*?}*/);
+              ResourceLocation path = root.withSuffix("_" + /*? if >=26.3 {*//*getSuffix(material.paletteId())*//*?} elif >=1.21.5 {*//*material.assets().base().suffix()*//*?} else {*/material.assetName()/*?}*/);
 
               // ensure the material sprite exists, if not we will tint the base sprite
               TextureAtlasSprite sprite = spriteGetter.apply(ModifierModel.blockAtlas(path));

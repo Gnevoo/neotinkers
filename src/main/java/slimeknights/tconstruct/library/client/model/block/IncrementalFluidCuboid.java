@@ -61,7 +61,7 @@ public class IncrementalFluidCuboid extends FluidCuboid {
     }
 
     // create the part with the fluid
-    return new BlockElement(from, to, faces, null, false/*? if >=1.21.2 {*//*, 0*//*?}*/);
+    return new BlockElement(from, to, faces, null, /*? if >=26.3 {*//*null*//*?} else {*/false/*?}*//*? if >=1.21.2 {*//*, 0*//*?}*/);
   }
 
   /**

@@ -181,9 +181,9 @@ public class FancyItemFrameRenderer<T extends FancyItemFrameEntity> extends Item
         MapId mapId = stack.get(DataComponents.MAP_ID);
         assert mapId != null;
         //? if >=1.21.9 {
-        /*Minecraft.getInstance().getMapRenderer().render(state.mapRenderState, matrices, currentCollector, true, light);
+        /*Minecraft.getInstance().getMapRenderer()./^? if >=26.4 {^//^submit^//^?} else {^/render/^?}^/(state.mapRenderState, matrices, currentCollector, true, light);
         *///?} elif >=1.21.2 {
-        /*Minecraft.getInstance().getMapRenderer().render(state.mapRenderState, matrices, bufferIn, true, light);
+        /*Minecraft.getInstance().getMapRenderer()./^? if >=26.4 {^//^submit^//^?} else {^/render/^?}^/(state.mapRenderState, matrices, bufferIn, true, light);
         *///?} else if >=1.20.5 {
         Minecraft.getInstance().gameRenderer.getMapRenderer().render(matrices, bufferIn, mapId, mapdata, true, light);
         //?} else {

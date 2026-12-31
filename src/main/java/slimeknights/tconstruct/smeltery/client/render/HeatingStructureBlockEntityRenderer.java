@@ -54,8 +54,20 @@ public class HeatingStructureBlockEntityRenderer implements DirectBlockEntityRen
         int dz = playerPos.getZ() - pos.getZ();
         if ((dx * dx + dz * dz) < 512) {
           // color will be yellow if the structure is valid (expanding), red if invalid
+          //? if >=26.2 {
+          /*VertexConsumer vertexBuilder = buffer.getBuffer(highlightError ? TinkerRenderTypes.ERROR_BLOCK : RenderType.lines());
+          int outlineColor = structureValid ? 0x80FFFF00 : 0x80FF0000;
+          float lineWidth = Minecraft.getInstance().getWindow().getAppropriateLineWidth();
+          Shapes.block().forAllEdges((x1, y1, z1, x2, y2, z2) -> {
+            org.joml.Vector3f normal = new org.joml.Vector3f((float)(x2 - x1), (float)(y2 - y1), (float)(z2 - z1)).normalize();
+            float offX = errorPos.getX() - pos.getX(), offY = errorPos.getY() - pos.getY(), offZ = errorPos.getZ() - pos.getZ();
+            vertexBuilder.addVertex(matrices.last(), (float)x1 + offX, (float)y1 + offY, (float)z1 + offZ).setColor(outlineColor).setNormal(matrices.last(), normal).setLineWidth(lineWidth);
+            vertexBuilder.addVertex(matrices.last(), (float)x2 + offX, (float)y2 + offY, (float)z2 + offZ).setColor(outlineColor).setNormal(matrices.last(), normal).setLineWidth(lineWidth);
+          });
+          *///?} else {
           VertexConsumer vertexBuilder = buffer.getBuffer(highlightError ? TinkerRenderTypes.ERROR_BLOCK : /*? if >=1.21.11 {*//*RenderType.lines()*//*?} else {*/RenderType.LINES/*?}*/);
           /*? if >=1.21.2 {*//*net.minecraft.client.renderer.ShapeRenderer.renderShape(*//*?} else {*/LevelRenderer.renderVoxelShape(/*?}*/matrices, vertexBuilder, Shapes.block(), errorPos.getX() - pos.getX(), errorPos.getY() - pos.getY(), errorPos.getZ() - pos.getZ(), /*? if >=1.21.2 {*//*structureValid ? 0x80FFFF00 : 0x80FF0000/^? if >=1.21.11 {^//^, Minecraft.getInstance().getWindow().getAppropriateLineWidth()^//^?}^/*//*?} else {*/1f, structureValid ? 1f : 0f, 0f, 0.5f, false/*?}*/);
+          //?}
         }
       }
     }

@@ -22,15 +22,16 @@ import slimeknights.tconstruct.shared.network.GeneratePartTexturesPacket.Operati
 public class GeneratePartTexturesCommand {
   private static final Component SUCCESS = TConstruct.makeTranslation("command", "generate_part_textures.start");
   /** Suggests the ID of every loaded mod */
-  private static final SuggestionProvider<CommandSourceStack> SUGGEST_MOD_IDS = (context, builder) ->
-    SharedSuggestionProvider.suggest(FabricLoader.getInstance().getAllMods().stream().map(mod -> mod.getMetadata().getId()), builder);
+  private static final SuggestionProvider<CommandSourceStack> SUGGEST_MOD_IDS = /*? if >=26.4 {*//*slimeknights.mantle.command.argument.SuggestionCompat.server(*//*?}*/(context, builder) ->
+    SharedSuggestionProvider.suggest(FabricLoader.getInstance().getAllMods().stream().map(mod -> mod.getMetadata().getId()), builder)/*? if >=26.4 {*//*)*//*?}*/;
 
   /**
    * Registers this sub command with the root command
    * @param subCommand  Command builder
    */
   public static void register(LiteralArgumentBuilder<CommandSourceStack> subCommand) {
-    subCommand.requires(source -> source.getEntity() instanceof ServerPlayer)
+    // the console is refused when it runs, since 26.4 the requirements can only be permissions
+    subCommand/*? if <26.4 {*/.requires(source -> source.getEntity() instanceof ServerPlayer)/*?}*/
               // generate_part_textures all|missing [<mod_id>|<material>]
               .then(Commands.literal("all")
                             .executes(context -> run(context, Operation.ALL, "", ""))

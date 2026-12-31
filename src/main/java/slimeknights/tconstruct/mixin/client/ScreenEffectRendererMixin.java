@@ -16,6 +16,23 @@ import slimeknights.tconstruct.shared.client.TransparentOverlay;
 /** Replaces the vanilla view blocking overlay for blocks using the transparent overlay, see {@link TransparentOverlay#render(Minecraft, BlockState, Player, PoseStack)} */
 @Mixin(ScreenEffectRenderer.class)
 abstract class ScreenEffectRendererMixin {
+  //? if >=26.2 {
+  /*/^? if >=26.3 {^/
+  /^@WrapOperation(method = "submit", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/ScreenEffectRenderer;submitBlockSprite(Lnet/minecraft/resources/Identifier;FFFFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;I)V"))
+  private void tconstruct$renderBlockOverlay(net.minecraft.resources.Identifier atlas, float u0, float v0, float u1, float v1, PoseStack poseStack, net.minecraft.client.renderer.SubmitNodeCollector collector, int color, Operation<Void> original) {
+    if (!TransparentOverlay.submit(collector, poseStack)) {
+      original.call(atlas, u0, v0, u1, v1, poseStack, collector, color);
+    }
+  }
+  ^//^?} else {^/
+  @WrapOperation(method = "submit", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/ScreenEffectRenderer;submitBlockSprite(Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;I)V"))
+  private void tconstruct$renderBlockOverlay(TextureAtlasSprite texture, PoseStack poseStack, net.minecraft.client.renderer.SubmitNodeCollector collector, int color, Operation<Void> original) {
+    if (!TransparentOverlay.submit(collector, poseStack)) {
+      original.call(texture, poseStack, collector, color);
+    }
+  }
+  /^?}^/
+  *///?} else {
   @WrapOperation(
     method = "renderScreenEffect",
     at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/ScreenEffectRenderer;renderTex(Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;Lcom/mojang/blaze3d/vertex/PoseStack;"/*? if >=1.21.4 {*//* + "Lnet/minecraft/client/renderer/MultiBufferSource;"*//*?} else {*//*?}*/ + ")V")
@@ -25,4 +42,5 @@ abstract class ScreenEffectRendererMixin {
       original.call(texture, poseStack/*? if >=1.21.4 {*//*, buffer*//*?} else {*//*?}*/);
     }
   }
+  //?}
 }

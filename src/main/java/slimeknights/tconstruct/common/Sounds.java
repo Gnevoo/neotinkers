@@ -62,14 +62,14 @@ public enum Sounds {
   @Getter
   private final SoundEvent sound;
 
-  public static final SoundType EARTH_CRYSTAL = makeCrystalSound(0.75f);
-  public static final Map<BudSize,SoundType> EARTH_CRYSTAL_CLUSTER = makeClusterSounds(0.75f);
-  public static final SoundType SKY_CRYSTAL = makeCrystalSound(1.2f);
-  public static final Map<BudSize,SoundType> SKY_CRYSTAL_CLUSTER = makeClusterSounds(1.2f);
-  public static final SoundType ICHOR_CRYSTAL = makeCrystalSound(0.35f);
-  public static final Map<BudSize,SoundType> ICHOR_CRYSTAL_CLUSTER = makeClusterSounds(0.35f);
-  public static final SoundType ENDER_CRYSTAL = makeCrystalSound(1.45f);
-  public static final Map<BudSize,SoundType> ENDER_CRYSTAL_CLUSTER = makeClusterSounds(1.45f);
+  public static final SoundType EARTH_CRYSTAL = /*? if >=26.4 {*//*soundSet("earth_crystal")*//*?} else {*/makeCrystalSound(0.75f)/*?}*/;
+  public static final Map<BudSize,SoundType> EARTH_CRYSTAL_CLUSTER = /*? if >=26.4 {*//*clusterSoundSets("earth_crystal")*//*?} else {*/makeClusterSounds(0.75f)/*?}*/;
+  public static final SoundType SKY_CRYSTAL = /*? if >=26.4 {*//*soundSet("sky_crystal")*//*?} else {*/makeCrystalSound(1.2f)/*?}*/;
+  public static final Map<BudSize,SoundType> SKY_CRYSTAL_CLUSTER = /*? if >=26.4 {*//*clusterSoundSets("sky_crystal")*//*?} else {*/makeClusterSounds(1.2f)/*?}*/;
+  public static final SoundType ICHOR_CRYSTAL = /*? if >=26.4 {*//*soundSet("ichor_crystal")*//*?} else {*/makeCrystalSound(0.35f)/*?}*/;
+  public static final Map<BudSize,SoundType> ICHOR_CRYSTAL_CLUSTER = /*? if >=26.4 {*//*clusterSoundSets("ichor_crystal")*//*?} else {*/makeClusterSounds(0.35f)/*?}*/;
+  public static final SoundType ENDER_CRYSTAL = /*? if >=26.4 {*//*soundSet("ender_crystal")*//*?} else {*/makeCrystalSound(1.45f)/*?}*/;
+  public static final Map<BudSize,SoundType> ENDER_CRYSTAL_CLUSTER = /*? if >=26.4 {*//*clusterSoundSets("ender_crystal")*//*?} else {*/makeClusterSounds(1.45f)/*?}*/;
 
   /** Creates a new event */
   private static SoundEvent createEvent(String name) {
@@ -87,6 +87,20 @@ public enum Sounds {
     ModRegistrar.of(TConstruct.MOD_ID).register(Registries.SOUND_EVENT, name, () -> this.sound);
   }
 
+  //? if >=26.4 {
+  /*/^* The sounds are in the data, in block_sound_set ^/
+  private static net.minecraft.resources.ResourceKey<net.minecraft.world.level.block.sounds.BlockSoundSet> soundSet(String name) {
+    return net.minecraft.resources.ResourceKey.create(Registries.BLOCK_SOUND_SET, TConstruct.getResource(name));
+  }
+
+  private static Map<BudSize,net.minecraft.resources.ResourceKey<net.minecraft.world.level.block.sounds.BlockSoundSet>> clusterSoundSets(String name) {
+    Map<BudSize,net.minecraft.resources.ResourceKey<net.minecraft.world.level.block.sounds.BlockSoundSet>> map = new EnumMap<>(BudSize.class);
+    for (BudSize size : BudSize.values()) {
+      map.put(size, soundSet(name + "_" + size.getName()));
+    }
+    return map;
+  }
+  *///?} else {
   /** Makes sound type for crystals */
   @SuppressWarnings("deprecation")  // sound events really aren't complex enough to need suppliers
   private static SoundType makeCrystalSound(float pitch) {
@@ -103,4 +117,5 @@ public enum Sounds {
     map.put(BudSize.LARGE,   new SoundType(1.0f, pitch, SoundEvents.LARGE_AMETHYST_BUD_BREAK, SoundEvents.AMETHYST_CLUSTER_STEP, SoundEvents.LARGE_AMETHYST_BUD_PLACE, SoundEvents.AMETHYST_CLUSTER_HIT, SoundEvents.AMETHYST_CLUSTER_FALL));
     return map;
   }
+  //?}
 }

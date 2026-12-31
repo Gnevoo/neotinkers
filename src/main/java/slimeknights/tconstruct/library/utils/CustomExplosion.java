@@ -226,12 +226,26 @@ public class CustomExplosion extends /*? if >=1.21.2 {*//*net.minecraft.world.le
               *///?}
             }
             Vec3 velocity = dir.scale(adjustedStrength / length);
+            //? if >=26.4 {
+            /*// same as vanilla, the push of a player is a separate packet
+            if (entity.getControllingPassengerOrSelf() instanceof ServerPlayer player) {
+              if (!player.isCreative() || !player.getAbilities().flying) {
+                player.connection.send(new net.minecraft.network.protocol.game.ClientboundAddEntityMotionPacket(entity.getId(), velocity));
+              }
+              if (entity.canSimulateMovement()) {
+                entity.pushFromExplosion(velocity);
+              }
+            } else {
+              entity.pushFromExplosion(velocity);
+            }
+            *///?} else {
             entity.setDeltaMovement(entity.getDeltaMovement().add(velocity));
             if (entity instanceof Player player) {
               if (!player.isCreative() || !player.getAbilities().flying) {
                 hitPlayers.put(player, velocity);
               }
             }
+            //?}
           }
         }
       }
@@ -262,8 +276,9 @@ public class CustomExplosion extends /*? if >=1.21.2 {*//*net.minecraft.world.le
       int blockCount = toBlow.size();
       for (ServerPlayer player : server.players()) {
         if (player.distanceToSqr(position) < 4096.0D) {
-          player.connection.send(new ClientboundExplodePacket(position, radius(), blockCount, Optional.ofNullable(hitPlayers.get(player)),
-                                                              isSmall() ? ParticleTypes.EXPLOSION : ParticleTypes.EXPLOSION_EMITTER, SoundEvents.GENERIC_EXPLODE, BLOCK_PARTICLES));
+          player.connection.send(new ClientboundExplodePacket(position, radius(), blockCount, /^? if >=26.4 {^//^
+                                                              Optional.of(isSmall() ? ParticleTypes.EXPLOSION : ParticleTypes.EXPLOSION_EMITTER), Optional.of(SoundEvents.GENERIC_EXPLODE)^//^?} else {^/Optional.ofNullable(hitPlayers.get(player)),
+                                                              isSmall() ? ParticleTypes.EXPLOSION : ParticleTypes.EXPLOSION_EMITTER, SoundEvents.GENERIC_EXPLODE/^?}^/, BLOCK_PARTICLES/^? if >=26.3 && <26.4 {^//^, true^//^?}^/));
         }
       }
       *///?} elif >=1.21.2 {

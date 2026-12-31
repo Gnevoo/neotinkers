@@ -62,7 +62,17 @@ public class MaterialsConsumerBuilder {
       return original.advancement();
     }
 
-    //? if >=1.21.2 {
+    //? if >=26.3 {
+    /*@Override
+    public <S> net.minecraft.core.HolderGetter<S> lookup(net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<? extends S>> key) {
+      return original.lookup(key);
+    }
+
+    @Override
+    public <S> java.util.stream.Stream<net.minecraft.core.Holder.Reference<S>> listContextElements(net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<? extends S>> key) {
+      return original.listContextElements(key);
+    }
+    *///?} elif >=1.21.2 {
     /*@Override
     public void includeRootAdvancement() {
       original.includeRootAdvancement();

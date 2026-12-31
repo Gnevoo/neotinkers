@@ -20,6 +20,16 @@ public record HasModifierLootCondition(ModifierId modifier) implements LootItemC
     ResourceLocation.CODEC.xmap(ModifierId::new, id -> id).fieldOf("modifier").forGetter(HasModifierLootCondition::modifier)
   ).apply(inst, HasModifierLootCondition::new));
 
+  //? if >=26.4 {
+  /*@Override
+  public Boolean constantValue(LootItemCondition.ConstantConditionEvaluationContext context) {
+    return null;
+  }
+
+  @Override
+  public void validate(net.minecraft.world.level.storage.loot.ValidationContext context) {}
+  *///?}
+
   //? if >=26.1 {
   /*@Override
   public MapCodec<HasModifierLootCondition> codec() {

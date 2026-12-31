@@ -10,6 +10,31 @@ def hasLootTypes = stonecutter.eval(stonecutter.current.version, '>=26.3')
 // the trades of villagers are data since this version
 def hasTradeData = stonecutter.eval(stonecutter.current.version, '>=26.1')
 
+// features have their settings next to their type, and block states are shorter
+def hasInlineFeatures = stonecutter.eval(stonecutter.current.version, '>=26.3')
+
+// sounds of blocks and behaviors of dispensers are data since 26.4, and a fluid is both still and flowing
+def hasSoundSets = stonecutter.eval(stonecutter.current.version, '>=26.4')
+def upgradeState = { Map state -> state.Properties ? [id: state.Name, properties: state.Properties] : state.Name }
+
+def upgradeFeature
+upgradeFeature = { node ->
+    if (node instanceof List) {
+        return node.collect { upgradeFeature(it) }
+    }
+    if (!(node instanceof Map)) {
+        return node
+    }
+    if (node.Name instanceof String) {
+        return upgradeState(node)
+    }
+    def result = node.collectEntries { key, value -> [(key): upgradeFeature(value)] }
+    if (result.type?.toString()?.endsWith('_state_provider')) {
+        result.type = result.type - '_state_provider'
+    }
+    return result
+}
+
 def upgradeEntity
 upgradeEntity = { Map predicate ->
     def result = [:]
@@ -105,10 +130,56 @@ def upgradeAdvancement = { Map advancement ->
     return advancement
 }
 
+// what TinkerEffects, TinkerFluids and the brewing stand did in code before
+def brewingRecipes = {
+    def brewing = { input, String reagent, output -> [type: 'minecraft:brewing', input: input, reagent: [item: reagent], output: output] }
+    def input = { String container, String potion -> [item: "minecraft:$container".toString(), potion_contents: [potions: potion]] }
+    def output = { String container, String potion -> [id: "minecraft:$container".toString(), components: ['minecraft:potion_contents': [potion: potion]]] }
+    def recipes = [:]
+    def containers = ['potion', 'splash_potion', 'lingering_potion']
+    [experienced: 'earth', ricochet: 'sky', levitation: 'ichor', enderference: 'ender'].each { potion, slime ->
+        def variants = potion == 'enderference' ? [long: 'redstone'] : [long: 'redstone', strong: 'glowstone_dust']
+        // the normal potions start with an underscore
+        def normal = "tconstruct:_$potion".toString()
+        containers.each { container ->
+            recipes["${container}_awkward_${slime}_congealed_slime"] = brewing(input(container, 'minecraft:awkward'), "tconstruct:${slime}_congealed_slime", output(container, normal))
+            variants.each { variant, reagent ->
+                recipes["${container}_${potion}_$reagent"] = brewing(input(container, normal), "minecraft:$reagent", output(container, "tconstruct:${variant}_$potion"))
+            }
+        }
+        [normal, *variants.keySet().collect { "tconstruct:${it}_$potion".toString() }].each { id ->
+            def name = (id - 'tconstruct:').replaceFirst(/^_/, '')
+            recipes["potion_${name}_gunpowder"] = brewing(input('potion', id), 'minecraft:gunpowder', output('splash_potion', id))
+            recipes["splash_potion_${name}_dragon_breath"] = brewing(input('splash_potion', id), 'minecraft:dragon_breath', output('lingering_potion', id))
+        }
+        recipes["slime_bottle/$slime"] = brewing([item: 'minecraft:glass_bottle'], "tconstruct:${slime}_congealed_slime", [id: "tconstruct:${slime}_slime_bottle".toString()])
+    }
+    recipes.magma_bottle = brewing([item: 'minecraft:glass_bottle'], 'minecraft:magma_block', [id: 'tconstruct:magma_bottle'])
+    return recipes
+}
+
 tasks.named('processResources') {
     inputs.file(rootProject.file('gradle/convert-loot.gradle'))
     if (hasTradeData) {
         doLast {
+            fileTree(destinationDir).matching { include 'data/*/worldgen/configured_feature/*.json' }.each { file ->
+                def json = new JsonSlurper().parse(file)
+                // trees replace the ground below them with a set of rules, these are the ones of vanilla
+                if (json.type == 'minecraft:tree') {
+                    ['dirt_provider', 'force_dirt'].each { json.config.remove(it) }
+                    json.config.below_trunk_provider = hasInlineFeatures ? 'minecraft:soil_beneath_tree' : [type: 'minecraft:rule_based_state_provider', rules: [[
+                        if_true: [type: 'minecraft:not', predicate: [type: 'minecraft:matching_block_tag', tag: 'minecraft:cannot_replace_below_tree_trunk']],
+                        then: [type: 'minecraft:simple_state_provider', state: [Name: 'minecraft:dirt']]]]]
+                }
+                def target = file
+                if (hasInlineFeatures) {
+                    json = [type: json.type] + upgradeFeature(json.config)
+                    target = new File(file.parentFile.parentFile, "feature/$file.name")
+                    target.parentFile.mkdirs()
+                    file.delete()
+                }
+                target.setText(JsonOutput.prettyPrint(JsonOutput.toJson(json)), 'UTF-8')
+            }
             // the function of the trade turns off the copies above the weight of the config
             def names = (1..16).collect { index ->
                 def modifier = hasLootTypes ? [given_item_modifier: [type: 'tconstruct:ancient_tool_trade', index: index]]
@@ -165,6 +236,49 @@ tasks.named('processResources') {
                     def target = new File(file.parentFile.parentFile.parentFile, "palettes/trim/$file.name")
                     target.parentFile.mkdirs()
                     file.renameTo(target)
+                }
+                new File(destinationDir, 'assets/minecraft/atlases/armor_trims.json').delete()
+                fileTree(destinationDir).matching { include 'assets/minecraft/atlases/items.json' }.each { file ->
+                    file.setText(file.getText('UTF-8').replace('minecraft:trims/color_palettes/trim_palette', 'minecraft:trim_base').replace(':trims/color_palettes/', ':trim/'), 'UTF-8')
+                }
+                brewingRecipes().each { name, recipe ->
+                    def file = new File(destinationDir, "data/tconstruct/recipe/brewing/${name}.json")
+                    file.parentFile.mkdirs()
+                    file.setText(JsonOutput.prettyPrint(JsonOutput.toJson(recipe)), 'UTF-8')
+                }
+                if (hasSoundSets) {
+                    def write = { String path, value ->
+                        def file = new File(destinationDir, "data/tconstruct/$path")
+                        file.parentFile.mkdirs()
+                        file.setText(JsonOutput.prettyPrint(JsonOutput.toJson(value)), 'UTF-8')
+                    }
+                    // same as the ones from the code in Sounds for older versions
+                    def sounds = { String breaking, String other, pitch -> [
+                        break_sound: "minecraft:block.${breaking}.break".toString(), fall_sound: "minecraft:block.${other}.fall".toString(), hit_sound: "minecraft:block.${other}.hit".toString(),
+                        place_sound: "minecraft:block.${breaking}.place".toString(), step_sound: "minecraft:block.${other}.step".toString(), pitch: pitch
+                    ] }
+                    [earth: 0.75, sky: 1.2, ichor: 0.35, ender: 1.45].each { name, pitch ->
+                        write("block_sound_set/${name}_crystal.json", sounds('amethyst_block', 'amethyst_block', pitch))
+                        write("block_sound_set/${name}_crystal_cluster.json", sounds('amethyst_cluster', 'amethyst_cluster', pitch))
+                        ['small', 'medium', 'large'].each { write("block_sound_set/${name}_crystal_${it}.json", sounds("${it}_amethyst_bud", 'amethyst_cluster', pitch)) }
+                    }
+                    write('dispense_behavior/item.json', [[type: 'tconstruct:item']])
+                    fileTree(destinationDir).matching { include 'data/*/tags/fluid/**/*.json' }.each { file ->
+                        def tag = new JsonSlurper().parse(file)
+                        if (tag.values.any { "$it".contains('flowing_') }) {
+                            tag.values = new JsonSlurper().parseText(JsonOutput.toJson(tag.values).replace('flowing_', '')).unique()
+                            file.setText(JsonOutput.prettyPrint(JsonOutput.toJson(tag)), 'UTF-8')
+                        }
+                    }
+                }
+                // chances of the composter that the game does not have
+                [35, 40].each { chance ->
+                    def file = new File(destinationDir, "data/tconstruct/context_int_provider/compostable/${chance}.json")
+                    file.parentFile.mkdirs()
+                    file.setText(JsonOutput.prettyPrint(JsonOutput.toJson([
+                        type: 'minecraft:number_dispatcher',
+                        cases: [[condition: [type: 'minecraft:match_block', blocks: 'minecraft:composter', state: [level: '0']], value: 1]],
+                        default: [type: 'minecraft:weighted_list', distribution: [[data: 1, weight: chance], [data: 0, weight: 100 - chance]]]])), 'UTF-8')
                 }
             }
         }

@@ -158,7 +158,7 @@ public class ToolDamageUtil {
    */
   public static boolean damageAnimated(IToolStackView tool, int amount, LivingEntity entity, EquipmentSlot slot, ModifierId cause) {
     if (damage(tool, amount, entity, entity.getItemBySlot(slot), cause)) {
-      entity.onEquippedItemBroken(tool.getItem(), slot);
+      /*? if >=26.3 {*//*entity.onEquippedItemBroken(entity.getItemBySlot(slot), slot);*//*?} else {*/entity.onEquippedItemBroken(tool.getItem(), slot);/*?}*/
       return true;
     }
     return false;
@@ -188,7 +188,7 @@ public class ToolDamageUtil {
    */
   public static boolean damageAnimated(IToolStackView tool, int amount, LivingEntity entity, InteractionHand hand, ModifierId cause) {
     if (damage(tool, amount, entity, entity.getItemInHand(hand), cause)) {
-      entity.onEquippedItemBroken(tool.getItem(), /*? if >=1.21.9 {*//*hand.asEquipmentSlot()*//*?} else {*/LivingEntity.getSlotForHand(hand)/*?}*/);
+      /*? if >=26.3 {*//*entity.onEquippedItemBroken(entity.getItemInHand(hand), hand.asEquipmentSlot());*//*?} elif >=1.21.9 {*//*entity.onEquippedItemBroken(tool.getItem(), hand.asEquipmentSlot());*//*?} else {*/entity.onEquippedItemBroken(tool.getItem(), LivingEntity.getSlotForHand(hand));/*?}*/
       // TODO: why don't we fire EventHooks.onPlayerDestroyItem here?
       return true;
     }
@@ -222,7 +222,7 @@ public class ToolDamageUtil {
         ItemStack stack = entity.getItemBySlot(slot);
         if (!stack.isEmpty() && tool.isSameStack(stack)) {
           if (damage(tool, amount, entity, stack, cause)) {
-            entity.onEquippedItemBroken(tool.getItem(), slot);
+            /*? if >=26.3 {*//*entity.onEquippedItemBroken(stack, slot);*//*?} else {*/entity.onEquippedItemBroken(tool.getItem(), slot);/*?}*/
             return true;
           }
           return false;

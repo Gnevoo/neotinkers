@@ -50,6 +50,13 @@ public final class EntityCompat {
     return type.create(level, EntitySpawnReason.EVENT);
   }
 
+  /^? if >=26.2 {^/
+  /^// Pushes an entity, the source of the damage only matters to entities that change their knockback
+  public static void knockback(net.minecraft.world.entity.LivingEntity living, double strength, double x, double z) {
+    living.knockback(strength, x, z, living.damageSources().generic(), 0);
+  }
+  ^//^?}^/
+
   /^* Shows the particle of a sweep attack, does nothing on the client ^/
   public static void sweepAttack(net.minecraft.world.entity.player.Player player) {
     if (player.level() instanceof ServerLevel level) {

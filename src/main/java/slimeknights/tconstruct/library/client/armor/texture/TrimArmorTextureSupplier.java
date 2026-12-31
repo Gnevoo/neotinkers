@@ -44,6 +44,7 @@ public record TrimArmorTextureSupplier(ModifierId modifier, ResourceLocation pat
   public static final ResourceManagerReloadListener CACHE_INVALIDATOR = manager -> {
     ARMOR_CACHE.clear();
     LEGGING_CACHE.clear();
+    //? if <26.3
     TrimArmorTexture.armorTrimAtlas = null;
   };
 
@@ -72,7 +73,11 @@ public record TrimArmorTextureSupplier(ModifierId modifier, ResourceLocation pat
         texture = ArmorTexture.EMPTY;
         if (pattern != null && material != null) {
           ResourceLocation patternAsset = pattern.assetId();
+          //? if >=26.3 {
+          /*texture = TrimArmorTexture.create(patternAsset.withPrefix(textureType == TextureType.LEGGINGS ? "trims/entity/humanoid_leggings/" : "trims/entity/humanoid/"), pattern.decal(), material);
+          *///?} else {
           texture = TrimArmorTexture.create(patternAsset.withPath(/*? if >=1.21.2 {*//*(textureType == TextureType.LEGGINGS ? "trims/entity/humanoid_leggings/" : "trims/entity/humanoid/") + patternAsset.getPath()*//*?} else {*/"trims/models/armor/" + patternAsset.getPath() + (textureType == TextureType.LEGGINGS ? "_leggings" : "")/*?}*/), material);
+          //?}
         }
         cache.put(key, texture);
         return texture;
@@ -89,6 +94,21 @@ public record TrimArmorTextureSupplier(ModifierId modifier, ResourceLocation pat
   /** Implementation of an armor texture for armor trims */
   @RequiredArgsConstructor
   public static class TrimArmorTexture implements ArmorTexture {
+    //? if >=26.3 {
+    /*/^* Texture of the trim without the colors of the material ^/
+    private final ResourceLocation baseTexture;
+    /^* Colors of the material ^/
+    private final ResourceLocation palette;
+    /^* If true, the trim is drawn as a decal ^/
+    private final boolean decal;
+
+    /^* Creates the trim texture for the given root texture and material ^/
+    private static ArmorTexture create(ResourceLocation root, boolean decal, TrimMaterial material) {
+      ResourceLocation withMaterial = material.paletteId();
+      if (Minecraft.getInstance().getResourceManager().getResource(net.minecraft.client.resources.palette.Palette.ID_CONVERTER.idToFile(withMaterial)).isPresent()) {
+        return new TrimArmorTexture(root, withMaterial, decal);
+      }
+    *///?} else {
     private static TextureAtlas armorTrimAtlas = null;
     private final TextureAtlasSprite trimSprite;
 
@@ -112,6 +132,7 @@ public record TrimArmorTextureSupplier(ModifierId modifier, ResourceLocation pat
       if (!MissingTextureAtlasSprite.getLocation().equals(sprite.contents().name())) {
         return new TrimArmorTexture(sprite);
       }
+    //?}
       // failed to find the unique sprite, go for tinting the base
       int color = -1;
       TextColor textColor = material.description().getStyle().getColor();
@@ -125,6 +146,10 @@ public record TrimArmorTextureSupplier(ModifierId modifier, ResourceLocation pat
     @Override
     public void renderTexture(Model model, PoseStack matrices, MultiBufferSource bufferSource, int packedLight, int packedOverlay, float red, float green, float blue, float alpha, boolean hasGlint) {
       // ignoring glint as odds are very low trim texture is the first one
+      //? if >=26.3 {
+      /*var texture = Minecraft.getInstance().getPalettedTextureManager().getOrPrepare(baseTexture, palette);
+      VertexConsumer buffer = texture.wrap(bufferSource.getBuffer(net.minecraft.client.renderer.rendertype.RenderTypes.armorTrim(texture.textureLocation(), decal)));
+      *///?} else
       VertexConsumer buffer = trimSprite.wrap(bufferSource.getBuffer(Sheets.armorTrimsSheet(false)));
       // 1.21: renderToBuffer takes a packed ARGB color rather than float channels
       //? if >=1.21 {

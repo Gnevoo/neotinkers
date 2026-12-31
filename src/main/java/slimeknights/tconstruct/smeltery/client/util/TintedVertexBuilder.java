@@ -25,6 +25,13 @@ public class TintedVertexBuilder implements VertexConsumer {
   }
   *///?}
 
+  //? if >=26.3 {
+  /*@Override
+  public VertexConsumer setUv3(float u, float v) {
+    return inner.setUv3(u, v);
+  }
+  *///?}
+
   //? if >=1.21 {
   @Override
   public VertexConsumer addVertex(float x, float y, float z) {

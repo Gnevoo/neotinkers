@@ -41,7 +41,7 @@ public class CastingRecipeLookup {
   private CastingRecipeLookup() {}
 
   /** Marks the given item as castable */
-  public static void registerCastable(ItemLike item) {
+  public static synchronized void registerCastable(ItemLike item) {
     if (RecipeCacheInvalidator.skipRegistration()) {
       return;
     }
@@ -50,7 +50,7 @@ public class CastingRecipeLookup {
   }
 
   /** Marks the given tag as castable */
-  public static void registerCastable(TagKey<Item> tag) {
+  public static synchronized void registerCastable(TagKey<Item> tag) {
     if (RecipeCacheInvalidator.skipRegistration()) {
       return;
     }
@@ -59,7 +59,7 @@ public class CastingRecipeLookup {
   }
 
   /** Marks the given item output as castable */
-  public static void registerCastable(ItemOutput output) {
+  public static synchronized void registerCastable(ItemOutput output) {
     TagKey<Item> tag = output.getTag();
     if (tag != null) {
       registerCastable(tag);

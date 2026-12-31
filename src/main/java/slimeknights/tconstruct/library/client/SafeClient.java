@@ -34,7 +34,7 @@ public class SafeClient {
         // if the amount change is bigger than a single increment, or we changed whether we have a fluid, update the world renderer
         BlockState state = be.getBlockState();
         if (oldAmount != newAmount) {
-          Minecraft.getInstance().levelRenderer.blockChanged(level, be.getBlockPos(), state, state, 3);
+          /*? if >=26.2 {*//*Minecraft.getInstance().levelExtractor.blockChanged(be.getBlockPos(), 3)*//*?} else {*/Minecraft.getInstance().levelRenderer.blockChanged(level, be.getBlockPos(), state, state, 3)/*?}*/;
         }
       }
     }

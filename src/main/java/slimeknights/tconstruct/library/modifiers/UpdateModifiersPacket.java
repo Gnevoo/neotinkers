@@ -106,13 +106,20 @@ public class UpdateModifiersPacket implements ISimplePacket {
     this.tags = GenericTagUtil.decodeTags(buffer, ModifierManager.REGISTRY_KEY, id -> getModifier(modifiers, new ModifierId(id)));
 
     // read in enchantment to modifier mapping. enchantments are a datapack registry in 1.21, so resolve holders from the buffer's registry access
+    //? if >=26.4 {
+    /*var enchantmentRegistry = ((RegistryFriendlyByteBuf)buffer).registries().lookupOrThrow(Registries.ENCHANTMENT);
+    *///?} else {
     RegistryAccess registryAccess = ((RegistryFriendlyByteBuf)buffer).registryAccess();
     var enchantmentRegistry = registryAccess.registryOrThrow(Registries.ENCHANTMENT);
+    //?}
     ImmutableMap.Builder<Holder<Enchantment>,Modifier> enchantmentBuilder = ImmutableMap.builder();
     size = buffer.readVarInt();
     for (int i = 0; i < size; i++) {
       ResourceLocation enchantmentId = buffer.readResourceLocation();
-      //? if >=1.20.5 {
+      //? if >=26.4 {
+      /*Holder<Enchantment> holder = enchantmentRegistry.get(net.minecraft.resources.ResourceKey.create(Registries.ENCHANTMENT, enchantmentId))
+        .orElseThrow(() -> new DecoderException("Unknown enchantment " + enchantmentId));
+      *///?} elif >=1.20.5 {
       Holder<Enchantment> holder = enchantmentRegistry.getHolder(enchantmentId)
         .orElseThrow(() -> new DecoderException("Unknown enchantment " + enchantmentId));
       //?} else {

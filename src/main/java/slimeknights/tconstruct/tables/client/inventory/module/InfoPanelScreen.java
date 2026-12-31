@@ -254,13 +254,17 @@ public class InfoPanelScreen<P extends MultiModuleScreen<?>, C extends AbstractC
   }
 
   @Override
-  protected void renderLabels(GuiGraphics graphics, int x, int y) {
+  protected void /*? if >=26.4 {*//*extractLabels(GuiGraphics graphics)*//*?} else {*/renderLabels(GuiGraphics graphics, int x, int y)/*?}*/ {
    // no-op
   }
 
   @Override
+  //? if >=26.4 {
+  /*public void handleRenderHoveredTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
+  *///?} else {
   protected void renderTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
     super.renderTooltip(graphics, mouseX, mouseY);
+  //?}
 
     if (this.tooltips == null) {
       return;
