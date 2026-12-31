@@ -139,7 +139,7 @@ public class CustomFireball extends Fireball implements ProjectileWithPower {
   public void /*? if <1.20 {*//*checkOutOfWorld*//*?} else {*/checkBelowWorld/*?}*/() {
     // despawn if going too high or low, otherwise projectile may live forever going into the sky
     double y = getY();
-    Level level = /*? if <1.20 {*//*getLevel()*//*?} else {*/level()/*?}*/;
+    Level level = /*? if <1.20 {*//*getCommandSenderWorld()*//*?} else {*/level()/*?}*/;
     if (y < (level.getMinBuildHeight() - 64) || y > level.getMaxBuildHeight() + 64) {
       /*? if <1.20 {*//*outOfWorld()*//*?} else {*/onBelowWorld()/*?}*/;
     }

@@ -97,7 +97,7 @@ private static final VoxelShape[] SHAPE_PER_AGE = new VoxelShape[]{
   @Override
   public BlockState updateShape(BlockState pState, Direction pFacing, BlockState pFacingState, LevelAccessor pLevel, BlockPos pCurrentPos, BlockPos pFacingPos) {
     if (pState.getValue(WATERLOGGED)) {
-      /*? if >=1.21.2 {*//*ticks*//*?} else {*/pLevel/*?}*/.scheduleTick(pCurrentPos, Fluids.WATER, Fluids.WATER.getTickDelay(pLevel));
+      /*? if >=1.21.2 {*//*ticks.scheduleTick(*//*?} else {*/pLevel.scheduleTick(/*?}*/pCurrentPos, Fluids.WATER, Fluids.WATER.getTickDelay(pLevel));
     }
     return pFacing == Direction.UP && !pState.canSurvive(pLevel, pCurrentPos) ? Blocks.AIR.defaultBlockState() : super.updateShape(pState, pFacing, pFacingState, pLevel, pCurrentPos, pFacingPos);
   }

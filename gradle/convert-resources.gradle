@@ -11,6 +11,7 @@ def isPre120 = stonecutter.eval(stonecutter.current.version, '<1.20')
 def isPre1194 = stonecutter.eval(stonecutter.current.version, '<1.19.4')
 def isPre1193 = stonecutter.eval(stonecutter.current.version, '<1.19.3')
 def isPre119 = stonecutter.eval(stonecutter.current.version, '<1.19')
+def isPre1182 = stonecutter.eval(stonecutter.current.version, '<1.18.2')
 def hasItemFiles = stonecutter.eval(stonecutter.current.version, '>=1.21.4')
 def hasEggTextures = stonecutter.eval(stonecutter.current.version, '>=1.21.5')
 
@@ -242,6 +243,10 @@ if (isPre119) {
         'spawns_warm_variant_frogs', 'stronghold_biased_to', 'warden_can_listen', 'wart_blocks', 'water_on_map_outlines',
         'without_patrol_spawns', 'without_wandering_trader_spawns', 'without_zombie_sieges', 'wool_carpets'
     ].collect { "minecraft:$it".toString() })
+}
+
+if (isPre1182) {
+    missingIds << 'minecraft:music_disc_otherside'
 }
 
 def renameIds = { String text ->
@@ -575,6 +580,11 @@ def pre119Worldgen = { String path, Map data ->
         def config = data.findAll { !(it.key in ['type', 'biomes', 'spawn_overrides', 'step', 'terrain_adaptation']) }
         config.frequency = islandPlacements[id].frequency
         config.salt = islandPlacements[id].salt
+        if (isPre1182) {
+            config.id = id
+            config.monsters = data.spawn_overrides.monster.spawns
+            return config
+        }
         return [type: data.type, config: config, biomes: data.biomes, spawn_overrides: data.spawn_overrides, adapt_noise: false]
     }
     if (data.config?.root_placer) {
@@ -582,6 +592,14 @@ def pre119Worldgen = { String path, Map data ->
         data.config.trunk_placer.type = 'tconstruct:enderbark'
         data.config.trunk_placer.root_placer = data.config.remove('root_placer')
         data.config.decorators.findAll { it.type == 'minecraft:attached_to_leaves' }.each { it.type = 'tconstruct:attached_to_leaves' }
+    }
+    if (isPre1182) {
+        if (data.type == 'minecraft:geode') {
+            // these two were names of tags
+            ['cannot_replace', 'invalid_blocks'].each { data.config.blocks[it] = data.config.blocks[it].replace('#', '') }
+        } else if (data.type == 'minecraft:tree') {
+            data.config.sapling_provider = [type: 'minecraft:simple_state_provider', state: [Name: 'minecraft:oak_sapling', Properties: [stage: '0']]]
+        }
     }
     return data
 }
@@ -759,6 +777,10 @@ if (isPre1194) {
     // and vanilla tags of 1.19.4 that our recipes use
     extraTags += rootProject.fileTree('src/compat/1.19.3') { include 'data/*/tags/**/*.json' }
 }
+if (isPre1182) {
+    // the common tags of the Fabric API came with 1.18.2
+    extraTags += rootProject.fileTree('src/compat/1.17.1') { include 'data/*/tags/**/*.json' }
+}
 
 tasks.named('processResources') {
     inputs.file(rootProject.file('gradle/convert-resources.gradle'))
@@ -834,9 +856,17 @@ tasks.named('processResources') {
             icons.setText(icons.getText('UTF-8').replaceAll(/"minecraft:item\/(?:echo_shard|recovery_compass_\d+)"/, '"minecraft:item/totem_of_undying"'), 'UTF-8')
             def structures = new File(destinationDir, 'data/tconstruct/worldgen/structure')
             if (structures.exists()) {
-                def renamed = new File(structures.parentFile, 'configured_structure_feature')
+                // OldWorldgen reads them from the mod before 1.18.2
+                def renamed = isPre1182 ? new File(destinationDir, 'data/tconstruct/old_worldgen/island') : new File(structures.parentFile, 'configured_structure_feature')
                 renamed.deleteDir()
+                renamed.parentFile.mkdirs()
                 structures.renameTo(renamed)
+                if (isPre1182) {
+                    def features = new File(renamed.parentFile, 'feature')
+                    features.deleteDir()
+                    new File(structures.parentFile, 'configured_feature').renameTo(features)
+                    structures.parentFile.deleteDir()
+                }
             }
         }
         if (isPre1193) {
@@ -879,6 +909,18 @@ tasks.named('processResources') {
             }
             file.parentFile.mkdirs()
             file.setText(JsonOutput.prettyPrint(JsonOutput.toJson(tag)), 'UTF-8')
+        }
+        if (isPre1182) {
+            // a tag that no data pack has was an error in place of an empty tag
+            fileTree(destinationDir).matching { include 'data/tconstruct/mantle/loot_modifiers/**/*.json' }.each { file ->
+                file.getText('UTF-8').findAll(/"tag":\s*"c:([^"]+)"/) { all, name -> name }.each { name ->
+                    def tag = new File(destinationDir, "data/c/tags/items/${name}.json")
+                    if (!tag.exists()) {
+                        tag.parentFile.mkdirs()
+                        tag.setText('{"values": []}', 'UTF-8')
+                    }
+                }
+            }
         }
     }
 }

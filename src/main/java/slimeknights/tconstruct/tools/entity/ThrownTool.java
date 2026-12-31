@@ -113,7 +113,7 @@ public class ThrownTool extends ThrownTrident implements ToolProjectile {
     this.entityData.set(ID_LOYALTY, (byte) ModifierUtil.getVolatileInt(getPickupItemStackOrigin(), LOYALTY));
     this.entityData.set(ID_FOIL, ModifierUtil.checkVolatileFlag(getPickupItemStackOrigin(), ModifiableItem.SHINY));
     this.noDespawn = ModifierUtil.checkVolatileFlag(getPickupItemStackOrigin(), IModifiable.INDESTRUCTIBLE_ENTITY);
-    if (!/*? if <1.20 {*//*getLevel()*//*?} else {*/level()/*?}*/.isClientSide) {
+    if (!/*? if <1.20 {*//*getCommandSenderWorld()*//*?} else {*/level()/*?}*/.isClientSide) {
       this.magnet = ModifierUtil.getVolatileInt(getPickupItemStackOrigin(), MAGNET);
     }
   }
@@ -198,7 +198,7 @@ public class ThrownTool extends ThrownTrident implements ToolProjectile {
     // TODO: consider expiry time for loyalty
     if (!dealtDamage && inGroundTime > 4) {
       // we don't damage the tool on throw, so instead damage it when it hits a block or an entity
-      if (!getPickupItemStackOrigin().isEmpty() && !/*? if <1.20 {*//*getLevel()*//*?} else {*/level()/*?}*/.isClientSide) {
+      if (!getPickupItemStackOrigin().isEmpty() && !/*? if <1.20 {*//*getCommandSenderWorld()*//*?} else {*/level()/*?}*/.isClientSide) {
         ToolDamageUtil.damage(getTool(), 1, getOwner() instanceof LivingEntity l ? l : null, getPickupItemStackOrigin());
         // update the stack so visual changes to the tool render (e.g. broken or fluid)
         // need to force since its the same instance, just NBT changes
@@ -210,7 +210,7 @@ public class ThrownTool extends ThrownTrident implements ToolProjectile {
 
     // magnet
     if (magnet > 0) {
-      MagneticEffect.applyVelocity(/*? if <1.20 {*//*getLevel()*//*?} else {*/level()/*?}*/, position(), magnet - 1, ItemEntity.class, 3, 0.05f, 32);
+      MagneticEffect.applyVelocity(/*? if <1.20 {*//*getCommandSenderWorld()*//*?} else {*/level()/*?}*/, position(), magnet - 1, ItemEntity.class, 3, 0.05f, 32);
     }
 
     // check if any tasks are ready
@@ -263,7 +263,7 @@ public class ThrownTool extends ThrownTrident implements ToolProjectile {
 
       // back off from the target
       this.setDeltaMovement(this.getDeltaMovement().multiply(-0.01, -0.1, -0.01));
-      if (!/*? if <1.20 {*//*getLevel()*//*?} else {*/level()/*?}*/.isClientSide) {
+      if (!/*? if <1.20 {*//*getCommandSenderWorld()*//*?} else {*/level()/*?}*/.isClientSide) {
         // play sound
         if (tool.getModifiers().getLevel(ModifierIds.channeling) == 0) {
           this.playSound(tool.isBroken() ? SoundEvents.ITEM_BREAK/*? if >=1.21.5 {*//*.value()*//*?}*/ : SoundEvents.TRIDENT_HIT, 1.0f, 1.0f);
@@ -291,7 +291,7 @@ public class ThrownTool extends ThrownTrident implements ToolProjectile {
         if (!tool.isBroken()) {
           // must be effective and not unbreakable
           BlockPos pos = result.getBlockPos();
-          Level level = /*? if <1.20 {*//*getLevel()*//*?} else {*/level()/*?}*/;
+          Level level = /*? if <1.20 {*//*getCommandSenderWorld()*//*?} else {*/level()/*?}*/;
           BlockState state = level.getBlockState(pos);
           float hardness = state.getDestroySpeed(level, pos);
           if (hardness != -1 && IsEffectiveToolHook.isEffective(tool, state)) {

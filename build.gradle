@@ -9,7 +9,7 @@ plugins {
 
 def minecraft_version = stonecutter.current.version
 def isLegacy = stonecutter.eval(minecraft_version, '<1.20.5')
-def java_version = isLegacy ? 17 : 21
+def java_version = stonecutter.eval(minecraft_version, '<1.18') ? 16 : isLegacy ? 17 : 21
 
 group = 'slimeknights.tconstruct'
 version = "${minecraft_version}-${mod_version}-v${upstream_version}-fabric.${fabric_revision}"
@@ -77,6 +77,9 @@ sourceSets.main {
         exclude 'slimeknights/tconstruct/plugin/jsonthings/**'
         exclude 'slimeknights/tconstruct/plugin/ImmersiveEngineeringPlugin.java'
         exclude 'slimeknights/tconstruct/plugin/DietPlugin.java'
+        if (!project.hasProperty('crafting_tweaks_version')) {
+            exclude 'slimeknights/tconstruct/plugin/craftingtweaks/**'
+        }
         if (!project.hasProperty('dummmmmmy_version')) {
             exclude 'slimeknights/tconstruct/plugin/DummmmmmyPlugin.java'
         }
@@ -131,7 +134,9 @@ dependencies {
     if (project.hasProperty('emi_version')) {
         modCompileOnly "dev.emi:emi-fabric:${emi_version}:api"
     }
-    modCompileOnly "maven.modrinth:crafting-tweaks:${crafting_tweaks_version}"
+    if (project.hasProperty('crafting_tweaks_version')) {
+        modCompileOnly "maven.modrinth:crafting-tweaks:${crafting_tweaks_version}"
+    }
     if (project.hasProperty('dummmmmmy_version')) {
         modCompileOnly "maven.modrinth:mmmmmmmmmmmm:${dummmmmmy_version}"
     }
@@ -190,6 +195,7 @@ if (isLegacy) {
 
 processResources {
     def values = [version: version, minecraft: minecraft_range, java_version: java_version, fabric_api: fabric_api_minimum,
+                  fabric_api_id: stonecutter.eval(stonecutter.current.version, '<1.18') ? 'fabric' : 'fabric-api',
                   mantle: "${minecraft_version}-${mantle_minimum}"]
     inputs.properties values
     filesMatching('fabric.mod.json') {
@@ -239,7 +245,7 @@ processResources {
             config.client << 'ItemDisplayContextMixin'
         }
         if (isLegacy) {
-            config.compatibilityLevel = 'JAVA_17'
+            config.compatibilityLevel = "JAVA_${java_version}".toString()
         }
         file.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(config))
     }
@@ -267,6 +273,23 @@ tasks.named { it == 'processResources' || it == 'processGametestResources' }.con
     }
 }
 
+// the Fabric API of these versions only reads the first folder of a mod, which has its classes
+if (stonecutter.eval(minecraft_version, '<1.18')) {
+    def resources = file('src/gametest/resources').exists() ? file('src/gametest/resources') : rootProject.file('src/gametest/resources')
+    compileGametestJava {
+        inputs.dir(resources)
+        doLast {
+            project.copy {
+                from resources
+                include 'data/**'
+                eachFile { it.path = it.path.replace('/tags/item/', '/tags/items/') }
+                includeEmptyDirs = false
+                into destinationDirectory
+            }
+        }
+    }
+}
+
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
     options.release = java_version
@@ -274,11 +297,16 @@ tasks.withType(JavaCompile).configureEach {
 }
 
 test { useJUnitPlatform() }
+if (stonecutter.eval(minecraft_version, '<1.18')) {
+    // Fabric Loader takes the jar with this file for a library, and then it does not find the game in it
+    sourceSets.test.resources.srcDir rootProject.file('src/test/log4j')
+}
 
 // runs the game tests on a normal server, with the jars that players use and the mods we integrate with
 def gametestJar = tasks.register('gametestJar', Jar) {
     from sourceSets.gametest.output
     archiveClassifier = 'gametest-dev'
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     destinationDirectory = layout.buildDirectory.dir('devlibs')
 }
 def remapGametestJar = tasks.register('remapGametestJar', RemapJarTask) {

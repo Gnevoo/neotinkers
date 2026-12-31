@@ -32,7 +32,7 @@ public class SlimeLeavesBlock extends LeavesBlock {
   public BlockState updateShape(BlockState stateIn, Direction facing, BlockState facingState, LevelAccessor worldIn, BlockPos currentPos, BlockPos facingPos) {
     int i = getDistance(facingState) + 1;
     if (i != 1 || stateIn.getValue(DISTANCE) != i) {
-      /*? if >=1.21.2 {*//*ticks*//*?} else {*/worldIn/*?}*/.scheduleTick(currentPos, this, 1);
+      /*? if >=1.21.2 {*//*ticks.scheduleTick(*//*?} else {*/worldIn.scheduleTick(/*?}*/currentPos, this, 1);
     }
 
     return stateIn;

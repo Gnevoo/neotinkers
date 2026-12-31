@@ -83,7 +83,7 @@ public enum BrushModule implements ModifierModule, GeneralInteractionModifierHoo
     /*net.minecraft.world.phys.Vec3 eye = living.getEyePosition();
     net.minecraft.world.phys.Vec3 view = living.getViewVector(1.0F);
     net.minecraft.world.phys.Vec3 end = eye.add(view.scale(reach));
-    HitResult blockHit = living.getLevel().clip(new net.minecraft.world.level.ClipContext(eye, end, net.minecraft.world.level.ClipContext.Block.OUTLINE, net.minecraft.world.level.ClipContext.Fluid.NONE, living));
+    HitResult blockHit = living.getCommandSenderWorld().clip(new net.minecraft.world.level.ClipContext(eye, end, net.minecraft.world.level.ClipContext.Block.OUTLINE, net.minecraft.world.level.ClipContext.Fluid.NONE, living));
     double maxDist = blockHit.getType() != HitResult.Type.MISS ? blockHit.getLocation().distanceToSqr(eye) : reach * reach;
     net.minecraft.world.phys.AABB box = living.getBoundingBox().expandTowards(view.scale(reach)).inflate(1.0D);
     net.minecraft.world.phys.EntityHitResult entityHit = ProjectileUtil.getEntityHitResult(living, eye, end, box, entity -> !entity.isSpectator() && entity.isPickable(), maxDist);

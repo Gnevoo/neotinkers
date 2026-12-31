@@ -33,6 +33,45 @@ public final class OldMethods {
   }
   ^///?}
 
+  //? if <1.18.2 {
+  /^// Waits to update a block or a fluid
+  public static void scheduleTick(net.minecraft.world.level.LevelAccessor level, net.minecraft.core.BlockPos pos, net.minecraft.world.level.block.Block block, int delay) {
+    level.getBlockTicks().scheduleTick(pos, block, delay);
+  }
+
+  public static void scheduleTick(net.minecraft.world.level.LevelAccessor level, net.minecraft.core.BlockPos pos, net.minecraft.world.level.material.Fluid fluid, int delay) {
+    level.getLiquidTicks().scheduleTick(pos, fluid, delay);
+  }
+
+  public static double distToCenterSqr(net.minecraft.core.BlockPos pos, net.minecraft.core.Position position) {
+    return pos.distSqr(position, true);
+  }
+
+  public static boolean closerToCenterThan(net.minecraft.core.BlockPos pos, net.minecraft.core.Position position, double distance) {
+    return distToCenterSqr(pos, position) < distance * distance;
+  }
+
+  public static net.minecraft.world.phys.Vec3 with(net.minecraft.world.phys.Vec3 vector, net.minecraft.core.Direction.Axis axis, double value) {
+    return new net.minecraft.world.phys.Vec3(
+      axis == net.minecraft.core.Direction.Axis.X ? value : vector.x,
+      axis == net.minecraft.core.Direction.Axis.Y ? value : vector.y,
+      axis == net.minecraft.core.Direction.Axis.Z ? value : vector.z);
+  }
+
+  public static net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider simpleProvider(net.minecraft.world.level.block.state.BlockState state) {
+    return new net.minecraft.world.level.levelgen.feature.stateproviders.SimpleStateProvider(state);
+  }
+
+  public static net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider simpleProvider(net.minecraft.world.level.block.Block block) {
+    return simpleProvider(block.defaultBlockState());
+  }
+
+  // Name of a tag of the game
+  public static slimeknights.mantle.compat.tag.TagKey<net.minecraft.world.item.Item> itemTag(net.minecraft.tags.Tag.Named<net.minecraft.world.item.Item> tag) {
+    return slimeknights.mantle.compat.tag.TagKey.create(net.minecraft.core.Registry.ITEM_REGISTRY, tag.getName());
+  }
+  ^///?}
+
   // The size comes after the name and the action
   public interface ButtonPlace {
     Button apply(int x, int y, int width, int height);

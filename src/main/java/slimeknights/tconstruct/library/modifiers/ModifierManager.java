@@ -280,7 +280,7 @@ public class ModifierManager extends SimpleJsonResourceReloadListener {
               if (optional) {
                 key = key.substring(0, key.length() - 1);
               }
-              Optional</*? if <1.19.3 {*//*Holder<Enchantment>*//*?} else {*/Holder.Reference<Enchantment>/*?}*/> enchantment = enchantmentRegistry./*? if <1.19.3 {*//*getHolder*//*?} else {*/get/*?}*/(ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.parse(key)));
+              Optional</*? if <1.19.3 {*//*Holder<Enchantment>*//*?} else {*/Holder.Reference<Enchantment>/*?}*/> enchantment = /*? if <1.18.2 {*//*slimeknights.mantle.compat.registry.Holders.get(enchantmentRegistry, *//*?} elif <1.19.3 {*//*enchantmentRegistry.getHolder(*//*?} else {*/enchantmentRegistry.get(/*?}*/ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.parse(key)));
               if (enchantment.isEmpty()) {
                 if (optional) {
                   TConstruct.LOG.debug("Skipping modifier " + modifierId + " due to unknown optional enchantment " + key);
@@ -419,7 +419,7 @@ public class ModifierManager extends SimpleJsonResourceReloadListener {
     // so resolve against the registries of the current side instead
     Optional<? extends /*? if <1.19.3 {*//*net.minecraft.core.Registry<Enchantment>*//*?} else {*/HolderLookup.RegistryLookup<Enchantment>/*?}*/> lookup = TagUtil.registryAccess().lookup(Registries.ENCHANTMENT);
     Stream<Holder<Enchantment>> fromTags = lookup.map(enchantments -> enchantmentTagMap.entrySet().stream().filter(predicate)
-      .flatMap(entry -> enchantments./*? if <1.19.3 {*//*getTag*//*?} else {*/get/*?}*/(entry.getKey()).stream().flatMap(HolderSet.ListBacked::stream)))
+      .flatMap(entry -> /*? if <1.18.2 {*//*slimeknights.mantle.compat.registry.Holders.getTag(enchantments, *//*?} elif <1.19.3 {*//*enchantments.getTag(*//*?} else {*/enchantments.get(/*?}*/entry.getKey()).stream().flatMap(HolderSet::stream)))
       .orElseGet(Stream::empty);
     return Stream.concat(enchantmentMap.entrySet().stream().filter(predicate).map(Entry::getKey), fromTags).distinct().sorted(Comparator.comparing(enchantment -> Objects.requireNonNull(enchantment.unwrapKey().orElseThrow().location())));
   }
