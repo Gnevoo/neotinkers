@@ -33,7 +33,7 @@ public class PlayerBeheadingRecipe extends SeveringRecipe {
     ItemStack stack = new ItemStack(Items.PLAYER_HEAD);
     if (entity instanceof Player) {
       GameProfile gameprofile = ((Player)entity).getGameProfile();
-      stack.set(DataComponents.PROFILE, new net.minecraft.world.item.component.ResolvableProfile(gameprofile));
+      stack.set(DataComponents.PROFILE, /*? if >=1.21.9 {*//*net.minecraft.world.item.component.ResolvableProfile.createResolved(gameprofile)*//*?} else {*/new net.minecraft.world.item.component.ResolvableProfile(gameprofile)/*?}*/);
     }
     return stack;
   }

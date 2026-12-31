@@ -56,7 +56,11 @@ public class FancyItemFrameItem extends Item {
     Level world = context.getLevel();
     HangingEntity frame = this.entityProvider.apply(world, placeLocation, facing);
     // 1.21: the 1.20 EntityTag compound is the ENTITY_DATA component, matching vanilla HangingEntityItem
+    //? if >=1.21.9 {
+    /*net.minecraft.world.item.component.TypedEntityData<EntityType<?>> customData = stack.get(DataComponents.ENTITY_DATA);
+    *///?} else {
     CustomData customData = stack.get(DataComponents.ENTITY_DATA);
+    //?}
     if (customData != null) {
       EntityType.updateCustomEntityTag(world, player, frame, /*? if >=1.20.5 {*/customData/*?} else {*//*customData.copyTag()*//*?}*/);
     }

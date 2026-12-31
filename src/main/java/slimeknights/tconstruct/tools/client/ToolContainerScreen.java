@@ -190,7 +190,7 @@ public class ToolContainerScreen extends AbstractContainerScreen<ToolContainerMe
 
     // prepare pattern drawing
     assert this.minecraft != null;
-    Function<ResourceLocation,TextureAtlasSprite> spriteGetter = this.minecraft.getTextureAtlas(InventoryMenu.BLOCK_ATLAS);
+    Function<ResourceLocation,TextureAtlasSprite> spriteGetter = /*? if >=1.21.9 {*//*slimeknights.mantle.client.AtlasCompat.blockAtlasGetter()*//*?} else {*/this.minecraft.getTextureAtlas(InventoryMenu.BLOCK_ATLAS)/*?}*/;
 
     // draw slot patterns for all empty slots
     int start = menu.getToolInventoryStart();
@@ -248,6 +248,14 @@ public class ToolContainerScreen extends AbstractContainerScreen<ToolContainerMe
     }
   }
 
+  //? if >=1.21.9 {
+  /*@Override
+  public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean doubleClick) {
+    return this.mouseClicked(event.x(), event.y(), event.button()) || super.mouseClicked(event, doubleClick);
+  }
+  *///?}
+
+  //? if <1.21.9
   @Override
   public boolean mouseClicked(double mouseX, double mouseY, int button) {
     assert minecraft != null && minecraft.player != null && minecraft.gameMode != null;
@@ -256,7 +264,11 @@ public class ToolContainerScreen extends AbstractContainerScreen<ToolContainerMe
         return true;
       }
     }
+    //? if >=1.21.9 {
+    /*return false; // the method with the event goes on
+    *///?} else {
     return super.mouseClicked(mouseX, mouseY, button);
+    //?}
   }
 
   @Nullable

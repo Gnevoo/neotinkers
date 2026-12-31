@@ -57,11 +57,19 @@ public class ModifierModelMapManager extends MergingJsonDataLoader<Builder> {
     ReloadListeners.resources(TConstruct.getResource("modifier_model_maps"), INSTANCE);
   }
 
+  //? if >=1.21.9 {
+  /*@Override
+  public CompletableFuture<Void> reload(SharedState sharedState, Executor backgroundExecutor, PreparationBarrier stage, Executor gameExecutor) {
+    // run in the first stage instead of the second stage
+    return CompletableFuture.runAsync(() -> this.onResourceManagerReload(sharedState.resourceManager()), backgroundExecutor).thenCompose(stage::wait);
+  }
+  *///?} else {
   @Override
   public CompletableFuture<Void> reload(PreparationBarrier stage, ResourceManager resourceManager, ProfilerFiller preparationsProfiler, ProfilerFiller reloadProfiler, Executor backgroundExecutor, Executor gameExecutor) {
     // run in the first stage instead of the second stage
     return CompletableFuture.runAsync(() -> this.onResourceManagerReload(resourceManager), backgroundExecutor).thenCompose(stage::wait);
   }
+  //?}
 
   /** Builder for a given tool model */
   protected static class Builder {

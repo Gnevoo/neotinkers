@@ -69,7 +69,7 @@ public class SideButtonsWidget<T extends Button> implements Renderable, GuiEvent
   public boolean handleMouseClicked(double mouseX, double mouseY, int mouseButton) {
     if (mouseButton == 0) {
       for (T button : this.buttons) {
-        if (button.mouseClicked(mouseX, mouseY, mouseButton)) {
+        if (button.mouseClicked(/*? if >=1.21.9 {*//*new net.minecraft.client.input.MouseButtonEvent(mouseX, mouseY, new net.minecraft.client.input.MouseButtonInfo(mouseButton, 0)), false*//*?} else {*/mouseX, mouseY, mouseButton/*?}*/)) {
           this.clickedButton = button;
           return true;
         }
@@ -81,7 +81,7 @@ public class SideButtonsWidget<T extends Button> implements Renderable, GuiEvent
 
   public boolean handleMouseReleased(double mouseX, double mouseY, int state) {
     if (clickedButton != null) {
-      clickedButton.mouseReleased(mouseX, mouseY, state);
+      clickedButton.mouseReleased(/*? if >=1.21.9 {*//*new net.minecraft.client.input.MouseButtonEvent(mouseX, mouseY, new net.minecraft.client.input.MouseButtonInfo(state, 0))*//*?} else {*/mouseX, mouseY, state/*?}*/);
       clickedButton = null;
       return true;
     }

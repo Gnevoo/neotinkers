@@ -41,11 +41,11 @@ public class PotionBucketItem extends PotionItem {
   }
 
   //? if >=1.20.5 {
-  @Override
+  /*? if <1.21.9 {*/@Override/*?}*/
   public void verifyComponentsAfterLoad(ItemStack stack) {
     // potion buckets saved by 1.20.1 kept the potion in the item tag, which the world upgrade only converts for vanilla potions
     CustomData data = stack.get(DataComponents.CUSTOM_DATA);
-    if (data != null && data.contains("Potion") && !stack.has(DataComponents.POTION_CONTENTS)) {
+    if (data != null && data/*? if >=1.21.9 {*//*.copyTag()*//*?}*/.contains("Potion") && !stack.has(DataComponents.POTION_CONTENTS)) {
       CompoundTag tag = data.copyTag();
       ResourceLocation id = ResourceLocation.tryParse(tag.getString("Potion"));
       tag.remove("Potion");

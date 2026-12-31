@@ -72,7 +72,7 @@ public class KnightMetalBlock extends Block implements SimpleWaterloggedBlock, P
   }
 
   @Override
-  public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity/*? if >=1.21.5 {*//*, net.minecraft.world.entity.InsideBlockEffectApplier applier*//*?}*/) {
+  public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity/*? if >=1.21.9 {*//*, net.minecraft.world.entity.InsideBlockEffectApplier applier, boolean flag*//*?} elif >=1.21.5 {*//*, net.minecraft.world.entity.InsideBlockEffectApplier applier*//*?}*/) {
     entity.hurt(CombatHelper.damageSource(level, TinkerDamageTypes.KNIGHTMETAL), BLOCK_DAMAGE);
   }
 }

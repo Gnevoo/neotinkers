@@ -2,7 +2,7 @@ package slimeknights.tconstruct.smeltery.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import slimeknights.mantle.client.render.DirectBlockEntityRenderer;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -17,7 +17,7 @@ import slimeknights.tconstruct.smeltery.block.entity.ITankBlockEntity.ITankInven
 
 import java.util.List;
 
-public class TankInventoryBlockEntityRenderer<T extends BlockEntity & ITankInventoryBlockEntity> implements BlockEntityRenderer<T> {
+public class TankInventoryBlockEntityRenderer<T extends BlockEntity & ITankInventoryBlockEntity> implements DirectBlockEntityRenderer<T> {
   private final EnumProperty<Direction> directionProperty;
   public TankInventoryBlockEntityRenderer(EnumProperty<Direction> directionProperty) {
     this.directionProperty = directionProperty;

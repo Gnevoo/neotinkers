@@ -103,7 +103,7 @@ public class PiggyBackPackItem extends TooltipItem {
     // can only ride one entity each
     if (!toRide.isVehicle() && count < MAX_ENTITY_STACK) {
       // todo: possibly throw off all passengers of the target
-      if (target.startRiding(toRide, true)) {
+      if (target.startRiding(toRide, true/*? if >=1.21.9 {*//*, true*//*?}*/)) {
         if (player instanceof ServerPlayer) {
           TinkerNetwork.getInstance().sendVanillaPacket(player, new ClientboundSetPassengersPacket(player));
         }

@@ -96,7 +96,7 @@ public class CombatFishingHookRenderer extends /*? if >=1.21.2 {*//*slimeknights
       poseStack.pushPose();
       poseStack.pushPose();
       poseStack.scale(0.5F, 0.5F, 0.5F);
-      poseStack.mulPose(this.entityRenderDispatcher.cameraOrientation());
+      poseStack.mulPose(/*? if >=1.21.9 {*//*this.cameraState().orientation*//*?} else {*/this.entityRenderDispatcher.cameraOrientation()/*?}*/);
       poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
 
       // select material

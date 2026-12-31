@@ -62,6 +62,10 @@ final class TestPlayers {
 
   /** Removes the player from the server */
   static void remove(ServerPlayer player) {
+    //? if >=1.21.9 {
+    /*player.level().getServer().getPlayerList().remove(player);
+    *///?} else {
     player.server.getPlayerList().remove(player);
+    //?}
   }
 }

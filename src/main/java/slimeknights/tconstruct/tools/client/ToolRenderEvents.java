@@ -1,8 +1,10 @@
 package slimeknights.tconstruct.tools.client;
 
+//? if <1.21.9 {
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
+
 import java.util.Objects;
+//?}
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.SheetedDecalTextureGenerator;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -45,20 +47,24 @@ public class ToolRenderEvents {
 
   /** Registers the event listeners */
   public static void init() {
+    // Fabric API has no events for this on 1.21.9, so LevelRendererMixin calls the methods since then
+    //? if <1.21.9 {
     WorldRenderEvents.BLOCK_OUTLINE.register((context, outline) -> {
-      renderBlockHighlights(context);
+      renderBlockHighlights(context.worldRenderer(), Objects.requireNonNull(context.matrixStack()));
       return true;
     });
     // right after vanilla draws the damage of the main block
-    WorldRenderEvents.BEFORE_DEBUG_RENDER.register(ToolRenderEvents::renderBlockDamageProgress);
+    WorldRenderEvents.BEFORE_DEBUG_RENDER.register(context -> renderBlockDamageProgress(context.worldRenderer(), Objects.requireNonNull(context.matrixStack())));
+    //?}
   }
 
   /**
    * Renders the outline on the extra blocks
    *
-   * @param renderContext  Context of the world being rendered
+   * @param worldRender  Renderer of the world
+   * @param matrices     Transformations of the world being rendered
    */
-  private static void renderBlockHighlights(WorldRenderContext renderContext) {
+  public static void renderBlockHighlights(LevelRenderer worldRender, PoseStack matrices) {
     Level world = Minecraft.getInstance().level;
     Player player = Minecraft.getInstance().player;
     if (world == null || player == null) {
@@ -96,8 +102,6 @@ public class ToolRenderEvents {
     }
 
     // set up renderer
-    LevelRenderer worldRender = renderContext.worldRenderer();
-    PoseStack matrices = Objects.requireNonNull(renderContext.matrixStack());
     MultiBufferSource.BufferSource buffers = worldRender.renderBuffers.bufferSource();
     VertexConsumer vertexBuilder = buffers.getBuffer(RenderType.lines());
     matrices.pushPose();
@@ -114,7 +118,11 @@ public class ToolRenderEvents {
       BlockPos pos = extraBlocks.next();
       if (world.getWorldBorder().isWithinBounds(pos)) {
         rendered++;
+        //? if >=1.21.9 {
+        /*net.minecraft.client.renderer.ShapeRenderer.renderShape(matrices, vertexBuilder, world.getBlockState(pos).getShape(world, pos, net.minecraft.world.phys.shapes.CollisionContext.of(viewEntity)), pos.getX() - x, pos.getY() - y, pos.getZ() - z, net.minecraft.util.ARGB.color(102, 0xFF000000));
+        *///?} else {
         worldRender.renderHitOutline(matrices, vertexBuilder, viewEntity, x, y, z, pos, world.getBlockState(pos)/*? if >=1.21.2 {*//*, net.minecraft.util.ARGB.color(102, 0xFF000000)*//*?}*/);
+        //?}
       }
     } while(rendered < MAX_BLOCKS && extraBlocks.hasNext());
     matrices.popPose();
@@ -122,7 +130,7 @@ public class ToolRenderEvents {
   }
 
   /** Renders the block damage process on the extra blocks */
-  private static void renderBlockDamageProgress(WorldRenderContext renderContext) {
+  public static void renderBlockDamageProgress(LevelRenderer worldRender, PoseStack matrices) {
 
     // validate required variables are set
     MultiPlayerGameMode controller = Minecraft.getInstance().gameMode;
@@ -175,9 +183,8 @@ public class ToolRenderEvents {
     }
 
     // set up buffers
-    PoseStack matrices = Objects.requireNonNull(renderContext.matrixStack());
     matrices.pushPose();
-    MultiBufferSource.BufferSource vertices = renderContext.worldRenderer().renderBuffers.crumblingBufferSource();
+    MultiBufferSource.BufferSource vertices = worldRender.renderBuffers.crumblingBufferSource();
     VertexConsumer vertexBuilder = vertices.getBuffer(ModelBakery.DESTROY_TYPES.get(progress.getProgress()));
 
     // finally, render the blocks

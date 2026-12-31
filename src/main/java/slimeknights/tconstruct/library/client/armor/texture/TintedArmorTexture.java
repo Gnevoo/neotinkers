@@ -47,7 +47,12 @@ public class TintedArmorTexture implements ArmorTexture {
 
   @Override
   public void renderTexture(Model model, PoseStack matrices, MultiBufferSource bufferSource, int packedLight, int packedOverlay, float red, float green, float blue, float alpha, boolean hasGlint) {
+    //? if >=1.21.9 {
+    /*RenderType renderType = RenderType.armorCutoutNoCull(texture);
+    VertexConsumer buffer = hasGlint ? com.mojang.blaze3d.vertex.VertexMultiConsumer.create(bufferSource.getBuffer(RenderType.armorEntityGlint()), bufferSource.getBuffer(renderType)) : bufferSource.getBuffer(renderType);
+    *///?} else {
     VertexConsumer buffer = ItemRenderer.getArmorFoilBuffer(bufferSource, RenderType.armorCutoutNoCull(texture), hasGlint);
+    //?}
     if (luminosity > 0) {
       packedLight = applyLuminosity(packedLight, luminosity);
     }

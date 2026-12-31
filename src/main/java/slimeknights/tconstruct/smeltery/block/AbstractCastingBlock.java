@@ -103,7 +103,7 @@ public abstract class AbstractCastingBlock extends TableBlock {
   }
 
   @Override
-  public int getAnalogOutputSignal(BlockState blockState, Level world, BlockPos pos) {
+  public int getAnalogOutputSignal(BlockState blockState, Level world, BlockPos pos/*? if >=1.21.9 {*//*, net.minecraft.core.Direction direction*//*?}*/) {
     if (world.getBlockEntity(pos) instanceof CastingBlockEntity casting) {
       return casting.getAnalogSignal();
     }

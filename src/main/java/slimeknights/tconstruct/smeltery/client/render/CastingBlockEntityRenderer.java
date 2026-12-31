@@ -2,7 +2,7 @@ package slimeknights.tconstruct.smeltery.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import slimeknights.mantle.client.render.DirectBlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider.Context;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
@@ -18,7 +18,7 @@ import slimeknights.tconstruct.smeltery.client.util.CastingItemRenderTypeBuffer;
 
 import java.util.List;
 
-public class CastingBlockEntityRenderer implements BlockEntityRenderer<CastingBlockEntity> {
+public class CastingBlockEntityRenderer implements DirectBlockEntityRenderer<CastingBlockEntity> {
   public CastingBlockEntityRenderer(Context context) {}
 
   @Override

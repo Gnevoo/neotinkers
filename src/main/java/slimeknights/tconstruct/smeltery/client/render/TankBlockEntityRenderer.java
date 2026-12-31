@@ -2,7 +2,7 @@ package slimeknights.tconstruct.smeltery.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import slimeknights.mantle.client.render.DirectBlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider.Context;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import slimeknights.mantle.client.render.FluidCuboid;
@@ -13,7 +13,7 @@ import slimeknights.tconstruct.smeltery.block.entity.ITankBlockEntity;
 
 import java.util.List;
 
-public class TankBlockEntityRenderer<T extends BlockEntity & ITankBlockEntity> implements BlockEntityRenderer<T> {
+public class TankBlockEntityRenderer<T extends BlockEntity & ITankBlockEntity> implements DirectBlockEntityRenderer<T> {
   public TankBlockEntityRenderer(Context context) {}
 
   @Override

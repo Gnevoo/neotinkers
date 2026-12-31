@@ -75,7 +75,7 @@ public class CongealedSlimeBlock extends Block implements PathTypeBlock {
   }
 
   @Override
-  public void entityInside(BlockState state, Level worldIn, BlockPos pos, Entity entityIn/*? if >=1.21.5 {*//*, net.minecraft.world.entity.InsideBlockEffectApplier applier*//*?}*/) {
+  public void entityInside(BlockState state, Level worldIn, BlockPos pos, Entity entityIn/*? if >=1.21.9 {*//*, net.minecraft.world.entity.InsideBlockEffectApplier applier, boolean flag*//*?} elif >=1.21.5 {*//*, net.minecraft.world.entity.InsideBlockEffectApplier applier*//*?}*/) {
     if (!worldIn.isClientSide() && !entityIn.isSuppressingBounce()) {
       Vec3 entityPosition = entityIn.position();
       Vec3 direction = entityPosition.subtract(pos.getX() + 0.5f, pos.getY(), pos.getZ() + 0.5f);

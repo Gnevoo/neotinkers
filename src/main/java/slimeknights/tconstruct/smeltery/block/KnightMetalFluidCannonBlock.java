@@ -31,7 +31,12 @@ public class KnightMetalFluidCannonBlock extends FluidCannonBlock implements Pat
     return PathType.DAMAGE_OTHER;
   }
 
-  //? if >=1.21.5 {
+  //? if >=1.21.9 {
+  /*@Override
+  public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, net.minecraft.world.entity.InsideBlockEffectApplier applier, boolean flag) {
+    entity.hurt(CombatHelper.damageSource(level, TinkerDamageTypes.KNIGHTMETAL), KnightMetalBlock.BLOCK_DAMAGE);
+  }
+  *///?} elif >=1.21.5 {
   /*@Override
   public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, net.minecraft.world.entity.InsideBlockEffectApplier applier) {
     entity.hurt(CombatHelper.damageSource(level, TinkerDamageTypes.KNIGHTMETAL), KnightMetalBlock.BLOCK_DAMAGE);

@@ -2,7 +2,7 @@ package slimeknights.tconstruct.smeltery.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import slimeknights.mantle.client.render.DirectBlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider.Context;
 import slimeknights.mantle.client.render.FluidCuboid;
 import slimeknights.mantle.client.render.FluidRenderer;
@@ -14,7 +14,7 @@ import slimeknights.tconstruct.smeltery.block.entity.GaugeBlockEntity;
 import java.util.List;
 
 /** Renderer for the obisidian gauge block */
-public class GaugeBlockEntityRenderer implements BlockEntityRenderer<GaugeBlockEntity> {
+public class GaugeBlockEntityRenderer implements DirectBlockEntityRenderer<GaugeBlockEntity> {
   public GaugeBlockEntityRenderer(Context context) {}
 
   @Override

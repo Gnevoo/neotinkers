@@ -83,11 +83,11 @@ public class TankItem extends BlockTooltipItem {
   *///?}
 
   //? if >=1.20.5 {
-  @Override
+  /*? if <1.21.9 {*/@Override/*?}*/
   public void verifyComponentsAfterLoad(ItemStack stack) {
     // tank items saved by 1.20.1 hold the fluid in the legacy format
     CustomData data = stack.get(DataComponents.CUSTOM_DATA);
-    if (data != null && data.contains(NBTTags.TANK)) {
+    if (data != null && data/*? if >=1.21.9 {*//*.copyTag()*//*?}*/.contains(NBTTags.TANK)) {
       CompoundTag tag = data.copyTag();
       CompoundTag tank = tag.getCompound(NBTTags.TANK);
       if (LegacyData.isLegacyFluid(tank)) {

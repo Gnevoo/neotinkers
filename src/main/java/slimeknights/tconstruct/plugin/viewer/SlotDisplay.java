@@ -45,9 +45,9 @@ public final class SlotDisplay {
     BakedModel model = /*? if >=1.21.4 {*//*slimeknights.mantle.client.model.item.OverridesItemModel.getDefaultModel(new net.minecraft.world.item.ItemStack(TinkerModifiers.creativeSlotItem.get()))*//*?} elif >=1.21.2 {*//*minecraft.getModelManager().getModel(net.minecraft.client.resources.model.ModelResourceLocation.inventory(TinkerModifiers.creativeSlotItem.getId()))*//*?} else {*/minecraft.getItemRenderer().getItemModelShaper().getItemModel(TinkerModifiers.creativeSlotItem.get())/*?}*/;
     if (model != null && model.getOverrides() instanceof NBTKeyModel.Overrides overrides) {
       Material material = overrides.getTexture(slotType == null ? "slotless" : slotType.getName());
-      return modelManager.getAtlas(material.atlasLocation()).getSprite(material.texture());
+      return /*? if >=1.21.9 {*//*slimeknights.mantle.client.AtlasCompat.sprite(material)*//*?} else {*/modelManager.getAtlas(material.atlasLocation()).getSprite(material.texture())/*?}*/;
     }
-    return modelManager.getAtlas(InventoryMenu.BLOCK_ATLAS).getSprite(MissingTextureAtlasSprite.getLocation());
+    return /*? if >=1.21.9 {*//*slimeknights.mantle.client.AtlasCompat.blockAtlasSprite(MissingTextureAtlasSprite.getLocation())*//*?} else {*/modelManager.getAtlas(InventoryMenu.BLOCK_ATLAS).getSprite(MissingTextureAtlasSprite.getLocation())/*?}*/;
   };
 
   /** Renders the number of slots and their icon in a 24x16 area */

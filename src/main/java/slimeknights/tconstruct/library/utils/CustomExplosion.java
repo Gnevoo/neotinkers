@@ -48,6 +48,15 @@ public class CustomExplosion extends /*? if >=1.21.2 {*//*net.minecraft.world.le
   /** If true, explosion damage bypasses the invulnerability time */
   protected final boolean bypassInvulnerableTime;
 
+  /** Particles vanilla spawns for the destroyed blocks */
+  //? if >=1.21.9 {
+  /*private static final net.minecraft.util.random.WeightedList<net.minecraft.core.particles.ExplosionParticleInfo> BLOCK_PARTICLES =
+    net.minecraft.util.random.WeightedList.<net.minecraft.core.particles.ExplosionParticleInfo>builder()
+      .add(new net.minecraft.core.particles.ExplosionParticleInfo(ParticleTypes.POOF, 0.5F, 1.0F))
+      .add(new net.minecraft.core.particles.ExplosionParticleInfo(ParticleTypes.SMOKE, 1.0F, 1.0F))
+      .build();
+  *///?}
+
   //? if >=1.21.2 {
   /*/^* Center of the explosion ^/
   protected final double x, y, z;
@@ -93,10 +102,11 @@ public class CustomExplosion extends /*? if >=1.21.2 {*//*net.minecraft.world.le
   *///?}
 
   @Override
-  public void explode() {
+  public /*? if >=1.21.9 {*//*int*//*?} else {*/void/*?}*/ explode() {
     this.level.gameEvent(this.source, GameEvent.EXPLODE, center());
     calculateHitBlocks();
     damageAndPushEntities();
+    /*? if >=1.21.9 {*//*return toBlow.size();*//*?}*/
   }
 
   /** Calculates the list of blocks to hit; the actual block damage won't happen until {@link #finalizeExplosion(boolean)} */
@@ -247,7 +257,16 @@ public class CustomExplosion extends /*? if >=1.21.2 {*//*net.minecraft.world.le
   /** Syncs this explosion to the client */
   public void syncToClient() {
     if (!level.isClientSide && level instanceof ServerLevel server) {
-      //? if >=1.21.2 {
+      //? if >=1.21.9 {
+      /*Vec3 position = center();
+      int blockCount = toBlow.size();
+      for (ServerPlayer player : server.players()) {
+        if (player.distanceToSqr(position) < 4096.0D) {
+          player.connection.send(new ClientboundExplodePacket(position, radius(), blockCount, Optional.ofNullable(hitPlayers.get(player)),
+                                                              isSmall() ? ParticleTypes.EXPLOSION : ParticleTypes.EXPLOSION_EMITTER, SoundEvents.GENERIC_EXPLODE, BLOCK_PARTICLES));
+        }
+      }
+      *///?} elif >=1.21.2 {
       /*Vec3 position = center();
       for (ServerPlayer player : server.players()) {
         if (player.distanceToSqr(position) < 4096.0D) {

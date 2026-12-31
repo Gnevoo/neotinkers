@@ -226,20 +226,44 @@ public class ModifierWorktableScreen extends ToolTableScreen<ModifierWorktableBl
     showMessage(getInfoTitle(), message);
   }
 
+  //? if >=1.21.9 {
+  /*@Override
+  public boolean keyPressed(net.minecraft.client.input.KeyEvent event) {
+    return this.keyPressed(event.key(), event.scancode(), event.modifiers());
+  }
+  *///?}
+
+  //? if <1.21.9
   @Override
   public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
     if (TinkerStationScreen.needsDisplayUpdate(keyCode)) {
       updateDisplay();
     }
+    //? if >=1.21.9 {
+    /*return super.keyPressed(new net.minecraft.client.input.KeyEvent(keyCode, scanCode, modifiers));
+    *///?} else {
     return super.keyPressed(keyCode, scanCode, modifiers);
+    //?}
   }
 
+  //? if >=1.21.9 {
+  /*@Override
+  public boolean keyReleased(net.minecraft.client.input.KeyEvent event) {
+    return this.keyReleased(event.key(), event.scancode(), event.modifiers());
+  }
+  *///?}
+
+  //? if <1.21.9
   @Override
   public boolean keyReleased(int keyCode, int scanCode, int modifiers) {
     if (TinkerStationScreen.needsDisplayUpdate(keyCode)) {
       updateDisplay();
     }
+    //? if >=1.21.9 {
+    /*return super.keyReleased(new net.minecraft.client.input.KeyEvent(keyCode, scanCode, modifiers));
+    *///?} else {
     return super.keyReleased(keyCode, scanCode, modifiers);
+    //?}
   }
 
 

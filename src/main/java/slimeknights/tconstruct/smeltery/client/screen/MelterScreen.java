@@ -94,6 +94,14 @@ public class MelterScreen extends AbstractContainerScreen<MelterContainerMenu> i
     if (fuel != null) fuel.addTooltip(graphics, mouseX, mouseY, true);
   }
 
+  //? if >=1.21.9 {
+  /*@Override
+  public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean doubleClick) {
+    return this.mouseClicked(event.x(), event.y(), event.button()) || super.mouseClicked(event, doubleClick);
+  }
+  *///?}
+
+  //? if <1.21.9
   @Override
   public boolean mouseClicked(double mouseX, double mouseY, int button) {
     assert minecraft != null && minecraft.player != null && minecraft.gameMode != null;
@@ -112,7 +120,11 @@ public class MelterScreen extends AbstractContainerScreen<MelterContainerMenu> i
         return true;
       }
     }
+    //? if >=1.21.9 {
+    /*return false; // the method with the event goes on
+    *///?} else {
     return super.mouseClicked(mouseX, mouseY, button);
+    //?}
   }
 
   @Override

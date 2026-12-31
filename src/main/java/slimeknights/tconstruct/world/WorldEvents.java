@@ -33,10 +33,10 @@ public class WorldEvents {
 
   /** Drops the head of an entity killed by a charged creeper */
   public static void dropHead(LivingEntity dying, DamageSource source) {
-    if (source.getEntity() instanceof Creeper creeper && creeper.canDropMobsSkull()) {
+    if (source.getEntity() instanceof Creeper creeper && /*? if >=1.21.9 {*//*creeper.isPowered() && !creeper.droppedSkulls*//*?} else {*/creeper.canDropMobsSkull()/*?}*/) {
       TinkerHeadType headType = TinkerHeadType.fromEntityType(dying.getType());
       if (headType != null && Config.COMMON.headDrops.get(headType).get()) {
-        creeper.increaseDroppedSkulls();
+        /*? if >=1.21.9 {*//*creeper.droppedSkulls = true;*//*?} else {*/creeper.increaseDroppedSkulls();/*?}*/
         dying.spawnAtLocation(TinkerWorld.heads.get(headType));
       }
     }

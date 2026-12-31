@@ -69,7 +69,7 @@ public class PartBuilderScreen extends BaseTabbedScreen<PartBuilderBlockEntity,P
     this.drawIconEmpty(graphics, this.getMenu().getInputSlot(), Icons.INGOT);
     if (tile != null) {
       assert this.minecraft != null;
-      Function<ResourceLocation, TextureAtlasSprite> spriteGetter = this.minecraft.getTextureAtlas(InventoryMenu.BLOCK_ATLAS);
+      Function<ResourceLocation, TextureAtlasSprite> spriteGetter = /*? if >=1.21.9 {*//*slimeknights.mantle.client.AtlasCompat.blockAtlasGetter()*//*?} else {*/this.minecraft.getTextureAtlas(InventoryMenu.BLOCK_ATLAS)/*?}*/;
       List<Pattern> patterns = tile.getSortedButtons();
       this.buttons.drawButtons(this.cornerX, this.cornerY, (index, x, y) -> graphics.blit(x, y, 100, 16, 16, spriteGetter.apply(patterns.get(index).getTexture())));
     }

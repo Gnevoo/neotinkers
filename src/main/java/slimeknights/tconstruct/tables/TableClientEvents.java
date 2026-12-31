@@ -21,7 +21,7 @@ import slimeknights.tconstruct.tables.item.TinkersChestBlockItem;
 public class TableClientEvents {
   /** Registers the block entity renderers, screens and colors */
   public static void init() {
-    BlockEntityRendererProvider<TableBlockEntity> tableRenderer = InventoryBlockEntityRenderer::new;
+    BlockEntityRendererProvider<TableBlockEntity/*? if >=1.21.9 {*//*, slimeknights.mantle.client.render.DirectBlockEntityRenderer.State<TableBlockEntity>*//*?}*/> tableRenderer = InventoryBlockEntityRenderer::new;
     BlockEntityRenderers.register(TinkerTables.craftingStationTile.get(), tableRenderer);
     BlockEntityRenderers.register(TinkerTables.tinkerStationTile.get(), tableRenderer);
     BlockEntityRenderers.register(TinkerTables.modifierWorktableTile.get(), tableRenderer);

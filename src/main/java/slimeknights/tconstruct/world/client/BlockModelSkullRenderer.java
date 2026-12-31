@@ -36,11 +36,19 @@ public class BlockModelSkullRenderer extends SkullModelBase/*? if >=1.21.2 {*//*
     this(itemRenderer, itemRenderer.getModel(stack, null, null, 0), stack);
   }
 
+  //? if >=1.21.9 {
+  /*@Override
+  public void setupAnim(State state) {
+    this.yRot = state.yRot * ((float)Math.PI / 180F);
+    this.xRot = state.xRot * ((float)Math.PI / 180F);
+  }
+  *///?} else {
   @Override
   public void setupAnim(float pMouthAnimation, float yRot, float xRot) {
     this.yRot = yRot * ((float)Math.PI / 180F);
     this.xRot = xRot * ((float)Math.PI / 180F);
   }
+  //?}
 
   @Override
   //? if >=1.21 {
