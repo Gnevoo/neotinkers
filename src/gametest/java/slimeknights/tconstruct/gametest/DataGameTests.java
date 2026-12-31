@@ -100,7 +100,7 @@ public class DataGameTests implements FabricGameTest {
   public void recipeResultsHaveTheirData(GameTestHelper helper) {
     int forges = 0;
     for (RecipeHolder<?> recipe : helper.getLevel()./*? if >=1.21.2 {*//*getServer().getRecipeManager().getRecipes()*//*?} else {*/getRecipeManager().getRecipes()/*?}*/) {
-      ResourceLocation id = recipe.id()/*? if >=1.21.2 {*//*.location()*//*?}*/;
+      ResourceLocation id = recipe.id()/*? if >=1.21.11 {*//*.identifier()*//*?} elif >=1.21.2 {*//*.location()*//*?}*/;
       if (id.getNamespace().equals(TConstruct.MOD_ID) && id.getPath().matches("tables/.*_forge(_material)?") && recipe.value() instanceof net.minecraft.world.item.crafting.ShapedRecipe shaped) {
         net.minecraft.network.chat.Component name = /*? if >=1.21.2 {*//*shaped.result*//*?} else {*/shaped.getResultItem(helper.getLevel().registryAccess())/*?}*/.getHoverName();
         helper.assertTrue(name.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents text && text.getKey().equals("block.tconstruct.tool_forge"), "Wrong name in " + id + ": " + name);

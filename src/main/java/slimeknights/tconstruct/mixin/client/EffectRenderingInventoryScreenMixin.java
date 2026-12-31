@@ -12,7 +12,7 @@ import java.util.Collection;
 /** Hides effects that should not show in the inventory effect display */
 @Mixin(/*? if >=1.21.2 {*//*EffectsInInventory.class*//*?} else {*/EffectRenderingInventoryScreen.class/*?}*/)
 abstract class EffectRenderingInventoryScreenMixin {
-  @ModifyExpressionValue(method = "renderEffects", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;getActiveEffects()Ljava/util/Collection;"))
+  @ModifyExpressionValue(method = /*? if >=1.21.11 {*//*"render"*//*?} else {*/"renderEffects"/*?}*/, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;getActiveEffects()Ljava/util/Collection;"))
   private Collection<MobEffectInstance> tconstruct$filterHidden(Collection<MobEffectInstance> original) {
     return TinkerEffect.removeHiddenInInventory(original);
   }
