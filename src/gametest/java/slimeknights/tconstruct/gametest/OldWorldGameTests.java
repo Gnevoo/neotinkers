@@ -123,13 +123,18 @@ public class OldWorldGameTests implements FabricGameTest {
       String name = place[0];
       var biome = level.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY).get(new ResourceLocation(place[1]));
     ^//^?}^/
+      /^? if >=1.18 <1.18.2 {^//^// the island looks at the biome of the generator
+      var settings = net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings.getDefault(level.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY));
+      settings.setBiome(() -> biome);
+      generator = new net.minecraft.world.level.levelgen.FlatLevelSource(settings);
+      ^//^?}^/
       var island = level.registryAccess().registryOrThrow(Registry.CONFIGURED_STRUCTURE_FEATURE_REGISTRY).get(new ResourceLocation(TConstruct.MOD_ID, name));
       OldChecks.assertTrue(helper, island != null, "Missing structure " + name);
       int valid = 0;
       net.minecraft.world.level.levelgen.structure.StructureStart/^? if <1.18.2 {^//^<?>^//^?}^/ start = null;
       row += 20;
       for (int x = 0; x < 200; x++) {
-        var candidate = island.generate(level.registryAccess(), generator, generator.getBiomeSource(), level.getStructureManager(), level.getSeed(), new ChunkPos(200 + x, 200 + row), /^? if >=1.18.2 {^/0, level, biome -> true/^?} else {^//^biome, 0, new net.minecraft.world.level.levelgen.feature.configurations.StructureFeatureConfiguration(1, 0, 0)^//^?}^//^? if >=1.17 <1.18.2 {^//^, level^//^?}^/);
+        var candidate = island.generate(level.registryAccess(), generator, generator.getBiomeSource(), level.getStructureManager(), level.getSeed(), new ChunkPos(200 + x, 200 + row), /^? if >=1.18.2 {^/0, level, biome -> true/^?} elif >=1.18 {^//^0, new net.minecraft.world.level.levelgen.feature.configurations.StructureFeatureConfiguration(1, 0, 0), level, any -> true^//^?} elif >=1.17 {^//^biome, 0, new net.minecraft.world.level.levelgen.feature.configurations.StructureFeatureConfiguration(1, 0, 0), level^//^?} else {^//^biome, 0, new net.minecraft.world.level.levelgen.feature.configurations.StructureFeatureConfiguration(1, 0, 0)^//^?}^/);
         if (candidate.isValid()) {
           valid++;
           start = candidate;
@@ -141,7 +146,7 @@ public class OldWorldGameTests implements FabricGameTest {
       for (BlockPos pos : /^? if <1.17 {^//^BlockPos.betweenClosed(box.x0, box.y0, box.z0, box.x1, box.y1, box.z1)^//^?} else {^/BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())/^?}^/) {
         level.setBlock(pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2 | 16);
       }
-      start.placeInChunk(level, level.structureFeatureManager(), generator, new Random(0), /^? if >=1.18.2 {^/box.inflatedBy(16)/^?} elif >=1.17 {^//^box.inflate(16)^//^?} else {^//^new net.minecraft.world.level.levelgen.structure.BoundingBox(box.x0 - 16, box.y0 - 16, box.z0 - 16, box.x1 + 16, box.y1 + 16, box.z1 + 16)^//^?}^/, /^? if <1.17 {^//^new ChunkPos(start.getChunkX(), start.getChunkZ())^//^?} else {^/start.getChunkPos()/^?}^/);
+      start.placeInChunk(level, level.structureFeatureManager(), generator, new Random(0), /^? if >=1.18 {^/box.inflatedBy(16)/^?} elif >=1.17 {^//^box.inflate(16)^//^?} else {^//^new net.minecraft.world.level.levelgen.structure.BoundingBox(box.x0 - 16, box.y0 - 16, box.z0 - 16, box.x1 + 16, box.y1 + 16, box.z1 + 16)^//^?}^/, /^? if <1.17 {^//^new ChunkPos(start.getChunkX(), start.getChunkZ())^//^?} else {^/start.getChunkPos()/^?}^/);
       int placed = blocks(level, box);
       OldChecks.assertTrue(helper, placed > 1000, "Only " + placed + " blocks in " + name);
     }

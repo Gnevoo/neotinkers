@@ -33,7 +33,7 @@ import java.util.function.Consumer;
 /**
  * Fluid container holding 1 ingot of fluid
  */
-public class CopperCanItem extends Item /*? if <1.18 {*//*implements slimeknights.tconstruct.compat.OldFabricItem *//*?}*/{
+public class CopperCanItem extends Item /*? if (<1.18.2) || (>=1.19 <1.19.3) {*//*implements slimeknights.tconstruct.compat.OldFabricItem *//*?}*/{
   private static final String TAG_FLUID = "fluid";
   private static final String TAG_FLUID_TAG = "fluid_tag";
 

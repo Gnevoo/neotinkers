@@ -1,6 +1,6 @@
 package slimeknights.tconstruct.mixin.old;
 
-//? if <1.17 {
+//? if <1.18 {
 /*import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.MultiBufferSource;

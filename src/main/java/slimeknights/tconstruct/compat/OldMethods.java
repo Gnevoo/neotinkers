@@ -33,7 +33,21 @@ public final class OldMethods {
   }
   ^///?}
 
-  //? if <1.18.2 {
+  //? if >=1.17 <1.18 {
+  /^// Changes the stack that the player carries. The packet had no number of state in 1.17
+  public static net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket carriedItem(net.minecraft.world.item.ItemStack stack) {
+    net.minecraft.network.FriendlyByteBuf buffer = new net.minecraft.network.FriendlyByteBuf(io.netty.buffer.Unpooled.buffer());
+    buffer.writeByte(-1);
+    if (!"1.17".equals(net.minecraft.SharedConstants.getCurrentVersion().getName())) {
+      buffer.writeVarInt(-1);
+    }
+    buffer.writeShort(-1);
+    buffer.writeItem(stack);
+    return new net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket(buffer);
+  }
+  ^///?}
+
+  //? if <1.18 {
   /^// Waits to update a block or a fluid
   public static void scheduleTick(net.minecraft.world.level.LevelAccessor level, net.minecraft.core.BlockPos pos, net.minecraft.world.level.block.Block block, int delay) {
     level.getBlockTicks().scheduleTick(pos, block, delay);
@@ -43,7 +57,17 @@ public final class OldMethods {
     level.getLiquidTicks().scheduleTick(pos, fluid, delay);
   }
 
-  public static double distToCenterSqr(net.minecraft.core.BlockPos pos, net.minecraft.core.Position position) {
+  public static net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider simpleProvider(net.minecraft.world.level.block.state.BlockState state) {
+    return new net.minecraft.world.level.levelgen.feature.stateproviders.SimpleStateProvider(state);
+  }
+
+  public static net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider simpleProvider(net.minecraft.world.level.block.Block block) {
+    return simpleProvider(block.defaultBlockState());
+  }
+  ^///?}
+
+  //? if <1.18.2 {
+  /^public static double distToCenterSqr(net.minecraft.core.BlockPos pos, net.minecraft.core.Position position) {
     return pos.distSqr(position, true);
   }
 
@@ -56,14 +80,6 @@ public final class OldMethods {
       axis == net.minecraft.core.Direction.Axis.X ? value : vector.x,
       axis == net.minecraft.core.Direction.Axis.Y ? value : vector.y,
       axis == net.minecraft.core.Direction.Axis.Z ? value : vector.z);
-  }
-
-  public static net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider simpleProvider(net.minecraft.world.level.block.state.BlockState state) {
-    return new net.minecraft.world.level.levelgen.feature.stateproviders.SimpleStateProvider(state);
-  }
-
-  public static net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider simpleProvider(net.minecraft.world.level.block.Block block) {
-    return simpleProvider(block.defaultBlockState());
   }
 
   // Name of a tag of the game

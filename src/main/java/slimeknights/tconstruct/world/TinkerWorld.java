@@ -220,8 +220,8 @@ public final class TinkerWorld extends TinkerModule {
   public static final WoodBlockObject skyroot     = BLOCKS.registerWood("skyroot",     createSlimewood(MapColor.COLOR_CYAN,        MapColor.TERRACOTTA_CYAN), false);
   public static final WoodBlockObject bloodshroom = BLOCKS.registerWood("bloodshroom", createSlimewood(MapColor.COLOR_RED,         MapColor.COLOR_ORANGE),    false);
   public static final WoodBlockObject enderbark   = BLOCKS.registerWood("enderbark",   createSlimewood(MapColor.COLOR_BLACK,       MapColor.COLOR_BLACK),     false);
-  public static final ItemObject<Block> enderbarkRoots = BLOCKS.register("enderbark_roots", () -> new SlimeRootsBlock(BlockBehaviour.Properties.of(/*? if <1.20 {*//*net.minecraft.world.level.material.Material.WOOD, MapColor.COLOR_BLACK*//*?}*/)/*? if >=1.20 {*/.mapColor(MapColor.COLOR_BLACK).instrument(NoteBlockInstrument.BASS)/*?}*/.strength(0.7F).randomTicks().sound(SoundType./*? if <1.19 {*//*ROOTS*//*?} else {*/MANGROVE_ROOTS/*?}*/).noOcclusion().isSuffocating((s, w, p) -> false).isViewBlocking((s, w, p) -> false).noOcclusion()), BLOCK_ITEM);
-  public static final EnumObject<SlimeType,Block> slimyEnderbarkRoots = BLOCKS.registerEnum(SlimeType.values(), "enderbark_roots", type -> new SlimeDirtBlock(BlockBehaviour.Properties.of(/*? if <1.20 {*//*net.minecraft.world.level.material.Material.WOOD, type.getMapColor()*//*?}*/)/*? if >=1.20 {*/.mapColor(type.getMapColor())/*?}*/.strength(0.7F).sound(SoundType./*? if <1.17 {*//*GRAVEL*//*?} elif <1.19 {*//*ROOTED_DIRT*//*?} else {*/MUDDY_MANGROVE_ROOTS/*?}*/).lightLevel(s -> type.getLightLevel())), BLOCK_ITEM);
+  public static final ItemObject<Block> enderbarkRoots = BLOCKS.register("enderbark_roots", () -> new SlimeRootsBlock(BlockBehaviour.Properties.of(/*? if <1.20 {*//*net.minecraft.world.level.material.Material.WOOD, MapColor.COLOR_BLACK*//*?}*/)/*? if >=1.20 {*/.mapColor(MapColor.COLOR_BLACK).instrument(NoteBlockInstrument.BASS)/*?}*/.strength(0.7F).randomTicks()/*? if <1.19 {*//*.sound(SoundType.ROOTS)*//*?} else {*/.sound(SoundType.MANGROVE_ROOTS)/*?}*/.noOcclusion().isSuffocating((s, w, p) -> false).isViewBlocking((s, w, p) -> false).noOcclusion()), BLOCK_ITEM);
+  public static final EnumObject<SlimeType,Block> slimyEnderbarkRoots = BLOCKS.registerEnum(SlimeType.values(), "enderbark_roots", type -> new SlimeDirtBlock(BlockBehaviour.Properties.of(/*? if <1.20 {*//*net.minecraft.world.level.material.Material.WOOD, type.getMapColor()*//*?}*/)/*? if >=1.20 {*/.mapColor(type.getMapColor())/*?}*/.strength(0.7F)/*? if <1.17 {*//*.sound(SoundType.GRAVEL)*//*?} elif <1.19 {*//*.sound(SoundType.ROOTED_DIRT)*//*?} else {*/.sound(SoundType.MUDDY_MANGROVE_ROOTS)/*?}*/.lightLevel(s -> type.getLightLevel())), BLOCK_ITEM);
 
   // plants
   public static final EnumObject<FoliageType, SlimeTallGrassBlock> slimeFern, slimeTallGrass;
@@ -269,7 +269,7 @@ public final class TinkerWorld extends TinkerModule {
   // earth
   public static final GeodeItemObject earthGeode = BLOCKS.registerGeode("earth_slime_crystal", MapColor.COLOR_LIGHT_GREEN, Sounds.EARTH_CRYSTAL, Sounds.EARTH_CRYSTAL_CHIME.getSound(), Sounds.EARTH_CRYSTAL_CLUSTER, 3, ITEM_PROPS);
   public static final ResourceKey<ConfiguredFeature<?,?>> configuredEarthGeode = key(Registries.CONFIGURED_FEATURE, "earth_geode");
-  //? if >=1.18.2 {
+  //? if >=1.18 {
   public static final ResourceKey<net.minecraft.world.level.levelgen.placement.PlacedFeature> placedEarthGeode = key(Registries.PLACED_FEATURE, "earth_geode");
   //?} else {
   /*public static final ResourceKey<ConfiguredFeature<?,?>> placedEarthGeode = key(Registries.CONFIGURED_FEATURE, "placed_earth_geode");
@@ -277,7 +277,7 @@ public final class TinkerWorld extends TinkerModule {
   // sky
   public static final GeodeItemObject skyGeode   = BLOCKS.registerGeode("sky_slime_crystal", MapColor.COLOR_BLUE, Sounds.SKY_CRYSTAL, Sounds.SKY_CRYSTAL_CHIME.getSound(), Sounds.SKY_CRYSTAL_CLUSTER, 0, ITEM_PROPS);
   public static final ResourceKey<ConfiguredFeature<?,?>> configuredSkyGeode = key(Registries.CONFIGURED_FEATURE, "sky_geode");
-  //? if >=1.18.2 {
+  //? if >=1.18 {
   public static final ResourceKey<net.minecraft.world.level.levelgen.placement.PlacedFeature> placedSkyGeode = key(Registries.PLACED_FEATURE, "sky_geode");
   //?} else {
   /*public static final ResourceKey<ConfiguredFeature<?,?>> placedSkyGeode = key(Registries.CONFIGURED_FEATURE, "placed_sky_geode");
@@ -285,7 +285,7 @@ public final class TinkerWorld extends TinkerModule {
   // ichor
   public static final GeodeItemObject ichorGeode = BLOCKS.registerGeode("ichor_slime_crystal", MapColor.COLOR_ORANGE, Sounds.ICHOR_CRYSTAL, Sounds.ICHOR_CRYSTAL_CHIME.getSound(), Sounds.ICHOR_CRYSTAL_CLUSTER, 10, ITEM_PROPS);
   public static final ResourceKey<ConfiguredFeature<?,?>> configuredIchorGeode = key(Registries.CONFIGURED_FEATURE, "ichor_geode");
-  //? if >=1.18.2 {
+  //? if >=1.18 {
   public static final ResourceKey<net.minecraft.world.level.levelgen.placement.PlacedFeature> placedIchorGeode = key(Registries.PLACED_FEATURE, "ichor_geode");
   //?} else {
   /*public static final ResourceKey<ConfiguredFeature<?,?>> placedIchorGeode = key(Registries.CONFIGURED_FEATURE, "placed_ichor_geode");
@@ -293,7 +293,7 @@ public final class TinkerWorld extends TinkerModule {
   // ender
   public static final GeodeItemObject enderGeode = BLOCKS.registerGeode("ender_slime_crystal", MapColor.COLOR_PURPLE, Sounds.ENDER_CRYSTAL, Sounds.ENDER_CRYSTAL_CHIME.getSound(), Sounds.ENDER_CRYSTAL_CLUSTER, 7, ITEM_PROPS);
   public static final ResourceKey<ConfiguredFeature<?,?>> configuredEnderGeode = key(Registries.CONFIGURED_FEATURE, "ender_geode");
-  //? if >=1.18.2 {
+  //? if >=1.18 {
   public static final ResourceKey<net.minecraft.world.level.levelgen.placement.PlacedFeature> placedEnderGeode = key(Registries.PLACED_FEATURE, "ender_geode");
   //?} else {
   /*public static final ResourceKey<ConfiguredFeature<?,?>> placedEnderGeode = key(Registries.CONFIGURED_FEATURE, "placed_ender_geode");
@@ -337,14 +337,14 @@ public final class TinkerWorld extends TinkerModule {
   //? if <1.17
   /*public static ResourceKey<ConfiguredFeature<?,?>> placedCopperOre = key(Registries.CONFIGURED_FEATURE, "placed_copper_ore");*/
   public static ResourceKey<ConfiguredFeature<?,?>> configuredSmallCobaltOre = key(Registries.CONFIGURED_FEATURE, "cobalt_ore_small");
-  //? if >=1.18.2 {
+  //? if >=1.18 {
   public static ResourceKey<net.minecraft.world.level.levelgen.placement.PlacedFeature> placedSmallCobaltOre = key(Registries.PLACED_FEATURE, "cobalt_ore_small");
   //?} else {
   /*public static ResourceKey<ConfiguredFeature<?,?>> placedSmallCobaltOre = key(Registries.CONFIGURED_FEATURE, "placed_cobalt_ore_small");
   *///?}
   // large veins, around y=16, up to 48
   public static ResourceKey<ConfiguredFeature<?,?>> configuredLargeCobaltOre = key(Registries.CONFIGURED_FEATURE, "cobalt_ore_large");
-  //? if >=1.18.2 {
+  //? if >=1.18 {
   public static ResourceKey<net.minecraft.world.level.levelgen.placement.PlacedFeature> placedLargeCobaltOre = key(Registries.PLACED_FEATURE, "cobalt_ore_large");
   //?} else {
   /*public static ResourceKey<ConfiguredFeature<?,?>> placedLargeCobaltOre = key(Registries.CONFIGURED_FEATURE, "placed_cobalt_ore_large");

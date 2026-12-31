@@ -28,7 +28,7 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.TemplateStructurePiece;
-//? if >=1.18.2 {
+//? if >=1.18 {
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 //?} else {
 /*import net.minecraft.server.level.ServerLevel;
@@ -124,8 +124,8 @@ public class IslandPiece extends TemplateStructurePiece {
     this.tree = tree;
   }
 
-  public IslandPiece(ServerLevel level, CompoundTag nbt) {
-    super(TinkerStructures.islandPiece.get(), nbt, level, id -> makeSettings(Rotation.valueOf(nbt.getString("Rot")), Mirror.valueOf(nbt.getString("Mi"))));
+  public IslandPiece(/^? if >=1.18 {^/StructurePieceSerializationContext/^?} else {^//^ServerLevel^//^?}^/ level, CompoundTag nbt) {
+    super(TinkerStructures.islandPiece.get(), nbt, level/^? if >=1.18 {^/.structureManager()/^?}^/, id -> makeSettings(Rotation.valueOf(nbt.getString("Rot")), Mirror.valueOf(nbt.getString("Mi"))));
     this.structure = slimeknights.tconstruct.compat.OldWorldgen.getIsland(ResourceLocation.tryParse(nbt.getString("Structure")));
     this.tree = find(level.registryAccess().registryOrThrow(Registries.CONFIGURED_FEATURE), nbt.getString("Tree"));
     this.numberOfTreesPlaced = nbt.getInt("NumberOfTreesPlaced");
@@ -144,7 +144,7 @@ public class IslandPiece extends TemplateStructurePiece {
   }
 
   @Override
-  //? if >=1.18.2 {
+  //? if >=1.18 {
   protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
     super.addAdditionalSaveData(context, tag);
     RegistryAccess access = context.registryAccess();
@@ -245,7 +245,7 @@ public class IslandPiece extends TemplateStructurePiece {
   @Override
   //? if >=1.19 {
   public void postProcess(WorldGenLevel world, StructureManager manager, ChunkGenerator generator, RandomSource rand, BoundingBox bounds, ChunkPos chunk, BlockPos pos) {
-  //?} elif <1.18.2 {
+  //?} elif <1.18 {
   /*public boolean postProcess(WorldGenLevel world, StructureFeatureManager manager, ChunkGenerator generator, RandomSource rand, BoundingBox bounds, ChunkPos chunk, BlockPos pos) {
   *///?} else {
   /*public void postProcess(WorldGenLevel world, StructureFeatureManager manager, ChunkGenerator generator, RandomSource rand, BoundingBox bounds, ChunkPos chunk, BlockPos pos) {
@@ -255,7 +255,7 @@ public class IslandPiece extends TemplateStructurePiece {
     // TODO: previously sea islands canceled if not enough water, but that leads to undesirable behavior as the structure "exists" but has no pieces
     // find if there is another place that can handle the check or ditch it
 //    if (true || this.structure.getPlacement().isPositionValid(world, this.templatePosition, generator)) {
-    /*? if <1.18.2 {*//*return *//*?}*/super.postProcess(world, manager, generator, rand, bounds, chunk, pos);
+    /*? if <1.18 {*//*return *//*?}*/super.postProcess(world, manager, generator, rand, bounds, chunk, pos);
 //    }
   }
 

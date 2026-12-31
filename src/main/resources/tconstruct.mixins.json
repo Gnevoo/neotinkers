@@ -76,6 +76,7 @@
     "client.AbstractClientPlayerMixin",
     "client.BlockModelMixin",
     "client.ClientPacketListenerMixin",
+    "client.ContainerScreenTickMixin",
     "client.CreativeModeInventoryScreenMixin",
     "client.EffectRenderingInventoryScreenMixin",
     "client.GameRendererReachMixin",

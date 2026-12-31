@@ -15,7 +15,7 @@ import slimeknights.tconstruct.smeltery.client.screen.module.GuiFuelModule;
 import slimeknights.tconstruct.smeltery.client.screen.module.GuiTankModule;
 import slimeknights.tconstruct.smeltery.menu.AlloyerContainerMenu;
 
-public class AlloyerScreen extends AbstractContainerScreen<AlloyerContainerMenu> implements IScreenWithFluidTank {
+public class AlloyerScreen extends AbstractContainerScreen<AlloyerContainerMenu> implements IScreenWithFluidTank/*? if >=1.17 <1.18 {*//*, slimeknights.tconstruct.compat.TickingScreen*//*?}*/ {
   private static final int[] INPUT_TANK_START_X = {54, 22, 38, 70, 6};
   private static final ResourceLocation BACKGROUND = TConstruct.getResource("textures/gui/alloyer.png");
   private static final ElementScreen SCALA = new ElementScreen(BACKGROUND, 176, 0, 34, 52, 256, 256);
@@ -56,8 +56,12 @@ public class AlloyerScreen extends AbstractContainerScreen<AlloyerContainerMenu>
   }
 
   @Override
+  //? if >=1.17 <1.18 {
+  /*public void onTick() {
+  *///?} else {
   protected void containerTick() {
     super.containerTick();
+  //?}
     // if the input count changes, update
     AlloyerBlockEntity te = menu.getTile();
     if (te != null && te.getAlloyTank().getTanks() != inputTanks.length) {

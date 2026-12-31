@@ -169,7 +169,6 @@ stonecutter.parameters {
                 replace('renderAndDecorateItem(entity, stack, x, y, seed))', 'renderAndDecorateItem(entity, stack, x, y))')
                 replace('this.minecraft.getItemRenderer().renderAndDecorateItem(stack, x, y, seed, z))', 'OldRender.renderItem(stack, x, y, z))')
                 replace('net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry', 'slimeknights.tconstruct.compat.old.client.EntityRendererRegistry')
-                replace('net.fabricmc.fabric.api.client.rendering.v1.ArmorRenderer', 'slimeknights.tconstruct.compat.old.client.ArmorRenderer')
                 replace('net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry', 'slimeknights.tconstruct.compat.old.client.EntityModelLayerRegistry')
                 replace('net.minecraft.client.renderer.entity.EntityRendererProvider', 'slimeknights.tconstruct.compat.old.client.EntityRendererProvider')
                 replace('net.minecraft.client.model.geom.EntityModelSet', 'slimeknights.tconstruct.compat.old.client.EntityModelSet')
@@ -298,7 +297,18 @@ stonecutter.parameters {
         replacements {
             string(true) {
                 replace('Lnet/minecraft/tags/TagKey;', 'Lnet/minecraft/tags/Tag;')
-                replace('.byNameCodec()', '')
+                if (current.parsed.matches('<1.18')) {
+                    replace('.byNameCodec()', '')
+                    if (current.parsed.matches('>=1.17')) {
+                        // the ones of rendering.v1 came with 1.17.1
+                        replace('net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry', 'net.fabricmc.fabric.api.client.rendereregistry.v1.EntityRendererRegistry')
+                        replace(' EntityRendererRegistry.register(', ' EntityRendererRegistry.INSTANCE.register(')
+                        replace('net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry', 'net.fabricmc.fabric.api.client.rendereregistry.v1.EntityModelLayerRegistry')
+                    }
+                    replace('net.fabricmc.fabric.api.client.rendering.v1.ArmorRenderer', 'slimeknights.tconstruct.compat.old.client.ArmorRenderer')
+                    replace('be.getBlockPos(), be.getType(), ', 'be.getBlockPos(), slimeknights.mantle.block.entity.MantleBlockEntity.SYNC_TYPE, ')
+                    replace('BlockStateProvider.simple(', 'slimeknights.tconstruct.compat.OldMethods.simpleProvider(')
+                }
                 replace('net.minecraft.server.ReloadableServerResources', 'net.minecraft.server.ServerResources')
                 replace('@Mixin(ReloadableServerResources.class)', '@Mixin(ServerResources.class)')
                 replace('net.minecraft.core.RegistryAccess.RegistryEntry', 'slimeknights.mantle.compat.registry.Holders.RegistryEntry')
@@ -309,12 +319,10 @@ stonecutter.parameters {
                 replace('HolderSet<Block>', 'slimeknights.tconstruct.compat.BlockSet')
                 replace('RegistryCodecs.homogeneousList(Registry.BLOCK_REGISTRY)', 'slimeknights.tconstruct.compat.BlockSet.CODEC')
                 replace('net.minecraft.tags.TagManager.getTagDir(', 'slimeknights.mantle.compat.registry.Holders.tagFolder(')
-                replace('BlockStateProvider.simple(', 'slimeknights.tconstruct.compat.OldMethods.simpleProvider(')
                 replace('net.minecraft.world.level.levelgen.blockpredicates.BlockPredicate', 'slimeknights.tconstruct.compat.BlockPredicate')
                 replace('Mth.positiveCeilDiv(', '-Math.floorDiv(-')
                 replace('getCurrentVersion().getDataVersion().getVersion()', 'getCurrentVersion().getWorldVersion()')
                 replace('missingItemCache.computeIfAbsent(', 'missingItemCache.computeBooleanIfAbsent(')
-                replace('be.getBlockPos(), be.getType(), ', 'be.getBlockPos(), slimeknights.mantle.block.entity.MantleBlockEntity.SYNC_TYPE, ')
                 replace('ItemTags.LOGS', 'slimeknights.tconstruct.compat.OldMethods.itemTag(ItemTags.LOGS)')
                 replace('ItemTags.PLANKS', 'slimeknights.tconstruct.compat.OldMethods.itemTag(ItemTags.PLANKS)')
                 replace('ItemTags.BANNERS', 'slimeknights.tconstruct.compat.OldMethods.itemTag(ItemTags.BANNERS)')
@@ -338,7 +346,9 @@ stonecutter.parameters {
                 replace('net\\.minecraft\\.resources\\.RegistryOps\\b', 'slimeknights.mantle.compat.registry.RegistryOps', '', '')
                 replace('\\b(\\w+(?:\\(\\))?)\\.builtInRegistryHolder\\(\\)', "${holders}.of(\$1)".toString(), '', '')
                 replace('\\b(\\w+)\\.verticalCollisionBelow\\b', '$1.isOnGround()', '', '')
-                replace('\\b(\\w+)\\.scheduleTick\\(', 'slimeknights.tconstruct.compat.OldMethods.scheduleTick($1, ', '', '')
+                if (current.parsed.matches('<1.18')) {
+                    replace('\\b(\\w+)\\.scheduleTick\\(', 'slimeknights.tconstruct.compat.OldMethods.scheduleTick($1, ', '', '')
+                }
                 replace('\\b(\\w+(?:\\.toStack\\(\\))?)\\.getRecipeRemainder\\(\\)', 'slimeknights.tconstruct.compat.OldFabricItem.remainder($1)', '', '')
                 replace('\\b(\\w+)\\.closerToCenterThan\\(([\\w.]+\\(\\)), ', 'slimeknights.tconstruct.compat.OldMethods.closerToCenterThan($1, $2, ', '', '')
                 replace('\\b(\\w+(?:\\.\\w+\\(\\))?)\\.distToCenterSqr\\(', 'slimeknights.tconstruct.compat.OldMethods.distToCenterSqr($1, ', '', '')
@@ -360,6 +370,15 @@ stonecutter.parameters {
                 replace(owner + '\\.getHolderOrThrow\\(', "${holders}.getOrThrow(\$1, ".toString(), '', '')
                 replace('\\b((?:net\\.minecraft\\.core\\.registries\\.)?BuiltInRegistries\\.\\w+|lookup|enchantmentRegistry|registry|' + '(?:\\w+(?:\\(\\))?\\.)*registryOrThrow\\([\\w.]*\\))\\.getHolder\\(', "${holders}.get(\$1, ".toString(), '', '')
                 replace('\\b(registry|enchantments|BuiltInRegistries\\.\\w+)\\.getTag\\(', "${holders}.getTag(\$1, ".toString(), '', '')
+            }
+        }
+    }
+    if (current.parsed.matches('>=1.19 <1.19.3')) {
+        replacements {
+            regex(true) {
+                // the same jar runs on 1.19 and 1.19.1, whose Fabric API does not have it
+                replace('\\b(\\w+(?:\\.toStack\\(\\))?)\\.getRecipeRemainder\\(\\)', 'slimeknights.tconstruct.compat.OldFabricItem.remainder($1)', '', '')
+                replace('(?<![\\w.])getWrappedModel\\(\\)', 'wrapped', '', '')
             }
         }
     }
@@ -390,10 +409,7 @@ stonecutter.parameters {
                 replace('cache.writeIfNeeded(', 'slimeknights.mantle.compat.data.StableJson.writeIfNeeded(cache, ')
                 replace('DataProvider.KEY_COMPARATOR', 'slimeknights.mantle.compat.data.StableJson.KEY_COMPARATOR')
                 replace('BufferUploader.drawWithShader(buffer.end())', 'slimeknights.mantle.compat.CompatUtil.draw(buffer)')
-                replace('LandPathNodeTypesRegistry', 'BlockPathTypeRegistry')
-                replace('net.fabricmc.fabric.api.registry.LandPathNodeTypesRegistry', 'slimeknights.mantle.compat.BlockPathTypeRegistry')
                 replace('.noLootTable()', '.noDrops()')
-                replace('ContainerItemContext.withConstant(', 'ContainerItemContext.withInitial(')
                 replace('getEntityRenderDispatcher().getItemInHandRenderer()', 'getItemInHandRenderer()')
                 replace('BuiltinDimensionTypes.OVERWORLD', 'DimensionType.OVERWORLD_LOCATION')
                 replace('import net.minecraft.world.level.dimension.BuiltinDimensionTypes;', 'import net.minecraft.world.level.dimension.DimensionType;')
@@ -430,6 +446,9 @@ stonecutter.parameters {
     if (current.parsed.matches('<1.19.3')) {
         replacements {
             string(true) {
+                replace('LandPathNodeTypesRegistry', 'BlockPathTypeRegistry')
+                replace('net.fabricmc.fabric.api.registry.LandPathNodeTypesRegistry', 'slimeknights.mantle.compat.BlockPathTypeRegistry')
+                replace('ContainerItemContext.withConstant(', 'ContainerItemContext.withInitial(')
                 replace('net.minecraft.core.registries.', 'slimeknights.mantle.compat.registry.')
                 replace('import net.minecraft.core.HolderLookup;', 'import net.minecraft.core.RegistryAccess;')
                 replace('HolderLookup.Provider', 'RegistryAccess')

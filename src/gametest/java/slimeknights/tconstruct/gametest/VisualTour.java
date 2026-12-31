@@ -164,7 +164,7 @@ public class VisualTour implements ClientModInitializer {
     var biomes = registries.registryOrThrow(net.minecraft.core.Registry.BIOME_REGISTRY);
     var flat = new net.minecraft.world.level.levelgen.FlatLevelSource(net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings.getDefault(biomes));
     client.createLevel("visual_tour_" + System.currentTimeMillis(), settings, registries, new net.minecraft.world.level.levelgen.WorldGenSettings(0, false, false,
-      net.minecraft.world.level.levelgen.WorldGenSettings.withOverworld(types, net.minecraft.world.level.dimension.DimensionType.defaultDimensions(types, biomes, registries.registryOrThrow(net.minecraft.core.Registry.NOISE_GENERATOR_SETTINGS_REGISTRY), 0), flat)));
+      net.minecraft.world.level.levelgen.WorldGenSettings.withOverworld(types, net.minecraft.world.level.dimension.DimensionType.defaultDimensions(/^? if >=1.18 {^//^registries^//^?} else {^/types, biomes, registries.registryOrThrow(net.minecraft.core.Registry.NOISE_GENERATOR_SETTINGS_REGISTRY)/^?}^/, 0), flat)));
     *///?} elif <1.19 {
     /*net.minecraft.core.RegistryAccess registries = net.minecraft.core.RegistryAccess.BUILTIN.get();
     var structures = registries.registryOrThrow(net.minecraft.core.Registry.STRUCTURE_SET_REGISTRY);
@@ -211,8 +211,32 @@ public class VisualTour implements ClientModInitializer {
   }
 
   private void screenshot(int wait, String name) {
+    //? if >=1.17 <1.18 {
+    /*step(wait, () -> grab(name + ".png"));
+    *///?} else {
     step(wait, () -> Screenshot.grab(client.gameDirectory, name + ".png", /*? if <1.17 {*//*client.getMainRenderTarget().width, client.getMainRenderTarget().height, *//*?}*/client.getMainRenderTarget(), /*? if >=1.21.6 {*//*1, *//*?}*/message -> {}));
+    //?}
   }
+
+  //? if >=1.17 <1.18 {
+  /*// the method also takes the size on 1.17
+  private void grab(String name) {
+    java.util.function.Consumer<net.minecraft.network.chat.Component> receiver = message -> {};
+    try {
+      Screenshot.grab(client.gameDirectory, name, client.getMainRenderTarget(), receiver);
+    } catch (NoSuchMethodError e) {
+      for (java.lang.reflect.Method method : Screenshot.class.getMethods()) {
+        if (method.getParameterCount() == 6 && method.getParameterTypes()[1] == String.class) {
+          try {
+            method.invoke(null, client.gameDirectory, name, client.getWindow().getWidth(), client.getWindow().getHeight(), client.getMainRenderTarget(), receiver);
+          } catch (ReflectiveOperationException error) {
+            LOG.error("VISUAL TOUR: no screenshot", error);
+          }
+        }
+      }
+    }
+  }
+  *///?}
 
   private void look(double x, double y, double z, float yaw, float pitch) {
     // do not fall before the screenshot

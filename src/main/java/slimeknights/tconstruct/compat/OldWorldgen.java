@@ -16,7 +16,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.biome.Biome.BiomeCategory;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.levelgen.GenerationStep;
-/^? if >=1.17 {^/import net.minecraft.world.level.levelgen.VerticalAnchor;/^?}^/
+/^? if >=1.17 <1.18 {^//^import net.minecraft.world.level.levelgen.VerticalAnchor;^//^?}^/
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.feature.ConfiguredStructureFeature;
 import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
@@ -63,13 +63,20 @@ public final class OldWorldgen {
     place("sky_geode", range("sky_geode", 16, 54).squared().chance(128));
     place("ichor_geode", range("ichor_geode", 79, 111).squared().chance(52));
     place("ender_geode", range("ender_geode", 16, 64).squared().chance(256));
-    ^//^?} else {^/place("cobalt_ore_small", feature("cobalt_ore_small").rangeUniform(VerticalAnchor.aboveBottom(8), VerticalAnchor.belowTop(8)).squared().count(5));
+    ^//^?} elif >=1.18 {^/
+    // the same files as in later versions
+    readFiles("placed", (id, json) -> {
+      ConfiguredFeature<?,?> feature = feature(net.minecraft.util.GsonHelper.getAsString(json.getAsJsonObject(), "feature").replace(TConstruct.MOD_ID + ":", ""));
+      var placement = parse(net.minecraft.world.level.levelgen.placement.PlacementModifier.CODEC.listOf(), id, json.getAsJsonObject().get("placement"));
+      Registry.register(BuiltinRegistries.PLACED_FEATURE, id, new net.minecraft.world.level.levelgen.placement.PlacedFeature(() -> feature, placement));
+    });
+    /^?} else {^//^place("cobalt_ore_small", feature("cobalt_ore_small").rangeUniform(VerticalAnchor.aboveBottom(8), VerticalAnchor.belowTop(8)).squared().count(5));
     place("cobalt_ore_large", feature("cobalt_ore_large").rangeTriangle(VerticalAnchor.absolute(8), VerticalAnchor.absolute(32)).squared().count(3));
     place("earth_geode", feature("earth_geode").rangeUniform(VerticalAnchor.aboveBottom(6), VerticalAnchor.aboveBottom(54)).squared().rarity(256));
     place("sky_geode", feature("sky_geode").rangeUniform(VerticalAnchor.aboveBottom(16), VerticalAnchor.aboveBottom(54)).squared().rarity(128));
     place("ichor_geode", feature("ichor_geode").rangeUniform(VerticalAnchor.belowTop(48), VerticalAnchor.belowTop(16)).squared().rarity(52));
     place("ender_geode", feature("ender_geode").rangeUniform(VerticalAnchor.aboveBottom(16), VerticalAnchor.aboveBottom(64)).squared().rarity(256));
-    /^?}^/
+    ^//^?}^/
 
     islands(30, 9,
       new Variant(island("earth_slime_island"), 1, List.of(BiomeCategory.OCEAN)),
@@ -104,9 +111,10 @@ public final class OldWorldgen {
     return island;
   }
 
-  private static void place(String name, ConfiguredFeature<?,?> feature) {
+  /^? if <1.18 {^//^private static void place(String name, ConfiguredFeature<?,?> feature) {
     Registry.register(BuiltinRegistries.CONFIGURED_FEATURE, TConstruct.getResource("placed_" + name), feature);
   }
+  ^//^?}^/
 
   private static void islands(int spacing, int separation, Variant... variants) {
     for (Variant variant : variants) {
@@ -125,22 +133,28 @@ public final class OldWorldgen {
     }
   }
 
-  // Reads the files of the mod, which the data packs do not load
   private static <T> Map<ResourceLocation,T> load(String folder, Codec<T> codec) {
-    Path root = FabricLoader.getInstance().getModContainer(TConstruct.MOD_ID).orElseThrow().findPath("data/tconstruct/old_worldgen/" + folder).orElseThrow();
     Map<ResourceLocation,T> loaded = new HashMap<>();
+    readFiles(folder, (id, json) -> loaded.put(id, parse(codec, id, json)));
+    return loaded;
+  }
+
+  private static <T> T parse(Codec<T> codec, ResourceLocation id, JsonElement json) {
+    return codec.parse(JsonOps.INSTANCE, json).getOrThrow(false, error -> TConstruct.LOG.error("Wrong world generation {}: {}", id, error));
+  }
+
+  // Reads the files of the mod, which the data packs do not load
+  private static void readFiles(String folder, java.util.function.BiConsumer<ResourceLocation,JsonElement> consumer) {
+    Path root = FabricLoader.getInstance().getModContainer(TConstruct.MOD_ID).orElseThrow().findPath("data/tconstruct/old_worldgen/" + folder).orElseThrow();
     try (Stream<Path> files = Files.list(root)) {
       for (Path file : (Iterable<Path>) files.sorted()::iterator) {
-        String name = file.getFileName().toString().replace(".json", "");
         try (Reader reader = Files.newBufferedReader(file)) {
-          JsonElement json = new JsonParser().parse(reader);
-          loaded.put(TConstruct.getResource(name), codec.parse(JsonOps.INSTANCE, json).getOrThrow(false, error -> TConstruct.LOG.error("Wrong {} {}: {}", folder, name, error)));
+          consumer.accept(TConstruct.getResource(file.getFileName().toString().replace(".json", "")), new JsonParser().parse(reader));
         }
       }
     } catch (IOException e) {
       throw new IllegalStateException("Failed to read the world generation of the mod", e);
     }
-    return loaded;
   }
 }
 *///?}

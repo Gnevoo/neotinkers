@@ -63,7 +63,7 @@ public class StationTabPacket implements ISimplePacket {
 
       if (!heldStack.isEmpty()) {
         sender.containerMenu.setCarried(heldStack);
-        TinkerNetwork.getInstance().sendVanillaPacket(sender, new ClientboundContainerSetSlotPacket(-1, /*? if >=1.17 {*/-1, /*?}*/-1, heldStack));
+        TinkerNetwork.getInstance().sendVanillaPacket(sender, /*? if >=1.17 <1.18 {*//*slimeknights.tconstruct.compat.OldMethods.carriedItem(heldStack)*//*?} elif <1.17 {*//*new ClientboundContainerSetSlotPacket(-1, -1, heldStack)*//*?} else {*/new ClientboundContainerSetSlotPacket(-1, -1, -1, heldStack)/*?}*/);
       }
     }
   }

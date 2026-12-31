@@ -1,6 +1,6 @@
 package slimeknights.tconstruct.gametest;
 
-//? if >=1.18
+//? if >=1.18.2
 import net.blay09.mods.craftingtweaks.CraftingTweaksProviderManager;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.fabricmc.loader.api.FabricLoader;
@@ -178,7 +178,7 @@ public class CompatGameTests implements FabricGameTest {
     helper.succeed();
   }
 
-  //? if >=1.18 {
+  //? if >=1.18.2 {
   @GameTest(template = EMPTY_STRUCTURE)
   public void craftingTweaks(GameTestHelper helper) {
     if (skip(helper, "craftingtweaks")) {
@@ -213,7 +213,7 @@ public class CompatGameTests implements FabricGameTest {
     helper.succeed();
   }
 
-  //? if >=1.18 {
+  //? if >=1.18.2 {
   /** Separate class as it can only be loaded if the mod is present */
   private static class CraftingTweaks {
     /** Clears the grid as the button does, returning false if the menu has no grid */

@@ -1,6 +1,6 @@
 package slimeknights.tconstruct.mixin;
 
-//? if <1.18 {
+//? if <1.18.2 {
 /*import com.google.common.collect.Multimap;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;

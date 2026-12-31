@@ -45,8 +45,10 @@ import java.util.Iterator;
 public class ToolRenderEvents {
   /** Maximum number of blocks from the iterator to render */
   private static final int MAX_BLOCKS = 60;
+  //? if <1.21.9 {
   /** True while drawing the outline of the extra blocks */
   private static boolean highlighting = false;
+  //?}
 
   /** Registers the event listeners */
   public static void init() {

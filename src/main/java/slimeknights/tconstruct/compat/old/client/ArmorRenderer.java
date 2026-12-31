@@ -1,6 +1,6 @@
 package slimeknights.tconstruct.compat.old.client;
 
-//? if <1.17 {
+//? if <1.18 {
 /*import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -13,7 +13,7 @@ import javax.annotation.Nullable;
 import java.util.HashMap;
 import java.util.Map;
 
-// Draws the armor of an item, as the class that the Fabric API has since 1.17. HumanoidArmorLayerMixin uses them
+// Draws the armor of an item, as the class that the Fabric API has since 1.17.1. HumanoidArmorLayerMixin uses them
 @FunctionalInterface
 public interface ArmorRenderer {
   Map<Item,ArmorRenderer> RENDERERS = new HashMap<>();

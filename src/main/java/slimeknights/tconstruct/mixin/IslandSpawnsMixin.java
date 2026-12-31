@@ -24,7 +24,7 @@ public class IslandSpawnsMixin {
   private void tconstruct$islandMonsters(Biome biome, StructureFeatureManager manager, MobCategory category, BlockPos pos, CallbackInfoReturnable<WeightedRandomList<MobSpawnSettings.SpawnerData>> cir) {
     if (category == MobCategory.MONSTER) {
       for (IslandStructure structure : OldWorldgen.getStructures()) {
-        StructureStart<?> start = manager.getStructureAt(pos, false, structure);
+        StructureStart<?> start = manager.getStructureAt(pos, /^? if <1.18 {^/false, /^?}^/structure);
         if (start.isValid() && start.getPieces().get(0) instanceof IslandPiece piece && piece.getIsland() != null) {
           cir.setReturnValue(piece.getIsland().monsters());
           return;

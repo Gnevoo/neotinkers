@@ -1,6 +1,6 @@
 package slimeknights.tconstruct.mixin;
 
-//? if <1.19 {
+//? if <1.19.3 {
 /*import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -13,7 +13,7 @@ import slimeknights.tconstruct.tools.logic.EquipmentChangeWatcher;
 
 import java.util.Map;
 
-// Tells the modifiers about changes in the equipment, the Fabric API has an event since 1.19
+// Tells the modifiers about changes in the equipment, the Fabric API has an event since the last ones of 1.19.2
 @Mixin(LivingEntity.class)
 abstract class LivingEntityEquipmentMixin {
   @Inject(method = "collectEquipmentChanges", at = @At(value = "INVOKE", target = "Ljava/util/Map;put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;", remap = false))

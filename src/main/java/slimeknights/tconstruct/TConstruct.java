@@ -29,7 +29,7 @@ import slimeknights.tconstruct.library.utils.Util;
 //? if >=1.21 <1.21.2 {
 import slimeknights.tconstruct.plugin.DummmmmmyPlugin;
 //?}
-//? if >=1.18
+//? if >=1.18.2
 import slimeknights.tconstruct.plugin.craftingtweaks.CraftingTweaksPlugin;
 import slimeknights.tconstruct.shared.TinkerAttributes;
 import slimeknights.tconstruct.shared.TinkerCommons;
@@ -89,7 +89,7 @@ public class TConstruct implements ModInitializer {
 
     // integrations with code, the classes may only be loaded if the mod is present
     FabricLoader loader = FabricLoader.getInstance();
-    //? if >=1.18 {
+    //? if >=1.18.2 {
     if (loader.isModLoaded("craftingtweaks")) {
       CraftingTweaksPlugin.init();
     }
