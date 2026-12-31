@@ -68,6 +68,8 @@ public class WorldClientEvents extends ClientEventBase {
 
     // piglin
     Supplier<LayerDefinition> piglinHead = Suppliers.memoize(() -> LayerDefinition.create(PiglinHeadModel.createHeadModel(), 64, 64));
+    //? if <1.19.3
+    /*registerLayerDefinition(TinkerHeadType.PIGLIN, piglinHead);*/
     registerLayerDefinition(TinkerHeadType.PIGLIN_BRUTE, piglinHead);
     registerLayerDefinition(TinkerHeadType.ZOMBIFIED_PIGLIN, piglinHead);
 
@@ -96,7 +98,7 @@ public class WorldClientEvents extends ClientEventBase {
     registerHeadModel(TinkerHeadType.SPIDER, MaterialIds.string, ResourceLocation.parse("textures/entity/spider/spider.png"));
     registerHeadModel(TinkerHeadType.CAVE_SPIDER, MaterialIds.darkthread, ResourceLocation.parse("textures/entity/spider/cave_spider.png"));
     // piglins
-    SlimeskullArmorRenderer.registerPiglinHeadModel(MaterialIds.gold, ModelLayers.PIGLIN_HEAD, ResourceLocation.parse("textures/entity/piglin/piglin.png"));
+    /*? if <1.19.3 {*//*registerPiglinHeadModel(TinkerHeadType.PIGLIN, MaterialIds.gold*//*?} else {*/SlimeskullArmorRenderer.registerPiglinHeadModel(MaterialIds.gold, ModelLayers.PIGLIN_HEAD/*?}*/, ResourceLocation.parse("textures/entity/piglin/piglin.png"));
     registerPiglinHeadModel(TinkerHeadType.PIGLIN_BRUTE, MaterialIds.roseGold, ResourceLocation.parse("textures/entity/piglin/piglin_brute.png"));
     registerPiglinHeadModel(TinkerHeadType.ZOMBIFIED_PIGLIN, MaterialIds.pigIron, ResourceLocation.parse("textures/entity/piglin/zombified_piglin.png"));
     // crafted

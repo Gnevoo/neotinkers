@@ -262,6 +262,11 @@ public class DataGameTests implements FabricGameTest {
   /** The game closes if a tab lists an item twice */
   @GameTest(template = EMPTY_STRUCTURE)
   public void creativeTabsBuild(GameTestHelper helper) {
+    //? if <1.19.3 {
+    /*for (var tab : slimeknights.tconstruct.compat.CreativeTabs.tabs()) {
+      helper.assertTrue(!tab.stacks().isEmpty(), "Empty tab " + tab.id());
+    }
+    *///?} else {
     //? if >=1.19.4
     var parameters = new CreativeModeTab.ItemDisplayParameters(helper.getLevel().enabledFeatures(), true, helper.getLevel().registryAccess());
     //? if >=1.20 {
@@ -276,6 +281,7 @@ public class DataGameTests implements FabricGameTest {
         helper.assertFalse(tab.getDisplayItems().isEmpty(), "Empty tab " + tab.getDisplayName().getString());
       }
     }
+    //?}
     helper.succeed();
   }
 

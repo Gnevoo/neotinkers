@@ -33,7 +33,7 @@ final class TestPlayers {
     CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "test-player")/*? if >=1.20.5 {*/, false/*?}*/);
     ServerPlayer player = new ServerPlayer(helper.getLevel().getServer(), helper.getLevel(), cookie.gameProfile(), cookie.clientInformation());
     //?} else {
-    /*ServerPlayer player = new ServerPlayer(helper.getLevel().getServer(), helper.getLevel(), new GameProfile(UUID.randomUUID(), "test-player"));
+    /*ServerPlayer player = new ServerPlayer(helper.getLevel().getServer(), helper.getLevel(), new GameProfile(UUID.randomUUID(), "test-player")/^? if <1.19.3 {^//^, null^//^?}^/);
     *///?}
     //? if <1.20
     /*addProfileCache(helper.getLevel().getServer());*/
@@ -46,7 +46,7 @@ final class TestPlayers {
     channel.pipeline().fireChannelActive();
     helper.getLevel().getServer().getPlayerList().placeNewPlayer(connection, player/*? if >=1.20.2 {*/, cookie/*?}*/);
     player.setGameMode(GameType.SURVIVAL);
-    player./*? if >=1.21.5 {*//*snapTo*//*?} else {*/moveTo/*?}*/(helper.absoluteVec(target.west().getCenter()));
+    player./*? if >=1.21.5 {*//*snapTo*//*?} else {*/moveTo/*?}*/(helper.absoluteVec(net.minecraft.world.phys.Vec3.atCenterOf(target.west())));
     player.setItemInHand(InteractionHand.MAIN_HAND, held);
     return player;
   }
@@ -80,7 +80,7 @@ final class TestPlayers {
   /** Right clicks a side of the block at the target */
   static InteractionResult useOn(GameTestHelper helper, ServerPlayer player, BlockPos target, Direction side) {
     BlockPos pos = helper.absolutePos(target);
-    return player.gameMode.useItemOn(player, helper.getLevel(), player.getMainHandItem(), InteractionHand.MAIN_HAND, new BlockHitResult(pos.getCenter().relative(side, 0.5), side, pos, false));
+    return player.gameMode.useItemOn(player, helper.getLevel(), player.getMainHandItem(), InteractionHand.MAIN_HAND, new BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(pos).relative(side, 0.5), side, pos, false));
   }
 
   /** Removes the player from the server */

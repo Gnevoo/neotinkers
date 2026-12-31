@@ -146,7 +146,7 @@ public record PlaceBlockFluidEffect(@Nullable Block block, @Nullable SoundEvent 
           BlockState placed = world.getBlockState(clicked);
           SoundType soundType = placed.getSoundType();
           serverPlayer.connection.send(new ClientboundSoundPacket(
-            BuiltInRegistries.SOUND_EVENT.wrapAsHolder(Objects.requireNonNullElse(sound, soundType.getPlaceSound())),
+            /*? if <1.19.3 {*//*Objects.requireNonNullElse(sound, soundType.getPlaceSound())*//*?} else {*/BuiltInRegistries.SOUND_EVENT.wrapAsHolder(Objects.requireNonNullElse(sound, soundType.getPlaceSound()))/*?}*/,
             SoundSource.BLOCKS, clicked.getX(), clicked.getY(), clicked.getZ(), (soundType.getVolume() + 1.0F) / 2.0F, soundType.getPitch() * 0.8F, TConstruct.RANDOM.nextLong()));
         }
         return 1;

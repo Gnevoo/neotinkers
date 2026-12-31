@@ -68,7 +68,7 @@ stonecutter.parameters {
                 replace('@Override\\s+public String getCreatorNamespace', 'public String getCreatorNamespace', '', '')
                 // enchantments are in a fixed registry
                 if (current.parsed.matches('<1.20.2')) {
-                    replace('(?<!enchantment\\.)\\bEnchantments\\.([A-Z_]+)\\b', 'net.minecraft.core.registries.BuiltInRegistries.ENCHANTMENT.getResourceKey(Enchantments.$1).orElseThrow()', '', '')
+                    replace('(?<!enchantment\\.)\\bEnchantments\\.([A-Z_]+)\\b', (current.parsed.matches('<1.19.3') ? 'slimeknights.mantle.compat.registry' : 'net.minecraft.core.registries') + '.BuiltInRegistries.ENCHANTMENT.getResourceKey(Enchantments.$1).orElseThrow()', '', '')
                 } else {
                     replace('(?<!enchantment\\.)\\bEnchantments\\.([A-Z_]+)\\b', 'Enchantments.$1.builtInRegistryHolder().key()', '', '')
                 }
@@ -91,7 +91,7 @@ stonecutter.parameters {
             regex(true) {
                 replace('(?<!\\bcontext)(?<!\\blevelEntry)(?<!levels\\.get\\(0\\))(?<!size\\(\\) - 1\\))\\.level\\(\\)', '.getLevel()', '', '')
                 // the game tests had no assertFalse
-                replace('helper\\.assertFalse\\((.+), "', 'helper.assertTrue(!($1), "', '', '')
+                replace('helper\\.assertFalse\\((.+), "', current.parsed.matches('<1.19.3') ? 'OldChecks.assertTrue(helper, !($1), "' : 'helper.assertTrue(!($1), "', '', '')
             }
         }
     }
@@ -110,7 +110,9 @@ stonecutter.parameters {
                 replace('net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage', 'slimeknights.tconstruct.compat.SlottedStorage')
                 replace('net.minecraft.util.FastColor.ABGR32', 'slimeknights.tconstruct.compat.ABGR32')
                 replace('Registries.DAMAGE_TYPE', 'slimeknights.mantle.compat.damage.DamageType.REGISTRY')
-                replace('import net.minecraft.world.item.CreativeModeTab.ItemDisplayParameters;', 'import net.minecraft.world.flag.FeatureFlagSet;')
+                if (!current.parsed.matches('<1.19.3')) {
+                    replace('import net.minecraft.world.item.CreativeModeTab.ItemDisplayParameters;', 'import net.minecraft.world.flag.FeatureFlagSet;')
+                }
                 replace('level.damageSources().generic()', 'net.minecraft.world.damagesource.DamageSource.GENERIC')
                 replace('entityIn.damageSources().cactus()', 'net.minecraft.world.damagesource.DamageSource.CACTUS')
                 replace('worldIn.damageSources().fall()', 'net.minecraft.world.damagesource.DamageSource.FALL')
@@ -124,10 +126,101 @@ stonecutter.parameters {
                 replace('(?<![\\w.)])((?:\\w+(?:\\(\\))?\\.)*\\w+(?:\\(\\))?)\\.nonEmptyViews\\(\\)', 'slimeknights.mantle.compat.CompatUtil.nonEmptyViews($1)', '', '')
                 replace('\\b(\\w+)\\.is\\((DamageTypeTags|slimeknights\\.mantle\\.compat\\.damage\\.DamageTypeTags|TinkerTags\\.DamageTypes|TinkerDamageTypes)\\.', 'slimeknights.mantle.compat.damage.DamageTypeManager.is($1, $2.', '', '')
                 replace('(?:\\b\\w+\\.)?\\bdamageSources\\(\\)\\.(playerAttack|mobAttack|thrown)\\(', 'net.minecraft.world.damagesource.DamageSource.$1(', '', '')
-                replace('\\(ItemDisplayParameters itemDisplayParameters, ((?:CreativeModeTab\\.)?Output \\w+)\\)', '(FeatureFlagSet itemDisplayParameters, $1, boolean operator)', '', '')
+                if (!current.parsed.matches('<1.19.3')) {
+                    replace('\\(ItemDisplayParameters itemDisplayParameters, ((?:CreativeModeTab\\.)?Output \\w+)\\)', '(FeatureFlagSet itemDisplayParameters, $1, boolean operator)', '', '')
+                }
                 replace('\\(itemDisplayParameters, (\\w+)\\)', '(itemDisplayParameters, $1, operator)', '', '')
                 replace('(?<!item\\.)\\bFastColor\\.ABGR32\\b', 'slimeknights.tconstruct.compat.ABGR32', '', '')
                 replace('(?<!item\\.)\\bItemDisplayContext\\b', 'TransformType', '', '')
+            }
+        }
+    }
+    if (current.parsed.matches('<1.19.3')) {
+        replacements {
+            string(true) {
+                replace('net.minecraft.core.registries.', 'slimeknights.mantle.compat.registry.')
+                replace('import net.minecraft.core.HolderLookup;', 'import net.minecraft.core.RegistryAccess;')
+                replace('HolderLookup.Provider', 'RegistryAccess')
+                replace('net.minecraft.resources.FileToIdConverter', 'slimeknights.mantle.compat.resource.FileToIdConverter')
+                replace('net.minecraft.world.item.crafting.CookingBookCategory', 'slimeknights.mantle.compat.recipe.CookingBookCategory')
+                replace('net.minecraft.world.item.crafting.CraftingBookCategory', 'slimeknights.mantle.compat.recipe.CraftingBookCategory')
+                replace('import net.minecraft.data.recipes.RecipeCategory;', '')
+                replace('org.joml.', 'com.mojang.math.')
+                replace('import com.mojang.math.Axis;', 'import com.mojang.math.Vector3f;')
+                replace('import net.minecraft.client.renderer.texture.SpriteContents;', 'import net.minecraft.client.renderer.texture.TextureAtlasSprite;')
+                replace('implements DataProvider', 'implements slimeknights.mantle.compat.data.AsyncDataProvider')
+                replace('DataProvider.saveStable(', 'slimeknights.mantle.compat.data.AsyncDataProvider.saveStable(')
+                replace('CompletableFuture<?> run(CachedOutput', 'CompletableFuture<?> runAsync(CachedOutput')
+                replace('net.minecraft.Util.getOrThrow(', 'slimeknights.mantle.compat.CompatUtil.getOrThrow(')
+                replace('net.minecraft.client.gui.components.Renderable', 'net.minecraft.client.gui.components.Widget')
+                replace('TooltipFlag.NORMAL', 'TooltipFlag.Default.NORMAL')
+                replace('helper.assertTrue(', 'OldChecks.assertTrue(helper, ')
+                replace('helper.spawnItem(Items', 'OldChecks.spawnItem(helper, Items')
+                // recipes had no category in the book
+                replace('super(id, group, category, ', 'super(id, group, ')
+                replace('net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup', 'slimeknights.tconstruct.compat.CreativeTabs')
+                replace('FabricItemGroup.builder(', 'CreativeTabs.builder(')
+                replace('net.minecraft.world.item.CreativeModeTab.Output', 'slimeknights.tconstruct.compat.CreativeTabs.Output')
+                replace('net.minecraft.world.item.CreativeModeTab.TabVisibility', 'slimeknights.tconstruct.compat.CreativeTabs.TabVisibility')
+                replace('import net.minecraft.world.item.CreativeModeTab.ItemDisplayParameters;', 'import slimeknights.tconstruct.compat.CreativeTabs.FeatureFlagSet;')
+                replace('import net.minecraft.world.flag.FeatureFlagSet;', '')
+                replace('import net.minecraft.world.level.Level.ExplosionInteraction;', '')
+                replace('import net.minecraft.world.item.ItemStackLinkedSet;', '')
+                replace('net.minecraft.client.model.PiglinHeadModel', 'slimeknights.tconstruct.compat.PiglinHeadModel')
+                replace('BlockInteraction.KEEP', 'BlockInteraction.NONE')
+                replace('new EnumLoadable<>(Explosion.BlockInteraction.class)', 'slimeknights.tconstruct.compat.OldBlockInteractions.LOADABLE')
+                replace('BlockStateBase::canBeReplaced', 'state -> state.getMaterial().isReplaceable()')
+                replace('SoundEvent.createVariableRangeEvent(', 'new SoundEvent(')
+                replace('implements Renderable, ', 'implements Widget, ')
+                replace('FabricDataGenerator.Pack ', 'FabricDataGenerator ')
+                replace('super(id, CraftingBookCategory.EQUIPMENT)', 'super(id)')
+                replace('super(idIn, CraftingBookCategory.EQUIPMENT)', 'super(idIn)')
+                replace('getGroup(), category(), ', 'getGroup(), CraftingBookCategory.MISC, ')
+                replace('ShapedRecipe::category', 'r -> CraftingBookCategory.MISC')
+                replace('ShapelessRecipe::category', 'r -> CraftingBookCategory.MISC')
+                replace('.lookup(Registries.ENCHANTMENT)', '.registry(Registries.ENCHANTMENT)')
+                replace('getResourcePackDirectory()', 'getResourcePackDirectory().toPath()')
+                replace('.getVariant() == MushroomType', '.getMushroomType() == MushroomType')
+            }
+            regex(true) {
+                replace('(?<!\\bmat)(?<!\\bmaterial)\\.atlasLocation\\(\\)', '.atlas().location()', '', '')
+                replace('(?<!getAttributeValue\\()\\bTinkerAttributes\\.(GOOD_EFFECT_DURATION|BAD_EFFECT_DURATION)\\.holder\\(\\)(?= :|\\))', 'TinkerAttributes.$1.get()', '', '')
+                replace('\\brecipe\\.category\\(\\)', 'CraftingBookCategory.MISC', '', '')
+                replace('\\bBlockInteraction\\.DESTROY_WITH_DECAY\\b', 'BlockInteraction.DESTROY', '', '')
+                replace('\\bBlockInteraction\\.DESTROY\\b', 'BlockInteraction.BREAK', '', '')
+                replace('\\b((?:\\w+\\.)?\\w+(?:\\(\\))?)\\.isArmor\\(\\)', '$1.getType() == net.minecraft.world.entity.EquipmentSlot.Type.ARMOR', '', '')
+                replace('\\.canBeReplaced\\(\\)', '.getMaterial().isReplaceable()', '', '')
+                replace('getAttributeValue\\((TinkerAttributes\\.\\w+)\\.holder\\(\\)\\)', 'getAttributeValue($1.get())', '', '')
+                replace('\\.contents\\(\\)(?!\\.(?:name|width|height)\\(\\))', '', '', '')
+                replace('\\.contents\\(\\)\\.width\\(\\)', '.getWidth()', '', '')
+                replace('\\.contents\\(\\)\\.height\\(\\)', '.getHeight()', '', '')
+                replace('(?<!texture\\.)\\bSpriteContents\\b', 'TextureAtlasSprite', '', '')
+                replace('(?<![\\w.)])((?:\\w+(?:\\(\\))?\\.)*\\w+(?:\\(\\))?)\\.withPath\\(', 'new ResourceLocation($1.getNamespace(), ', '', '')
+                replace('(?<![\\w.)])((?:\\w+(?:\\(\\))?\\.)*\\w+(?:\\(\\))?)\\.withPrefix\\(', 'slimeknights.tconstruct.compat.OldMethods.prefixed($1, ', '', '')
+                replace('(?<![\\w.)])((?:\\w+(?:\\(\\))?\\.)*\\w+(?:\\(\\))?)\\.copyWithCount\\(', 'slimeknights.mantle.compat.CompatUtil.copyWithCount($1, ', '', '')
+                replace('(?<!registries\\.)\\bBuiltInRegistries\\.(\\w+)\\.wrapAsHolder\\(', 'slimeknights.mantle.compat.CompatUtil.wrapAsHolder(BuiltInRegistries.$1, ', '', '')
+                replace('\\bisValidBonemealTarget\\(LevelReader ', 'isValidBonemealTarget(net.minecraft.world.level.BlockGetter ', '', '')
+                replace('\\bFabricTagProvider<(\\w+)>\\.FabricTagBuilder\\b', 'FabricTagProvider<$1>.FabricTagBuilder<$1>', '', '')
+                replace('\\(ItemDisplayParameters itemDisplayParameters, (?:CreativeModeTab\\.)?Output (\\w+)\\)', '(FeatureFlagSet itemDisplayParameters, slimeknights.tconstruct.compat.CreativeTabs.Output $1, boolean operator)', '', '')
+                replace('(?<!item\\.)(?<!itemDisplayParameters, )\\bCreativeModeTab\\.Output\\b', 'slimeknights.tconstruct.compat.CreativeTabs.Output', '', '')
+                replace('\\b(button|this\\.\\w+PageButton)\\.set([XY])\\(([^;]*)\\);', 'slimeknights.tconstruct.compat.OldMethods.set$2($1, $3);', '', '')
+                replace('\\bbutton\\.getX\\(\\)', 'button.x', '', '')
+                replace('\\bbutton\\.getY\\(\\)', 'button.y', '', '')
+                replace('\\bPackOutput\\b', 'DataGenerator', '', '')
+                replace('\\bFabricDataOutput\\b', 'FabricDataGenerator', '', '')
+                replace('\\bModelBaker\\b', 'ModelBakery', '', '')
+                replace('\\bQuaternionf\\b', 'Quaternion', '', '')
+                replace('\\bAxis\\.([XYZ][PN])\\.', 'Vector3f.$1.', '', '')
+                replace('\\.contents\\(\\)\\.name\\(\\)', '.getName()', '', '')
+                replace('\\bcontents\\.width\\(\\)', 'contents.getWidth()', '', '')
+                replace('\\bcontents\\.height\\(\\)', 'contents.getHeight()', '', '')
+                replace('(?:net\\.minecraft\\.util\\.)?\\bExtraCodecs\\.(COMPONENT|JSON|GAME_PROFILE)\\b', 'slimeknights.mantle.compat.CompatCodecs.$1', '', '')
+                replace('\\b(\\w*Arrow)\\.setX\\(([^;]*)\\);', '$1.x = $2;', '', '')
+                replace('\\b(\\w*Arrow)\\.setY\\(([^;]*)\\);', '$1.y = $2;', '', '')
+                replace('\\.lookupOrThrow\\(Registries\\.(\\w+)\\)\\.getOrThrow\\(', '.registryOrThrow(Registries.$1).getHolderOrThrow(', '', '')
+                // the recipe builders had no category
+                replace('\\bRecipeCategory(\\.[A-Z_]+| \\w+), ', '', '', '')
+                replace('\\.(shaped|shapeless|stonecutting)\\(category, ', '.$1(', '', '')
             }
         }
     }
@@ -222,7 +315,10 @@ stonecutter.parameters {
                 replace('\\b(modifier|existing|attributeModifier)\\.amount\\(\\)', '$1.getAmount()', '', '')
                 replace('\\b(modifier|existing|attributeModifier)\\.id\\(\\)', '$1.getId()', '', '')
                 // Minecraft has no attribute for it yet
-                replace('(?<![\\w.])Attributes\\.GRAVITY\\b', 'TinkerAttributes.GRAVITY.holder()', '', '')
+                if (current.parsed.matches('<1.19.3')) {
+                    replace('getAttributeValue\\(Attributes\\.GRAVITY\\)', 'getAttributeValue(TinkerAttributes.GRAVITY.get())', '', '')
+                }
+                replace('' + (current.parsed.matches('<1.19.3') ? '(?<!getAttributeValue\\()' : '') + '(?<![\\w.])Attributes\\.GRAVITY\\b', 'TinkerAttributes.GRAVITY.holder()', '', '')
                 replace('\\boperation\\.id\\(\\)', 'operation.toValue()', '', '')
                 replace('\\b(public|default) ItemStack getResultItem\\(HolderLookup\\.Provider ', '$1 ItemStack getResultItem(net.minecraft.core.RegistryAccess ', '', '')
                 replace('(?<=ItemStack assemble\\([^,)]{1,60}), HolderLookup\\.Provider ', ', net.minecraft.core.RegistryAccess ', '', '')
@@ -235,7 +331,7 @@ stonecutter.parameters {
             string(true) {
                 replace('Component.translatableEscape(', 'Component.translatable(')
                 replace('import net.minecraft.network.chat.ComponentSerialization;', 'import net.minecraft.util.ExtraCodecs;')
-                replace('ComponentSerialization.CODEC', 'ExtraCodecs.COMPONENT')
+                replace('ComponentSerialization.CODEC', current.parsed.matches('<1.19.3') ? 'slimeknights.mantle.compat.CompatCodecs.COMPONENT' : 'ExtraCodecs.COMPONENT')
                 replace('Properties.ofFullCopy(', 'Properties.copy(')
                 // block constructors took the properties first
                 replace('new DoorBlock(setType, ', 'slimeknights.mantle.compat.BlockCompat.door(setType, ')

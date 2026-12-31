@@ -40,11 +40,9 @@ public class IncrementalFluidCuboid extends FluidCuboid {
     float minY = from.y();
     float maxY = to.y();
     if (gas) {
-      from = new Vector3f(from);
-      from.y = maxY + (amount * (minY - maxY) / increments);
+      from = new Vector3f(from.x(), maxY + (amount * (minY - maxY) / increments), from.z());
     } else {
-      to = new Vector3f(to);
-      to.y = minY + (amount * (maxY - minY) / increments);
+      to = new Vector3f(to.x(), minY + (amount * (maxY - minY) / increments), to.z());
     }
 
     // create faces based on face data

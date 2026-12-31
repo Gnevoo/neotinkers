@@ -57,7 +57,7 @@ public class SideButtonsWidgetPaged<T extends Button> extends SideButtonsWidget<
         this.columns = columns;
         this.buttonHeight = buttonHeight;
         this.buttonWidth = buttonWidth;
-        this.previousPageButton = new Button.Builder(
+        this.previousPageButton = /*? if <1.19.3 {*//*slimeknights.tconstruct.compat.OldMethods.button(*//*?} else {*/new Button.Builder(/*?}*/
                 /*? if >=1.19.4 {*/Component./*?}*/translatableWithFallback("button.tconstruct.previous_page", "<"),
                 new Button.OnPress() {
                     @Override
@@ -67,8 +67,8 @@ public class SideButtonsWidgetPaged<T extends Button> extends SideButtonsWidget<
                             setButtonPositions();
                         }
                     }
-                }).pos(leftPos, topPos).size(buttonWidth, buttonHeight).build();
-        this.nextPageButton = new Button.Builder(/*? if >=1.19.4 {*/Component./*?}*/translatableWithFallback("button.tconstruct.next_page", ">"),
+                })/*? if <1.19.3 {*//*.apply(leftPos, topPos, buttonWidth, buttonHeight)*//*?} else {*/.pos(leftPos, topPos).size(buttonWidth, buttonHeight).build()/*?}*/;
+        this.nextPageButton = /*? if <1.19.3 {*//*slimeknights.tconstruct.compat.OldMethods.button(*//*?} else {*/new Button.Builder(/*?}*//*? if >=1.19.4 {*/Component./*?}*/translatableWithFallback("button.tconstruct.next_page", ">"),
                 new Button.OnPress() {
                     @Override
                     public void onPress(Button button) {
@@ -77,7 +77,7 @@ public class SideButtonsWidgetPaged<T extends Button> extends SideButtonsWidget<
                             setButtonPositions();
                         }
                     }
-                }).pos(leftPos + (buttonWidth + SPACING) * columns, topPos).size(buttonWidth, buttonHeight).build();
+                })/*? if <1.19.3 {*//*.apply(leftPos + (buttonWidth + SPACING) * columns, topPos, buttonWidth, buttonHeight)*//*?} else {*/.pos(leftPos + (buttonWidth + SPACING) * columns, topPos).size(buttonWidth, buttonHeight).build()/*?}*/;
 
         this.page = 0;
     }

@@ -26,7 +26,7 @@ public class FluidParticleData implements ParticleOptions {
   //? if <1.20.5 {
   /*@Override
   public void writeToNetwork(net.minecraft.network.FriendlyByteBuf buf) {
-    streamCodec().encode(buf instanceof RegistryFriendlyByteBuf r ? r : new RegistryFriendlyByteBuf(buf, net.minecraft.core.RegistryAccess.EMPTY), this);
+    streamCodec().encode(buf instanceof RegistryFriendlyByteBuf r ? r : new RegistryFriendlyByteBuf(buf, /^? if <1.19.3 {^//^net.minecraft.core.RegistryAccess.BUILTIN.get()^//^?} else {^/net.minecraft.core.RegistryAccess.EMPTY/^?}^/), this);
   }
 
   @Override
@@ -77,7 +77,7 @@ public class FluidParticleData implements ParticleOptions {
 
         @Override
         public FluidParticleData fromNetwork(ParticleType<FluidParticleData> particleType, net.minecraft.network.FriendlyByteBuf buf) {
-          RegistryFriendlyByteBuf rbuf = buf instanceof RegistryFriendlyByteBuf r ? r : new RegistryFriendlyByteBuf(buf, net.minecraft.core.RegistryAccess.EMPTY);
+          RegistryFriendlyByteBuf rbuf = buf instanceof RegistryFriendlyByteBuf r ? r : new RegistryFriendlyByteBuf(buf, /^? if <1.19.3 {^//^net.minecraft.core.RegistryAccess.BUILTIN.get()^//^?} else {^/net.minecraft.core.RegistryAccess.EMPTY/^?}^/);
           return ((Type) particleType).streamCodec.decode(rbuf);
         }
       });

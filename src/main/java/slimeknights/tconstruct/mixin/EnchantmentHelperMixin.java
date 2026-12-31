@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.mixin;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.core.Holder;
@@ -25,7 +26,7 @@ public abstract class EnchantmentHelperMixin {
       //? if >=1.21 {
       cir.setReturnValue(tool.getEnchantmentLevel(stack, enchantment));
       //?} else {
-      /*cir.setReturnValue(tool.getEnchantmentLevel(stack, net.minecraft.core.registries.BuiltInRegistries.ENCHANTMENT.wrapAsHolder(enchantment)));
+      /*cir.setReturnValue(tool.getEnchantmentLevel(stack, BuiltInRegistries.ENCHANTMENT.wrapAsHolder(enchantment)));
       *///?}
     }
   }

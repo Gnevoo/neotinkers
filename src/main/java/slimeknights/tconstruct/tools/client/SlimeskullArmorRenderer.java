@@ -92,7 +92,7 @@ public class SlimeskullArmorRenderer extends MultilayerArmorRenderer {
     }
     // handle head rotation directly as it fixes issues with dragon heads
     // could fix it directly, but saves us some math to handle here
-    matrices.mulPose((new Quaternionf()).rotationZYX(0, armorModel.head.yRot, armorModel.head.xRot));
+    matrices.mulPose(/*? if <1.19.3 {*//*slimeknights.tconstruct.compat.OldMath.rotationZYX(0, armorModel.head.yRot, armorModel.head.xRot)*//*?} else {*/(new Quaternionf()).rotationZYX(0, armorModel.head.yRot, armorModel.head.xRot)/*?}*/);
     //? if <1.19.4 {
     /*// walk animation states do not exist before 1.19.4, the position lives on the entity
     float walkState = entity.getVehicle() instanceof LivingEntity vehicle ? vehicle.animationPosition : entity.animationPosition;

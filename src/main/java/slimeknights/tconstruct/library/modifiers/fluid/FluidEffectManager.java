@@ -46,7 +46,7 @@ public class FluidEffectManager extends SimpleJsonResourceReloadListener {
   private static final FluidEffects EMPTY = new FluidEffects(FluidIngredient.EMPTY, List.of(), List.of(), true);
 
   /** Registries used to resolve data-driven registry entries (e.g. enchantments) during parsing */
-  private HolderLookup.Provider registries = HolderLookup.Provider.create(Stream.empty());
+  private HolderLookup.Provider registries = /*? if <1.19.3 {*//*net.minecraft.core.RegistryAccess.BUILTIN.get()*//*?} else {*/HolderLookup.Provider.create(Stream.empty())/*?}*/;
 
   private FluidEffectManager() {
     super(JsonHelper.DEFAULT_GSON, FOLDER);

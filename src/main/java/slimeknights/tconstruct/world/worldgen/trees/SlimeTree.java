@@ -24,7 +24,27 @@ public final class SlimeTree {
   public static final TreeGrower SKY = new TreeGrower("tconstruct:sky_slime", Optional.empty(), Optional.of(TinkerStructures.skySlimeTree), Optional.empty());
   // ender picks the tall variant 85% of the time, modeled with the secondary tree chance
   public static final TreeGrower ENDER = new TreeGrower("tconstruct:ender_slime", 0.85f, Optional.empty(), Optional.empty(), Optional.of(TinkerStructures.enderSlimeTree), Optional.of(TinkerStructures.enderSlimeTreeTall), Optional.empty(), Optional.empty());
-  //?} else {
+  //?} elif <1.19.3 {
+  /*public static final AbstractTreeGrower EARTH = new KeyedTreeGrower() {
+    @Override
+    protected ResourceKey<ConfiguredFeature<?, ?>> getKey(RandomSource random) {
+      return TinkerStructures.earthSlimeTree;
+    }
+  };
+  public static final AbstractTreeGrower SKY = new KeyedTreeGrower() {
+    @Override
+    protected ResourceKey<ConfiguredFeature<?, ?>> getKey(RandomSource random) {
+      return TinkerStructures.skySlimeTree;
+    }
+  };
+  // ender picks the tall variant 85% of the time
+  public static final AbstractTreeGrower ENDER = new KeyedTreeGrower() {
+    @Override
+    protected ResourceKey<ConfiguredFeature<?, ?>> getKey(RandomSource random) {
+      return random.nextFloat() < 0.85F ? TinkerStructures.enderSlimeTreeTall : TinkerStructures.enderSlimeTree;
+    }
+  };
+  *///?} else {
   /*public static final AbstractTreeGrower EARTH = new AbstractTreeGrower() {
     @Override
     protected ResourceKey<ConfiguredFeature<?, ?>> getConfiguredFeature(RandomSource random, boolean hasFlowers) {

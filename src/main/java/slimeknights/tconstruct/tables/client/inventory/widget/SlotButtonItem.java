@@ -26,7 +26,7 @@ public class SlotButtonItem extends Button {
   private ElementScreen hoverGui = BUTTON_HOVER_GUI;
 
   public SlotButtonItem(int buttonId, int x, int y, StationSlotLayout layout, OnPress onPress) {
-    super(x, y, WIDTH, HEIGHT, layout.getDisplayName(), onPress, DEFAULT_NARRATION);
+    super(x, y, WIDTH, HEIGHT, layout.getDisplayName(), onPress/*? if >=1.19.3 {*/, DEFAULT_NARRATION/*?}*/);
     this.layout = layout;
     this.buttonId = buttonId;
   }
@@ -53,8 +53,8 @@ public class SlotButtonItem extends Button {
   @Override
   //?}
   public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
-      int x = getX();
-      int y = getY();
+      int x = /*? if <1.19.3 {*//*this.x*//*?} else {*/getX()/*?}*/;
+      int y = /*? if <1.19.3 {*//*this.y*//*?} else {*/getY()/*?}*/;
       if (this.pressed) {
         this.pressedGui.draw(graphics, x, y);
       } else if (this.isHovered) {

@@ -80,7 +80,7 @@ public class TinkerBook extends BookData {
       //? if >=1.20.5 {
       HolderLookup.Provider provider = Minecraft.getInstance().level != null
         ? Minecraft.getInstance().level.registryAccess()
-        : RegistryAccess.EMPTY;
+        : /*? if <1.19.3 {*//*RegistryAccess.BUILTIN.get()*//*?} else {*/RegistryAccess.EMPTY/*?}*/;
       return Component.Serializer.fromJson(json, provider);
       //?} else {
       /*return Component.Serializer.fromJson(json);

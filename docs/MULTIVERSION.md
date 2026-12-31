@@ -5,6 +5,7 @@ puede compartir jar es un proyecto de Gradle con el nombre de la más nueva:
 
 | Proyecto | Minecraft | Notas |
 |---|---|---|
+| `1.19.2` | 1.19.2 | Java 17. Como 1.19.3 y, además, las pestañas del inventario creativo son clases que se crean una vez (`compat.CreativeTabs`), no hay cabeza de piglin (el mod trae su modelo y sus texturas), ni carteles colgantes, ni atlas definidos en los datos (`TextureAtlasMixin` añade los dibujos), ni JOML (`compat.OldMath`), y los árboles se registran en el código (`KeyedTreeGrower`). |
 | `1.19.3` | 1.19.3 | Java 17. Como 1.19.4 y, además, no hay adornos de armadura, pinceles, cerezo ni antorchas y semillas de 1.19.4 (`convert-resources.gradle` quita lo que los usa), los tipos de daño los imita Mantle, los objetos se dibujan con `TransformType` y no hay texturas con paletas en los datos. |
 | `1.19.4` | 1.19.4 | Java 17. Como 1.20.1 y, además, las pantallas dibujan sin `GuiGraphics`, que imita Mantle, los bloques llevan un `Material` y el botín no tiene `LootParams`. |
 | `1.20.1` | 1.20 y 1.20.1 | Java 17. Como 1.20.2 y, además, sin `RecipeHolder`, `AdvancementHolder` ni paquetes con tipo, y el botín se lee con Gson: los imita `slimeknights.mantle.compat`. |

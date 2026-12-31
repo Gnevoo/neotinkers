@@ -52,6 +52,7 @@
     "client.AbstractClientPlayerMixin",
     "client.BlockModelMixin",
     "client.ClientPacketListenerMixin",
+    "client.CreativeModeInventoryScreenMixin",
     "client.EffectRenderingInventoryScreenMixin",
     "client.GameRendererReachMixin",
     "client.GuiMixin",
@@ -68,6 +69,7 @@
     "client.ScreenEffectRendererMixin",
     "client.SkullBlockRendererMixin",
     "client.SlimeRenderStateMixin",
+    "client.TextureAtlasMixin",
     "client.UnbakedModelMixin"
   ],
   "injectors": {

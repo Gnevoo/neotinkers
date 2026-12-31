@@ -18,7 +18,7 @@ public record AttributeEntityVariable(Attribute attribute) implements EntityVari
 
   @Override
   public float getValue(LivingEntity entity) {
-    return (float)entity.getAttributeValue(BuiltInRegistries.ATTRIBUTE.wrapAsHolder(attribute));
+    return (float)entity.getAttributeValue(/*? if <1.19.3 {*//*attribute*//*?} else {*/BuiltInRegistries.ATTRIBUTE.wrapAsHolder(attribute)/*?}*/);
   }
 
   @Override

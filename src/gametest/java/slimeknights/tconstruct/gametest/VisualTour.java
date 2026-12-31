@@ -30,15 +30,18 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.item.CreativeModeTab;
+//? if >=1.19.3
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
+//? if >=1.19.3
 import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+//? if >=1.19.3
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.level.material.Fluid;
@@ -129,9 +132,17 @@ public class VisualTour implements ClientModInitializer {
   }
 
   private void createWorld() {
-    LevelSettings settings = new LevelSettings("Visual tour", GameType.CREATIVE, false, Difficulty.PEACEFUL, true, new GameRules(/*? if >=1.21.2 {*//*WorldDataConfiguration.DEFAULT.enabledFeatures()*//*?}*/), WorldDataConfiguration.DEFAULT);
+    LevelSettings settings = new LevelSettings("Visual tour", GameType.CREATIVE, false, Difficulty.PEACEFUL, true, new GameRules(/*? if >=1.21.2 {*//*WorldDataConfiguration.DEFAULT.enabledFeatures()*//*?}*/), /*? if <1.19.3 {*//*net.minecraft.world.level.DataPackConfig.DEFAULT*//*?} else {*/WorldDataConfiguration.DEFAULT/*?}*/);
+    //? if <1.19.3 {
+    /*// the screen loads what the data packs add to the registries
+    net.minecraft.client.gui.screens.worldselection.CreateWorldScreen.openFresh(client, client.screen);
+    net.minecraft.core.RegistryAccess registries = ((net.minecraft.client.gui.screens.worldselection.CreateWorldScreen)client.screen).worldGenSettingsComponent.settings().registryAccess();
+    client.createWorldOpenFlows().createFreshLevel("visual_tour_" + System.currentTimeMillis(), settings, registries,
+      registries.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(WorldPresets.FLAT).value().createWorldGenSettings(0, false, false));
+    *///?} else {
     client.createWorldOpenFlows().createFreshLevel("visual_tour_" + System.currentTimeMillis(), settings, new WorldOptions(0, false, false),
       registries -> registries.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(WorldPresets.FLAT).value().createWorldDimensions()/*? if >=1.20.3 {*/, client.screen/*?}*/);
+    //?}
   }
 
 
@@ -243,16 +254,22 @@ public class VisualTour implements ClientModInitializer {
   /** Draws the contents of all our creative tabs */
   private void items() {
     expand(0, () -> {
+      //? if >=1.19.3 {
       CreativeModeTabs.tryRebuildTabContents(client.level.enabledFeatures(), true/*? if >=1.19.4 {*/, client.level.registryAccess()/*?}*/);
+      //?}
       //? if >=1.20 {
       for (CreativeModeTab tab : BuiltInRegistries.CREATIVE_MODE_TAB) {
         ResourceLocation id = BuiltInRegistries.CREATIVE_MODE_TAB.getKey(tab);
-      //?} else {
+      //?} elif <1.19.3 {
+      /*for (var ours : slimeknights.tconstruct.compat.CreativeTabs.tabs()) {
+        CreativeModeTab tab = ours.tab();
+        ResourceLocation id = ours.id();
+      *///?} else {
       /*for (CreativeModeTab tab : CreativeModeTabs.allTabs()) {
         ResourceLocation id = ((net.fabricmc.fabric.api.itemgroup.v1.IdentifiableItemGroup)tab).getId();
       *///?}
         if (isOurs(id.getNamespace())) {
-          List<ItemStack> stacks = List.copyOf(tab.getDisplayItems());
+          List<ItemStack> stacks = List.copyOf(/*? if <1.19.3 {*//*ours.stacks()*//*?} else {*/tab.getDisplayItems()/*?}*/);
           LOG.info("VISUAL TOUR: tab {} has {} items", id, stacks.size());
           int perPage = COLUMNS * ROWS;
           for (int start = 0; start < stacks.size(); start += perPage) {

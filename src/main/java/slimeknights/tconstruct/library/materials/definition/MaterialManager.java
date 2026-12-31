@@ -81,7 +81,7 @@ public class MaterialManager extends SimpleJsonResourceReloadListener {
   /** Map from modifier to tags on the modifier */
   private Map<MaterialId,Set<TagKey<IMaterial>>> reverseTags = Collections.emptyMap();
   /** Registries used to test conditions during reload */
-  private HolderLookup.Provider registries = HolderLookup.Provider.create(Stream.empty());
+  private HolderLookup.Provider registries = /*? if <1.19.3 {*//*net.minecraft.core.RegistryAccess.BUILTIN.get()*//*?} else {*/HolderLookup.Provider.create(Stream.empty())/*?}*/;
 
   public MaterialManager(Runnable onLoaded) {
     super(GSON, FOLDER);

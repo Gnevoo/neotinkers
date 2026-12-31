@@ -130,7 +130,7 @@ public class ToolGameTests implements FabricGameTest {
   public void rangesStepAndGravityApply(GameTestHelper helper) {
     BlockPos target = new BlockPos(1, 2, 1);
     ServerPlayer player = TestPlayers.create(helper, target, ItemStack.EMPTY);
-    player.moveTo(helper.absoluteVec(target.getCenter()).add(6.8, -player.getEyeHeight(), 0));
+    player.moveTo(helper.absoluteVec(net.minecraft.world.phys.Vec3.atCenterOf(target)).add(6.8, -player.getEyeHeight(), 0));
     float step = slimeknights.tconstruct.shared.TinkerAttributes.stepHeight(player);
     double reach = slimeknights.tconstruct.tools.client.RayTracer.getBlockReachDistance(player);
 

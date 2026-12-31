@@ -54,7 +54,7 @@ public interface IDisplayCraftingTinkering extends IDisplayToolTinkering, Crafti
 
   /* Implement various methods that don't matter. Can always be overridden on an actual crafting recipe. */
 
-  @Override
+  /*? if >=1.19.3 {*/@Override/*?}*/
   default CraftingBookCategory category() {
     return CraftingBookCategory.MISC;
   }

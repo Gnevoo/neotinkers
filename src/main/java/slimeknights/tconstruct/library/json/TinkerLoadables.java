@@ -98,7 +98,7 @@ public class TinkerLoadables {
   public static final StringLoadable<RecipeType<?>> RECIPE_TYPE = new RegistryLoadable<>(BuiltInRegistries.RECIPE_TYPE);
 
   /** Mob effect as a holder, which is how the game wants them since 1.20.5 */
-  public static final Loadable<Holder<MobEffect>> MOB_EFFECT_HOLDER = Loadables.MOB_EFFECT.map(BuiltInRegistries.MOB_EFFECT::wrapAsHolder, Holder::value);
+  public static final Loadable<Holder<MobEffect>> MOB_EFFECT_HOLDER = Loadables.MOB_EFFECT.map(effect -> BuiltInRegistries.MOB_EFFECT.wrapAsHolder(effect), Holder::value);
 
   /* Tag keys */
   public static final StringLoadable<TagKey<Instrument>> INSTRUMENT_TAGS = Loadables.tagKey(Registries.INSTRUMENT);

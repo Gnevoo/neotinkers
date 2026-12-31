@@ -112,7 +112,7 @@ public abstract class ToolTableScreen<T extends BlockEntity, C extends TabbedCon
    * @param graphics  Graphics instance
    */
   /** Base armor stand orientation, matching vanilla {@code SmithingScreen.ARMOR_STAND_ANGLE} (private in 1.21) */
-  private static final Quaternionf ARMOR_STAND_ANGLE = new Quaternionf().rotationXYZ(0.43633232f, 0.0f, 3.1415927f);
+  private static final Quaternionf ARMOR_STAND_ANGLE = /*? if <1.19.3 {*//*slimeknights.tconstruct.compat.OldMath.rotationXYZ(0.43633232f, 0.0f, 3.1415927f)*//*?} else {*/new Quaternionf().rotationXYZ(0.43633232f, 0.0f, 3.1415927f)/*?}*/;
   /** Base armor stand translation, matching vanilla {@code SmithingScreen.ARMOR_STAND_TRANSLATION} (private in 1.21) */
   private static final Vector3f ARMOR_STAND_TRANSLATION = new Vector3f();
 
@@ -140,7 +140,7 @@ public abstract class ToolTableScreen<T extends BlockEntity, C extends TabbedCon
     entity.yHeadRotO = entity.getYRot();
     com.mojang.blaze3d.platform.Lighting.setupForEntityInInventory();
     net.minecraft.client.renderer.entity.EntityRenderDispatcher dispatcher = Minecraft.getInstance().getEntityRenderDispatcher();
-    dispatcher.overrideCameraOrientation(pose.conjugate(new Quaternionf()));
+    dispatcher.overrideCameraOrientation(/^? if <1.19.3 {^//^slimeknights.tconstruct.compat.OldMath.conjugate(pose)^//^?} else {^/pose.conjugate(new Quaternionf())/^?}^/);
     dispatcher.setRenderShadow(false);
     net.minecraft.client.renderer.MultiBufferSource.BufferSource bufferSource = Minecraft.getInstance().renderBuffers().bufferSource();
     com.mojang.blaze3d.systems.RenderSystem.runAsFancy(() -> dispatcher.render(entity, 0.0, 0.0, 0.0, 0.0F, 1.0F, poseStack, bufferSource, 15728880));
@@ -159,7 +159,7 @@ public abstract class ToolTableScreen<T extends BlockEntity, C extends TabbedCon
 
   protected void renderArmorStand(GuiGraphics graphics) {
     if (this.armorStandPreview != null) {
-      Quaternionf pose = new Quaternionf(ARMOR_STAND_ANGLE).rotateY(this.armorStandAngle);
+      Quaternionf pose = /*? if <1.19.3 {*//*slimeknights.tconstruct.compat.OldMath.rotateY(ARMOR_STAND_ANGLE, this.armorStandAngle)*//*?} else {*/new Quaternionf(ARMOR_STAND_ANGLE).rotateY(this.armorStandAngle)/*?}*/;
       //? if <1.19.4 {
       /*renderEntityInInventory(this.armorStandX, this.armorStandY, this.armorStandScale, pose, this.armorStandPreview);
       *///?} else {

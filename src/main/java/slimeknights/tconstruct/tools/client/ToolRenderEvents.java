@@ -195,7 +195,7 @@ public class ToolRenderEvents {
       //? if >=1.20.5 {
       VertexConsumer blockBuilder = new SheetedDecalTextureGenerator(vertexBuilder, entry, 1);
       //?} else {
-      /*VertexConsumer blockBuilder = new SheetedDecalTextureGenerator(vertexBuilder, entry.pose(), entry.normal(), 1);
+      /*VertexConsumer blockBuilder = new SheetedDecalTextureGenerator(vertexBuilder, entry.pose(), entry.normal()/^? if >=1.19.3 {^/, 1/^?}^/);
       *///?}
       dispatcher.renderBreakingTexture(world.getBlockState(pos), pos, world, matrices, blockBuilder);
       matrices.popPose();

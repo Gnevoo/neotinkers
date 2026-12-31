@@ -513,9 +513,9 @@ public final class TinkerWorld extends TinkerModule {
     //? if >=1.21.2
     /*properties.equippableUnswappable(net.minecraft.world.entity.EquipmentSlot.HEAD);*/
     if (type == TinkerHeadType.ENDERMAN) {
-      return new EndermanHeadItem(heads.get(type), wallHeads.get(type), /*? if >=1.21.2 {*//*Direction.DOWN, properties*//*?} else {*/properties, Direction.DOWN/*?}*/);
+      return new EndermanHeadItem(heads.get(type), wallHeads.get(type), /*? if >=1.21.2 {*//*Direction.DOWN, properties*//*?} else {*/properties/*?}*//*? if >=1.19.3 <1.21.2 {*/, Direction.DOWN/*?}*/);
     }
-    return new StandingAndWallBlockItem(heads.get(type), wallHeads.get(type), /*? if >=1.21.2 {*//*Direction.DOWN, properties*//*?} else {*/properties, Direction.DOWN/*?}*/);
+    return new StandingAndWallBlockItem(heads.get(type), wallHeads.get(type), /*? if >=1.21.2 {*//*Direction.DOWN, properties*//*?} else {*/properties/*?}*//*? if >=1.19.3 <1.21.2 {*/, Direction.DOWN/*?}*/);
   }
 
   /** Properties for a cluster of shards. */

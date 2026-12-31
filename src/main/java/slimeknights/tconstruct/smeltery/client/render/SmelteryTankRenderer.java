@@ -144,7 +144,7 @@ public class SmelteryTankRenderer {
           if (y == yd) FluidRenderer.putTexturedQuad(builder, matrix, still, from, to, Direction.UP,    color, brightness, rotation, false);
           if (y == 0) {
             // increase Y position slightly to prevent z fighting on neighboring fluids
-            from.y = from.y() + 0.001f;
+            /*? if <1.19.3 {*//*from.add(0, 0.001f, 0)*//*?} else {*/from.y = from.y() + 0.001f/*?}*/;
             FluidRenderer.putTexturedQuad(builder, matrix, still,   from, to, Direction.DOWN,  color, brightness, rotation, false);
           }
         }

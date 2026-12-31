@@ -62,7 +62,7 @@ public record SoulSpeedModule(LevelingInt level, ModifierCondition<IToolStackVie
   public void updateEnchantments(IToolStackView tool, ModifierEntry modifier, Map<Holder<Enchantment>,Integer> map) {
     if (condition.matches(tool, modifier)) {
       TagUtil.registryAccess().lookup(Registries.ENCHANTMENT)
-        .flatMap(lookup -> lookup.get(Enchantments.SOUL_SPEED))
+        .flatMap(lookup -> lookup./*? if <1.19.3 {*//*getHolder*//*?} else {*/get/*?}*/(Enchantments.SOUL_SPEED))
         .ifPresent(soulSpeed -> EnchantmentModifierHook.addEnchantment(map, soulSpeed, this.level.compute(modifier)));
     }
   }

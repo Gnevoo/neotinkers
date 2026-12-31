@@ -9,6 +9,7 @@ def isDowngrade = stonecutter.eval(stonecutter.current.version, '<1.20.5')
 def isPreShortGrass = stonecutter.eval(stonecutter.current.version, '<1.20.3')
 def isPre120 = stonecutter.eval(stonecutter.current.version, '<1.20')
 def isPre1194 = stonecutter.eval(stonecutter.current.version, '<1.19.4')
+def isPre1193 = stonecutter.eval(stonecutter.current.version, '<1.19.3')
 def hasItemFiles = stonecutter.eval(stonecutter.current.version, '>=1.21.4')
 def hasEggTextures = stonecutter.eval(stonecutter.current.version, '>=1.21.5')
 
@@ -199,8 +200,24 @@ if (isPre1194) {
     // smelts_to_glass and the tags of the tools are in src/compat
     missing120Tags.addAll(['breaks_decorated_pots', 'cherry_logs', 'decorated_pot_shards', 'dismounts_underwater', 'fall_damage_immune', 'tools'].collect { "minecraft:$it".toString() })
 }
+if (isPre1193) {
+    // Vanilla ids added in 1.19.3 compared with 1.19.2
+    def bamboo = ['block', 'button', 'chest_raft', 'door', 'fence', 'fence_gate', 'hanging_sign', 'mosaic', 'mosaic_slab', 'mosaic_stairs', 'planks',
+        'pressure_plate', 'raft', 'sign', 'slab', 'stairs', 'trapdoor', 'wall_hanging_sign', 'wall_sign'].collect { "bamboo_$it" }
+    def hangingSigns = ['acacia', 'birch', 'crimson', 'dark_oak', 'jungle', 'mangrove', 'oak', 'spruce', 'warped']
+        .collectMany { ["${it}_hanging_sign", "${it}_wall_hanging_sign"] }
+    def missing1193 = bamboo + hangingSigns + ['stripped_bamboo_block', 'chiseled_bookshelf', 'camel', 'camel_spawn_egg',
+        'ender_dragon_spawn_egg', 'iron_golem_spawn_egg', 'snow_golem_spawn_egg', 'wither_spawn_egg']
+    missingIds.addAll(missing1193.collect { "minecraft:$it".toString() })
+    missingIds.addAll(['bloodshroom', 'enderbark', 'greenheart', 'skyroot'].collectMany { ["tconstruct:${it}_hanging_sign".toString(), "tconstruct:${it}_wall_hanging_sign".toString()] })
+    missing120Tags.addAll(['invalid_spawn_inside', 'creeper_igniters', 'fence_gates'].collect { "minecraft:$it".toString() })
+}
 
 def renameIds = { String text ->
+    if (isPre1193) {
+        // Neo Tinkers' has its own head of a piglin where Minecraft does not
+        text = text.replace('"minecraft:piglin_head"', '"tconstruct:piglin_head"')
+    }
     // attributes that Neo Tinkers' adds where Minecraft does not have them
     text = text.replaceAll(/"minecraft:(generic\.(?:gravity|step_height)|player\.(?:block|entity)_interaction_range)"/, '"tconstruct:$1"')
     text = text.replaceAll(/(?<=["#])minecraft:turtle_scute(?=["']|\b)/, 'minecraft:scute')
@@ -570,6 +587,10 @@ tasks.named('processResources') {
     inputs.file(rootProject.file('gradle/convert-resources.gradle'))
     inputs.files(extraTags)
     exclude '.cache/**'
+    if (isPre1193) {
+        // there were no hanging signs
+        exclude 'data/**/hanging_sign.json', 'data/**/*_hanging_sign.json', 'data/**/tags/**/*hanging_signs.json', 'assets/tconstruct/**/*_hanging_sign.json'
+    }
     doLast {
         if (isUpgrade) {
             fileTree(destinationDir).matching { include 'data/**/*.json', 'assets/*/shaders/core/*.json', 'assets/*/atlases/*.json' }.each { file ->
@@ -614,6 +635,20 @@ tasks.named('processResources') {
                 } else {
                     file.setText(JsonOutput.prettyPrint(JsonOutput.toJson(atlas)), 'UTF-8')
                 }
+            }
+        }
+        if (isPre1193) {
+            // the head of a piglin has the same files as the other ones
+            ['assets/tconstruct/blockstates/piglin_brute_head.json', 'assets/tconstruct/blockstates/piglin_brute_wall_head.json',
+             'assets/tconstruct/models/item/piglin_brute_head.json', 'data/tconstruct/loot_tables/blocks/piglin_brute_head.json'].each { path ->
+                def text = new File(destinationDir, path).getText('UTF-8')
+                new File(destinationDir, path.replace('piglin_brute', 'piglin')).setText(text.replace('piglin_brute', 'piglin'), 'UTF-8')
+            }
+            def names = [en_us: 'Piglin Head', es_es: 'Cabeza de Piglin', es_mx: 'Cabeza de Piglin', es_ar: 'Cabeza de Piglin', es_cl: 'Cabeza de Piglin',
+                fr_fr: 'Tête de Piglin', de_de: 'Piglinkopf', it_it: 'Testa di Piglin', pt_br: 'Cabeça de Piglin']
+            names.each { language, name ->
+                def file = new File(destinationDir, "assets/tconstruct/lang/${language}.json")
+                file.setText(file.getText('UTF-8').replaceFirst(/"block\.tconstruct\.piglin_brute_head"/, "\"block.tconstruct.piglin_head\": \"$name\",\n  \"block.tconstruct.piglin_brute_head\""), 'UTF-8')
             }
         }
         if (hasItemFiles) {

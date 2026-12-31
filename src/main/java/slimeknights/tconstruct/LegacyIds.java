@@ -26,8 +26,10 @@ final class LegacyIds {
     // silky jewel removal
     alias(BuiltInRegistries.BLOCK, "silky_jewel_block", Blocks.EMERALD_BLOCK);
     // piglin heads are vanilla
+    //? if >=1.19.3 {
     alias(BuiltInRegistries.BLOCK, "piglin_head", Blocks.PIGLIN_HEAD);
     alias(BuiltInRegistries.BLOCK, "piglin_wall_head", Blocks.PIGLIN_WALL_HEAD);
+    //?}
     // composite slimeskull heads were removed upstream without a remap, fall back to the vanilla skull of the same mob
     // the placed heads used the vanilla skull block entity, so it carries over to the vanilla block
     alias(BuiltInRegistries.BLOCK, "venombone_head", Blocks.SKELETON_SKULL);
@@ -43,6 +45,7 @@ final class LegacyIds {
     alias(BuiltInRegistries.ITEM, "silky_jewel", Items.EMERALD);
     alias(BuiltInRegistries.ITEM, "silky_jewel_block", Items.EMERALD_BLOCK);
     // piglin heads are vanilla
+    //? if >=1.19.3
     alias(BuiltInRegistries.ITEM, "piglin_head", Items.PIGLIN_HEAD);
     // composite slimeskull heads are vanilla skulls
     alias(BuiltInRegistries.ITEM, "venombone_head", Items.SKELETON_SKULL);

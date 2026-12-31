@@ -15,7 +15,7 @@ import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.arguments.ResourceArgument;
+/*? if <1.19.3 {*//*import net.minecraft.commands.arguments.ResourceLocationArgument*//*?} else {*/import net.minecraft.commands.arguments.ResourceArgument/*?}*/;
 import com.mojang.serialization.JsonOps;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.Holder;
@@ -91,7 +91,7 @@ public class GenerateMeltingRecipesCommand {
    */
   public static void register(LiteralArgumentBuilder<CommandSourceStack> subCommand, CommandBuildContext context) {
     subCommand.requires(sender -> sender.hasPermission(MantleCommand.PERMISSION_GAME_COMMANDS))
-      .then(Commands.argument("recipe_type", ResourceArgument.resource(context, Registries.RECIPE_TYPE))
+      .then(Commands.argument("recipe_type", /*? if <1.19.3 {*//*ResourceLocationArgument.id()).suggests((source, builder) -> net.minecraft.commands.SharedSuggestionProvider.suggestResource(net.minecraft.core.registries.BuiltInRegistries.RECIPE_TYPE.keySet(), builder))*//*?} else {*/ResourceArgument.resource(context, Registries.RECIPE_TYPE))/*?}*/
         .executes(GenerateMeltingRecipesCommand::run));
   }
 
@@ -99,7 +99,13 @@ public class GenerateMeltingRecipesCommand {
   @SuppressWarnings({"unchecked", "removal"})  // not like we are using the generics at all
   private static <I extends net.minecraft.world.item.crafting.RecipeInput, T extends Recipe<I>> int run(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
     long startTime = System.nanoTime();
+    //? if <1.19.3 {
+    /*net.minecraft.resources.ResourceLocation typeId = ResourceLocationArgument.getId(context, "recipe_type");
+    Holder<RecipeType<?>> recipeType = net.minecraft.core.registries.BuiltInRegistries.RECIPE_TYPE.getHolder(net.minecraft.resources.ResourceKey.create(Registries.RECIPE_TYPE, typeId))
+      .orElseThrow(() -> new com.mojang.brigadier.exceptions.SimpleCommandExceptionType(net.minecraft.network.chat.Component.literal("Unknown recipe type " + typeId)).create());
+    *///?} else {
     Holder<RecipeType<?>> recipeType = ResourceArgument.getResource(context, "recipe_type", Registries.RECIPE_TYPE);
+    //?}
 
     // determine the path for the resulting datapack
     ServerLevel level = context.getSource().getLevel();
