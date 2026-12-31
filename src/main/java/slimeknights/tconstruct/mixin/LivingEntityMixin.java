@@ -162,13 +162,22 @@ public abstract class LivingEntityMixin {
     ModifierEvents.onLivingDeath(tconstruct$self(), source);
   }
 
+  //? if >=1.21 {
   @Inject(method = "dropAllDeathLoot", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;dropExperience(Lnet/minecraft/world/entity/Entity;)V"))
   private void tconstruct$dropExtraLoot(ServerLevel level, DamageSource source, CallbackInfo ci) {
+  //?} else {
+  /*@Inject(method = "dropAllDeathLoot", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;dropExperience()V"))
+  private void tconstruct$dropExtraLoot(DamageSource source, CallbackInfo ci) {
+  *///?}
     ModifierEvents.dropExtraGold(tconstruct$self(), source);
     WorldEvents.dropHead(tconstruct$self(), source);
   }
 
+  //? if >=1.21 {
   @ModifyExpressionValue(method = "dropExperience", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;getExperienceReward(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/Entity;)I"))
+  //?} else {
+  /*@ModifyExpressionValue(method = "dropExperience", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;getExperienceReward()I"))
+  *///?}
   private int tconstruct$boostExperience(int experience) {
     return (int) (experience * ModifierEvents.getEntityExperienceMultiplier(tconstruct$self(), lastHurtByPlayer));
   }
@@ -192,7 +201,11 @@ public abstract class LivingEntityMixin {
 
   @Inject(method = "canDisableShield", at = @At("HEAD"), cancellable = true)
   private void tconstruct$canDisableShield(CallbackInfoReturnable<Boolean> cir) {
+    //? if >=1.21 {
     ItemStack weapon = ((LivingEntity)(Object)this).getWeaponItem();
+    //?} else {
+    /*ItemStack weapon = ((LivingEntity)(Object)this).getMainHandItem();
+    *///?}
     if (weapon.getItem() instanceof DurableToolItem tool) {
       cir.setReturnValue(tool.canDisableShield(weapon));
     }

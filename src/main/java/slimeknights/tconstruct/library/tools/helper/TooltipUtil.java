@@ -210,7 +210,11 @@ public class TooltipUtil {
       if (!enchantments.isEmpty()) {
         // TODO: is this the best place for this, or should we let vanilla run?
         for (Object2IntMap.Entry<Holder<Enchantment>> entry : enchantments.entrySet()) {
+          //? if >=1.21 {
           tooltips.add(Enchantment.getFullname(entry.getKey(), entry.getIntValue()));
+          //?} else {
+          /*tooltips.add(entry.getKey().value().getFullname(entry.getIntValue()));
+          *///?}
         }
       }
     }
@@ -438,7 +442,11 @@ public class TooltipUtil {
    * @param player     Player instance
    * @param tooltip    Tooltip list
    */
+  //? if >=1.21 {
   public static void addAttribute(Attribute attribute, Operation operation, double amount, @Nullable ResourceLocation id, @Nullable Player player, List<Component> tooltip) {
+  //?} else {
+  /*public static void addAttribute(Attribute attribute, Operation operation, double amount, @Nullable java.util.UUID id, @Nullable Player player, List<Component> tooltip) {
+  *///?}
     // find value
     boolean showEquals = false;
     if (player != null) {

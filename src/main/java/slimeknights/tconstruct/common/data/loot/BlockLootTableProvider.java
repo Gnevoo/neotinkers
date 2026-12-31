@@ -66,15 +66,28 @@ public class BlockLootTableProvider extends FabricBlockLootTableProvider {
   }
 
   /** Gets the fortune enchantment holder for bonus drop conditions */
+  //? if >=1.21 {
   private Holder<Enchantment> fortune() {
     return this.registries.lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.FORTUNE);
+  //?} else {
+  /*private Enchantment fortune() {
+    return net.minecraft.world.item.enchantment.Enchantments.FORTUNE;
+  *///?}
   }
 
   @SuppressWarnings("deprecation")  // the vanilla registry is perfectly fine for our uses, will make migration away from forge registries easier
   @Override
+  //? if >=1.21 {
   public void generate(BiConsumer<ResourceKey<LootTable>,LootTable.Builder> output) {
+  //?} else {
+  /*public void generate(HolderLookup.Provider provider, BiConsumer<ResourceKey<LootTable>,LootTable.Builder> output) {
+  *///?}
     // vanilla sets the sequence in its own provider, which Fabric does not use
+    //? if >=1.21 {
     super.generate((key, table) -> output.accept(key, table.setRandomSequence(key.location())));
+    //?} else {
+    /*super.generate(provider, (key, table) -> output.accept(key, table.setRandomSequence(key.location())));
+    *///?}
   }
 
   @Override
@@ -331,7 +344,11 @@ public class BlockLootTableProvider extends FabricBlockLootTableProvider {
 
   /** Builds the silk touch condition using the registry-backed enchantment lookup from the parent provider */
   private LootItemCondition.Builder silkTouch() {
+    //? if >=1.21 {
     return this.hasSilkTouch();
+    //?} else {
+    /*return HAS_SILK_TOUCH;
+    *///?}
   }
 
   /** Condition matching either silk touch or shears */

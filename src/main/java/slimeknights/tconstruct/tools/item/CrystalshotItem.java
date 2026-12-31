@@ -42,7 +42,11 @@ public class CrystalshotItem extends ArrowItem {
   }
 
   @Override
+  //? if >=1.21 {
   public AbstractArrow createArrow(Level pLevel, ItemStack pStack, LivingEntity pShooter, @Nullable ItemStack weapon) {
+  //?} else {
+  /*public AbstractArrow createArrow(Level pLevel, ItemStack pStack, LivingEntity pShooter) {
+  *///?}
     CrystalshotEntity arrow = new CrystalshotEntity(pLevel, pShooter);
     String variant = "random";
     CustomData data = pStack.get(DataComponents.CUSTOM_DATA);
@@ -75,7 +79,11 @@ public class CrystalshotItem extends ArrowItem {
     }
 
     public CrystalshotEntity(Level level, LivingEntity shooter) {
+      //? if >=1.21 {
       super(TinkerTools.crystalshotEntity.get(), shooter, level, ItemStack.EMPTY, null);
+      //?} else {
+      /*super(TinkerTools.crystalshotEntity.get(), shooter, level, ItemStack.EMPTY);
+      *///?}
       soundEvent = Sounds.CRYSTALSHOT.getSound();
     }
 

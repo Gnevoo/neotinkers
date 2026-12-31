@@ -161,7 +161,11 @@ public class ModifierLootingHandler {
     // holder must come from the registry, the enchantment hooks key their maps on registry holder identity
     Holder<Enchantment> looting = attacker.level().registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(Enchantments.LOOTING);
     // base is whatever vanilla would have used without us, the hooks may raise or cancel it
+    //? if >=1.21 {
     int base = EnchantmentHelper.getItemEnchantmentLevel(looting, mainHand);
+    //?} else {
+    /*int base = EnchantmentHelper.getItemEnchantmentLevel(looting.value(), mainHand);
+    *///?}
     int level = getLootingLevel(damageSource, target, base);
     // if the hooks did not change anything, vanilla already reports the right level, so skip the write and the restore
     if (level == base) {
@@ -170,7 +174,11 @@ public class ModifierLootingHandler {
     ItemEnchantments original = mainHand.getEnchantments();
     ItemEnchantments.Mutable mutable = new ItemEnchantments.Mutable(original);
     // set handles a level of 0 by removing the enchantment, which is what we want when a hook cancelled looting
+    //? if >=1.21 {
     mutable.set(looting, level);
+    //?} else {
+    /*mutable.set(looting.value(), level);
+    *///?}
     mainHand.set(DataComponents.ENCHANTMENTS, mutable.toImmutable());
     return original;
   }

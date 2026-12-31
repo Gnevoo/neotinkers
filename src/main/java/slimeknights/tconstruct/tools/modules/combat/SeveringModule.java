@@ -57,7 +57,11 @@ public enum SeveringModule implements ModifierModule, ProcessLootModifierHook {
         if (!recipes.isEmpty()) {
           float level = modifier.getEffectiveLevel();
           // getLootingModifier() removed in 1.21.1; looting enchant level is now a loot param
+          //? if >=1.21 {
           float looting = context.hasParam(LootContextParams.ENCHANTMENT_LEVEL) ? context.getParam(LootContextParams.ENCHANTMENT_LEVEL) : 0;
+          //?} else {
+          /*float looting = context.getParamOrNull(LootContextParams.KILLER_ENTITY) instanceof net.minecraft.world.entity.LivingEntity killer ? net.minecraft.world.item.enchantment.EnchantmentHelper.getMobLooting(killer) : 0;
+          *///?}
           // deprecated method of doubling chances
           float chanceMultiplier = entity.getType().is(TinkerTags.EntityTypes.RARE_MOBS) ? 2 : 1;
           for (SeveringRecipe recipe : recipes) {

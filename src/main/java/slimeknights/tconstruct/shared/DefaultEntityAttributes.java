@@ -42,6 +42,10 @@ public final class DefaultEntityAttributes {
     GENERAL.forEach(attribute -> ours.add(attribute.holder()));
     if (type == EntityType.PLAYER) {
       PLAYER.forEach(attribute -> ours.add(attribute.holder()));
+      //? if <1.21 {
+      /*// only mobs have it in vanilla, later versions add it to players as well
+      ours.add(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_KNOCKBACK);
+      *///?}
     }
     Map<Holder<Attribute>, AttributeInstance> instances = new HashMap<>(ours.build().instances);
     // defaults that the entity chose itself win over ours

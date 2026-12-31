@@ -37,7 +37,11 @@ public abstract class ResourceId extends ResourceLocation {
 
   @SuppressWarnings("removal")
   public ResourceId(String location) {
+    //? if >=1.21 {
     this(parse(location));
+    //?} else {
+    /*this(new ResourceLocation(location));
+    *///?}
   }
 
 

@@ -143,6 +143,10 @@ public class MultilayerArmorRenderer implements ArmorRenderer {
 
   /** Renders a model multiplying two colors, one of them packed */
   public static void renderColored(Model model, PoseStack matrices, VertexConsumer buffer, int light, int overlay, int color, float red, float green, float blue, float alpha) {
+    //? if >=1.21 {
     model.renderToBuffer(matrices, buffer, light, overlay, FastColor.ARGB32.multiply(color, FastColor.ARGB32.colorFromFloat(alpha, red, green, blue)));
+    //?} else {
+    /*slimeknights.tconstruct.library.client.ModelCompat.render(model, matrices, buffer, light, overlay, FastColor.ARGB32.multiply(color, FastColor.ARGB32.colorFromFloat(alpha, red, green, blue)));
+    *///?}
   }
 }

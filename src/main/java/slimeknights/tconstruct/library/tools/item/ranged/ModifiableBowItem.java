@@ -248,7 +248,11 @@ public class ModifiableBowItem extends ModifiableLauncherItem {
           thrown.setOriginalSlot(originalSlot);
           arrow = thrown;
         } else {
+          //? if >=1.21 {
           arrow = arrowItem.createArrow(level, ammo, living, bow);
+          //?} else {
+          /*arrow = arrowItem.createArrow(level, ammo, living);
+          *///?}
         }
         float angle = startAngle + (10 * arrowIndex);
         arrow.shootFromRotation(living, living.getXRot() + angle, living.getYRot(), 0, power * 3.0F, inaccuracy);

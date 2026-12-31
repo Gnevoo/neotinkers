@@ -84,12 +84,28 @@ public final class TransparentOverlay {
     float v0 = texture.getV0();
     float v1 = texture.getV1();
     Matrix4f matrix = poseStack.last().pose();
+    //? if >=1.21 {
     BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+    //?} else {
+    /*BufferBuilder buffer = Tesselator.getInstance().getBuilder();
+    buffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+    *///?}
+    //? if >=1.21 {
     buffer.addVertex(matrix, -1, -1, -0.5f).setUv(u1, v1);
     buffer.addVertex(matrix, 1, -1, -0.5f).setUv(u0, v1);
     buffer.addVertex(matrix, 1, 1, -0.5f).setUv(u0, v0);
     buffer.addVertex(matrix, -1, 1, -0.5f).setUv(u1, v0);
+    //?} else {
+    /*buffer.vertex(matrix, -1, -1, -0.5f).uv(u1, v1).endVertex();
+    buffer.vertex(matrix, 1, -1, -0.5f).uv(u0, v1).endVertex();
+    buffer.vertex(matrix, 1, 1, -0.5f).uv(u0, v0).endVertex();
+    buffer.vertex(matrix, -1, 1, -0.5f).uv(u1, v0).endVertex();
+    *///?}
+    //? if >=1.21 {
     BufferUploader.drawWithShader(buffer.buildOrThrow());
+    //?} else {
+    /*BufferUploader.drawWithShader(buffer.end());
+    *///?}
     RenderSystem.disableBlend();
   }
 }

@@ -82,7 +82,7 @@ import slimeknights.tconstruct.library.tools.nbt.MaterialNBT;
 import slimeknights.tconstruct.library.tools.nbt.ModifierNBT;
 import slimeknights.tconstruct.library.tools.part.IMaterialItem;
 import slimeknights.tconstruct.plugin.emi.TConstructEmiHelper.Display;
-import slimeknights.tconstruct.plugin.jei.entity.DefaultEntityMeltingRecipe;
+import slimeknights.tconstruct.plugin.DefaultEntityMeltingRecipe;
 import slimeknights.tconstruct.plugin.viewer.MaterialDisplay;
 import slimeknights.tconstruct.plugin.viewer.SlotDisplay;
 import slimeknights.tconstruct.smeltery.TinkerSmeltery;
@@ -152,12 +152,14 @@ public class TConstructEMIPlugin implements EmiPlugin {
     // and fluids in tanks can be looked up (the JEI tank handler)
     // multi-module screens only use their main bounds while rendering and include the side panels otherwise, so EMI
     // laid out the index differently when handling a key or click and lost the hovered stack in the tinker station
+    //? if >=1.21 {
     registry.addGenericScreenBoundsProvider(screen -> {
       if (screen instanceof MultiModuleScreen<?> modules && modules.realWidth > 0 && modules.realHeight > 0) {
         return new Bounds(modules.cornerX, modules.cornerY, modules.realWidth, modules.realHeight);
       }
       return Bounds.EMPTY;
     });
+    //?}
     registry.addGenericExclusionArea((screen, consumer) -> {
       if (screen instanceof MultiModuleScreen<?> modules) {
         for (Rect2i area : modules.getModuleAreas()) {

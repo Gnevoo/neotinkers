@@ -70,7 +70,7 @@ public record ToolBeltModule(Set<TooltipKey> keys) implements ModifierModule, Ke
 
       // sound effect
       if (didChange) {
-        level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ARMOR_EQUIP_GENERIC, SoundSource.PLAYERS, 1.0f, 1.0f);
+        level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ARMOR_EQUIP_GENERIC.value(), SoundSource.PLAYERS, 1.0f, 1.0f);
       }
       return true;
     }

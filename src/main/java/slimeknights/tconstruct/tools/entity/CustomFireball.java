@@ -44,11 +44,19 @@ public class CustomFireball extends Fireball implements ProjectileWithPower {
   }
 
   public CustomFireball(Level level, LivingEntity shooter, double xOffset, double yOffset, double zOffset) {
+    //? if >=1.21 {
     super(TinkerModifiers.fireball.get(), shooter, new Vec3(xOffset, yOffset, zOffset), level);
+    //?} else {
+    /*super(TinkerModifiers.fireball.get(), shooter, xOffset, yOffset, zOffset, level);
+    *///?}
   }
 
   public CustomFireball(Level pLevel, double x, double y, double z, double xOffset, double yOffset, double zOffset) {
+    //? if >=1.21 {
     super(TinkerModifiers.fireball.get(), x, y, z, new Vec3(xOffset, yOffset, zOffset), pLevel);
+    //?} else {
+    /*super(TinkerModifiers.fireball.get(), x, y, z, xOffset, yOffset, zOffset, pLevel);
+    *///?}
   }
 
 

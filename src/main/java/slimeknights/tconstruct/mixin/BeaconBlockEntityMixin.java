@@ -11,8 +11,19 @@ import slimeknights.tconstruct.library.utils.BeaconTintBlock;
 /** Makes the beacon beam support {@link BeaconTintBlock} */
 @Mixin(BeaconBlockEntity.class)
 public abstract class BeaconBlockEntityMixin {
+  //? if >=1.21 {
   @ModifyExpressionValue(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/DyeColor;getTextureDiffuseColor()I"))
   private static int tconstruct$beamColor(int original, @Local(ordinal = 1) BlockState state) {
     return state.getBlock() instanceof BeaconTintBlock block ? block.getBeaconColor() : original;
   }
+  //?} else {
+  /*@ModifyExpressionValue(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/DyeColor;getTextureDiffuseColors()[F"))
+  private static float[] tconstruct$beamColor(float[] original, @Local(ordinal = 1) BlockState state) {
+    if (state.getBlock() instanceof BeaconTintBlock block) {
+      int color = block.getBeaconColor();
+      return new float[] {(color >> 16 & 255) / 255f, (color >> 8 & 255) / 255f, (color & 255) / 255f};
+    }
+    return original;
+  }
+  *///?}
 }

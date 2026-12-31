@@ -115,7 +115,11 @@ public abstract class ArmoredSlimeEntity extends Slime {
   protected abstract void populateDefaultEquipmentSlots(RandomSource random, DifficultyInstance difficulty);
 
   @Override
+  //? if >=1.21 {
   protected void populateDefaultEquipmentEnchantments(ServerLevelAccessor level, RandomSource random, DifficultyInstance difficulty) {
+  //?} else {
+  /*protected void populateDefaultEquipmentEnchantments(RandomSource random, DifficultyInstance difficulty) {
+  *///?}
     // no-op, unused
   }
 
@@ -131,7 +135,11 @@ public abstract class ArmoredSlimeEntity extends Slime {
   }
 
   @Override
+  //? if >=1.21 {
   protected void dropCustomDeathLoot(ServerLevel serverLevel, DamageSource source, boolean recentlyHit) {
+  //?} else {
+  /*protected void dropCustomDeathLoot(DamageSource source, int looting, boolean recentlyHit) {
+  *///?}
     ItemStack stack = this.getItemBySlot(EquipmentSlot.HEAD);
     float slotChance = this.getEquipmentDropChance(EquipmentSlot.HEAD);
     // items do not always drop if a large slime, increases chance of inheritance
@@ -204,7 +212,11 @@ public abstract class ArmoredSlimeEntity extends Slime {
     // calling supper does the split reason again, but we need to transfer armor
     // from LivingEntity
     if (reason == Entity.RemovalReason.KILLED || reason == Entity.RemovalReason.DISCARDED) {
+      //? if >=1.21 {
       this.triggerOnDeathMobEffects(reason);
+      //?} else {
+      /*this.getActiveEffects().forEach(effect -> effect.onMobRemoved(this, reason));
+      *///?}
     }
     // from Entity
     this.setRemoved(reason);

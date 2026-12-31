@@ -95,7 +95,11 @@ public class ArmorDyeingRecipe implements ITinkerStationRecipe, IMultiRecipe<IDi
       if (!stack.isEmpty()) {
         DyeColor dye = DyeTags.getColor(stack);
         if (dye != null) {
-          int color = dye.getTextureDiffuseColor();
+          //? if >=1.21 {
+    int color = dye.getTextureDiffuseColor();
+    //?} else {
+    /*int color = net.minecraft.util.FastColor.ARGB32.colorFromFloat(1f, dye.getTextureDiffuseColors()[0], dye.getTextureDiffuseColors()[1], dye.getTextureDiffuseColors()[2]);
+    *///?}
           int r = color >> 16 & 255;
           int g = color >>  8 & 255;
           int b = color       & 255;

@@ -68,7 +68,7 @@ public record ShieldStrapModule(Set<TooltipKey> keys) implements ModifierModule,
 
         // sound effect
         if (!newOffhand.isEmpty() || !offhand.isEmpty()) {
-          level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ARMOR_EQUIP_GENERIC, SoundSource.PLAYERS, 1.0f, 1.0f);
+          level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ARMOR_EQUIP_GENERIC.value(), SoundSource.PLAYERS, 1.0f, 1.0f);
         }
         return true;
       }

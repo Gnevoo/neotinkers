@@ -119,7 +119,11 @@ public record ShearsModule(float flatBonus, float perLevelBonus, float expandedB
     // modifier can always use tags or the nullable parameter to distinguish if needed
     LootingContext context = new LootingContext(player, target, null, Util.getSlotType(hand));
     int looting = LootingModifierHook.getLooting(tool, context, EnchantmentHelper.getItemEnchantmentLevel(
+      //? if >=1.21 {
       player.level().registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(Enchantments.LOOTING), player.getItemInHand(hand)));
+      //?} else {
+      /*net.minecraft.world.item.enchantment.Enchantments.LOOTING, player.getItemInHand(hand)));
+      *///?}
     looting = ArmorLootingModifierHook.getLooting(tool, context, looting);
     Level world = player.getCommandSenderWorld();
     if (shearEntity(stack, tool, world, player, target, looting)) {

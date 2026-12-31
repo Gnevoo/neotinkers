@@ -7,7 +7,9 @@ import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+//? if >=1.21 {
 import net.minecraft.client.DeltaTracker;
+//?}
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
@@ -221,7 +223,11 @@ public class ModifierClientEvents {
   }
 
   /** Renders the items of modifiers next to the hotbar, called by a mixin of the GUI after drawing it */
+  //? if >=1.21 {
   public static void renderHotbar(GuiGraphics graphics, DeltaTracker partialTicks) {
+  //?} else {
+  /*public static void renderHotbar(GuiGraphics graphics, float partialTicks) {
+  *///?}
     Minecraft mc = Minecraft.getInstance();
     Player player = mc.player;
     if (mc.options.hideGui || player == null || player != mc.getCameraEntity()) {
@@ -307,10 +313,17 @@ public class ModifierClientEvents {
         MultiBufferSource buffer = graphics.bufferSource();
         VertexConsumer consumer = buffer.getBuffer(data == null ? ItemInHandRenderer.MAP_BACKGROUND : ItemInHandRenderer.MAP_BACKGROUND_CHECKERBOARD);
         Matrix4f matrix = poseStack.last().pose();
+        //? if >=1.21 {
         consumer.addVertex(matrix,  -7, 135, 0).setColor(255, 255, 255, 255).setUv(0, 1).setLight(light);
         consumer.addVertex(matrix, 135, 135, 0).setColor(255, 255, 255, 255).setUv(1, 1).setLight(light);
         consumer.addVertex(matrix, 135,  -7, 0).setColor(255, 255, 255, 255).setUv(1, 0).setLight(light);
         consumer.addVertex(matrix,  -7,  -7, 0).setColor(255, 255, 255, 255).setUv(0, 0).setLight(light);
+        //?} else {
+        /*consumer.vertex(matrix,  -7, 135, 0).color(255, 255, 255, 255).uv(0, 1).uv2(light).endVertex();
+        consumer.vertex(matrix, 135, 135, 0).color(255, 255, 255, 255).uv(1, 1).uv2(light).endVertex();
+        consumer.vertex(matrix, 135,  -7, 0).color(255, 255, 255, 255).uv(1, 0).uv2(light).endVertex();
+        consumer.vertex(matrix,  -7,  -7, 0).color(255, 255, 255, 255).uv(0, 0).uv2(light).endVertex();
+        *///?}
 
         // draw map if present
         if (data != null && index != null) {

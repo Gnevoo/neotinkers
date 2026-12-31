@@ -140,15 +140,24 @@ public class FancyArmorStandEntity extends ArmorStand {
     return Component.translatable(getStandItem().getDescriptionId());
   }
 
+  //? if >=1.21 {
   @Override
   public void brokenByPlayer(ServerLevel level, DamageSource source) {
+  //?} else {
+  /*@Override
+  public void brokenByPlayer(DamageSource source) {
+  *///?}
     ItemStack stack = new ItemStack(getStandItem());
     if (this.hasCustomName()) {
       stack.set(DataComponents.CUSTOM_NAME, this.getCustomName());
     }
     Block.popResource(this.level(), this.blockPosition(), stack);
 
+    //? if >=1.21 {
     this.brokenByAnything(level, source);
+    //?} else {
+    /*this.brokenByAnything(source);
+    *///?}
   }
 
 

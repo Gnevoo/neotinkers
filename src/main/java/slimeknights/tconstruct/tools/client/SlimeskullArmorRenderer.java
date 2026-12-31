@@ -94,7 +94,11 @@ public class SlimeskullArmorRenderer extends MultilayerArmorRenderer {
     matrices.mulPose((new Quaternionf()).rotationZYX(0, armorModel.head.yRot, armorModel.head.xRot));
     WalkAnimationState walkState = entity.getVehicle() instanceof LivingEntity vehicle ? vehicle.walkAnimation : entity.walkAnimation;
     skull.setupAnim(walkState.position(), 0, 0);
+    //? if >=1.21 {
     skull.renderToBuffer(matrices, buffer, light, OverlayTexture.NO_OVERLAY, getHeadColor(stack));
+    //?} else {
+    /*slimeknights.tconstruct.library.client.ModelCompat.render(skull, matrices, buffer, light, OverlayTexture.NO_OVERLAY, getHeadColor(stack));
+    *///?}
     matrices.popPose();
   }
 

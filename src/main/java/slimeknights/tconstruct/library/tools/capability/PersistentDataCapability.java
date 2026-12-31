@@ -20,10 +20,18 @@ import slimeknights.tconstruct.library.tools.nbt.ModDataNBT;
 public class PersistentDataCapability {
   private PersistentDataCapability() {}
 
+  //? if >=1.21 {
   private static final AttachmentType<ModDataNBT> ATTACHMENT = AttachmentRegistry.create(TConstruct.getResource("persistent_data"), builder -> builder
     .initializer(ModDataNBT::new)
     .persistent(CompoundTag.CODEC.xmap(ModDataNBT::readFromNBT, ModDataNBT::getCopy))
     .copyOnDeath());
+  //?} else {
+  /*private static final AttachmentType<ModDataNBT> ATTACHMENT = AttachmentRegistry.<ModDataNBT>builder()
+    .initializer(ModDataNBT::new)
+    .persistent(CompoundTag.CODEC.xmap(ModDataNBT::readFromNBT, ModDataNBT::getCopy))
+    .copyOnDeath()
+    .buildAndRegister(TConstruct.getResource("persistent_data"));
+  *///?}
 
   /**
    * Gets the persistent data for an entity, never null.

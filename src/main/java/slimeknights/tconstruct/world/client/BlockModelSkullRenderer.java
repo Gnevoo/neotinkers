@@ -36,7 +36,12 @@ public class BlockModelSkullRenderer extends SkullModelBase {
   }
 
   @Override
+  //? if >=1.21 {
   public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int light, int overlay, int color) {
+  //?} else {
+  /*public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int light, int overlay, float redF, float greenF, float blueF, float alphaF) {
+    int color = net.minecraft.util.FastColor.ARGB32.colorFromFloat(alphaF, redF, greenF, blueF);
+  *///?}
     poseStack.pushPose();
 
     // from CustomHeadLayer#translateToHead, with final scale adjusted

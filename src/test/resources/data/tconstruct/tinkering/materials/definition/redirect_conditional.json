@@ -3,7 +3,10 @@
     {
       "id": "tconstruct:full",
       "condition": {
-        "condition": "fabric:false"
+        "condition": "fabric:not",
+        "value": {
+          "condition": "fabric:true"
+        }
       }
     },
     {

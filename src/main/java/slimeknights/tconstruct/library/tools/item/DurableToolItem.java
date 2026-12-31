@@ -103,7 +103,11 @@ public interface DurableToolItem extends IModifiableDisplay, ToolActionItem, Fab
   }
 
   @Override
+  //? if >=1.21 {
   default boolean canBeEnchantedWith(ItemStack stack, Holder<Enchantment> enchantment, EnchantingContext context) {
+  //?} else {
+  /*default boolean canBeEnchantedWith(ItemStack stack, Enchantment enchantment, EnchantingContext context) {
+  *///?}
     return false;
   }
 

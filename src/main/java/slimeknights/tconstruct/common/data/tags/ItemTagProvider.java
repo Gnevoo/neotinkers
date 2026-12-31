@@ -148,6 +148,9 @@ public class ItemTagProvider extends FabricTagProvider.ItemTagProvider {
 
   @Override
   protected void addTags(HolderLookup.Provider lookupProvider) {
+    //? if <1.21 {
+    /*ConventionalTags.addContents(ConventionalTags.Items.CONTENTS, this::getOrCreateTagBuilder);
+    *///?}
     this.addCommon();
     this.addWorld();
     this.addSmeltery();

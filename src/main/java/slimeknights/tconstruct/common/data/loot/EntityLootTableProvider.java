@@ -47,8 +47,16 @@ public class EntityLootTableProvider extends EntityLootSubProvider {
 
   private final Map<ResourceKey<LootTable>,LootTable.Builder> tables = new LinkedHashMap<>();
 
+  //? if >=1.21 {
   protected EntityLootTableProvider(HolderLookup.Provider registries) {
+  //?} else {
+  /*protected EntityLootTableProvider() {
+  *///?}
+    //? if >=1.21 {
     super(FeatureFlags.REGISTRY.allFlags(), registries);
+    //?} else {
+    /*super(FeatureFlags.REGISTRY.allFlags());
+    *///?}
   }
 
   /** Vanilla rejects tables for our armor stand and requires tables for all entities of any mod, so keep track of the tables on our own */
@@ -60,7 +68,11 @@ public class EntityLootTableProvider extends EntityLootSubProvider {
   }
 
   @Override
+  //? if >=1.21 {
   public void generate(BiConsumer<ResourceKey<LootTable>,LootTable.Builder> output) {
+  //?} else {
+  /*public void generate(HolderLookup.Provider provider, BiConsumer<ResourceKey<LootTable>,LootTable.Builder> output) {
+  *///?}
     this.generate();
     BuiltInRegistries.ENTITY_TYPE.entrySet().forEach(entry -> {
       EntityType<?> type = entry.getValue();

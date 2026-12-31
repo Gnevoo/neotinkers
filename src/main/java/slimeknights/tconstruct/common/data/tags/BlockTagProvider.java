@@ -71,6 +71,9 @@ public class BlockTagProvider extends FabricTagProvider.BlockTagProvider {
 
   @Override
   protected void addTags(HolderLookup.Provider pProvider) {
+    //? if <1.21 {
+    /*ConventionalTags.addContents(ConventionalTags.Blocks.CONTENTS, this::getOrCreateTagBuilder);
+    *///?}
     this.addCommon();
     this.addTools();
     this.addWorld();

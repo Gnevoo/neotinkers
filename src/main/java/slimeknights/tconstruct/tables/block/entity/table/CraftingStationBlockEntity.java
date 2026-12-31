@@ -132,11 +132,15 @@ public class CraftingStationBlockEntity extends RetexturedTableBlockEntity imple
     // trimmed bounding box, NOT the full 3x3 grid. We must map each trimmed index back to its real grid slot
     // using the (left, top) offset; otherwise crafting in any row/column other than the top-left consumes the
     // wrong (empty) slots and never decrements the real ingredients (an infinite-craft duplication bug).
+    //? if >=1.21 {
     CraftingInput.Positioned positioned = this.craftingInventory.asPositionedCraftInput();
     CraftingInput input = positioned.input();
     int left = positioned.left();
     int top = positioned.top();
     int gridWidth = this.craftingInventory.getWidth();
+    //?} else {
+    /*net.minecraft.world.inventory.CraftingContainer input = this.craftingInventory;
+    *///?}
     // TODO(fabric): the player crafting event is not fired, Fabric API has no equivalent
 
     // update all slots in the inventory
@@ -144,7 +148,11 @@ public class CraftingStationBlockEntity extends RetexturedTableBlockEntity imple
     NonNullList<ItemStack> remaining = recipe.value().getRemainingItems(input);
     for (int i = 0; i < remaining.size(); ++i) {
       // translate the trimmed-input index back to the full grid slot
+      //? if >=1.21 {
       int slot = (top + i / input.width()) * gridWidth + (left + i % input.width());
+      //?} else {
+      /*int slot = i;
+      *///?}
       ItemStack original = this.getItem(slot);
       ItemStack newStack = remaining.get(i);
 

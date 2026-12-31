@@ -56,7 +56,11 @@ public class ModifiableArrow extends AbstractArrow implements AmmoProjectile, Re
   }
 
   public ModifiableArrow(Level level, double pX, double pY, double pZ) {
+    //? if >=1.21 {
     super(TinkerTools.materialArrow.get(), pX, pY, pZ, level, ItemStack.EMPTY, null);
+    //?} else {
+    /*super(TinkerTools.materialArrow.get(), pX, pY, pZ, level, ItemStack.EMPTY);
+    *///?}
   }
 
   public ModifiableArrow(Level level, LivingEntity shooter) {
@@ -68,7 +72,11 @@ public class ModifiableArrow extends AbstractArrow implements AmmoProjectile, Re
    * @param weapon  Weapon firing the arrow. Passed on to vanilla so the weapon's enchantment effects, such as flame, apply to this arrow.
    */
   public ModifiableArrow(Level level, LivingEntity shooter, @Nullable ItemStack weapon) {
+    //? if >=1.21 {
     super(TinkerTools.materialArrow.get(), shooter, level, ItemStack.EMPTY, weapon == null || weapon.isEmpty() ? null : weapon);
+    //?} else {
+    /*super(TinkerTools.materialArrow.get(), shooter, level, ItemStack.EMPTY);
+    *///?}
   }
 
 
@@ -164,10 +172,16 @@ public class ModifiableArrow extends AbstractArrow implements AmmoProjectile, Re
     this.knockback += amount;
   }
 
+  //? if >=1.21 {
   @Override
   public void doKnockback(LivingEntity entity, DamageSource damageSource) {
     // run vanilla enchantment-driven knockback first
     super.doKnockback(entity, damageSource);
+  //?} else {
+  /*@Override
+  public void doPostHurtEffects(LivingEntity entity) {
+    super.doPostHurtEffects(entity);
+  *///?}
     // then apply our modifier knockback on top, scaled like vanilla arrow knockback (see AbstractArrow#doKnockback)
     if (knockback > 0 && this.level() instanceof ServerLevel) {
       double resistance = Math.max(0, 1 - entity.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE));

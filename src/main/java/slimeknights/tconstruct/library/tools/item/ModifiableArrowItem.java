@@ -54,8 +54,13 @@ public class ModifiableArrowItem extends ArrowItem implements IModifiableDisplay
   /* Arrowing */
 
   @Override
+  //? if >=1.21 {
   public AbstractArrow createArrow(Level level, ItemStack stack, LivingEntity shooter, @Nullable ItemStack weapon) {
     ModifiableArrow arrow = new ModifiableArrow(level, shooter, weapon);
+  //?} else {
+  /*public AbstractArrow createArrow(Level level, ItemStack stack, LivingEntity shooter) {
+    ModifiableArrow arrow = new ModifiableArrow(level, shooter);
+  *///?}
     arrow.onCreate(stack, shooter);
     return arrow;
   }

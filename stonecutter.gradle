@@ -1,0 +1,71 @@
+plugins {
+    id 'dev.kikugie.stonecutter'
+    id 'net.fabricmc.fabric-loom-remap' version '1.19.7' apply false
+}
+
+stonecutter.active '1.21.1'
+
+stonecutter.parameters {
+    // The sources are written for the version in version control. Renames without a change of behavior go here,
+    // anything else goes in the code between //? comments.
+    if (current.parsed.matches('<1.21')) {
+        replacements {
+            string(true) {
+                replace('ResourceLocation.fromNamespaceAndPath(', 'new ResourceLocation(')
+                replace('ResourceLocation.withDefaultNamespace(', 'new ResourceLocation(')
+                replace('ResourceLocation.parse(', 'new ResourceLocation(')
+                replace('ResourceLocation::parse', 'ResourceLocation::new')
+                // recipes take a container
+                replace('net.minecraft.world.item.crafting.RecipeInput', 'slimeknights.mantle.recipe.container.RecipeInput')
+                replace('<I extends RecipeInput', '<I extends net.minecraft.world.Container')
+                replace(', I extends RecipeInput', ', I extends net.minecraft.world.Container')
+                replace('net.minecraft.world.item.crafting.CraftingInput', 'net.minecraft.world.inventory.CraftingContainer')
+                replace('(CraftingInput ', '(CraftingContainer ')
+                replace('net.minecraft.world.item.crafting.SingleRecipeInput', 'net.minecraft.world.Container')
+                replace('(SingleRecipeInput ', '(Container ')
+                replace('net.fabricmc.fabric.api.loot.v3', 'net.fabricmc.fabric.api.loot.v2')
+                replace(', CraftingInput ', ', CraftingContainer ')
+                replace('new SingleRecipeInput(', 'new net.minecraft.world.SimpleContainer(')
+                replace('EnchantmentHelper.doPostAttackEffects(', 'slimeknights.tconstruct.library.utils.EnchantmentCompat.doPostAttackEffects(')
+                replace('EnchantmentHelper.getDamageProtection(', 'slimeknights.tconstruct.library.utils.EnchantmentCompat.getDamageProtection(')
+                replace('RegistryEntryAddedCallback.allEntries(', 'slimeknights.tconstruct.library.utils.RegistryCompat.allEntries(')
+                replace('LootContextParams.ATTACKING_ENTITY', 'LootContextParams.KILLER_ENTITY')
+                replace('LootContextParams.DIRECT_ATTACKING_ENTITY', 'LootContextParams.DIRECT_KILLER_ENTITY')
+                replace('Registries.tagsDirPath(', 'net.minecraft.tags.TagManager.getTagDir(')
+                // attribute modifiers have a UUID
+                replace('new AttributeModifier(', 'slimeknights.mantle.util.AttributeIds.modifier(')
+                replace('Item.BASE_ATTACK_DAMAGE_ID', 'Item.BASE_ATTACK_DAMAGE_UUID')
+                replace('Item.BASE_ATTACK_SPEED_ID', 'Item.BASE_ATTACK_SPEED_UUID')
+                replace('EnchantedCountIncreaseFunction.lootingMultiplier(this.registries, ', 'LootingEnchantFunction.lootingMultiplier(')
+                replace('EnchantedCountIncreaseFunction.lootingMultiplier(registries, ', 'LootingEnchantFunction.lootingMultiplier(')
+                replace('functions.EnchantedCountIncreaseFunction', 'functions.LootingEnchantFunction')
+                replace('Type.HUMANOID_ARMOR', 'Type.ARMOR')
+                replace('case HUMANOID_ARMOR, ANIMAL_ARMOR', 'case ARMOR, BODY')
+                replace('LootItemCondition.DIRECT_CODEC', 'net.minecraft.world.level.storage.loot.predicates.LootItemConditions.DIRECT_CODEC')
+            }
+            // fields that became records
+            regex(true) {
+                replace('\\b(face|original)\\.(texture|uv|cullForDirection|tintIndex)\\(\\)', '$1.$2', '', '')
+                replace('\\bgetUseDuration\\(ItemStack (\\w+), LivingEntity \\w+\\)', 'getUseDuration(ItemStack $1)', '', '')
+                replace('\\.getUseDuration\\((holder|player|defender)\\)', '.getUseDuration()', '', '')
+                replace('\\bgetUseDuration\\((bow|stack), living\\)', 'getUseDuration($1)', '', '')
+                replace('\\.onEquippedItemBroken\\([^,]+, ', '.broadcastBreakEvent(', '', '')
+                replace('\\bSoundEvents\\.(TRIDENT_THROW|TRIDENT_THUNDER)\\.value\\(\\)', 'SoundEvents.$1', '', '')
+                replace('\\b(instance|attrInst)\\.(removeModifier|getModifier)\\(id\\)', '$1.$2(slimeknights.mantle.util.AttributeIds.uuid(id))', '', '')
+                replace('(getArmorFoilBuffer\\(.*), ([\\w.()]+)\\);', '$1, false, $2);', '', '')
+                replace('\\b(inventory|inv)\\.size\\(\\)(?=; i\\+\\+\\) \\{| *, ItemStack)', '$1.getContainerSize()', '', '')
+                replace('CraftingInput input = this\\.craftingInventory\\.asCraftInput\\(\\)', 'net.minecraft.world.inventory.CraftingContainer input = this.craftingInventory', '', '')
+                replace('import net\\.minecraft\\.world\\.item\\.enchantment\\.EnchantmentEffectComponents;', '', '', '')
+                replace('EnchantmentHelper\\.has\\(stack, EnchantmentEffectComponents\\.PREVENT_EQUIPMENT_DROP\\)', 'EnchantmentHelper.hasVanishingCurse(stack)', '', '')
+                replace('EnchantmentHelper\\.has\\(stack, EnchantmentEffectComponents\\.PREVENT_ARMOR_CHANGE\\)', 'EnchantmentHelper.hasBindingCurse(stack)', '', '')
+                replace('\\.startAutoSpinAttack\\(20, .*\\);', '.startAutoSpinAttack(20);', '', '')
+                replace('@Override\\s+public String getCreatorNamespace', 'public String getCreatorNamespace', '', '')
+                // enchantments are in a fixed registry
+                replace('(?<!enchantment\\.)\\bEnchantments\\.([A-Z_]+)\\b', 'Enchantments.$1.builtInRegistryHolder().key()', '', '')
+                // tags that this Fabric API does not have
+                replace('\\bConventionalItemTags\\.(BONES|BOW_TOOLS|CARROT_CROPS|COLORLESS_SANDS|CROSSBOW_TOOLS|DIAMOND_ORES|EMERALD_ORES|ENDER_PEARLS|END_STONES|FEATHERS|FISHING_ROD_TOOLS|GLASS_BLOCKS_COLORLESS|GLASS_BLOCKS_TINTED|GLASS_PANES_COLORLESS|GOLD_NUGGETS|GRAVELS|GUNPOWDERS|IRON_NUGGETS|LEATHERS|MUSHROOMS|MUSIC_DISCS|OBSIDIANS|ORES_IN_GROUND_NETHERRACK|ORE_RATES_DENSE|ORE_RATES_SINGULAR|ORE_RATES_SPARSE|RED_SANDS|SEEDS|SHEAR_TOOLS|SHIELD_TOOLS|SLIME_BALLS|SPEAR_TOOLS|WOODEN_FENCES|WOODEN_FENCE_GATES)\\b', 'slimeknights.tconstruct.common.data.tags.ConventionalTags.Items.$1', '', '')
+                replace('\\bConventionalBlockTags\\.(FENCES|GLASS_BLOCKS_CHEAP|GLASS_PANES_COLORLESS|GOLD_ORES|ORES_IN_GROUND_NETHERRACK|ORE_RATES_SINGULAR|WOODEN_FENCES|WOODEN_FENCE_GATES)\\b', 'slimeknights.tconstruct.common.data.tags.ConventionalTags.Blocks.$1', '', '')
+            }
+        }
+    }
+}

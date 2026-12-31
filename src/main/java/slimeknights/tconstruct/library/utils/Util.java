@@ -173,7 +173,11 @@ public class Util {
   /** Calculates the given color */
   private static int calcColor(DyeColor color) {
     // getTextureDiffuseColor now returns a packed ARGB int directly; force full alpha to match the previous behavior
+    //? if >=1.21 {
     return 0xFF000000 | color.getTextureDiffuseColor();
+    //?} else {
+    /*return net.minecraft.util.FastColor.ARGB32.colorFromFloat(1f, color.getTextureDiffuseColors()[0], color.getTextureDiffuseColors()[1], color.getTextureDiffuseColors()[2]);
+    *///?}
   }
 
   /** Array of tints for each dye color */
