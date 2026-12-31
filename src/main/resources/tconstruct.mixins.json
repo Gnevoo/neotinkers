@@ -59,6 +59,7 @@
     "client.ItemRendererMixin",
     "client.ItemTransformsDeserializerMixin",
     "client.ItemTransformsMixin",
+    "client.LevelRendererMixin",
     "client.LivingEntityRendererMixin",
     "client.LocalPlayerMixin",
     "client.MinecraftMixin",
