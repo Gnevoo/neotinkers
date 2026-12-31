@@ -52,7 +52,7 @@ public abstract class ShurikenEntityBase extends ThrowableItemProjectile impleme
   protected void onHit(HitResult result) {
     super.onHit(result);
 
-    Level level = level();
+    Level level = /*? if <1.20 {*//*getLevel()*//*?} else {*/level()/*?}*/;
     if (!level.isClientSide) {
       level.broadcastEntityEvent(this, (byte) 3); // TODO: find the proper constant for this event ID
       this.discard();
@@ -71,7 +71,7 @@ public abstract class ShurikenEntityBase extends ThrowableItemProjectile impleme
     Entity entity = result.getEntity();
     entity.hurt(damageSources().thrown(this, this.getOwner()), this.getDamage());
 
-    if (!level().isClientSide() && entity instanceof LivingEntity) {
+    if (!/*? if <1.20 {*//*getLevel()*//*?} else {*/level()/*?}*/.isClientSide() && entity instanceof LivingEntity) {
       Vec3 motion = this.getDeltaMovement().normalize();
       LivingEntity target = (LivingEntity) entity;
       target.knockback(this.getKnockback(), -motion.x, -motion.z);

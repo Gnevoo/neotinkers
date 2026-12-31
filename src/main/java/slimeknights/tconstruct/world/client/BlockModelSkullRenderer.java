@@ -72,7 +72,7 @@ public class BlockModelSkullRenderer extends SkullModelBase/*? if >=1.21.2 {*//*
     poseStack.translate(-0.5F, -0.5F, -0.5F);
     // we don't really use rotation, but just in case
     if (yRot != 0 || xRot != 0) {
-      poseStack.mulPose((new Quaternionf()).rotationZYX(0, yRot, xRot));
+      /*? if <1.19.3 {*//*poseStack.mulPose(slimeknights.tconstruct.compat.OldMath.rotationZYX(0, yRot, xRot));*//*?} else {*/poseStack.mulPose((new Quaternionf()).rotationZYX(0, yRot, xRot));/*?}*/
     }
     // applying tint is a pain with these, so hope we don't need it
     // 1.21: color is a packed ARGB int

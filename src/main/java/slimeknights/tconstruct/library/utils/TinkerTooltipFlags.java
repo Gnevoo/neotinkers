@@ -12,7 +12,7 @@ public enum TinkerTooltipFlags implements TooltipFlag {
     return true;
   }
 
-  @Override
+  /*? if >=1.19.3 {*/@Override/*?}*/
   public boolean isCreative() {
     return false;
   }

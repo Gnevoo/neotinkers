@@ -153,7 +153,7 @@ public class ThrownShuriken extends Projectile implements AmmoProjectile, Projec
   public void tick() {
     super.tick();
 
-    HitResult hit = ProjectileUtil.getHitResultOnMoveVector(this, this::canHitEntity);
+    HitResult hit = ProjectileUtil./*? if <1.20 {*//*getHitResult*//*?} else {*/getHitResultOnMoveVector/*?}*/(this, this::canHitEntity);
     // portal and end gateway handling is now done automatically by Entity#handlePortal and Entity#checkInsideBlocks in 1.21
     HitResult.Type type = hit.getType();
     if (type != HitResult.Type.MISS) {
@@ -220,7 +220,7 @@ public class ThrownShuriken extends Projectile implements AmmoProjectile, Projec
       }
     }
 
-    Level level = level();
+    Level level = /*? if <1.20 {*//*getLevel()*//*?} else {*/level()/*?}*/;
     if (!level.isClientSide) {
       if ((!hit || reclaim) && !this.isRemoved()) {
         this.spawnAtLocation(stack.copy());

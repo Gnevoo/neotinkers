@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.world.worldgen.islands;
 
+//? if >=1.19 {
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import lombok.AccessLevel;
@@ -174,3 +175,102 @@ public class IslandStructure extends Structure {
     }
   }
 }
+//?} else {
+/*import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.Util;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.Registry;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.random.SimpleWeightedRandomList;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.levelgen.GenerationStep;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.LegacyRandomSource;
+import net.minecraft.world.level.levelgen.WorldgenRandom;
+import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
+import net.minecraft.world.level.levelgen.feature.StructureFeature;
+import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
+import net.minecraft.world.level.levelgen.structure.pieces.PieceGenerator;
+import net.minecraft.world.level.levelgen.structure.pieces.PieceGeneratorSupplier;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilder;
+
+import javax.annotation.Nullable;
+import java.util.Optional;
+import java.util.Random;
+
+/^ Base logic for all island variants on 1.18.2 ^/
+public class IslandStructure extends StructureFeature<IslandStructure.Config> {
+  public IslandStructure() {
+    super(Config.CODEC, PieceGeneratorSupplier.simple(
+      context -> hasIsland(context) && context.validBiomeOnTop(Heightmap.Types.WORLD_SURFACE),
+      IslandStructure::generatePieces
+    ));
+  }
+
+  @Override
+  public GenerationStep.Decoration step() {
+    return GenerationStep.Decoration.SURFACE_STRUCTURES;
+  }
+
+  // The sets of structures got a frequency in 1.19, the islands check it the same way
+  private static boolean hasIsland(PieceGeneratorSupplier.Context<Config> context) {
+    WorldgenRandom random = new WorldgenRandom(new LegacyRandomSource(0));
+    random.setLargeFeatureWithSalt(context.seed(), context.config().salt(), context.chunkPos().x, context.chunkPos().z);
+    return random.nextFloat() < context.config().frequency();
+  }
+
+  private static void generatePieces(StructurePiecesBuilder builder, PieceGenerator.Context<Config> context) {
+    Config config = context.config();
+    Random random = context.random();
+    Optional<ResourceLocation> template = config.templates().getRandomValue(random);
+    if (template.isPresent()) {
+      Rotation rotation = Rotation.getRandom(random);
+      int height = config.placement().getHeight(context.chunkPos(), context.chunkGenerator(), context.heightAccessor(), rotation, random);
+      BlockPos targetPos = context.chunkPos().getMiddleBlockPosition(height);
+      Mirror mirror = Util.getRandom(Mirror.values(), random);
+      builder.addPiece(new IslandPiece(context.structureManager(), config, template.get(), targetPos, config.trees().getRandomValue(random).map(Holder::value).orElse(null), rotation, mirror));
+    }
+  }
+
+  /^ Configuration for island structures on 1.18.2 ^/
+  public record Config(
+    IslandPlacement placement,
+    SimpleWeightedRandomList<ResourceLocation> templates,
+    SimpleWeightedRandomList<Holder<ConfiguredFeature<?,?>>> trees,
+    Optional<Block> vines,
+    SimpleWeightedRandomList<Block> grasses,
+    float frequency,
+    int salt
+  ) implements FeatureConfiguration {
+    public static final Codec<Config> CODEC = RecordCodecBuilder.create(inst -> inst.group(
+      IslandPlacement.CODEC.fieldOf("placement").forGetter(Config::placement),
+      SimpleWeightedRandomList.wrappedCodec(ResourceLocation.CODEC).fieldOf("templates").forGetter(Config::templates),
+      SimpleWeightedRandomList.wrappedCodec(ConfiguredFeature.CODEC).fieldOf("trees").forGetter(Config::trees),
+      Registry.BLOCK.byNameCodec().optionalFieldOf("vines").forGetter(Config::vines),
+      SimpleWeightedRandomList.wrappedCodec(Registry.BLOCK.byNameCodec()).fieldOf("grasses").forGetter(Config::grasses),
+      Codec.floatRange(0.0F, 1.0F).optionalFieldOf("frequency", 1.0F).forGetter(Config::frequency),
+      Codec.INT.optionalFieldOf("salt", 0).forGetter(Config::salt)
+    ).apply(inst, Config::new));
+
+    /^ Gets the placement type for this island ^/
+    public IslandPlacement getPlacement() {
+      return placement;
+    }
+
+    /^ Gets the vines for this island ^/
+    @Nullable
+    public Block getVines() {
+      return vines.orElse(null);
+    }
+
+    /^ Gets the grass variants for this island ^/
+    public SimpleWeightedRandomList<Block> getGrasses() {
+      return grasses;
+    }
+  }
+}
+*///?}

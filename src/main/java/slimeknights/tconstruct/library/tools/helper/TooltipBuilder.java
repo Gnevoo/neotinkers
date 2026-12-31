@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.tools.helper;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import net.minecraft.ChatFormatting;
@@ -167,7 +168,7 @@ public class TooltipBuilder {
    */
   //? if <1.20.5 {
   /*public TooltipBuilder addWithAttribute(INumericToolStat<?> stat, Attribute attribute) {
-    return addWithAttribute(stat, net.minecraft.core.registries.BuiltInRegistries.ATTRIBUTE.wrapAsHolder(attribute));
+    return addWithAttribute(stat, BuiltInRegistries.ATTRIBUTE.wrapAsHolder(attribute));
   }
   *///?}
 

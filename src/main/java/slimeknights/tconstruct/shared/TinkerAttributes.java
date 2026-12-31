@@ -77,6 +77,15 @@ public final class TinkerAttributes extends TinkerModule {
   public static double getBonus(net.minecraft.world.entity.LivingEntity entity, RegistryEntry<Attribute, Attribute> attribute) {
     return entity.getAttributeValue(attribute.get()) - attribute.get().getDefaultValue();
   }
+
+  /^* Gets the height that the entity can step up, with the attribute ^/
+  public static float stepHeight(net.minecraft.world.entity.LivingEntity entity) {
+    //? if <1.19.4 {
+    /^return Math.max(0, entity.maxUpStep + (float) getBonus(entity, STEP_HEIGHT));
+    ^///?} else {
+    return entity.maxUpStep();
+    //?}
+  }
   *///?}
   // effect durations
   /** Percentage boost to positive potion effects */

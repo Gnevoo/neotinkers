@@ -19,9 +19,16 @@ public class BuddingCrystalBlock extends CrystalBlock {
 
   private final GeodeItemObject geode;
   public BuddingCrystalBlock(GeodeItemObject geode, SoundEvent chimeSound, Properties props) {
-    super(chimeSound, props.pushReaction(PushReaction.DESTROY));
+    super(chimeSound, props/*? if >=1.20 {*/.pushReaction(PushReaction.DESTROY)/*?}*/);
     this.geode = geode;
   }
+
+  //? if <1.20 {
+  /*@Override
+  public PushReaction getPistonPushReaction(BlockState state) {
+    return PushReaction.DESTROY;
+  }
+  *///?}
 
   @Override
   public void randomTick(BlockState pState, ServerLevel pLevel, BlockPos pPos, RandomSource pRandom) {

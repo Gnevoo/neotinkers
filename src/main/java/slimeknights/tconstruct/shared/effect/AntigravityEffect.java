@@ -74,7 +74,7 @@ public class AntigravityEffect extends TinkerEffect {
         // 6100 meters is when it starts becoming hard to breathe, assuming world height is 320
         // really just need some arbitrarily big number to start damaging entities so you don't get entities falling up forever
         if (living.getY() > level.getMaxBuildHeight() + 5780) {
-          living.hurt(level.damageSources().fellOutOfWorld(), 4.0F);
+          living.hurt(/*? if <1.19.4 {*//*net.minecraft.world.damagesource.DamageSource.OUT_OF_WORLD*//*?} elif <1.20 {*//*level.damageSources().outOfWorld()*//*?} else {*/level.damageSources().fellOutOfWorld()/*?}*/, 4.0F);
         }
       }
 

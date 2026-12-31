@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.tools.helper;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -71,7 +72,7 @@ public class ToolAttackUtil {
    */
   //? if <1.20.5 {
   /*public static float getToolAttribute(IToolStackView tool, LivingEntity holder, Attribute attribute, float toolValue) {
-    return getToolAttribute(tool, holder, net.minecraft.core.registries.BuiltInRegistries.ATTRIBUTE.wrapAsHolder(attribute), toolValue);
+    return getToolAttribute(tool, holder, BuiltInRegistries.ATTRIBUTE.wrapAsHolder(attribute), toolValue);
   }
   *///?}
 

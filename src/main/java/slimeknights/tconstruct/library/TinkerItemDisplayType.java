@@ -29,6 +29,11 @@ public enum TinkerItemDisplayType {
 
   /** Name of the constant in {@link net.minecraft.world.item.ItemDisplayContext} */
   public String getConstantName() {
+    //? if <1.19.4 {
+    /*// the displays have no other name there, Mantle reads it from the constant
+    return "TCONSTRUCT:" + name();
+    *///?} else {
     return "TCONSTRUCT_" + name();
+    //?}
   }
 }

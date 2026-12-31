@@ -5,6 +5,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import lombok.extern.log4j.Log4j2;
+//? if >=1.19.4
 import net.fabricmc.fabric.api.client.model.loading.v1.PreparableModelLoadingPlugin;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -47,9 +48,14 @@ public class MaterialRenderInfoLoader implements IEarlySafeManagerReloadListener
    * Registers this loader, loading the render infos before models are baked as baked models read them
    */
   public static void init() {
+    //? if <1.19.4 {
+    /*// fabric API loads models on this version, so we read the render infos in the model provider, before models bake
+    net.fabricmc.fabric.api.client.model.ModelLoadingRegistry.INSTANCE.registerModelProvider((manager, out) -> INSTANCE.onReloadSafe(manager));
+    *///?} else {
     PreparableModelLoadingPlugin.<Void>register(
       (resourceManager, executor) -> CompletableFuture.runAsync(() -> INSTANCE.onReloadSafe(/*? if >=1.21.9 {*//*resourceManager.resourceManager()*//*?} else {*/resourceManager/*?}*/), executor),
       (data, context) -> {});
+    //?}
   }
 
   /** Map of all loaded materials */
@@ -101,11 +107,34 @@ public class MaterialRenderInfoLoader implements IEarlySafeManagerReloadListener
     return TypedMapBuilder.builder().put(MaterialVariantId.CONTEXT_KEY, id).put(ContextKey.DEBUG, "Material Render Info " + id).build();
   }
 
+  //? if <1.20 {
+  /*public static void scanDirectory(ResourceManager manager, String directory, com.google.gson.Gson gson, Map<ResourceLocation, JsonElement> map) {
+    net.minecraft.resources.FileToIdConverter converter = net.minecraft.resources.FileToIdConverter.json(directory);
+    for (Entry<ResourceLocation, /^? if <1.19 {^//^slimeknights.mantle.compat.resource.Resource^//^?} else {^/net.minecraft.server.packs.resources.Resource/^?}^/> entry : converter.listMatchingResources(manager).entrySet()) {
+      ResourceLocation resourceLocation = entry.getKey();
+      ResourceLocation id = converter.fileToId(resourceLocation);
+      try (java.io.Reader reader = entry.getValue().openAsReader()) {
+        JsonElement json = GsonHelper.fromJson(gson, reader, JsonElement.class);
+        JsonElement previous = map.put(id, json);
+        if (previous != null) {
+          throw new IllegalStateException("Duplicate data file ignored with ID " + id);
+        }
+      } catch (JsonParseException | IllegalArgumentException | java.io.IOException ex) {
+        log.error("Couldn't parse data file {} from {}", id, resourceLocation, ex);
+      }
+    }
+  }
+  *///?}
+
   @Override
   public void onReloadSafe(ResourceManager manager) {
     // first, we need to fetch all relevant JSON files
     Map<ResourceLocation,JsonElement> jsons = new HashMap<>();
+    //? if <1.20 {
+    /*scanDirectory(manager, FOLDER, JsonHelper.DEFAULT_GSON, jsons);
+    *///?} else {
     SimpleJsonResourceReloadListener.scanDirectory(manager, FOLDER, JsonHelper.DEFAULT_GSON, jsons);
+    //?}
     // final result map
     Map<MaterialVariantId,MaterialRenderInfo> map = new HashMap<>();
 

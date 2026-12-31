@@ -55,8 +55,20 @@ public final class HelmetChargingOverlay {
     TextureAtlasSprite sprite = minecraft.getMobEffectTextures().getSprite(BAR);
     //? if >=1.21.2 {
     /*graphics.innerBlit(net.minecraft.client.renderer.RenderType::guiTextured, sprite.atlasLocation(), x, x + SIZE, y + top, y + SIZE, sprite.getU0(), sprite.getU1(), sprite.getV(top / (float) SIZE), sprite.getV1(), -1);
-    *///?} else
+    *///?} elif <1.20 {
+    /*com.mojang.blaze3d.systems.RenderSystem.setShaderTexture(0, sprite.atlasLocation());
+    com.mojang.blaze3d.systems.RenderSystem.setShader(net.minecraft.client.renderer.GameRenderer::getPositionTexShader);
+    org.joml.Matrix4f matrix = graphics.pose().last().pose();
+    com.mojang.blaze3d.vertex.BufferBuilder bufferBuilder = com.mojang.blaze3d.vertex.Tesselator.getInstance().getBuilder();
+    bufferBuilder.begin(com.mojang.blaze3d.vertex.VertexFormat.Mode.QUADS, com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_TEX);
+    bufferBuilder.vertex(matrix, x, y + top, 0).uv(sprite.getU0(), sprite.getV(top / (float) SIZE)).endVertex();
+    bufferBuilder.vertex(matrix, x, y + SIZE, 0).uv(sprite.getU0(), sprite.getV1()).endVertex();
+    bufferBuilder.vertex(matrix, x + SIZE, y + SIZE, 0).uv(sprite.getU1(), sprite.getV1()).endVertex();
+    bufferBuilder.vertex(matrix, x + SIZE, y + top, 0).uv(sprite.getU1(), sprite.getV(top / (float) SIZE)).endVertex();
+    com.mojang.blaze3d.vertex.BufferUploader.drawWithShader(bufferBuilder.end());
+    *///?} else {
     graphics.innerBlit(sprite.atlasLocation(), x, x + SIZE, y + top, y + SIZE, 0, sprite.getU0(), sprite.getU1(), sprite.getV(top / (float) SIZE), sprite.getV1());
+    //?}
     //?}
   }
 }

@@ -72,7 +72,7 @@ public record FluidContainerModel(FluidStack fluid, boolean flipGas) implements 
   public static final GeometryLoader<FluidContainerModel> LOADER = FluidContainerModel::deserialize;
 
   /** Transform that moves the fluid slightly forward in Z to avoid z-fighting with the base */
-  public static final Transformation FLUID_TRANSFORM = new Transformation(new Vector3f(), new Quaternionf(), new Vector3f(1, 1, 1.002f), new Quaternionf());
+  public static final Transformation FLUID_TRANSFORM = new Transformation(new Vector3f(), /*? if <1.19.3 {*//*null*//*?} else {*/new Quaternionf()/*?}*/, new Vector3f(1, 1, 1.002f), /*? if <1.19.3 {*//*null*//*?} else {*/new Quaternionf()/*?}*/);
 
   /** Deserializes this model from JSON */
   public static FluidContainerModel deserialize(JsonObject json, JsonDeserializationContext context) {

@@ -39,13 +39,13 @@ public class DuctTankWrapper extends FilteringStorage<FluidVariant> {
   }
 
   @Override
-  public Iterator<StorageView<FluidVariant>> iterator() {
+  public Iterator<StorageView<FluidVariant>> iterator(/*? if <1.19 {*//*net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext transaction*//*?}*/) {
     FluidStack filter = itemHandler.getFluid();
     if (filter.isEmpty()) {
-      return Iterators.filter(super.iterator(), StorageView::isResourceBlank);
+      return Iterators.filter(super.iterator(/*? if <1.19 {*//*transaction*//*?}*/), StorageView::isResourceBlank);
     }
     FluidVariant filterVariant = filter.toVariant();
-    return Iterators.filter(super.iterator(), view -> view.isResourceBlank() || filterVariant.equals(view.getResource()));
+    return Iterators.filter(super.iterator(/*? if <1.19 {*//*transaction*//*?}*/), view -> view.isResourceBlank() || filterVariant.equals(view.getResource()));
   }
 
   @Override

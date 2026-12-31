@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.fluids.item;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.transfer.v1.context.ContainerItemContext;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants;
@@ -49,9 +50,16 @@ public record PotionBucketStorage(ContainerItemContext context) implements Inser
     //? if >=1.20.5 {
     return FluidVariant.of(TinkerFluids.potion.get(), DataComponentPatch.builder().set(DataComponents.POTION_CONTENTS, contents).build());
     //?} else {
-    /*return new slimeknights.mantle.fluid.FluidStack(net.minecraft.core.registries.BuiltInRegistries.FLUID.wrapAsHolder(TinkerFluids.potion.get()), 1, DataComponentPatch.builder().set(DataComponents.POTION_CONTENTS, contents).build()).toVariant();
+    /*return new slimeknights.mantle.fluid.FluidStack(BuiltInRegistries.FLUID.wrapAsHolder(TinkerFluids.potion.get()), 1, DataComponentPatch.builder().set(DataComponents.POTION_CONTENTS, contents).build()).toVariant();
     *///?}
   }
+
+  //? if <1.19 {
+  /*@Override
+  public java.util.Iterator<net.fabricmc.fabric.api.transfer.v1.storage.StorageView<FluidVariant>> iterator(TransactionContext transaction) {
+    return java.util.Collections.emptyIterator();
+  }
+  *///?}
 
   @Override
   public long insert(FluidVariant resource, long maxAmount, TransactionContext transaction) {

@@ -554,8 +554,7 @@ public class ToolModel implements UnbakedGeometry {
       }
       // if we want left ammo, it copies whichever is the most recent from the two offsets
       if (leftAmmo) {
-        translation = new Vector3f(translation);
-        translation.z = -1f / 16 + flipOffset;
+        translation = new Vector3f(translation.x(), translation.y(), -1f / 16 + flipOffset);
         leftAmmoTransforms = new Transformation(translation, ammoRotation, null, null);
       }
     }
@@ -694,7 +693,7 @@ public class ToolModel implements UnbakedGeometry {
         return quads;
       }
       Matrix4f posMatrix = new Matrix4f(transform.getMatrix());
-      Matrix3f normalMatrix = new Matrix3f(posMatrix).invert().transpose();
+      Matrix3f normalMatrix = /*? if <1.19.3 {*//*slimeknights.tconstruct.compat.OldMath.normalMatrix(posMatrix)*//*?} else {*/new Matrix3f(posMatrix).invert().transpose()/*?}*/;
       Vector4f pos = new Vector4f();
       Vector3f normal = new Vector3f();
       List<BakedQuad> result = new ArrayList<>(quads.size());
@@ -718,7 +717,7 @@ public class ToolModel implements UnbakedGeometry {
             Float.intBitsToFloat(vertices[offset + 2]),
             1f
           );
-          posMatrix.transform(pos);
+          /*? if <1.19.3 {*//*pos.transform(posMatrix)*//*?} else {*/posMatrix.transform(pos)/*?}*/;
           vertices[offset] = Float.floatToRawIntBits(pos.x());
           vertices[offset + 1] = Float.floatToRawIntBits(pos.y());
           vertices[offset + 2] = Float.floatToRawIntBits(pos.z());
@@ -730,8 +729,8 @@ public class ToolModel implements UnbakedGeometry {
               (byte) ((packedNormal >> 8) & 0xFF) / 127f,
               (byte) ((packedNormal >> 16) & 0xFF) / 127f
             );
-            normalMatrix.transform(normal);
-            if (normal.lengthSquared() > 0) {
+            /*? if <1.19.3 {*//*normal.transform(normalMatrix)*//*?} else {*/normalMatrix.transform(normal)/*?}*/;
+            if (/*? if <1.19.3 {*//*normal.dot(normal)*//*?} else {*/normal.lengthSquared()/*?}*/ > 0) {
               normal.normalize();
             }
             int bx = ((int) (Mth.clamp(normal.x(), -1f, 1f) * 127f)) & 0xFF;

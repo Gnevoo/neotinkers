@@ -171,7 +171,14 @@ public class DynamicContainerScreen<P extends MultiModuleScreen<?>, C extends Ab
     }
   }
 
+  //? if <1.20 {
+  /*@Override
+  protected void renderBg(com.mojang.blaze3d.vertex.PoseStack poseStack, float partialTicks, int mouseX, int mouseY) {
+    this.renderBg(new GuiGraphics(poseStack), partialTicks, mouseX, mouseY);
+  }
+  *///?} else {
   @Override
+  //?}
   protected void renderBg(GuiGraphics graphics, float partialTicks, int mouseX, int mouseY) {
     if (!this.slider.isHidden()) {
       this.slider.draw(graphics);

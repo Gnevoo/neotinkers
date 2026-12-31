@@ -97,8 +97,8 @@ import static slimeknights.mantle.block.fluid.MobEffectLiquidBlock.createEffect;
 @SuppressWarnings("unused")
 public final class TinkerFluids extends TinkerModule {
   /** Creative tab for general items, or those that lack another tab */
-  public static final RegistryEntry<CreativeModeTab, CreativeModeTab> tabFluids = CREATIVE_TABS.register(
-    "fluids", () -> FabricItemGroup.builder().title(TConstruct.makeTranslation("itemGroup", "fluids"))
+  public static final /*? if <1.20 {*//*java.util.function.Supplier<CreativeModeTab>*//*?} else {*/RegistryEntry<CreativeModeTab, CreativeModeTab>/*?}*/ tabFluids = CREATIVE_TABS.register(
+    "fluids", () -> FabricItemGroup.builder(/*? if <1.20 {*//*TConstruct.getResource("fluids")*//*?}*/).title(TConstruct.makeTranslation("itemGroup", "fluids"))
                                    .icon(() -> TankItem.fillTank(TinkerSmeltery.searedTank, TankType.FUEL_GAUGE, TinkerFluids.moltenCobalt.get()))
                                    .displayItems(TinkerFluids::addFilledContainers)
                                    .build());

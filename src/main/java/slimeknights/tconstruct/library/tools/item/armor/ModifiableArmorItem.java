@@ -75,6 +75,9 @@ public class ModifiableArmorItem extends /*? if >=1.21.2 {*//*Item*//*?} else {*
   //? if >=1.21.2 {
   /*@Getter
   private final ArmorType type;
+  *///?} elif <1.19.4 {
+  /*@Getter
+  private final ArmorItem.Type type;
   *///?}
   /** Cache of the tool built for rendering */
   private ItemStack toolForRendering = null;
@@ -84,6 +87,9 @@ public class ModifiableArmorItem extends /*? if >=1.21.2 {*//*Item*//*?} else {*
     super(slimeknights.mantle.util.RegistryCompat.copy(builderIn).component(
       net.minecraft.core.component.DataComponents.EQUIPPABLE,
       net.minecraft.world.item.equipment.Equippable.builder(type.getSlot()).setEquipSound(net.minecraft.core.Holder.direct(materialIn.getEquipSound()))./^? if >=1.21.4 {^//^setAsset(net.minecraft.resources.ResourceKey.create(net.minecraft.world.item.equipment.EquipmentAssets.ROOT_ID, slimeknights.tconstruct.TConstruct.getResource("modifiable")))^//^?} else {^/setModel(slimeknights.tconstruct.TConstruct.getResource("modifiable"))/^?}^/.build()));
+    this.type = type;
+    *///?} elif <1.19.4 {
+    /*super(materialIn.getArmorMaterial(), type.getSlot(), builderIn);
     this.type = type;
     *///?} else {
     super(materialIn.getArmorMaterial(), type, builderIn);
@@ -105,7 +111,7 @@ public class ModifiableArmorItem extends /*? if >=1.21.2 {*//*Item*//*?} else {*
 
   /* Basic properties */
 
-  //? if >=1.21.2 {
+  //? if >=1.21.2 || <1.19.4 {
   /*/^* Gets the slot to wear this in ^/
   public EquipmentSlot getEquipmentSlot() {
     return type.getSlot();
@@ -114,12 +120,12 @@ public class ModifiableArmorItem extends /*? if >=1.21.2 {*//*Item*//*?} else {*
 
   /** Checks if the wearer does not sink in powder snow */
   public boolean canWalkOnPowderedSnow(ItemStack stack) {
-    return type == Type.BOOTS && ModifierUtil.checkVolatileFlag(stack, SNOW_BOOTS);
+    return type == ArmorItem.Type.BOOTS && ModifierUtil.checkVolatileFlag(stack, SNOW_BOOTS);
   }
 
   @Override
   public boolean isEnderMask(ItemStack stack) {
-    return type == Type.HELMET && ModifierUtil.checkVolatileFlag(stack, ENDERMASK);
+    return type == ArmorItem.Type.HELMET && ModifierUtil.checkVolatileFlag(stack, ENDERMASK);
   }
 
 

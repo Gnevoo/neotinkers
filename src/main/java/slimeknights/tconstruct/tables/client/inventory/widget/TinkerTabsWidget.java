@@ -115,6 +115,7 @@ public class TinkerTabsWidget implements Renderable, GuiEventListener, Narratabl
     return mouseX >= this.leftPos - 1 && mouseX < this.guiRight() + 1 && mouseY >= this.topPos - 1 && mouseY < this.guiBottom() + 1;
   }
 
+  //? if >=1.19.4 {
   @Override
   public void setFocused(boolean pFocused) {
     // TODO: do I need to do anything with focusing?
@@ -124,6 +125,7 @@ public class TinkerTabsWidget implements Renderable, GuiEventListener, Narratabl
   public boolean isFocused() {
     return false;
   }
+  //?}
 
   //? if >=1.21.9 {
   /*@Override
@@ -170,7 +172,14 @@ public class TinkerTabsWidget implements Renderable, GuiEventListener, Narratabl
     return new Rect2i(this.leftPos, this.topPos, this.imageWidth, this.imageHeight);
   }
 
+  //? if <1.20 {
+  /*@Override
+  public void render(com.mojang.blaze3d.vertex.PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+    this.render(new GuiGraphics(poseStack), mouseX, mouseY, partialTick);
+  }
+  *///?} else {
   @Override
+  //?}
   public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
     graphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
     int sel = this.tabs.selected;

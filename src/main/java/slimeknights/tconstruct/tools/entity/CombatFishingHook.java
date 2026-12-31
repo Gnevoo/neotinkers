@@ -187,7 +187,7 @@ public class CombatFishingHook extends FishingHook implements ProjectileWithKnoc
   /** Damages the rod if locatable */
   private void damageRod() {
     // we damage on both cast and release to prevent some cheese with some modifiers and swapping items post cast
-    if (!level().isClientSide && getOwner() instanceof LivingEntity living) {
+    if (!/*? if <1.20 {*//*getLevel()*//*?} else {*/level()/*?}*/.isClientSide && getOwner() instanceof LivingEntity living) {
       ItemStack stack = living.getMainHandItem();
       InteractionHand hand = InteractionHand.MAIN_HAND;
       // must be able to cast
@@ -291,7 +291,7 @@ public class CombatFishingHook extends FishingHook implements ProjectileWithKnoc
       float scale = 0.1f;
       if (this.knockback > 0) {
         // use the normalized distance for the punch bonus, keep the original 0.1 as scale of total for vanilla consistency
-        scale += this.knockback * 0.25f * Mth.invSqrt(knockback.lengthSqr());
+        scale += this.knockback * 0.25f * /*? if <1.19.4 {*//*Mth.fastInvSqrt*//*?} else {*/Mth.invSqrt/*?}*/(knockback.lengthSqr());
       }
       target.setDeltaMovement(target.getDeltaMovement().add(knockback.scale(scale)));
 
@@ -348,7 +348,7 @@ public class CombatFishingHook extends FishingHook implements ProjectileWithKnoc
     // TODO: this isn't super consistent at sticking in the walls
     if (isGrapple()) {
       this.setOnGround(true);
-      this.wallState = level().getBlockState(result.getBlockPos());
+      this.wallState = /*? if <1.20 {*//*getLevel()*//*?} else {*/level()/*?}*/.getBlockState(result.getBlockPos());
       Vec3 hit = result.getLocation();
       Vec3 offset = hit.subtract(this.getX(), this.getY(), this.getZ());
       this.setDeltaMovement(offset);
@@ -358,7 +358,7 @@ public class CombatFishingHook extends FishingHook implements ProjectileWithKnoc
 
   /** Checks if we should start falling */
   private boolean shouldFall() {
-    return wallState != null && level().noCollision((new AABB(position(), position())).inflate(0.06D));
+    return wallState != null && /*? if <1.20 {*//*getLevel()*//*?} else {*/level()/*?}*/.noCollision((new AABB(position(), position())).inflate(0.06D));
   }
 
   /** Makes us fall out of the connected block */
@@ -373,7 +373,7 @@ public class CombatFishingHook extends FishingHook implements ProjectileWithKnoc
   public void move(MoverType type, Vec3 pos) {
     // ignore gravity and other motions if in the wall currently
     if (type == MoverType.SELF && wallState != null) {
-      if (wallState != level().getBlockState(blockPosition()) && shouldFall()) {
+      if (wallState != /*? if <1.20 {*//*getLevel()*//*?} else {*/level()/*?}*/.getBlockState(blockPosition()) && shouldFall()) {
         startFalling();
       } else {
         return;
@@ -392,7 +392,7 @@ public class CombatFishingHook extends FishingHook implements ProjectileWithKnoc
     // if in the wall, continue ticking life
     int oldLife = this.life;
     super.tick();
-    if (this.wallState != null && !level().isClientSide) {
+    if (this.wallState != null && !/*? if <1.20 {*//*getLevel()*//*?} else {*/level()/*?}*/.isClientSide) {
       this.life = oldLife + 1;
       if (this.life >= 1200) {
         this.discard();

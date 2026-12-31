@@ -146,6 +146,12 @@ public class FancyItemFrameRenderer<T extends FancyItemFrameEntity> extends Item
         matrices.last(), bufferIn.getBuffer(Sheets.cutoutBlockSheet()),
         blockRenderer.getBlockModelShaper().getModelManager().getModel(slimeknights.tconstruct.gadgets.GadgetClientEvents.FRAME_MODEL_KEYS.get(isMap ? LOCATIONS_MODEL_MAP.get(frameType) : LOCATIONS_MODEL.get(frameType))),
         1.0F, 1.0F, 1.0F, packedLight, OverlayTexture.NO_OVERLAY);
+      *///?} elif <1.19.4 {
+      /*// the frame models are extra models without an inventory variant, so fetch them by their resource location
+      /^? if <1.19 {^//^net.minecraft.client.Minecraft.getInstance().getBlockRenderer()^//^?} else {^/blockRenderer/^?}^/.getModelRenderer().renderModel(
+        matrices.last(), bufferIn.getBuffer(Sheets.cutoutBlockSheet()), null,
+        net.fabricmc.fabric.api.client.model.BakedModelManagerHelper.getModel(/^? if <1.19 {^//^net.minecraft.client.Minecraft.getInstance().getBlockRenderer()^//^?} else {^/blockRenderer/^?}^/.getBlockModelShaper().getModelManager(), isMap ? LOCATIONS_MODEL_MAP.get(frameType) : LOCATIONS_MODEL.get(frameType)),
+        1.0F, 1.0F, 1.0F, packedLight, OverlayTexture.NO_OVERLAY);
       *///?} else {
       blockRenderer.getModelRenderer().renderModel(
         matrices.last(), bufferIn.getBuffer(Sheets.cutoutBlockSheet()), null,
@@ -193,7 +199,10 @@ public class FancyItemFrameRenderer<T extends FancyItemFrameEntity> extends Item
         float scale = frameType == FrameType.CLEAR ? 0.75f : 0.5f;
         matrices.scale(scale, scale, scale);
         int light = frameType == FrameType.MANYULLYN ? 0x00F000F0 : packedLight;
-        //? if >=1.21.9 {
+        //? if <1.19.4 {
+        /*// renderStatic has no level on this version
+        this.itemRenderer.renderStatic(stack, ItemDisplayContext.FIXED, light, OverlayTexture.NO_OVERLAY, matrices, bufferIn, frame.getId());
+        *///?} elif >=1.21.9 {
         /*slimeknights.mantle.client.render.SubmitBufferSource.renderItem(stack, ItemDisplayContext.FIXED, light, OverlayTexture.NO_OVERLAY, matrices, bufferIn, frame.level(), frame.getId());
         *///?} else {
         /*? if >=1.21.4 {*//*Minecraft.getInstance().getItemRenderer()*//*?} else {*/this.itemRenderer/*?}*/.renderStatic(stack, ItemDisplayContext.FIXED, light, OverlayTexture.NO_OVERLAY, matrices, bufferIn, frame.level(), frame.getId());

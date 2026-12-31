@@ -4,7 +4,9 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.advancements.Criterion;
 //? if <26.3 {
+//? if >=1.20 {
 import net.minecraft.advancements.critereon.ContextAwarePredicate;
+//?}
 import net.minecraft.advancements.critereon.EntityPredicate;
 //?}
 import net.minecraft.advancements.critereon.SimpleCriterionTrigger;
@@ -38,6 +40,11 @@ public class BlockContainerOpenedTrigger extends SimpleCriterionTrigger<BlockCon
   //?} elif >=1.20.2 {
   /*@Override
   public Instance createInstance(com.google.gson.JsonObject json, Optional<ContextAwarePredicate> player, net.minecraft.advancements.critereon.DeserializationContext context) {
+    return new Instance(player, typeFromJson(json));
+  }
+  *///?} elif <1.20 {
+  /*@Override
+  public Instance createInstance(com.google.gson.JsonObject json, EntityPredicate.Composite player, net.minecraft.advancements.critereon.DeserializationContext context) {
     return new Instance(player, typeFromJson(json));
   }
   *///?} else {
@@ -74,7 +81,7 @@ public class BlockContainerOpenedTrigger extends SimpleCriterionTrigger<BlockCon
   /*public static class Instance extends net.minecraft.advancements.critereon.AbstractCriterionTriggerInstance {
     private final BlockEntityType<?> type;
 
-    public Instance(ContextAwarePredicate player, BlockEntityType<?> type) {
+    public Instance(/^? if <1.20 {^//^EntityPredicate.Composite^//^?} else {^/ContextAwarePredicate/^?}^/ player, BlockEntityType<?> type) {
       super(ID, player);
       this.type = type;
     }
@@ -95,7 +102,13 @@ public class BlockContainerOpenedTrigger extends SimpleCriterionTrigger<BlockCon
     //?}
 
     public static /*? if >=1.20.2 {*/Criterion<Instance>/*?} else {*//*Instance*//*?}*/ container(BlockEntityType<?> type) {
-      return /*? if >=1.20.2 {*/TinkerCommons.CONTAINER_OPENED_TRIGGER.createCriterion(new Instance(Optional.empty(), type))/*?} else {*//*new Instance(ContextAwarePredicate.ANY, type)*//*?}*/;
+      //? if >=1.20.2 {
+      return TinkerCommons.CONTAINER_OPENED_TRIGGER.createCriterion(new Instance(Optional.empty(), type));
+      //?} elif <1.20 {
+      /*return new Instance(EntityPredicate.Composite.ANY, type);
+      *///?} else {
+      /*return new Instance(ContextAwarePredicate.ANY, type);
+      *///?}
     }
 
     //? if >=1.20.2 <1.20.3 {

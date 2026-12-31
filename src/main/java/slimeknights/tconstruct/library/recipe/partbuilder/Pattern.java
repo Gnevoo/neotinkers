@@ -53,7 +53,7 @@ public class Pattern extends ResourceId {
    * @return  Pattern texture
    */
   public ResourceLocation getTexture() {
-    return withPrefix("gui/tinker_pattern/");
+    return /*? if <1.19.3 {*//*slimeknights.tconstruct.compat.OldMethods.prefixed(this, "gui/tinker_pattern/")*//*?} else {*/withPrefix("gui/tinker_pattern/")/*?}*/;
   }
 
   /** Checks if this pattern matches the give item, typically a tool part. */

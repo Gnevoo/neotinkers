@@ -96,6 +96,15 @@ sourceSets.main {
             exclude 'slimeknights/tconstruct/plugin/emi/**'
         }
         // our own data generators, the ones addons can use are in library
+        if (stonecutter.eval(minecraft_version, '<1.19.3')) {
+            // the atlases are not made from data, OldSprites replaces it
+            exclude 'slimeknights/tconstruct/tools/client/ShieldBannerModifierSpriteSource.java'
+        }
+        if (stonecutter.eval(minecraft_version, '<1.19')) {
+            // there are no goat horns nor instruments
+            exclude 'slimeknights/tconstruct/library/recipe/ingredient/InstrumentIngredient.java',
+                'slimeknights/tconstruct/library/modifiers/modules/display/MeleeInstrumentModule.java'
+        }
         if (convertsResources) {
             exclude 'slimeknights/tconstruct/fluids/data/**', 'slimeknights/tconstruct/gadgets/data/**',
                 'slimeknights/tconstruct/shared/data/**', 'slimeknights/tconstruct/tables/data/**', 'slimeknights/tconstruct/world/data/**'
@@ -235,6 +244,8 @@ if (convertsResources) {
 processResources {
     dependsOn compileJava
     def classes = compileJava.destinationDirectory
+    // the list depends on the mixins that this version compiles
+    inputs.files(classes.asFileTree.matching { include '**/mixin/**' })
     doLast {
         if (isUnobfuscated) {
             // there are no other names since Minecraft 26.1
@@ -246,6 +257,11 @@ processResources {
         def folder = config.package.replace('.', '/')
         ['mixins', 'client'].each { side ->
             config[side] = config[side].findAll { classes.file("$folder/${it.replace('.', '/')}.class").get().asFile.exists() }
+        }
+        if (stonecutter.eval(minecraft_version, '<1.19.4')) {
+            // the displays of items are only on the client there
+            config.mixins.remove('ItemDisplayContextMixin')
+            config.client << 'ItemDisplayContextMixin'
         }
         if (isLegacy) {
             config.compatibilityLevel = 'JAVA_17'
@@ -269,7 +285,9 @@ tasks.named { it == 'processResources' || it == 'processGametestResources' }.con
     doLast {
         def file = new File(destinationDir, 'fabric.mod.json')
         def mod = new groovy.json.JsonSlurper().parse(file)
-        if (mod.entrypoints.keySet().removeAll(missingEntrypoints)) {
+        // these tests are only for the versions with our own trees and islands
+        def withoutOldWorld = stonecutter.eval(minecraft_version, '>=1.19') && mod.entrypoints['fabric-gametest']?.remove('slimeknights.tconstruct.gametest.OldWorldGameTests')
+        if (mod.entrypoints.keySet().removeAll(missingEntrypoints) || withoutOldWorld) {
             file.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(mod))
         }
     }

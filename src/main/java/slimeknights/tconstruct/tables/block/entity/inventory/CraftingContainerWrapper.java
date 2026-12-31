@@ -14,11 +14,18 @@ import java.util.List;
  * Implementation of {@link CraftingContainer} to use instead wrap an existing {@link Container}.
  * TODO: consider using an item handler instead?
  */
+//? if <1.20 {
+/*public class CraftingContainerWrapper extends CraftingContainer {
+*///?} else {
 public class CraftingContainerWrapper implements CraftingContainer {
+//?}
   private final Container crafter;
   private final int width;
   private final int height;
   public CraftingContainerWrapper(Container crafter, int width, int height) {
+    //? if <1.20 {
+    /*super(null, width, height);
+    *///?}
     Preconditions.checkArgument(crafter.getContainerSize() == width * height, "Invalid width and height for inventroy size");
     this.crafter = crafter;
     this.width = width;
@@ -89,7 +96,9 @@ public class CraftingContainerWrapper implements CraftingContainer {
     }
   }
 
+  //? if >=1.20 {
   @Override
+  //?}
   public List<ItemStack> getItems() {
     // TODO: would rather use the internal list for the container, should make a custom item handler perhaps?
     List<ItemStack> stacks = new ArrayList<>(getContainerSize());

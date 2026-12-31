@@ -38,7 +38,7 @@ public class MooshroomDemushroomingRecipe extends SeveringRecipe {
   public ItemStack getOutput(Entity entity) {
     if (entity instanceof MushroomCow mooshroom) {
       if (!mooshroom.isBaby()) {
-        return new ItemStack(mooshroom.getVariant() == /*? if >=1.21.2 {*//*Variant*//*?} else {*/MushroomType/*?}*/.BROWN ? Items.BROWN_MUSHROOM : Items.RED_MUSHROOM, 5);
+        return new ItemStack(/*? if <1.19.3 {*//*mooshroom.getMushroomType()*//*?} else {*/mooshroom.getVariant()/*?}*/ == /*? if >=1.21.2 {*//*Variant*//*?} else {*/MushroomType/*?}*/.BROWN ? Items.BROWN_MUSHROOM : Items.RED_MUSHROOM, 5);
       }
     }
     return ItemStack.EMPTY;

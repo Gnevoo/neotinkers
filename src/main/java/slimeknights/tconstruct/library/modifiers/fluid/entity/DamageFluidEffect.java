@@ -70,7 +70,11 @@ public record DamageFluidEffect(float damage, @Nullable DamageTypePair damageTyp
   public Component getDescription(RegistryAccess registryAccess) {
     String translationKey = FluidEffect.getTranslationKey(getLoader());
     if (this.damageType != null) {
+      //? if <1.19.4 {
+      /*DamageType damageType = slimeknights.mantle.compat.damage.DamageTypeManager.get(this.damageType.melee);
+      *///?} else {
       DamageType damageType = registryAccess.registryOrThrow(Registries.DAMAGE_TYPE)/*? if >=1.21.2 {*//*.getValue(this.damageType.melee*//*?} else {*/.get(this.damageType.melee/*?}*/);
+      //?}
       if (damageType != null) {
         translationKey += '.' + damageType.msgId();
       }

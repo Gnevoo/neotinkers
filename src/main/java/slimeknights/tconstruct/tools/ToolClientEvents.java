@@ -67,6 +67,7 @@ import slimeknights.tconstruct.shared.TinkerEffects;
 import slimeknights.tconstruct.tools.client.CrystalshotRenderer;
 import slimeknights.tconstruct.tools.client.FluidEffectProjectileRenderer;
 import slimeknights.tconstruct.tools.client.OverslimeModifierModel;
+//? if >=1.19.3
 import slimeknights.tconstruct.tools.client.ShieldBannerModifierSpriteSource;
 import slimeknights.tconstruct.tools.client.SlimeskullArmorRenderer;
 import slimeknights.tconstruct.tools.client.ToolContainerScreen;
@@ -120,7 +121,7 @@ public class ToolClientEvents {
     ReloadListeners.resources(TConstruct.getResource("slimeskull_cache"), SlimeskullArmorRenderer.RELOAD_LISTENER);
     ReloadListeners.resources(TConstruct.getResource("harvest_tier_cache"), HarvestTiers.RELOAD_LISTENER);
     ReloadListeners.resources(TConstruct.getResource("armor_trim_cache"), TrimArmorTextureSupplier.CACHE_INVALIDATOR);
-    ShieldBannerModifierSpriteSource.register();
+    /*? if <1.19.3 {*//*slimeknights.tconstruct.compat.OldSprites.register()*//*?} else {*/ShieldBannerModifierSpriteSource.register()/*?}*/;
   }
 
   /** Registers the model loaders */

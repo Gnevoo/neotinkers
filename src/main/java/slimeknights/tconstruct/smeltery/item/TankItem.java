@@ -195,7 +195,7 @@ public class TankItem extends BlockTooltipItem {
           // we don't try filling items with a larger stack size as our transfer logic does not support that
           // however, supposing that item accepts it in their stack on me logic, let them respond
           // this won't run twice as we will be returning true regardless
-          if (slotStack.isItemEnabled(player.level().enabledFeatures())) {
+          /*? if >=1.19.3 {*/if (slotStack.isItemEnabled(player.level().enabledFeatures()))/*?}*/ {
             AbstractContainerMenu menu = player.containerMenu;
             slotStack.overrideOtherStackedOnMe(held, slot, action, player, new SlotAccess() {
               @Override

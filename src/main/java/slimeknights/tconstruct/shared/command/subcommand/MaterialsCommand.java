@@ -121,6 +121,14 @@ public class MaterialsCommand {
 
   /** Sets the material at the index */
   private static int defaultStats(CommandContext<CommandSourceStack> context, float scale) {
+    //? if <1.20 {
+    /*MaterialStatType<?> statType = MaterialStatsArgument.getStat(context, "stat_type");
+    MutableComponent output = TConstruct.makeTranslation("command", "materials.success.stats.default", statType.getDefaultStats().getLocalizedName(), scale);
+    for (Component component : statType.getDefaultStats().getLocalizedInfo(scale)) {
+      output.append("\n* ").append(component);
+    }
+    context.getSource().sendSuccess(output, true);
+    *///?} else {
     context.getSource().sendSuccess(() -> {
       MaterialStatType<?> statType = MaterialStatsArgument.getStat(context, "stat_type");
       MutableComponent output = TConstruct.makeTranslation("command", "materials.success.stats.default", statType.getDefaultStats().getLocalizedName(), scale);
@@ -129,6 +137,7 @@ public class MaterialsCommand {
       }
       return output;
     }, true);
+    //?}
     return 1;
   }
 
@@ -138,6 +147,13 @@ public class MaterialsCommand {
     MaterialStatType<?> statType = MaterialStatsArgument.getStat(context, "stat_type");
     Optional<IMaterialStats> stats = MaterialRegistry.getInstance().getMaterialStats(material, statType.getId());
     if (stats.isPresent()) {
+      //? if <1.20 {
+      /*MutableComponent output = TConstruct.makeTranslation("command", "materials.success.stats.material", stats.get().getLocalizedName(), MaterialTooltipCache.getDisplayName(material), scale);
+      for (Component component : stats.get().getLocalizedInfo(scale)) {
+        output.append("\n* ").append(component);
+      }
+      context.getSource().sendSuccess(output, true);
+      *///?} else {
       context.getSource().sendSuccess(() -> {
         MutableComponent output = TConstruct.makeTranslation("command", "materials.success.stats.material", stats.get().getLocalizedName(), MaterialTooltipCache.getDisplayName(material), scale);
         for (Component component : stats.get().getLocalizedInfo(scale)) {
@@ -145,6 +161,7 @@ public class MaterialsCommand {
         }
         return output;
       }, true);
+      //?}
       return 1;
     } else {
       throw INVALID_STATS.create(statType.getId(), MaterialTooltipCache.getDisplayName(material));

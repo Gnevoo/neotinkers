@@ -1965,7 +1965,7 @@ public class ModifierRecipeProvider extends BaseRecipeProvider {
       .save(consumer, location(folder + "wither_salvage"));
     SeveringRecipeBuilder.severing(EntityIngredient.of(EntityType.CREEPER), Items.CREEPER_HEAD)
 												 .save(consumer, location(folder + "creeper_head"));
-    SeveringRecipeBuilder.severing(EntityIngredient.of(EntityType.PIGLIN), Items.PIGLIN_HEAD)
+    SeveringRecipeBuilder.severing(EntityIngredient.of(EntityType.PIGLIN), /*? if <1.19.3 {*//*slimeknights.tconstruct.world.TinkerWorld.heads.get(slimeknights.tconstruct.world.TinkerHeadType.PIGLIN)*//*?} else {*/Items.PIGLIN_HEAD/*?}*/)
                          .save(consumer, location(folder + "piglin_head"));
     SpecialSeveringRecipeBuilder.serializer(TinkerModifiers.playerBeheadingSerializer).rareMob().save(consumer, location(folder + "player_head"));
     SpecialSeveringRecipeBuilder.serializer(TinkerModifiers.snowGolemBeheadingSerializer).save(consumer, location(folder + "snow_golem_head"));

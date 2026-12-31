@@ -17,7 +17,9 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FastColor;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.world.item.ItemStack;
+//? if >=1.19.4
 import net.minecraft.world.item.armortrim.TrimMaterial;
+//? if >=1.19.4
 import net.minecraft.world.item.armortrim.TrimPattern;
 import org.jetbrains.annotations.ApiStatus.Internal;
 import slimeknights.mantle.data.loadable.common.ColorLoadable;
@@ -68,6 +70,10 @@ public record TrimArmorTextureSupplier(ModifierId modifier, ResourceLocation pat
         if (texture != null) {
           return texture;
         }
+        //? if <1.19.4 {
+        /*// armor trims do not exist before 1.19.4, so no trim data is ever written
+        texture = ArmorTexture.EMPTY;
+        *///?} else {
         TrimPattern pattern = access.registryOrThrow(Registries.TRIM_PATTERN)/*? if >=1.21.2 {*//*.getValue(*//*?} else {*/.get(/*?}*/ResourceLocation.tryParse(patternId));
         TrimMaterial material = access.registryOrThrow(Registries.TRIM_MATERIAL)/*? if >=1.21.2 {*//*.getValue(*//*?} else {*/.get(/*?}*/ResourceLocation.tryParse(materialId));
         texture = ArmorTexture.EMPTY;
@@ -79,6 +85,7 @@ public record TrimArmorTextureSupplier(ModifierId modifier, ResourceLocation pat
           texture = TrimArmorTexture.create(patternAsset.withPath(/*? if >=1.21.2 {*//*(textureType == TextureType.LEGGINGS ? "trims/entity/humanoid_leggings/" : "trims/entity/humanoid/") + patternAsset.getPath()*//*?} else {*/"trims/models/armor/" + patternAsset.getPath() + (textureType == TextureType.LEGGINGS ? "_leggings" : "")/*?}*/), material);
           //?}
         }
+        //?}
         cache.put(key, texture);
         return texture;
       }
@@ -114,6 +121,10 @@ public record TrimArmorTextureSupplier(ModifierId modifier, ResourceLocation pat
 
     /** Gets the texture atlas for trim */
     private static TextureAtlas getTrimAtlas() {
+      //? if <1.19.4 {
+      /*// armor trims do not exist before 1.19.4, so the atlas is never fetched
+      return null;
+      *///?} else {
       if (armorTrimAtlas == null) {
         //? if >=1.21.9 {
         /*armorTrimAtlas = slimeknights.mantle.client.AtlasCompat.manager().getAtlasOrThrow(net.minecraft.data.AtlasIds.ARMOR_TRIMS);
@@ -122,17 +133,24 @@ public record TrimArmorTextureSupplier(ModifierId modifier, ResourceLocation pat
         //?}
       }
       return armorTrimAtlas;
+      //?}
     }
 
     /** Creates the trim texture for the given root texture and material */
-    private static ArmorTexture create(ResourceLocation root, TrimMaterial material) {
+    private static ArmorTexture create(ResourceLocation root, /*? if <1.19.4 {*//*Object material*//*?} else {*/TrimMaterial material/*?}*/) {
+      //? if <1.19.4 {
+      /*// armor trims do not exist before 1.19.4, so this is never called
+      return ArmorTexture.EMPTY;
+      *///?} else {
       // start by trying and finding the material specific sprite
       ResourceLocation withMaterial = root.withSuffix('_' + material./*? if >=1.21.5 {*//*assets().base().suffix()*//*?} else {*/assetName()/*?}*/);
       TextureAtlasSprite sprite = getTrimAtlas().getSprite(withMaterial);
       if (!MissingTextureAtlasSprite.getLocation().equals(sprite.contents().name())) {
         return new TrimArmorTexture(sprite);
       }
+      //?}
     //?}
+      //? if >=1.19.4 {
       // failed to find the unique sprite, go for tinting the base
       int color = -1;
       TextColor textColor = material.description().getStyle().getColor();
@@ -141,6 +159,7 @@ public record TrimArmorTextureSupplier(ModifierId modifier, ResourceLocation pat
       }
       TConstruct.LOG.error("Missing material specific texture {}, defaulting to tinting base texture #{}", withMaterial, ColorLoadable.NO_ALPHA.getString(color));
       return new TintedArmorTexture(root.withPath("textures/" + root.getPath() + ".png"), color);
+      //?}
     }
 
     @Override
@@ -149,8 +168,12 @@ public record TrimArmorTextureSupplier(ModifierId modifier, ResourceLocation pat
       //? if >=26.3 {
       /*var texture = Minecraft.getInstance().getPalettedTextureManager().getOrPrepare(baseTexture, palette);
       VertexConsumer buffer = texture.wrap(bufferSource.getBuffer(net.minecraft.client.renderer.rendertype.RenderTypes.armorTrim(texture.textureLocation(), decal)));
-      *///?} else
+      *///?} elif <1.19.4 {
+      /*// armor trims do not exist before 1.19.4, so no trim texture is ever created
+      VertexConsumer buffer = trimSprite.wrap(bufferSource.getBuffer(Sheets.cutoutBlockSheet()));
+      *///?} else {
       VertexConsumer buffer = trimSprite.wrap(bufferSource.getBuffer(Sheets.armorTrimsSheet(false)));
+      //?}
       // 1.21: renderToBuffer takes a packed ARGB color rather than float channels
       //? if >=1.21 {
       model.renderToBuffer(matrices, buffer, packedLight, packedOverlay, FastColor.ARGB32.colorFromFloat(alpha, red, green, blue));

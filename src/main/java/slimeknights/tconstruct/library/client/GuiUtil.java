@@ -2,6 +2,7 @@ package slimeknights.tconstruct.library.client;
 
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.util.FormattedCharSequence;
+//? if >=1.19.4
 import net.minecraft.client.gui.Font.DisplayMode;
 import net.minecraft.client.gui.Font;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -317,7 +318,8 @@ public final class GuiUtil {
     slimeknights.mantle.client.GuiCompat.drawString(graphics, font, text, baseX, baseY, color, shadow);
     pose.popPose();
     *///?} else {
-    font.drawInBatch(text, x, y, color, shadow, graphics.pose().last().pose(), /*? if >=1.21.2 {*//*graphics.bufferSource*//*?} else {*/graphics.bufferSource()/*?}*/, DisplayMode.NORMAL, 0, LightTexture.FULL_BRIGHT);
+    // drawInBatch takes a seeThrough flag instead of a display mode before 1.19.4
+    font.drawInBatch(text, x, y, color, shadow, graphics.pose().last().pose(), /*? if >=1.21.2 {*//*graphics.bufferSource*//*?} else {*/graphics.bufferSource()/*?}*/, /*? if <1.19.4 {*//*false*//*?} else {*/DisplayMode.NORMAL/*?}*/, 0, LightTexture.FULL_BRIGHT);
     graphics.flush();
     //?}
   }

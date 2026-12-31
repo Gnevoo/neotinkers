@@ -63,12 +63,12 @@ public class DummyArmorMaterial implements IdAwareObject/*? if <1.20.5 {*//*, Ar
   }
 
   @Override
-  public int getDurabilityForType(ArmorItem.Type type) {
+  public int /^? if <1.19.4 {^//^getDurabilityForSlot(net.minecraft.world.entity.EquipmentSlot slot)^//^?} else {^/getDurabilityForType(ArmorItem.Type type)/^?}^/ {
     return -1; // damageable, the real durability comes from the tool
   }
 
   @Override
-  public int getDefenseForType(ArmorItem.Type type) {
+  public int /^? if <1.19.4 {^//^getDefenseForSlot(net.minecraft.world.entity.EquipmentSlot slot)^//^?} else {^/getDefenseForType(ArmorItem.Type type)/^?}^/ {
     return 0;
   }
 

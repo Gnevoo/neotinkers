@@ -46,8 +46,8 @@ import java.util.function.Supplier;
 
 public final class TinkerToolParts extends TinkerModule {
   /** Tab for all tool parts or tool components with many variants */
-  public static final RegistryEntry<? super CreativeModeTab, CreativeModeTab> tabToolParts = CREATIVE_TABS.register(
-    "tool_parts", () -> FabricItemGroup.builder().title(TConstruct.makeTranslation("itemGroup", "tool_parts"))
+  public static final /*? if <1.20 {*//*java.util.function.Supplier<CreativeModeTab>*//*?} else {*/RegistryEntry<? super CreativeModeTab, CreativeModeTab>/*?}*/ tabToolParts = CREATIVE_TABS.register(
+    "tool_parts", () -> FabricItemGroup.builder(/*? if <1.20 {*//*TConstruct.getResource("tool_parts")*//*?}*/).title(TConstruct.makeTranslation("itemGroup", "tool_parts"))
                                        .icon(() -> {
                                          MaterialVariantId material;
                                          if (MaterialRegistry.isFullyLoaded()) {

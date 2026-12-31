@@ -145,8 +145,8 @@ public record PlaceBlockFluidEffect(@Nullable Block block, @Nullable SoundEvent 
         if (player instanceof ServerPlayer serverPlayer) {
           BlockState placed = world.getBlockState(clicked);
           serverPlayer.connection.send(new ClientboundSoundPacket(
-            BuiltInRegistries.SOUND_EVENT.wrapAsHolder(Objects.requireNonNullElse(sound, slimeknights.tconstruct.library.utils.BlockSounds.getPlace(world, placed))),
-            SoundSource.BLOCKS, clicked.getX(), clicked.getY(), clicked.getZ(), (slimeknights.tconstruct.library.utils.BlockSounds.getVolume(world, placed) + 1.0F) / 2.0F, slimeknights.tconstruct.library.utils.BlockSounds.getPitch(world, placed) * 0.8F, TConstruct.RANDOM.nextLong()));
+            /*? if <1.19.3 {*//*Objects.requireNonNullElse(sound, slimeknights.tconstruct.library.utils.BlockSounds.getPlace(world, placed))*//*?} else {*/BuiltInRegistries.SOUND_EVENT.wrapAsHolder(Objects.requireNonNullElse(sound, slimeknights.tconstruct.library.utils.BlockSounds.getPlace(world, placed)))/*?}*/,
+            SoundSource.BLOCKS, clicked.getX(), clicked.getY(), clicked.getZ(), (slimeknights.tconstruct.library.utils.BlockSounds.getVolume(world, placed) + 1.0F) / 2.0F, slimeknights.tconstruct.library.utils.BlockSounds.getPitch(world, placed) * 0.8F/*? if >=1.19 {*/, TConstruct.RANDOM.nextLong()/*?}*/));
         }
         return 1;
       }

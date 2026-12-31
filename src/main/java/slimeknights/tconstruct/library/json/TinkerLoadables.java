@@ -16,6 +16,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation;
 import net.minecraft.world.item.ArmorItem;
 //?}
 import net.minecraft.world.item.BlockItem;
+//? if >=1.19
 import net.minecraft.world.item.Instrument;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Tier;
@@ -98,9 +99,10 @@ public class TinkerLoadables {
   public static final StringLoadable<RecipeType<?>> RECIPE_TYPE = new RegistryLoadable<>(BuiltInRegistries.RECIPE_TYPE);
 
   /** Mob effect as a holder, which is how the game wants them since 1.20.5 */
-  public static final Loadable<Holder<MobEffect>> MOB_EFFECT_HOLDER = Loadables.MOB_EFFECT.map(BuiltInRegistries.MOB_EFFECT::wrapAsHolder, Holder::value);
+  public static final Loadable<Holder<MobEffect>> MOB_EFFECT_HOLDER = Loadables.MOB_EFFECT.map(effect -> BuiltInRegistries.MOB_EFFECT.wrapAsHolder(effect), Holder::value);
 
   /* Tag keys */
+  //? if >=1.19
   public static final StringLoadable<TagKey<Instrument>> INSTRUMENT_TAGS = Loadables.tagKey(Registries.INSTRUMENT);
   public static final StringLoadable<TagKey<Modifier>> MODIFIER_TAGS = Loadables.tagKey(ModifierManager.REGISTRY_KEY);
   public static final StringLoadable<TagKey<IMaterial>> MATERIAL_TAGS = Loadables.tagKey(MaterialManager.REGISTRY_KEY);

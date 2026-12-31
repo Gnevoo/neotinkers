@@ -1,6 +1,7 @@
 package slimeknights.tconstruct.mixin;
 
-//? if <1.20.5 {
+// before 1.20 brushes use the hit result that ItemReachMixin changes
+//? if >=1.20 <1.20.5 {
 /*import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;

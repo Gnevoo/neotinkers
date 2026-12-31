@@ -127,6 +127,7 @@ public final class ToolHandTransform {
           poseStack.mulPose(Axis.YN.rotationDegrees(sideOffset * 45));
           break;
 
+        //? if >=1.19.4 {
         case BRUSH:
           // start: applyBrushTransform
           applyItemArmTransform(poseStack, equipProgress, sideOffset);
@@ -145,6 +146,7 @@ public final class ToolHandTransform {
             poseStack.mulPose(Axis.XP.rotationDegrees(xRot));
           }
           // end: applyBrushTransform
+        //?}
       }
     } else if (player.isAutoSpinAttack()) {
       applyItemArmTransform(poseStack, equipProgress, sideOffset);

@@ -161,8 +161,14 @@ public class NetworkGameTests implements FabricGameTest {
     //?} elif >=1.20.2 {
     /*player.connection.handleCustomPayload(new ServerboundCustomPayloadPacket(new net.fabricmc.fabric.impl.networking.payload.UntypedPayload(
       net.fabricmc.fabric.impl.networking.NetworkingImpl.REGISTER_CHANNEL, channelList(expected))));
-    *///?} else {
+    *///?} elif >=1.19.4 {
     /*player.connection.handleCustomPayload(new ServerboundCustomPayloadPacket(net.fabricmc.fabric.impl.networking.NetworkingImpl.REGISTER_CHANNEL, channelList(expected)));
+    *///?} else {
+    /*// Fabric API ignores the packet on the thread of the server
+    java.util.concurrent.CompletableFuture.runAsync(() -> player.connection.handleCustomPayload(new ServerboundCustomPayloadPacket(net.fabricmc.fabric.impl.networking.NetworkingImpl.REGISTER_CHANNEL, channelList(expected)))).join();
+    // and leaves the registration in the queue of the server
+    long limit = System.nanoTime() + 5_000_000_000L;
+    helper.getLevel().getServer().managedBlock(() -> System.nanoTime() > limit || net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.canSend(player, expected.get(0)));
     *///?}
     channel.runPendingTasks();
     channel.releaseOutbound();

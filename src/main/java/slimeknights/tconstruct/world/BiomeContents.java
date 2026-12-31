@@ -17,9 +17,9 @@ import java.util.function.Predicate;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 final class BiomeContents {
   static void init() {
-    Predicate<BiomeSelectionContext> overworld = BiomeSelectors.tag(BiomeTags.IS_OVERWORLD);
+    Predicate<BiomeSelectionContext> overworld = /*? if <1.19 {*//*BiomeSelectors.foundInOverworld()*//*?} else {*/BiomeSelectors.tag(BiomeTags.IS_OVERWORLD)/*?}*/;
     Predicate<BiomeSelectionContext> nether = BiomeSelectors.tag(BiomeTags.IS_NETHER);
-    Predicate<BiomeSelectionContext> end = BiomeSelectors.tag(BiomeTags.IS_END);
+    Predicate<BiomeSelectionContext> end = /*? if <1.19 {*//*BiomeSelectors.foundInTheEnd()*//*?} else {*/BiomeSelectors.tag(BiomeTags.IS_END)/*?}*/;
     Predicate<BiomeSelectionContext> nearWater = BiomeSelectors.tag(BiomeTags.IS_OCEAN)
       .or(BiomeSelectors.tag(BiomeTags.IS_DEEP_OCEAN))
       .or(BiomeSelectors.tag(BiomeTags.IS_BEACH))

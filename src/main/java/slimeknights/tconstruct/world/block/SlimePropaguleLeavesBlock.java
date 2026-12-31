@@ -9,7 +9,11 @@ import net.minecraft.world.level.block.BonemealableBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import slimeknights.tconstruct.world.TinkerWorld;
 
+//? if >=1.19 {
 import static net.minecraft.world.level.block.MangrovePropaguleBlock.AGE;
+//?} else {
+/*import static slimeknights.tconstruct.world.block.SlimePropaguleBlock.AGE;
+*///?}
 import static net.minecraft.world.level.block.state.properties.BlockStateProperties.HANGING;
 
 /** Recreation of {@link net.minecraft.world.level.block.MangroveLeavesBlock} with slimy leaves behavior */

@@ -70,10 +70,12 @@ public enum BlockInteractFluidEffect implements FluidEffect<FluidEffectContext.B
     }
     // block usable?
     BlockState state = context.getBlockState();
+    //? if >=1.19.3 {
     FeatureFlagSet enabled = world.enabledFeatures();
     if (!state.getBlock().isEnabled(enabled)) {
       return 0;
     }
+    //?}
     // we have no way of checking if clicking the block does anything without actually clicking, so just always charge the full amount
     if (action.simulate()) {
       return 1;
@@ -98,9 +100,11 @@ public enum BlockInteractFluidEffect implements FluidEffect<FluidEffectContext.B
         heldItem = entity.getItemInHand(hand);
       }
       // if the item is not enabled, give up entirely. Not sure why, its just what vanilla does
+      //? if >=1.19.3 {
       if (!heldItem.isItemEnabled(enabled)) {
         return 0;
       }
+      //?}
 
       // try the event
       if (player != null) {

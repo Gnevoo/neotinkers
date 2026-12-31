@@ -82,7 +82,7 @@ public class SelfDestructiveModifier extends SingleLevelModifier implements Keyb
       Level level = living.level();
       if (!level.isClientSide) {
         // TODO: is firing mob grief event with a player okay?
-        level.explode(living, living.getX(), living.getY(), living.getZ(), amplifier + 1, ExplosionInteraction.MOB);
+        level.explode(living, living.getX(), living.getY(), living.getZ(), amplifier + 1, /*? if <1.19.3 {*//*level.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_MOBGRIEFING) ? net.minecraft.world.level.Explosion.BlockInteraction.DESTROY_WITH_DECAY : net.minecraft.world.level.Explosion.BlockInteraction.KEEP*//*?} else {*/ExplosionInteraction.MOB/*?}*/);
         living.hurt(TinkerDamageTypes.source(level.registryAccess(), TinkerDamageTypes.SELF_DESTRUCT), 99999);
       }
       //? if >=1.20.5 {

@@ -9,6 +9,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.TooltipFlag;
+//? if >=1.19
 import net.minecraft.world.level.block.entity.BannerPatterns;
 import slimeknights.mantle.client.TooltipKey;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
@@ -116,7 +117,7 @@ public enum BannerModule implements ModifierModule, DisplayNameModifierHook, Too
       // BannerPatterns.BASE is ResourceKey<BannerPattern>; getHashname() gone.
       // Store the base pattern key as its ResourceLocation path ("base") until NBT format migrated to RL keys.
       CompoundTag basePattern = new CompoundTag();
-      basePattern.putString(KEY_PATTERN, BannerPatterns.BASE.location().getPath());
+      basePattern.putString(KEY_PATTERN, /*? if <1.19 {*//*"base"*//*?} else {*/BannerPatterns.BASE.location().getPath()/*?}*/);
       basePattern.putInt(KEY_DYE, dye.getId());
       basePattern.putInt(KEY_COLOR, baseColor);
       patterns.add(basePattern);

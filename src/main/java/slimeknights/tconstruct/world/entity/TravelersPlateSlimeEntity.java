@@ -38,7 +38,7 @@ public abstract class TravelersPlateSlimeEntity extends ArmoredSlimeEntity {
   protected abstract MaterialId getPlating();
 
   @Override
-  protected void populateDefaultEquipmentSlots(RandomSource random, DifficultyInstance difficulty) {
+  protected void populateDefaultEquipmentSlots(/*? if >=1.19 {*/RandomSource random, /*?}*/DifficultyInstance difficulty) {
     // spawn with plate armor with the selected material as the main plating
     // vanilla logic but simplified down to just helmets
     float multiplier = difficulty.getSpecialMultiplier();

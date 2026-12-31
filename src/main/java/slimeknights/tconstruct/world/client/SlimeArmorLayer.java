@@ -218,7 +218,7 @@ public class SlimeArmorLayer<T extends Slime, M extends HierarchicalModel<T>, A 
 
       Item item = helmet.getItem();
       // helmet renderer, based on humanoid armor layer
-      if (item instanceof ArmorItem armor && armor.getType() == ArmorItem.Type.HELMET) {
+      if (item instanceof ArmorItem armor && /*? if <1.19.4 {*//*armor.getSlot() == EquipmentSlot.HEAD*//*?} else {*/armor.getType() == ArmorItem.Type.HELMET/*?}*/) {
         this.getParentModel().copyPropertiesTo(armorModel);
         armorModel.setAllVisible(false);
         armorModel.head.visible = true;
@@ -235,9 +235,9 @@ public class SlimeArmorLayer<T extends Slime, M extends HierarchicalModel<T>, A 
           }
           //?} else {
           /*ResourceLocation material = new ResourceLocation(armor.getMaterial().getName());
-          renderModel(matrices, buffer, packedLight, enchanted, armorModel, dye, material.withPath(path -> "textures/models/armor/" + path + "_layer_1.png"));
+          renderModel(matrices, buffer, packedLight, enchanted, armorModel, dye, material.withPath("textures/models/armor/" + material.getPath() + "_layer_1.png"));
           if (helmet.getItem() instanceof net.minecraft.world.item.DyeableLeatherItem) {
-            renderModel(matrices, buffer, packedLight, enchanted, armorModel, -1, material.withPath(path -> "textures/models/armor/" + path + "_layer_1_overlay.png"));
+            renderModel(matrices, buffer, packedLight, enchanted, armorModel, -1, material.withPath("textures/models/armor/" + material.getPath() + "_layer_1_overlay.png"));
           }
           *///?}
         }

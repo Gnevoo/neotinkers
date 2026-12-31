@@ -60,6 +60,7 @@ import slimeknights.tconstruct.library.modifiers.modules.capacity.OverslimeModul
 import slimeknights.tconstruct.library.modifiers.modules.interaction.edible.EdibleModule;
 import slimeknights.tconstruct.common.json.ConfigEnabledCondition;
 import slimeknights.tconstruct.library.recipe.ingredient.BlockTagIngredient;
+//? if >=1.19
 import slimeknights.tconstruct.library.recipe.ingredient.InstrumentIngredient;
 import slimeknights.tconstruct.library.recipe.ingredient.MaterialIngredient;
 import slimeknights.tconstruct.library.recipe.ingredient.MaterialValueIngredient;
@@ -189,8 +190,8 @@ public final class TinkerTools extends TinkerModule {
   }
 
   /** Creative tab for complete tools */
-  public static final RegistryEntry<? super CreativeModeTab, CreativeModeTab> tabTools = CREATIVE_TABS.register(
-    "tools", () -> FabricItemGroup.builder().title(TConstruct.makeTranslation("itemGroup", "tools"))
+  public static final /*? if <1.20 {*//*java.util.function.Supplier<CreativeModeTab>*//*?} else {*/RegistryEntry<? super CreativeModeTab, CreativeModeTab>/*?}*/ tabTools = CREATIVE_TABS.register(
+    "tools", () -> FabricItemGroup.builder(/*? if <1.20 {*//*TConstruct.getResource("tools")*//*?}*/).title(TConstruct.makeTranslation("itemGroup", "tools"))
       .icon(() -> TinkerTools.pickaxe.get().getRenderTool())
       .displayItems(TinkerTools::addTabItems)
       .build());
@@ -327,6 +328,7 @@ public final class TinkerTools extends TinkerModule {
     CustomIngredientSerializer.register(BlockTagIngredient.TYPE);
     CustomIngredientSerializer.register(MaterialIngredient.TYPE);
     CustomIngredientSerializer.register(MaterialValueIngredient.TYPE);
+    //? if >=1.19
     CustomIngredientSerializer.register(InstrumentIngredient.TYPE);
     ResourceConditions.register(ConfigEnabledCondition.TYPE);
     //? if >=1.21.5 {

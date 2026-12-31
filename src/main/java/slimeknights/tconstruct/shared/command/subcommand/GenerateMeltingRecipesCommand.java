@@ -15,7 +15,7 @@ import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.arguments.ResourceArgument;
+/*? if <1.19.3 {*//*import net.minecraft.commands.arguments.ResourceLocationArgument*//*?} else {*/import net.minecraft.commands.arguments.ResourceArgument/*?}*/;
 import com.mojang.serialization.JsonOps;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.Holder;
@@ -91,7 +91,7 @@ public class GenerateMeltingRecipesCommand {
    */
   public static void register(LiteralArgumentBuilder<CommandSourceStack> subCommand, CommandBuildContext context) {
     subCommand.requires(sender -> sender.hasPermission(MantleCommand.PERMISSION_GAME_COMMANDS))
-      .then(Commands.argument("recipe_type", ResourceArgument.resource(context, Registries.RECIPE_TYPE))
+      .then(Commands.argument("recipe_type", /*? if <1.19.3 {*//*ResourceLocationArgument.id()).suggests((source, builder) -> net.minecraft.commands.SharedSuggestionProvider.suggestResource(net.minecraft.core.registries.BuiltInRegistries.RECIPE_TYPE.keySet(), builder))*//*?} else {*/ResourceArgument.resource(context, Registries.RECIPE_TYPE))/*?}*/
         .executes(GenerateMeltingRecipesCommand::run));
   }
 
@@ -99,7 +99,13 @@ public class GenerateMeltingRecipesCommand {
   @SuppressWarnings({"unchecked", "removal"})  // not like we are using the generics at all
   private static <I extends net.minecraft.world.item.crafting.RecipeInput, T extends Recipe<I>> int run(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
     long startTime = System.nanoTime();
+    //? if <1.19.3 {
+    /*net.minecraft.resources.ResourceLocation typeId = ResourceLocationArgument.getId(context, "recipe_type");
+    Holder<RecipeType<?>> recipeType = net.minecraft.core.registries.BuiltInRegistries.RECIPE_TYPE.getHolder(net.minecraft.resources.ResourceKey.create(Registries.RECIPE_TYPE, typeId))
+      .orElseThrow(() -> new com.mojang.brigadier.exceptions.SimpleCommandExceptionType(Component.literal("Unknown recipe type " + typeId)).create());
+    *///?} else {
     Holder<RecipeType<?>> recipeType = ResourceArgument.getResource(context, "recipe_type", Registries.RECIPE_TYPE);
+    //?}
 
     // determine the path for the resulting datapack
     ServerLevel level = context.getSource().getLevel();
@@ -184,7 +190,7 @@ public class GenerateMeltingRecipesCommand {
 
       @Override
       public net.minecraft.advancements.Advancement.Builder advancement() {
-        return net.minecraft.advancements.Advancement.Builder.recipeAdvancement().parent(net.minecraft.data.recipes.RecipeBuilder.ROOT_RECIPE_ADVANCEMENT);
+        return net.minecraft.advancements.Advancement.Builder./*? if <1.20 {*//*advancement*//*?} else {*/recipeAdvancement/*?}*/().parent(/*? if <1.19 {*//*new ResourceLocation("recipes/root")*//*?} else {*/net.minecraft.data.recipes.RecipeBuilder.ROOT_RECIPE_ADVANCEMENT/*?}*/);
       }
     };
 
@@ -205,7 +211,7 @@ public class GenerateMeltingRecipesCommand {
       if (skipRecipes.contains(recipeHolder.id()/*? if >=1.21.11 {*//*.identifier()*//*?} elif >=1.21.2 {*//*.location()*//*?}*/)) {
         continue;
       }
-      ItemStack resultStack = /*? if >=1.21.2 {*//*slimeknights.mantle.recipe.helper.RecipeHelper.getResultItem(recipe, access)*//*?} else {*/recipe.getResultItem(access)/*?}*/;
+      ItemStack resultStack = /*? if >=1.21.2 {*//*slimeknights.mantle.recipe.helper.RecipeHelper.getResultItem(recipe, access)*//*?} elif >=1.19.4 {*/recipe.getResultItem(access)/*?} else {*//*recipe.getResultItem()*//*?}*/;
       // don't bother with results that have NBT unless its a damagable item, in which case we ignore NBT and hope for the best
       // also skip anything already meltable
       Item result = resultStack.getItem();

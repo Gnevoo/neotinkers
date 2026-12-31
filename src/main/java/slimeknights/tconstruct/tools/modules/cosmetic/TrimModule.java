@@ -4,7 +4,9 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+//? if >=1.19.4
 import net.minecraft.world.item.armortrim.TrimMaterial;
+//? if >=1.19.4
 import net.minecraft.world.item.armortrim.TrimPattern;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
 import slimeknights.tconstruct.TConstruct;
@@ -47,6 +49,10 @@ public class TrimModule implements ModifierModule, DisplayNameModifierHook, Modi
 
   @Override
   public Component getDisplayName(IToolStackView tool, ModifierEntry entry, Component name, @Nullable RegistryAccess access) {
+    //? if <1.19.4 {
+    /*// armor trims do not exist before 1.19.4, so there is no trim name to add
+    return entry.getModifier().getDisplayName();
+    *///?} else {
     IModDataView modDataNBT = tool.getPersistentData();
     ModifierId id = entry.getId();
     String trimMaterial = modDataNBT.getString(materialKey(id));
@@ -74,6 +80,7 @@ public class TrimModule implements ModifierModule, DisplayNameModifierHook, Modi
       formattedCache.put(trimMaterial, formatted);
     }
     return formatted;
+    //?}
   }
 
   @Nullable

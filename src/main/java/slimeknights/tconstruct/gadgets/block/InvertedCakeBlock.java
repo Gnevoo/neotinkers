@@ -44,6 +44,6 @@ public class InvertedCakeBlock extends FoodCakeBlock {
   @SuppressWarnings("deprecation")
   @Override
   public boolean canSurvive(BlockState pState, LevelReader pLevel, BlockPos pPos) {
-    return pLevel.getBlockState(pPos.above()).isSolid();
+    return pLevel.getBlockState(pPos.above())/*? if <1.20 {*//*.getMaterial()*//*?}*/.isSolid();
   }
 }

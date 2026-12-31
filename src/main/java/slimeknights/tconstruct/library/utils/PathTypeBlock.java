@@ -18,10 +18,17 @@ public interface PathTypeBlock {
   static void registerAll() {
     for (Block block : BuiltInRegistries.BLOCK) {
       if (block instanceof PathTypeBlock pathType) {
+        //? if <1.19 {
+        /*PathType type = pathType.getPathType(block.defaultBlockState());
+        if (type != null) {
+          LandPathNodeTypesRegistry.register(block, type, getNeighborType(type));
+        }
+        *///?} else {
         LandPathNodeTypesRegistry.register(block, (state, neighbor) -> {
           PathType type = pathType.getPathType(state);
           return neighbor ? getNeighborType(type) : type;
         });
+        //?}
       }
     }
   }

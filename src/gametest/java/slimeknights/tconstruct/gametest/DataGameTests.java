@@ -103,8 +103,9 @@ public class DataGameTests implements FabricGameTest {
     for (RecipeHolder<?> recipe : TestRecipes.all(helper)) {
       ResourceLocation id = recipe.id()/*? if >=1.21.11 {*//*.identifier()*//*?} elif >=1.21.2 {*//*.location()*//*?}*/;
       if (id.getNamespace().equals(TConstruct.MOD_ID) && id.getPath().matches("tables/.*_forge(_material)?") && recipe.value() instanceof net.minecraft.world.item.crafting.ShapedRecipe shaped) {
-        net.minecraft.network.chat.Component name = /*? if >=26.1 {*//*shaped.result.create()*//*?} elif >=1.21.2 {*//*shaped.result*//*?} else {*/shaped.getResultItem(helper.getLevel().registryAccess())/*?}*/.getHoverName();
-        helper.assertTrue(name.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents text && text.getKey().equals("block.tconstruct.tool_forge"), "Wrong name in " + id + ": " + name);
+        net.minecraft.network.chat.Component name = /*? if >=26.1 {*//*shaped.result.create()*//*?} elif >=1.21.2 {*//*shaped.result*//*?} elif >=1.19.4 {*/shaped.getResultItem(helper.getLevel().registryAccess())/*?} else {*//*shaped.getResultItem()*//*?}*/.getHoverName();
+        boolean isForge = /*? if <1.19 {*//*name*//*?} else {*/name.getContents()/*?}*/ instanceof /*? if <1.19 {*//*net.minecraft.network.chat.TranslatableComponent*//*?} else {*/net.minecraft.network.chat.contents.TranslatableContents/*?}*/ text && text.getKey().equals("block.tconstruct.tool_forge");
+        helper.assertTrue(isForge, "Wrong name in " + id + ": " + name);
         forges++;
       }
     }
@@ -147,12 +148,12 @@ public class DataGameTests implements FabricGameTest {
   //? if <1.20.3 {
   /*// advancements had no codec yet
   private static Codec<net.minecraft.advancements.Advancement/^? if <1.20.2 {^//^.Builder^//^?}^/> advancementCodec(GameTestHelper helper) {
-    var context = new net.minecraft.advancements.critereon.DeserializationContext(TConstruct.getResource("test"), helper.getLevel().getServer().getLootData());
+    var context = new net.minecraft.advancements.critereon.DeserializationContext(TConstruct.getResource("test"), helper.getLevel().getServer()./^? if >=1.20 {^/getLootData/^?} else {^//^getPredicateManager^//^?}^/());
     return net.minecraft.util.ExtraCodecs.JSON.comapFlatMap(json -> {
       try {
         return com.mojang.serialization.DataResult.success(net.minecraft.advancements.Advancement/^? if <1.20.2 {^//^.Builder^//^?}^/.fromJson(json.getAsJsonObject(), context));
       } catch (RuntimeException e) {
-        return com.mojang.serialization.DataResult.error(e::toString);
+        return com.mojang.serialization.DataResult.error(/^? if <1.19.4 {^//^e.toString()^//^?} else {^/e::toString/^?}^/);
       }
     }, advancement -> {
       // Gson leaves out the null fields, which cannot be converted
@@ -264,13 +265,26 @@ public class DataGameTests implements FabricGameTest {
   /** The game closes if a tab lists an item twice */
   @GameTest(template = EMPTY_STRUCTURE)
   public void creativeTabsBuild(GameTestHelper helper) {
+    //? if <1.19.3 {
+    /*for (var tab : slimeknights.tconstruct.compat.CreativeTabs.tabs()) {
+      helper.assertTrue(!tab.stacks().isEmpty(), "Empty tab " + tab.id());
+    }
+    *///?} else {
+    //? if >=1.19.4
     var parameters = new CreativeModeTab.ItemDisplayParameters(helper.getLevel().enabledFeatures(), true, helper.getLevel().registryAccess());
+    //? if >=1.20 {
     for (CreativeModeTab tab : BuiltInRegistries.CREATIVE_MODE_TAB) {
-      if (BuiltInRegistries.CREATIVE_MODE_TAB.getKey(tab).getNamespace().equals(TConstruct.MOD_ID)) {
-        tab.buildContents(parameters);
+      ResourceLocation id = BuiltInRegistries.CREATIVE_MODE_TAB.getKey(tab);
+    //?} else {
+    /*for (CreativeModeTab tab : net.minecraft.world.item.CreativeModeTabs.allTabs()) {
+      ResourceLocation id = ((net.fabricmc.fabric.api.itemgroup.v1.IdentifiableItemGroup)tab).getId();
+    *///?}
+      if (id.getNamespace().equals(TConstruct.MOD_ID)) {
+        tab.buildContents(/*? if <1.19.4 {*//*helper.getLevel().enabledFeatures(), true*//*?} else {*/parameters/*?}*/);
         helper.assertFalse(tab.getDisplayItems().isEmpty(), "Empty tab " + tab.getDisplayName().getString());
       }
     }
+    //?}
     helper.succeed();
   }
 
@@ -286,6 +300,23 @@ public class DataGameTests implements FabricGameTest {
         }
       }
     }
+    helper.succeed();
+  }
+
+  /** The book does not open if the description of an effect fails */
+  @GameTest(template = EMPTY_STRUCTURE)
+  public void fluidEffectsHaveDescriptions(GameTestHelper helper) {
+    var access = helper.getLevel().registryAccess();
+    int fluids = 0;
+    for (var fluid : BuiltInRegistries.FLUID) {
+      var effects = slimeknights.tconstruct.library.modifiers.fluid.FluidEffectManager.INSTANCE.find(fluid);
+      if (effects.hasEffects()) {
+        fluids++;
+        effects.blockEffects().forEach(effect -> effect.getDescription(access));
+        effects.entityEffects().forEach(effect -> effect.getDescription(access));
+      }
+    }
+    helper.assertTrue(fluids > 0, "No fluid effects");
     helper.succeed();
   }
 }

@@ -61,7 +61,17 @@ public abstract class TinkerModule {
   protected static final FluidDeferredRegisterExtension FLUIDS = new FluidDeferredRegisterExtension(TConstruct.MOD_ID);
   protected static final EnumDeferredRegister<MobEffect> MOB_EFFECTS = new EnumDeferredRegister<>(Registries.MOB_EFFECT, TConstruct.MOD_ID);
   protected static final SynchronizedDeferredRegister<ParticleType<?>> PARTICLE_TYPES = SynchronizedDeferredRegister.create(Registries.PARTICLE_TYPE, TConstruct.MOD_ID);
+  //? if <1.20 {
+  /*protected static final CreativeTabRegister CREATIVE_TABS = new CreativeTabRegister();
+  protected static final class CreativeTabRegister {
+    public java.util.function.Supplier<CreativeModeTab> register(String name, java.util.function.Supplier<CreativeModeTab> factory) {
+      CreativeModeTab tab = factory.get();
+      return () -> tab;
+    }
+  }
+  *///?} else {
   protected static final SynchronizedDeferredRegister<CreativeModeTab> CREATIVE_TABS = SynchronizedDeferredRegister.create(Registries.CREATIVE_MODE_TAB, TConstruct.MOD_ID);
+  //?}
   // gameplay instances
   protected static final BlockEntityTypeDeferredRegister BLOCK_ENTITIES = new BlockEntityTypeDeferredRegister(TConstruct.MOD_ID);
   protected static final EntityTypeDeferredRegister ENTITIES = new EntityTypeDeferredRegister(TConstruct.MOD_ID);
@@ -116,30 +126,68 @@ public abstract class TinkerModule {
    * but as long as we don't statically import the enums it should be just as readable.
    */
   protected static BlockBehaviour.Properties builder(SoundType soundType) {
+    //? if <1.20 {
+    /*return Block.Properties.of(materialForSound(soundType)).sound(soundType);
+    *///?} else {
     return Block.Properties.of().sound(soundType);
+    //?}
   }
 
   /** Same as above, but with a color */
   protected static BlockBehaviour.Properties builder(MapColor color, SoundType soundType) {
+    //? if <1.20 {
+    /*return Block.Properties.of(materialForSound(soundType), color).sound(soundType);
+    *///?} else {
     return builder(soundType).mapColor(color);
+    //?}
   }
+
+  //? if <1.20 {
+  /*private static net.minecraft.world.level.material.Material materialForSound(SoundType soundType) {
+    if (soundType == SoundType.METAL || soundType == SoundType.ANVIL || soundType == SoundType.COPPER) {
+      return net.minecraft.world.level.material.Material.METAL;
+    }
+    if (soundType == SoundType.WOOD) {
+      return net.minecraft.world.level.material.Material.WOOD;
+    }
+    if (soundType == SoundType.GLASS) {
+      return net.minecraft.world.level.material.Material.GLASS;
+    }
+    if (soundType == SoundType.SAND || soundType == SoundType.SOUL_SOIL) {
+      return net.minecraft.world.level.material.Material.SAND;
+    }
+    if (soundType == SoundType.WOOL) {
+      return net.minecraft.world.level.material.Material.WOOL;
+    }
+    if (soundType == SoundType.SLIME_BLOCK || soundType == SoundType.HONEY_BLOCK) {
+      return net.minecraft.world.level.material.Material.CLAY;
+    }
+    if (soundType == SoundType.WART_BLOCK) {
+      return net.minecraft.world.level.material.Material.GRASS;
+    }
+    if (soundType == SoundType.GRASS || soundType == SoundType.FUNGUS) {
+      return net.minecraft.world.level.material.Material.PLANT;
+    }
+    return net.minecraft.world.level.material.Material.STONE;
+  }
+  *///?}
 
   /** Builder that pre-supplies metal properties */
   protected static BlockBehaviour.Properties metalBuilder(MapColor color) {
-    return builder(color, SoundType.METAL).instrument(NoteBlockInstrument.IRON_XYLOPHONE).requiresCorrectToolForDrops().strength(5.0f);
+    return builder(color, SoundType.METAL)/*? if >=1.20 {*/.instrument(NoteBlockInstrument.IRON_XYLOPHONE)/*?}*/.requiresCorrectToolForDrops().strength(5.0f);
   }
 
   /** Builder that pre-supplies glass properties */
   protected static BlockBehaviour.Properties glassBuilder(MapColor color) {
     return builder(color, SoundType.GLASS)
-      .instrument(NoteBlockInstrument.HAT)
+      /*? if >=1.20 {*/.instrument(NoteBlockInstrument.HAT)/*?}*/
       .strength(0.3F).noOcclusion().isValidSpawn(Blocks::never)
       .isRedstoneConductor((state, level, pos) -> false).isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos) -> false);
   }
 
   /** Builder that pre-supplies glass properties */
   protected static BlockBehaviour.Properties woodBuilder(MapColor color) {
-    return builder(color, SoundType.WOOD).instrument(NoteBlockInstrument.BASS).strength(2.0F, 7.0F).ignitedByLava();
+    return builder(color, SoundType.WOOD)/*? if >=1.20 {*/.instrument(NoteBlockInstrument.BASS)/*?}*/.strength(2.0F, 7.0F)/*? if >=1.20 {*/.ignitedByLava()/*?}*/;
   }
 
   /** Creates a new resource key for tinkers */

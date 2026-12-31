@@ -268,7 +268,7 @@ public class ModifiableCrossbowItem extends ModifiableLauncherItem {
         // setup projectile
         Vec3 upVector = living.getUpVector(1.0f);
         float angle = startAngle + (10 * arrowIndex);
-        Vector3f targetVector = living.getViewVector(1.0f).toVector3f().rotate((new Quaternionf()).setAngleAxis(angle * Math.PI / 180F, upVector.x, upVector.y, upVector.z));
+        Vector3f targetVector = /*? if <1.19.3 {*//*slimeknights.tconstruct.compat.OldMath.rotate(living.getViewVector(1.0f), upVector, angle)*//*?} else {*/living.getViewVector(1.0f).toVector3f().rotate((new Quaternionf()).setAngleAxis(angle * Math.PI / 180F, upVector.x, upVector.y, upVector.z))/*?}*/;
         projectile.shoot(targetVector.x(), targetVector.y(), targetVector.z(), velocity * speed, inaccuracy);
 
         // add modifiers to the projectile, will let us use them on impact
@@ -341,7 +341,11 @@ public class ModifiableCrossbowItem extends ModifiableLauncherItem {
     // which we source from the viewing player's level; without a player we cannot resolve it, so skip the ammo line.
     CompoundTag heldAmmo = tool.getPersistentData().getCompound(KEY_CROSSBOW_AMMO);
     if (!heldAmmo.isEmpty() && player != null) {
+      //? if <1.20 {
+      /*net.minecraft.world.level.Level context = player.getLevel();
+      *///?} else {
       Item.TooltipContext context = Item.TooltipContext.of(player.level());
+      //?}
       ItemStack heldStack = LegacyData.parseItem(player.level().registryAccess(), heldAmmo);
       if (!heldStack.isEmpty()) {
         // basic info: item and count

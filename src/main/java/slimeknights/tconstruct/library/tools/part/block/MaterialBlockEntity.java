@@ -22,7 +22,7 @@ import java.util.Objects;
 import static slimeknights.tconstruct.library.tools.part.IMaterialItem.MATERIAL_TAG;
 
 /** Block entity logic for {@link MaterialBlock} */
-public class MaterialBlockEntity extends MantleBlockEntity {
+public class MaterialBlockEntity extends MantleBlockEntity/*? if <1.20 {*/ /*implements net.fabricmc.fabric.api.rendering.data.v1.RenderAttachmentBlockEntity*//*?}*/ {
   @Nonnull
   @Getter
   private MaterialVariantId material = MaterialId.UNKNOWN;
@@ -37,7 +37,14 @@ public class MaterialBlockEntity extends MantleBlockEntity {
     this(TinkerToolParts.materialBlock.get(), pos, state);
   }
 
+  //? if <1.20 {
+  /*@Override
+  public Object getRenderAttachmentData() {
+    return getRenderData();
+  }
+  *///?} else {
   @Override
+  //?}
   public TypedMap getRenderData() {
     return TypedMapBuilder.builder().put(ModelProperties.MATERIAL, material).build();
   }

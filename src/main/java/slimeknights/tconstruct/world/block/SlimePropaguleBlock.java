@@ -24,8 +24,12 @@ import slimeknights.tconstruct.common.TinkerTags;
 import javax.annotation.Nullable;
 import java.util.Objects;
 
+//? if >=1.19 {
 import static net.minecraft.world.level.block.MangrovePropaguleBlock.AGE;
-//? if <1.21.5 {
+//?} else {
+/*import net.minecraft.world.level.block.state.properties.IntegerProperty;
+*///?}
+//? if >=1.19 && <1.21.5 {
 import static net.minecraft.world.level.block.MangrovePropaguleBlock.SHAPE_PER_AGE;
 //?}
 import static net.minecraft.world.level.block.state.properties.BlockStateProperties.HANGING;
@@ -38,6 +42,16 @@ public class SlimePropaguleBlock extends SlimeSaplingBlock {
 private static final int[] SHAPE_MIN_Y = new int[]{13, 10, 7, 3, 0};
 private static final VoxelShape[] SHAPE_PER_AGE = Block.boxes(4, i -> Block.column(2.0, SHAPE_MIN_Y[i], 16.0));
 private static final VoxelShape SHAPE = Block.column(12.0, 0.0, 12.0);
+*///?} elif <1.19 {
+/*// vanilla has no mangrove propagules before 1.19, so keep our own copies of the vanilla property and shapes
+public static final IntegerProperty AGE = IntegerProperty.create("age", 0, 4);
+private static final VoxelShape[] SHAPE_PER_AGE = new VoxelShape[]{
+  Block.box(7.0, 13.0, 7.0, 9.0, 16.0, 9.0),
+  Block.box(7.0, 10.0, 7.0, 9.0, 16.0, 9.0),
+  Block.box(7.0, 7.0, 7.0, 9.0, 16.0, 9.0),
+  Block.box(7.0, 3.0, 7.0, 9.0, 16.0, 9.0),
+  Block.box(7.0, 0.0, 7.0, 9.0, 16.0, 9.0)
+};
 *///?}
   public SlimePropaguleBlock(/*? if >=1.20.3 {*/TreeGrower/*?} else {*//*AbstractTreeGrower*//*?}*/ treeIn, FoliageType foliageType, Properties properties) {
     super(treeIn, foliageType, properties);

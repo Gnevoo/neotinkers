@@ -34,12 +34,19 @@ public class HeatingStructureSideInventoryScreen extends SideInventoryScreen<Hea
     xOffset -= 4;
   }
 
+  //? if <1.20 {
+  /*@Override
+  protected void renderTooltip(com.mojang.blaze3d.vertex.PoseStack poseStack, int mouseX, int mouseY) {
+    this.renderTooltip(new GuiGraphics(poseStack), mouseX, mouseY);
+  }
+  *///?} else {
   @Override
+  //?}
   //? if >=26.4 {
   /*public void handleRenderHoveredTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
   *///?} else {
   protected void renderTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
-    super.renderTooltip(graphics, mouseX, mouseY);
+    /*? if <1.20 {*//*super.renderTooltip(graphics.pose(), mouseX, mouseY);*//*?} else {*/super.renderTooltip(graphics, mouseX, mouseY);/*?}*/
   //?}
     if (parent.melting != null) {
       parent.melting.drawHeatTooltips(graphics, mouseX, mouseY);

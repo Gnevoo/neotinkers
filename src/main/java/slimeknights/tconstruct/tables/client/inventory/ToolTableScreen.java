@@ -114,13 +114,54 @@ public abstract class ToolTableScreen<T extends BlockEntity, C extends TabbedCon
    * @param graphics  Graphics instance
    */
   /** Base armor stand orientation, matching vanilla {@code SmithingScreen.ARMOR_STAND_ANGLE} (private in 1.21) */
-  private static final Quaternionf ARMOR_STAND_ANGLE = new Quaternionf().rotationXYZ(0.43633232f, 0.0f, 3.1415927f);
+  private static final Quaternionf ARMOR_STAND_ANGLE = /*? if <1.19.3 {*//*slimeknights.tconstruct.compat.OldMath.rotationXYZ(0.43633232f, 0.0f, 3.1415927f)*//*?} else {*/new Quaternionf().rotationXYZ(0.43633232f, 0.0f, 3.1415927f)/*?}*/;
   /** Base armor stand translation, matching vanilla {@code SmithingScreen.ARMOR_STAND_TRANSLATION} (private in 1.21) */
   private static final Vector3f ARMOR_STAND_TRANSLATION = /*? if >=1.21.6 {*//*new Vector3f(0.0f, 1.0f, 0.0f)*//*?} else {*/new Vector3f()/*?}*/;
 
+  //? if <1.19.4 {
+  /*// renderEntityInInventory takes no pose on this version, so we run its logic with our own pose
+  private static void renderEntityInInventory(int x, int y, int scale, Quaternionf pose, net.minecraft.world.entity.LivingEntity entity) {
+    com.mojang.blaze3d.vertex.PoseStack modelView = com.mojang.blaze3d.systems.RenderSystem.getModelViewStack();
+    modelView.pushPose();
+    modelView.translate(x, y, 1050.0F);
+    modelView.scale(1.0F, 1.0F, -1.0F);
+    com.mojang.blaze3d.systems.RenderSystem.applyModelViewMatrix();
+    com.mojang.blaze3d.vertex.PoseStack poseStack = new com.mojang.blaze3d.vertex.PoseStack();
+    poseStack.translate(0.0F, 0.0F, 1000.0F);
+    poseStack.scale(scale, scale, scale);
+    poseStack.mulPose(pose);
+    float yBodyRot = entity.yBodyRot;
+    float yRot = entity.getYRot();
+    float xRot = entity.getXRot();
+    float yHeadRotO = entity.yHeadRotO;
+    float yHeadRot = entity.yHeadRot;
+    entity.yBodyRot = 180.0F;
+    entity.setYRot(180.0F);
+    entity.setXRot(0.0F);
+    entity.yHeadRot = entity.getYRot();
+    entity.yHeadRotO = entity.getYRot();
+    com.mojang.blaze3d.platform.Lighting.setupForEntityInInventory();
+    net.minecraft.client.renderer.entity.EntityRenderDispatcher dispatcher = Minecraft.getInstance().getEntityRenderDispatcher();
+    dispatcher.overrideCameraOrientation(/^? if <1.19.3 {^//^slimeknights.tconstruct.compat.OldMath.conjugate(pose)^//^?} else {^/pose.conjugate(new Quaternionf())/^?}^/);
+    dispatcher.setRenderShadow(false);
+    net.minecraft.client.renderer.MultiBufferSource.BufferSource bufferSource = Minecraft.getInstance().renderBuffers().bufferSource();
+    com.mojang.blaze3d.systems.RenderSystem.runAsFancy(() -> dispatcher.render(entity, 0.0, 0.0, 0.0, 0.0F, 1.0F, poseStack, bufferSource, 15728880));
+    bufferSource.endBatch();
+    dispatcher.setRenderShadow(true);
+    entity.yBodyRot = yBodyRot;
+    entity.setYRot(yRot);
+    entity.setXRot(xRot);
+    entity.yHeadRotO = yHeadRotO;
+    entity.yHeadRot = yHeadRot;
+    modelView.popPose();
+    com.mojang.blaze3d.systems.RenderSystem.applyModelViewMatrix();
+    com.mojang.blaze3d.platform.Lighting.setupFor3DItems();
+  }
+  *///?}
+
   protected void renderArmorStand(GuiGraphics graphics) {
     if (this.armorStandPreview != null) {
-      Quaternionf pose = new Quaternionf(ARMOR_STAND_ANGLE).rotateY(this.armorStandAngle);
+      Quaternionf pose = /*? if <1.19.3 {*//*slimeknights.tconstruct.compat.OldMath.rotateY(ARMOR_STAND_ANGLE, this.armorStandAngle)*//*?} else {*/new Quaternionf(ARMOR_STAND_ANGLE).rotateY(this.armorStandAngle)/*?}*/;
       //? if >=1.21.6 {
       /*// drawing happens in call order: the icon goes below the stand, which was drawn at depth 50 before
       graphics.blit(ICON_TEXTURE, armorStandX - 16, armorStandY - 16, 0, 184, 32, 32);
@@ -140,6 +181,10 @@ public abstract class ToolTableScreen<T extends BlockEntity, C extends TabbedCon
         this.armorStandX + scale * 4 / 5, this.armorStandY + scale / 5,
         scale, ARMOR_STAND_TRANSLATION, pose, null, this.armorStandPreview);
       /^?}^/
+      *///?} elif <1.19.4 {
+      /*renderEntityInInventory(this.armorStandX, this.armorStandY, this.armorStandScale, pose, this.armorStandPreview);
+      *///?} elif <1.20 {
+      /*InventoryScreen.renderEntityInInventory(graphics.pose(), this.armorStandX, this.armorStandY, this.armorStandScale, pose, null, this.armorStandPreview);
       *///?} else {
       InventoryScreen.renderEntityInInventory(graphics, this.armorStandX, this.armorStandY, this.armorStandScale, /*? if >=1.20.2 {*/ARMOR_STAND_TRANSLATION, /*?}*/pose, null, this.armorStandPreview);
 
