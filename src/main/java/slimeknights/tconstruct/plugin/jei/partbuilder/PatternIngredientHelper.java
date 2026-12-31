@@ -36,7 +36,7 @@ public class PatternIngredientHelper implements IIngredientHelper<Pattern> {
   }
 
   @Override
-  public ResourceLocation getResourceLocation(Pattern pattern) {
+  public ResourceLocation /*? if >=1.21.11 {*//*getIdentifier*//*?} else {*/getResourceLocation/*?}*/(Pattern pattern) {
     return pattern;
   }
 

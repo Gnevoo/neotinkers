@@ -98,7 +98,7 @@ public class MaterialIngredientHelper implements IIngredientHelper<MaterialVaria
   //?}
 
   @Override
-  public ResourceLocation getResourceLocation(MaterialVariant material) {
+  public ResourceLocation /*? if >=1.21.11 {*//*getIdentifier*//*?} else {*/getResourceLocation/*?}*/(MaterialVariant material) {
     return material.getId();
   }
 

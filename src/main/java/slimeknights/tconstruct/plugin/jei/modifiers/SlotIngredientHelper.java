@@ -46,7 +46,7 @@ public class SlotIngredientHelper implements IIngredientHelper<SlotCount> {
   }
 
   @Override
-  public ResourceLocation getResourceLocation(SlotCount slots) {
+  public ResourceLocation /*? if >=1.21.11 {*//*getIdentifier*//*?} else {*/getResourceLocation/*?}*/(SlotCount slots) {
     return TConstruct.getResource(getName(slots));
   }
 

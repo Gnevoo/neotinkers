@@ -45,7 +45,7 @@ public class ModifierIngredientHelper implements IIngredientHelper<ModifierEntry
   }
 
   @Override
-  public ResourceLocation getResourceLocation(ModifierEntry entry) {
+  public ResourceLocation /*? if >=1.21.11 {*//*getIdentifier*//*?} else {*/getResourceLocation/*?}*/(ModifierEntry entry) {
     return entry.getId();
   }
 
