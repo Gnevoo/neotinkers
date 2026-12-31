@@ -11,7 +11,7 @@ import slimeknights.tconstruct.library.tools.helper.ArmorUtil;
 /** Piglins like our armor when it has gold */
 @Mixin(PiglinAi.class)
 public class PiglinAiMixin {
-  @ModifyReturnValue(method = "isWearingGold", at = @At("RETURN"))
+  @ModifyReturnValue(method = /*? if >=1.21.2 {*//*"isWearingSafeArmor"*//*?} else {*/"isWearingGold"/*?}*/, at = @At("RETURN"))
   private static boolean tconstruct$isWearingGold(boolean original, LivingEntity entity) {
     if (!original) {
       for (ItemStack stack : entity.getArmorAndBodyArmorSlots()) {

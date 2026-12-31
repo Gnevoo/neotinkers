@@ -9,6 +9,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
+//? if <1.21.2
 import net.minecraft.world.item.Equipable;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
@@ -30,7 +31,7 @@ import static net.minecraft.world.level.block.DirectionalBlock.FACING;
 import static net.minecraft.world.level.block.state.properties.BlockStateProperties.TRIGGERED;
 
 /** Tank block which also shoots a fluid */
-public class FluidCannonBlock extends SearedTankBlock implements IFluidCannon, Equipable {
+public class FluidCannonBlock extends SearedTankBlock implements IFluidCannon/*? if <1.21.2 {*/, Equipable/*?}*/ {
   private final float power;
   private final float velocity;
   private final float inaccuracy;
@@ -57,6 +58,7 @@ public class FluidCannonBlock extends SearedTankBlock implements IFluidCannon, E
     return inaccuracy;
   }
 
+  //? if <1.21.2
   @Override
   public EquipmentSlot getEquipmentSlot() {
     return EquipmentSlot.HEAD;

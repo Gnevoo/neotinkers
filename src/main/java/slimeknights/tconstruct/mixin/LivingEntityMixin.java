@@ -49,8 +49,8 @@ public abstract class LivingEntityMixin {
 
   /* Damage */
 
-  @Inject(method = "hurt", cancellable = true, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;isSleeping()Z", ordinal = 0))
-  private void tconstruct$modifyDamage(DamageSource source, float damage, CallbackInfoReturnable<Boolean> cir, @Local(argsOnly = true) LocalFloatRef amount) {
+  @Inject(method = /*? if >=1.21.2 {*//*"hurtServer"*//*?} else {*/"hurt"/*?}*/, cancellable = true, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;isSleeping()Z", ordinal = 0))
+  private void tconstruct$modifyDamage(/*? if >=1.21.2 {*//*net.minecraft.server.level.ServerLevel level, DamageSource source, float damage*//*?} else {*/DamageSource source, float damage/*?}*/, CallbackInfoReturnable<Boolean> cir, @Local(argsOnly = true) LocalFloatRef amount) {
     if (ToolEvents.livingAttack(tconstruct$self(), source, damage)) {
       cir.setReturnValue(false);
       return;
@@ -63,12 +63,20 @@ public abstract class LivingEntityMixin {
     }
   }
 
-  @ModifyExpressionValue(method = "hurt", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;isDamageSourceBlocked(Lnet/minecraft/world/damagesource/DamageSource;)Z"))
-  private boolean tconstruct$checkBlockAngle(boolean blocked, DamageSource source) {
+  //? if >=1.21.2 {
+  /*/^* Vanilla only blocks with its own shield class, whatever the animation of the item is ^/
+  @WrapOperation(method = "isDamageSourceBlocked", constant = @org.spongepowered.asm.mixin.injection.Constant(classValue = net.minecraft.world.item.ShieldItem.class))
+  private boolean tconstruct$isShield(Object item, Operation<Boolean> original) {
+    return original.call(item) || item instanceof slimeknights.tconstruct.library.tools.item.IModifiable;
+  }
+  *///?}
+
+  @ModifyExpressionValue(method = /*? if >=1.21.2 {*//*"hurtServer"*//*?} else {*/"hurt"/*?}*/, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;isDamageSourceBlocked(Lnet/minecraft/world/damagesource/DamageSource;)Z"))
+  private boolean tconstruct$checkBlockAngle(boolean blocked, /*? if >=1.21.2 {*//*net.minecraft.server.level.ServerLevel level, *//*?}*/DamageSource source) {
     return blocked && InteractionHandler.canShieldBlock(tconstruct$self(), source);
   }
 
-  @WrapOperation(method = "hurt", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;hurtCurrentlyUsedShield(F)V"))
+  @WrapOperation(method = /*? if >=1.21.2 {*//*"hurtServer"*//*?} else {*/"hurt"/*?}*/, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;hurtCurrentlyUsedShield(F)V"))
   private void tconstruct$blockWithShield(LivingEntity entity, float damage, Operation<Void> original, @Share("unblocked") LocalFloatRef unblocked) {
     float blocked = InteractionHandler.blockWithShield(entity, damage);
     if (blocked < 0) {
@@ -80,8 +88,8 @@ public abstract class LivingEntityMixin {
   }
 
   /** Our shields may block just a part of the damage. Vanilla sets the damage to 0 when blocking, so this gives back the rest. */
-  @Inject(method = "hurt", at = @At(value = "FIELD", target = "Lnet/minecraft/tags/DamageTypeTags;IS_FREEZING:Lnet/minecraft/tags/TagKey;", opcode = Opcodes.GETSTATIC))
-  private void tconstruct$takeUnblockedDamage(DamageSource source, float damage, CallbackInfoReturnable<Boolean> cir, @Share("unblocked") LocalFloatRef unblocked, @Local(argsOnly = true) LocalFloatRef amount, @Local(ordinal = 0) LocalBooleanRef fullyBlocked, @Local(ordinal = 2) LocalFloatRef blockedAmount) {
+  @Inject(method = /*? if >=1.21.2 {*//*"hurtServer"*//*?} else {*/"hurt"/*?}*/, at = @At(value = "FIELD", target = "Lnet/minecraft/tags/DamageTypeTags;IS_FREEZING:Lnet/minecraft/tags/TagKey;", opcode = Opcodes.GETSTATIC))
+  private void tconstruct$takeUnblockedDamage(/*? if >=1.21.2 {*//*net.minecraft.server.level.ServerLevel level, DamageSource source, float damage*//*?} else {*/DamageSource source, float damage/*?}*/, CallbackInfoReturnable<Boolean> cir, @Share("unblocked") LocalFloatRef unblocked, @Local(argsOnly = true) LocalFloatRef amount, @Local(ordinal = 0) LocalBooleanRef fullyBlocked, @Local(ordinal = 2) LocalFloatRef blockedAmount) {
     if (unblocked.get() > 0) {
       amount.set(unblocked.get());
       blockedAmount.set(blockedAmount.get() - unblocked.get());
@@ -163,7 +171,7 @@ public abstract class LivingEntityMixin {
   }
 
   //? if >=1.21 {
-  @Inject(method = "dropAllDeathLoot", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;dropExperience(Lnet/minecraft/world/entity/Entity;)V"))
+  @Inject(method = "dropAllDeathLoot", at = @At(value = "INVOKE", target = /*? if >=1.21.2 {*//*"Lnet/minecraft/world/entity/LivingEntity;dropExperience(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/Entity;)V"*//*?} else {*/"Lnet/minecraft/world/entity/LivingEntity;dropExperience(Lnet/minecraft/world/entity/Entity;)V"/*?}*/))
   private void tconstruct$dropExtraLoot(ServerLevel level, DamageSource source, CallbackInfo ci) {
   //?} else {
   /*@Inject(method = "dropAllDeathLoot", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;dropExperience()V"))

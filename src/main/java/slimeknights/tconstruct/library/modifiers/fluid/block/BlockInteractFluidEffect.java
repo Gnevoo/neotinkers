@@ -125,7 +125,7 @@ public enum BlockInteractFluidEffect implements FluidEffect<FluidEffectContext.B
         if (itemResult == ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION) {
           result = state.useWithoutItem(world, player, hitResult);
         } else {
-          result = itemResult.result();
+          result = /*? if >=1.21.2 {*//*itemResult*//*?} else {*/itemResult.result()/*?}*/;
         }
         if (result.consumesAction()) {
           if (player instanceof ServerPlayer serverPlayer) {

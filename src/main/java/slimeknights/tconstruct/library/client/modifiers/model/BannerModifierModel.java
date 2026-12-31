@@ -86,7 +86,7 @@ public record BannerModifierModel(@Nullable ResourceLocation smallPrefix, @Nulla
             // map the stored registry-key path back to the pattern, then use its texture asset id
             CompoundTag tag = list.getCompound(i);
             int color = tag.getInt(BannerModule.KEY_COLOR);
-            BannerPattern pattern = registry.get(ResourceLocation.withDefaultNamespace(tag.getString(BannerModule.KEY_PATTERN)));
+            BannerPattern pattern = registry./*? if >=1.21.2 {*//*getValue*//*?} else {*/get/*?}*/(ResourceLocation.withDefaultNamespace(tag.getString(BannerModule.KEY_PATTERN)));
             if (pattern != null) {
               ResourceLocation patternLocation = pattern.assetId();
               TextureAtlasSprite sprite = spriteGetter.apply(ModifierModel.blockAtlas(prefix.withSuffix(MaterialRenderInfo.getSuffix(patternLocation))));

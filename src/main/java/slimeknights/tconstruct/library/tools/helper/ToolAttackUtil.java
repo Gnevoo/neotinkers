@@ -250,7 +250,7 @@ public class ToolAttackUtil {
     ItemEnchantments originalEnchants = targetLiving == null ? null : ModifierLootingHandler.applyLooting(attackerLiving, mainHand, damageSource, targetLiving);
     boolean didHit;
     try {
-      didHit = targetEntity.hurt(damageSource, damage);
+      /*? if >=1.21.2 {*//*didHit = targetEntity.hurtOrSimulate(*//*?} else {*/didHit = targetEntity.hurt(/*?}*/damageSource, damage);
     } finally {
       // must always restore, a leaked looting enchantment would be permanent
       if (originalEnchants != null) {

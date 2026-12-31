@@ -35,9 +35,9 @@ public class MultilayerArmorRenderer implements ArmorRenderer {
   /** All renderers of our armor, for entities that cannot use the vanilla armor layer */
   private static final Map<Item, ArmorRenderer> RENDERERS = new HashMap<>();
   /** Baked models by layer, cleared with resources */
-  private static final Map<ModelLayerLocation, HumanoidModel<LivingEntity>> ARMOR_MODELS = new HashMap<>();
+  private static final Map<ModelLayerLocation, HumanoidModel</*? if >=1.21.2 {*//*net.minecraft.client.renderer.entity.state.HumanoidRenderState*//*?} else {*/LivingEntity/*?}*/>> ARMOR_MODELS = new HashMap<>();
   @Nullable
-  private static ElytraModel<LivingEntity> wingsModel;
+  private static /*? if >=1.21.2 {*//*ElytraModel*//*?} else {*/ElytraModel<LivingEntity>/*?}*/ wingsModel;
 
   /** Name of the armor model */
   private final ResourceLocation name;
@@ -66,19 +66,19 @@ public class MultilayerArmorRenderer implements ArmorRenderer {
   }
 
   @Override
-  public void render(PoseStack matrices, MultiBufferSource buffers, ItemStack stack, LivingEntity entity, EquipmentSlot slot, int light, HumanoidModel<LivingEntity> contextModel) {
-    renderLayers(matrices, buffers, stack, entity, slot, light, getArmorModel(slot, contextModel));
+  public void render(PoseStack matrices, MultiBufferSource buffers, ItemStack stack, /*? if >=1.21.2 {*//*net.minecraft.client.renderer.entity.state.HumanoidRenderState*//*?} else {*/LivingEntity/*?}*/ entity, EquipmentSlot slot, int light, HumanoidModel</*? if >=1.21.2 {*//*net.minecraft.client.renderer.entity.state.HumanoidRenderState*//*?} else {*/LivingEntity/*?}*/> contextModel) {
+    renderLayers(matrices, buffers, stack, entity, slot, light, getArmorModel(slot, contextModel/*? if >=1.21.2 {*//*, entity.isBaby*//*?}*/));
   }
 
   /** Draws all layers of the armor model */
-  protected final void renderLayers(PoseStack matrices, MultiBufferSource buffers, ItemStack stack, LivingEntity entity, EquipmentSlot slot, int light, HumanoidModel<LivingEntity> armorModel) {
+  protected final void renderLayers(PoseStack matrices, MultiBufferSource buffers, ItemStack stack, /*? if >=1.21.2 {*//*net.minecraft.client.renderer.entity.state.HumanoidRenderState*//*?} else {*/LivingEntity/*?}*/ entity, EquipmentSlot slot, int light, HumanoidModel</*? if >=1.21.2 {*//*net.minecraft.client.renderer.entity.state.HumanoidRenderState*//*?} else {*/LivingEntity/*?}*/> armorModel) {
     ArmorModel model = ArmorModelManager.INSTANCE.getModel(name);
     if (model.layers().isEmpty()) {
       return;
     }
-    RegistryAccess access = entity.level().registryAccess();
+    RegistryAccess access = /*? if >=1.21.2 {*//*Minecraft.getInstance().level.registryAccess()*//*?} else {*/entity.level().registryAccess()/*?}*/;
     TextureType textureType = TextureType.fromSlot(slot);
-    ElytraModel<LivingEntity> wings = slot == EquipmentSlot.CHEST && ModifierUtil.checkVolatileFlag(stack, ModifiableArmorItem.ELYTRA) ? getWings(entity, armorModel) : null;
+    /*? if >=1.21.2 {*//*ElytraModel*//*?} else {*/ElytraModel<LivingEntity>/*?}*/ wings = slot == EquipmentSlot.CHEST && ModifierUtil.checkVolatileFlag(stack, ModifiableArmorItem.ELYTRA) ? getWings(entity, armorModel) : null;
     // only the first layer gets the glint
     boolean armorGlint = stack.hasFoil();
     boolean wingGlint = armorGlint;
@@ -102,8 +102,8 @@ public class MultilayerArmorRenderer implements ArmorRenderer {
   }
 
   /** Gets the armor model for the slot, in the pose of the model of the entity */
-  protected static HumanoidModel<LivingEntity> getArmorModel(EquipmentSlot slot, HumanoidModel<LivingEntity> contextModel) {
-    HumanoidModel<LivingEntity> model = ARMOR_MODELS.computeIfAbsent(slot == EquipmentSlot.LEGS ? ModelLayers.PLAYER_INNER_ARMOR : ModelLayers.PLAYER_OUTER_ARMOR,
+  protected static HumanoidModel</*? if >=1.21.2 {*//*net.minecraft.client.renderer.entity.state.HumanoidRenderState*//*?} else {*/LivingEntity/*?}*/> getArmorModel(EquipmentSlot slot, HumanoidModel</*? if >=1.21.2 {*//*net.minecraft.client.renderer.entity.state.HumanoidRenderState*//*?} else {*/LivingEntity/*?}*/> contextModel/*? if >=1.21.2 {*//*, boolean baby*//*?}*/) {
+    HumanoidModel</*? if >=1.21.2 {*//*net.minecraft.client.renderer.entity.state.HumanoidRenderState*//*?} else {*/LivingEntity/*?}*/> model = ARMOR_MODELS.computeIfAbsent(/*? if >=1.21.2 {*//*baby ? (slot == EquipmentSlot.LEGS ? ModelLayers.ZOMBIE_BABY_INNER_ARMOR : ModelLayers.ZOMBIE_BABY_OUTER_ARMOR) : *//*?}*/slot == EquipmentSlot.LEGS ? ModelLayers.PLAYER_INNER_ARMOR : ModelLayers.PLAYER_OUTER_ARMOR,
       layer -> new HumanoidModel<>(Minecraft.getInstance().getEntityModels().bakeLayer(layer)));
     contextModel.copyPropertiesTo(model);
     model.setAllVisible(false);
@@ -132,12 +132,16 @@ public class MultilayerArmorRenderer implements ArmorRenderer {
   }
 
   /** Gets the elytra model in the pose of the entity */
-  private static ElytraModel<LivingEntity> getWings(LivingEntity entity, EntityModel<LivingEntity> armorModel) {
+  private static /*? if >=1.21.2 {*//*ElytraModel*//*?} else {*/ElytraModel<LivingEntity>/*?}*/ getWings(/*? if >=1.21.2 {*//*net.minecraft.client.renderer.entity.state.HumanoidRenderState*//*?} else {*/LivingEntity/*?}*/ entity, EntityModel</*? if >=1.21.2 {*//*net.minecraft.client.renderer.entity.state.HumanoidRenderState*//*?} else {*/LivingEntity/*?}*/> armorModel) {
     if (wingsModel == null) {
-      wingsModel = new ElytraModel<>(Minecraft.getInstance().getEntityModels().bakeLayer(ModelLayers.ELYTRA));
+      wingsModel = /*? if >=1.21.2 {*//*new ElytraModel(*//*?} else {*/new ElytraModel<>(/*?}*/Minecraft.getInstance().getEntityModels().bakeLayer(ModelLayers.ELYTRA));
     }
+    //? if >=1.21.2 {
+    /*wingsModel.setupAnim(entity);
+    *///?} else {
     armorModel.copyPropertiesTo(wingsModel);
     wingsModel.setupAnim(entity, 0, 0, 0, 0, 0);
+    //?}
     return wingsModel;
   }
 

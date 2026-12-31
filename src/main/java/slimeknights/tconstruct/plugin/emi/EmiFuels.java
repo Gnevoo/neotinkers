@@ -3,6 +3,7 @@ package slimeknights.tconstruct.plugin.emi;
 import slimeknights.tconstruct.smeltery.block.entity.module.SolidFuels;
 import com.google.common.base.Suppliers;
 import com.mojang.datafixers.util.Pair;
+import net.minecraft.client.Minecraft;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import slimeknights.mantle.fluid.FluidStack;
@@ -57,7 +58,7 @@ final class EmiFuels {
       for (Item item : BuiltInRegistries.ITEM) {
         try {
           ItemStack stack = new ItemStack(item);
-          if (!stack.isEmpty() && SolidFuels.getBurnTime(stack.getItem()) > 0) {
+          if (!stack.isEmpty() && SolidFuels.getBurnTime(stack.getItem(), Minecraft.getInstance().level) > 0) {
             fuels.add(stack);
           }
         } catch (RuntimeException | LinkageError e) {
@@ -71,7 +72,7 @@ final class EmiFuels {
 
   /** Burn time of a solid fuel in ticks */
   static int getFuelDuration(ItemStack stack) {
-    return SolidFuels.getBurnTime(stack.getItem());
+    return SolidFuels.getBurnTime(stack.getItem(), Minecraft.getInstance().level);
   }
 
   /** Fluid fuels hot enough for the given recipe temperature */

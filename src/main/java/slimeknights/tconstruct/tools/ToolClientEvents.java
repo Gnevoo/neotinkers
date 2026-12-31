@@ -20,7 +20,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.player.Input;
+/*? if >=1.21.2 {*//*import net.minecraft.client.player.ClientInput;*//*?} else {*/import net.minecraft.client.player.Input;/*?}*/
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.util.Mth;
@@ -306,7 +306,7 @@ public class ToolClientEvents {
    * @param input   Movement of the player
    */
   @SuppressWarnings("removal")
-  public static void handleInput(Player player, Input input) {
+  public static void handleInput(Player player, /*? if >=1.21.2 {*//*ClientInput*//*?} else {*/Input/*?}*/ input) {
     if (player.isUsingItem() && !player.isPassenger()) {
       ItemStack using = player.getUseItem();
       // start with the attribute

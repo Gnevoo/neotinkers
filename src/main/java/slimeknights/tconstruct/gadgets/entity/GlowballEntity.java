@@ -21,11 +21,15 @@ public class GlowballEntity extends ThrowableItemProjectile {
   }
 
   public GlowballEntity(Level worldIn, LivingEntity throwerIn) {
-    super(TinkerGadgets.glowBallEntity.get(), throwerIn, worldIn);
+    super(TinkerGadgets.glowBallEntity.get(), throwerIn, worldIn/*? if >=1.21.2 {*//*, net.minecraft.world.item.ItemStack.EMPTY*//*?}*/);
+    //? if >=1.21.2
+    /*setItem(new net.minecraft.world.item.ItemStack(getDefaultItem()));*/
   }
 
   public GlowballEntity(Level worldIn, double x, double y, double z) {
-    super(TinkerGadgets.glowBallEntity.get(), x, y, z, worldIn);
+    super(TinkerGadgets.glowBallEntity.get(), x, y, z, worldIn/*? if >=1.21.2 {*//*, net.minecraft.world.item.ItemStack.EMPTY*//*?}*/);
+    //? if >=1.21.2
+    /*setItem(new net.minecraft.world.item.ItemStack(getDefaultItem()));*/
   }
 
   @Override

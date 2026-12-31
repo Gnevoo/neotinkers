@@ -213,7 +213,7 @@ public abstract class ArmoredSlimeEntity extends Slime {
     // from LivingEntity
     if (reason == Entity.RemovalReason.KILLED || reason == Entity.RemovalReason.DISCARDED) {
       //? if >=1.21 {
-      this.triggerOnDeathMobEffects(reason);
+      this.triggerOnDeathMobEffects(/*? if >=1.21.2 {*//*(net.minecraft.server.level.ServerLevel) level(), reason*//*?} else {*/reason/*?}*/);
       //?} else {
       /*this.getActiveEffects().forEach(effect -> effect.onMobRemoved(this, reason));
       *///?}

@@ -1,5 +1,94 @@
 package slimeknights.tconstruct.world.client;
 
+//? if >=1.21.2 {
+/*import com.mojang.blaze3d.vertex.PoseStack;
+import net.fabricmc.fabric.api.client.rendering.v1.ArmorRenderer;
+import net.minecraft.client.model.EntityModel;
+import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.model.SkullModelBase;
+import net.minecraft.client.model.geom.ModelLayers;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.blockentity.SkullBlockRenderer;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.ItemRenderer;
+import net.minecraft.client.renderer.entity.RenderLayerParent;
+import net.minecraft.client.renderer.entity.layers.CustomHeadLayer;
+import net.minecraft.client.renderer.entity.layers.EquipmentLayerRenderer;
+import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
+import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
+import net.minecraft.client.renderer.entity.state.SlimeRenderState;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.equipment.EquipmentModel;
+import net.minecraft.world.level.block.AbstractSkullBlock;
+import net.minecraft.world.level.block.SkullBlock.Type;
+import slimeknights.tconstruct.library.client.armor.MultilayerArmorRenderer;
+
+import java.util.Map;
+
+/^* Slimes are not humanoid so they cannot use the vanilla armor layer, this is a reimplementation of some of {@link HumanoidArmorLayer} ^/
+public class SlimeArmorLayer<M extends EntityModel<? super SlimeRenderState>> extends RenderLayer<SlimeRenderState,M> {
+  private final HumanoidModel<HumanoidRenderState> armorModel;
+  public final Map<Type,SkullModelBase> skullModels;
+  private final EquipmentLayerRenderer equipmentRenderer;
+  private final ItemRenderer itemRenderer;
+  private final boolean lavaSlime;
+  /^* State for the renderers of our armor ^/
+  private final HumanoidRenderState armorState = new HumanoidRenderState();
+
+  public SlimeArmorLayer(RenderLayerParent<SlimeRenderState,M> parent, EntityRendererProvider.Context context, boolean lavaSlime) {
+    super(parent);
+    this.armorModel = new HumanoidModel<>(context.bakeLayer(ModelLayers.PLAYER_OUTER_ARMOR));
+    this.skullModels = SkullBlockRenderer.createSkullRenderers(context.getModelSet());
+    this.equipmentRenderer = context.getEquipmentRenderer();
+    this.itemRenderer = context.getItemRenderer();
+    this.lavaSlime = lavaSlime;
+  }
+
+  @Override
+  public void render(PoseStack matrices, MultiBufferSource buffer, int packedLight, SlimeRenderState state, float headYaw, float headPitch) {
+    ItemStack helmet = state.headItem;
+    if (!helmet.isEmpty()) {
+      matrices.pushPose();
+      matrices.translate(0, lavaSlime ? 1.5 - 0.425 * Math.max(0, state.squish) : 1.5, 0);
+      matrices.scale(0.9f, 0.9f, 0.9f);
+
+      Item item = helmet.getItem();
+      ArmorRenderer renderer = MultilayerArmorRenderer.getRenderer(item);
+      // helmet renderer, based on humanoid armor layer
+      if (renderer != null || HumanoidArmorLayer.shouldRender(helmet, EquipmentSlot.HEAD)) {
+        armorModel.setAllVisible(false);
+        armorModel.head.visible = true;
+        armorModel.hat.visible = true;
+        if (renderer != null) {
+          armorState.wornHeadAnimationPos = state.wornHeadAnimationPos;
+          renderer.render(matrices, buffer, helmet, armorState, EquipmentSlot.HEAD, packedLight, armorModel);
+        } else {
+          helmet.get(DataComponents.EQUIPPABLE).model().ifPresent(model ->
+            equipmentRenderer.renderLayers(EquipmentModel.LayerType.HUMANOID, model, armorModel, helmet, matrices, buffer, packedLight));
+        }
+      // block model renderer, based on custom head layer
+      } else if (item instanceof BlockItem block && block.getBlock() instanceof AbstractSkullBlock skullBlock) {
+        matrices.scale(1.1875F, -1.1875F, -1.1875F);
+        matrices.translate(-0.5, 0.0, -0.5);
+        Type type = skullBlock.getType();
+        SkullBlockRenderer.renderSkull(null, 180.0F, state.wornHeadAnimationPos, matrices, buffer, packedLight, this.skullModels.get(type), SkullBlockRenderer.getRenderType(type, helmet.get(DataComponents.PROFILE)));
+      } else if (state.headItemModel != null) {
+        // standard rendering
+        CustomHeadLayer.translateToHead(matrices, CustomHeadLayer.Transforms.DEFAULT);
+        this.itemRenderer.render(helmet, ItemDisplayContext.HEAD, false, matrices, buffer, packedLight, OverlayTexture.NO_OVERLAY, state.headItemModel);
+      }
+      matrices.popPose();
+    }
+  }
+}
+*///?} else {
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.util.FastColor;
 import net.minecraft.tags.ItemTags;
@@ -123,3 +212,4 @@ public class SlimeArmorLayer<T extends Slime, M extends HierarchicalModel<T>, A 
     return (HumanoidModel<LivingEntity>)model;
   }
 }
+//?}

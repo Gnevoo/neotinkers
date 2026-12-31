@@ -5,6 +5,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
 import slimeknights.tconstruct.library.tools.definition.ToolDefinition;
@@ -31,6 +32,11 @@ public class TestHelper {
   /** Creates a resource location under {@link #MOD_ID} */
   public static ResourceLocation id(String name) {
     return ResourceLocation.fromNamespaceAndPath(MOD_ID, name);
+  }
+
+  /** Creates properties for an item with the given name */
+  public static Item.Properties itemProperties(String name) {
+    return new Item.Properties()/*? if >=1.21.2 {*//*.setId(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ITEM, id(name)))*//*?}*/;
   }
 
   /** Creates a registry aware buffer for packet tests */

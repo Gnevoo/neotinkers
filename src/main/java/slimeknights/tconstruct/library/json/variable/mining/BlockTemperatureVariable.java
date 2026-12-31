@@ -28,7 +28,7 @@ public record BlockTemperatureVariable(float fallback) implements MiningSpeedVar
           pos = contextPos;
         }
       }
-      return player.level().getBiome(pos).value().getTemperature(pos);
+      return player.level().getBiome(pos).value().getTemperature(pos/*? if >=1.21.2 {*//*, player.level().getSeaLevel()*//*?}*/);
     }
     return fallback;
   }
@@ -44,7 +44,7 @@ public record BlockTemperatureVariable(float fallback) implements MiningSpeedVar
           pos = contextPos;
         }
       }
-      return player.level().getBiome(pos).value().getTemperature(pos);
+      return player.level().getBiome(pos).value().getTemperature(pos/*? if >=1.21.2 {*//*, player.level().getSeaLevel()*//*?}*/);
     }
     return fallback;
   }

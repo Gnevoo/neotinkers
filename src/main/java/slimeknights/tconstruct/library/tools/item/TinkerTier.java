@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.tools.item;
 
+//? if <1.21.2 {
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Tier;
@@ -41,3 +42,4 @@ public enum TinkerTier implements Tier {
     return Ingredient.EMPTY;
   }
 }
+//?}

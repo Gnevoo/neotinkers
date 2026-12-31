@@ -67,7 +67,7 @@ public class SolidFuelModule extends FuelModule {
   private int trySolidFuel(Storage<ItemVariant> handler, boolean consume) {
     for (StorageView<ItemVariant> view : handler.nonEmptyViews()) {
       ItemVariant variant = view.getResource();
-      int time = SolidFuels.getBurnTime(variant.getItem()) / 4;
+      int time = SolidFuels.getBurnTime(variant.getItem(), getLevel()) / 4;
       if (time > 0) {
         MeltingFuel solid = MeltingFuelLookup.getSolid();
         if (consume) {

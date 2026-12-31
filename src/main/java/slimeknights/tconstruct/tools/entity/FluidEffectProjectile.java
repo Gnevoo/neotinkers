@@ -204,7 +204,7 @@ public class FluidEffectProjectile extends Projectile implements ProjectileWithK
     }
     // if the projectile moves above the world, delete it
     // only likely to happen for lighter than air fluids
-    if (getY() > level().getMaxBuildHeight() + 64) {
+    if (getY() > /*? if >=1.21.2 {*//*level().getMaxY() + 1*//*?} else {*/level().getMaxBuildHeight()/*?}*/ + 64) {
       this.discard();
     }
   }

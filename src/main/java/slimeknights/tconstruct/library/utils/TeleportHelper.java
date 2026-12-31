@@ -82,6 +82,12 @@ public class TeleportHelper {
 
       // this logic only runs serverside, so need to use the server controller logic to move the player
       if (entity instanceof ServerPlayer playerMP) {
+        //? if >=1.21.2 {
+        /*// everything is relative to the current position
+        playerMP.connection.teleport(new net.minecraft.world.entity.PositionMoveRotation(
+          new net.minecraft.world.phys.Vec3(event.getTargetX() - playerMP.getX(), event.getTargetY() - playerMP.getY(), event.getTargetZ() - playerMP.getZ()),
+          net.minecraft.world.phys.Vec3.ZERO, 0, 0), RelativeMovement.ALL);
+        *///?} else
         playerMP.connection.teleport(event.getTargetX(), event.getTargetY(), event.getTargetZ(), playerMP.getYRot(), playerMP.getXRot(), PACKET_FLAGS);
       } else {
         entity.setPos(event.getTargetX(), event.getTargetY(), event.getTargetZ());

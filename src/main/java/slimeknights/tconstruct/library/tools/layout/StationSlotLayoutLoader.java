@@ -138,7 +138,7 @@ public class StationSlotLayoutLoader extends SimpleJsonResourceReloadListener {
     @Override
     public Ingredient deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext context) throws JsonParseException {
       // 1.21: Ingredient#fromJson is gone, parse via the vanilla codec
-      return Ingredient.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow(JsonParseException::new);
+      return Ingredient.CODEC.parse(JsonOps.INSTANCE, /*? if >=1.21.2 {*//*slimeknights.mantle.recipe.helper.IngredientHelper.fixJson(json)*//*?} else {*/json/*?}*/).getOrThrow(JsonParseException::new);
     }
 
     @Override

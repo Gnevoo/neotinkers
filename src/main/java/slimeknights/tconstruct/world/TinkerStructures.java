@@ -1,7 +1,5 @@
 package slimeknights.tconstruct.world;
 
-import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
-import net.fabricmc.fabric.api.datagen.v1.FabricDataGenerator;
 import slimeknights.mantle.registration.deferred.SynchronizedDeferredRegister;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -18,7 +16,6 @@ import slimeknights.mantle.registration.RegistryEntry;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.common.TinkerModule;
 import slimeknights.tconstruct.library.utils.Util;
-import slimeknights.tconstruct.world.data.StructureRepalleter;
 import slimeknights.tconstruct.world.worldgen.islands.IslandPiece;
 import slimeknights.tconstruct.world.worldgen.islands.IslandStructure;
 import slimeknights.tconstruct.world.worldgen.trees.ExtraRootVariantPlacer;
@@ -27,6 +24,11 @@ import slimeknights.tconstruct.world.worldgen.trees.config.SlimeFungusConfig;
 import slimeknights.tconstruct.world.worldgen.trees.config.SlimeTreeConfig;
 import slimeknights.tconstruct.world.worldgen.trees.feature.SlimeFungusFeature;
 import slimeknights.tconstruct.world.worldgen.trees.feature.SlimeTreeFeature;
+//? if <1.21.2 {
+import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
+import net.fabricmc.fabric.api.datagen.v1.FabricDataGenerator;
+import slimeknights.tconstruct.world.data.StructureRepalleter;
+//?}
 
 /**
  * Contains any logic relevant to structure generation, including trees and islands
@@ -95,8 +97,10 @@ public final class TinkerStructures extends TinkerModule {
   public static final ResourceKey<StructureSet> endSkyIsland = key(Registries.STRUCTURE_SET, "end_sky_island");
 
 
+  //? if <1.21.2 {
   @Override
   protected void generateData(FabricDataGenerator.Pack pack) {
     pack.addProvider((FabricDataOutput output) -> new StructureRepalleter(output));
   }
+  //?}
 }

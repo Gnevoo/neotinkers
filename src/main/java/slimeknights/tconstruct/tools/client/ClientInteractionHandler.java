@@ -53,7 +53,7 @@ public final class ClientInteractionHandler {
     if (!result.consumesAction()) {
       return false;
     }
-    if (result.shouldSwing()) {
+    if (/*? if >=1.21.2 {*//*result instanceof InteractionResult.Success success && success.swingSource() != InteractionResult.SwingSource.NONE*//*?} else {*/result.shouldSwing()/*?}*/) {
       player.swing(hand);
     }
     Minecraft.getInstance().gameRenderer.itemInHandRenderer.itemUsed(hand);

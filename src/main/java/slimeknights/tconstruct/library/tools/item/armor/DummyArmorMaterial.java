@@ -23,6 +23,7 @@ import java.util.Map;
  */
 @Getter
 public class DummyArmorMaterial implements IdAwareObject {
+  //? if <1.21.2 {
   /** Map of zeroed defense values, used by the dummy material */
   private static final Map<ArmorItem.Type,Integer> NO_DEFENSE;
   static {
@@ -31,20 +32,25 @@ public class DummyArmorMaterial implements IdAwareObject {
       NO_DEFENSE.put(type, 0);
     }
   }
+  //?}
 
   private final ResourceLocation id;
   private final SoundEvent equipSound;
+  //? if <1.21.2 {
   /** Holder wrapping a zeroed armor material, lazily passed to the {@link ArmorItem} super constructor */
   private final Holder<ArmorMaterial> armorMaterial;
+  //?}
 
   public DummyArmorMaterial(ResourceLocation id, SoundEvent equipSound) {
     this.id = id;
     this.equipSound = equipSound;
+    //? if <1.21.2 {
     // 1.21: NeoForge only invokes the custom armor model (getGenericArmorModel) INSIDE the per-layer
     // loop in HumanoidArmorLayer.renderArmorPiece. With an empty layer list the loop never runs and
     // all Tinkers armor renders invisible, so declare a single dummy layer. Its texture is never
     // drawn (MultilayerArmorRenderer renders to its own buffer), it only makes the loop iterate once.
     this.armorMaterial = Holder.direct(new ArmorMaterial(NO_DEFENSE, 0, Holder.direct(equipSound), () -> Ingredient.EMPTY, List.of(new ArmorMaterial.Layer(id)), 0, 0));
+    //?}
   }
 
   /** Gets the name of this material, matching the ID. Used as the registry key by Tinkers' display logic. */

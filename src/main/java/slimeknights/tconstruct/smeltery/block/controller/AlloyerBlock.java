@@ -36,10 +36,19 @@ public class AlloyerBlock extends TinyMultiblockControllerBlock {
 
   @Override
   public void neighborChanged(BlockState state, Level world, BlockPos pos, Block blockIn, BlockPos fromPos, boolean isMoving) {
+    //? if >=1.21.2 {
+    /*// the neighbor that changed is not known, so refresh them all
+    if (world.getBlockEntity(pos) instanceof AlloyerBlockEntity te) {
+      for (Direction side : Direction.values()) {
+        te.neighborChanged(side);
+      }
+    }
+    *///?} else {
     Direction direction = Util.directionFromOffset(pos, fromPos);
     if (direction != Direction.DOWN && world.getBlockEntity(pos) instanceof AlloyerBlockEntity te) {
       te.neighborChanged(direction);
     }
+    //?}
   }
 
   @Override

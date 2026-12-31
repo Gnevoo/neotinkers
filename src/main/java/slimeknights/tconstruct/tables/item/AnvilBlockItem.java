@@ -60,7 +60,7 @@ public class AnvilBlockItem extends MaterialBlockItem {
   @Override
   public Component getName(ItemStack stack) {
     // don't put tool material in name
-    return Component.translatable(this.getDescriptionId(stack));
+    return Component.translatable(/*? if >=1.21.2 {*//*this.getDescriptionId()*//*?} else {*/this.getDescriptionId(stack)/*?}*/);
   }
 
   @Override

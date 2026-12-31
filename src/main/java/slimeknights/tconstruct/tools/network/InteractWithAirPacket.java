@@ -57,7 +57,7 @@ public enum InteractWithAirPacket implements ISimplePacket {
         ItemStack held = player.getItemInHand(hand);
         if (held.is(TinkerTags.Items.INTERACTABLE_LEFT)) {
           InteractionResult result = InteractionHandler.onLeftClickInteraction(player, held, hand);
-          if (result.shouldSwing()) {
+          if (/*? if >=1.21.2 {*//*result instanceof InteractionResult.Success success && success.swingSource() != InteractionResult.SwingSource.NONE*//*?} else {*/result.shouldSwing()/*?}*/) {
             player.swing(hand, true);
           }
         }
@@ -65,7 +65,7 @@ public enum InteractWithAirPacket implements ISimplePacket {
         ItemStack chestplate = player.getItemBySlot(EquipmentSlot.CHEST);
         if (chestplate.is(TinkerTags.Items.INTERACTABLE_ARMOR) && player.getItemInHand(hand).isEmpty()) {
           InteractionResult result = InteractionHandler.onChestplateUse(player, chestplate, hand);
-          if (result.shouldSwing()) {
+          if (/*? if >=1.21.2 {*//*result instanceof InteractionResult.Success success && success.swingSource() != InteractionResult.SwingSource.NONE*//*?} else {*/result.shouldSwing()/*?}*/) {
             player.swing(hand, true);
           }
         }

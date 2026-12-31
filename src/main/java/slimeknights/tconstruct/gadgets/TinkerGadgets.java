@@ -1,10 +1,6 @@
 package slimeknights.tconstruct.gadgets;
 
-import java.util.concurrent.CompletableFuture;
-import net.minecraft.core.HolderLookup;
-import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.minecraft.world.effect.MobEffect;
-import net.fabricmc.fabric.api.datagen.v1.FabricDataGenerator;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -27,7 +23,6 @@ import slimeknights.tconstruct.gadgets.block.FoodCakeBlock;
 import slimeknights.tconstruct.gadgets.block.FoodCakeBlock.EffectCombination;
 import slimeknights.tconstruct.gadgets.block.InvertedCakeBlock;
 import slimeknights.tconstruct.gadgets.block.PunjiBlock;
-import slimeknights.tconstruct.gadgets.data.GadgetRecipeProvider;
 import slimeknights.tconstruct.gadgets.entity.DispenseFancyArmorStand;
 import slimeknights.tconstruct.gadgets.entity.EFLNEntity;
 import slimeknights.tconstruct.gadgets.entity.FancyArmorStandEntity;
@@ -47,6 +42,13 @@ import slimeknights.tconstruct.gadgets.item.ShootProjectileDispenserBehavior;
 import slimeknights.tconstruct.gadgets.item.ShurikenItem;
 import slimeknights.tconstruct.shared.TinkerFood;
 import slimeknights.tconstruct.world.block.FoliageType;
+//? if <1.21.2 {
+import java.util.concurrent.CompletableFuture;
+import net.minecraft.core.HolderLookup;
+import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
+import net.fabricmc.fabric.api.datagen.v1.FabricDataGenerator;
+import slimeknights.tconstruct.gadgets.data.GadgetRecipeProvider;
+//?}
 
 /**
  * Contains any special tools unrelated to the base tools.
@@ -163,10 +165,12 @@ public final class TinkerGadgets extends TinkerModule {
     armorStand.forEach((type, item) -> DispenserBlock.registerBehavior(item, new DispenseFancyArmorStand(type)));
   }
 
+  //? if <1.21.2 {
   @Override
   protected void generateData(FabricDataGenerator.Pack pack) {
     pack.addProvider((FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registries) -> new GadgetRecipeProvider(output, registries));
   }
+  //?}
 
   /** Adds all relevant items to the creative tab, called by general tab */
   public static void addTabItems(ItemDisplayParameters itemDisplayParameters, Output output) {

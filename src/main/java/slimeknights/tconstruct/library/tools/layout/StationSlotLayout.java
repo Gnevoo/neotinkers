@@ -182,7 +182,7 @@ public class StationSlotLayout {
     /** Sets the given item as both the name and icon */
     public Builder item(ItemStack stack) {
       icon(stack);
-      translationKey = stack.getDescriptionId();
+      translationKey = /*? if >=1.21.2 {*//*stack.getItem().getDescriptionId()*//*?} else {*/stack.getDescriptionId()/*?}*/;
       return this;
     }
 

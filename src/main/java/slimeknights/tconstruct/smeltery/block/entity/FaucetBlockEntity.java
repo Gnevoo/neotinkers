@@ -117,6 +117,14 @@ public class FaucetBlockEntity extends MantleBlockEntity {
     }
   }
 
+  //? if >=1.21.2 {
+  /*/^* Called when any neighbor changes, the position of the neighbor is not known since Minecraft 1.21.2 ^/
+  public void neighborsChanged() {
+    outputHandler = null;
+    inputHandler = null;
+  }
+  *///?}
+
 
   /* Data */
 

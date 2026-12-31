@@ -1,13 +1,9 @@
 package slimeknights.tconstruct.fluids;
 
-import net.minecraft.server.packs.PackType;
-import slimeknights.tconstruct.library.data.DataGenResources;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.TagKey;
-import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
-import net.fabricmc.fabric.api.datagen.v1.FabricDataGenerator;
 import net.fabricmc.fabric.api.registry.FuelRegistry;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
@@ -45,7 +41,6 @@ import slimeknights.mantle.fluid.FluidStack;
 import slimeknights.mantle.fluid.InvertedFluid;
 import slimeknights.mantle.fluid.MantleFlowingFluid;
 import slimeknights.mantle.fluid.UnplaceableFluid;
-import slimeknights.mantle.fluid.texture.FluidTextureCameraProvider;
 import slimeknights.mantle.item.ContainerFoodItem;
 import slimeknights.mantle.item.ContainerFoodItem.FluidContainerFoodItem;
 import slimeknights.mantle.registration.RegistrationHelper;
@@ -56,10 +51,6 @@ import slimeknights.mantle.registration.object.FluidObject;
 import slimeknights.mantle.registration.object.ItemObject;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.common.TinkerModule;
-import slimeknights.tconstruct.fluids.data.FluidBlockstateModelProvider;
-import slimeknights.tconstruct.fluids.data.FluidBucketModelProvider;
-import slimeknights.tconstruct.fluids.data.FluidTextureProvider;
-import slimeknights.tconstruct.fluids.data.FluidTooltipProvider;
 import slimeknights.tconstruct.fluids.fluids.PotionFluidType;
 import slimeknights.tconstruct.fluids.fluids.SlimeFluidType;
 import slimeknights.tconstruct.fluids.item.BottleItem;
@@ -82,6 +73,17 @@ import slimeknights.tconstruct.smeltery.item.TankItem;
 import slimeknights.tconstruct.tools.data.material.MaterialIds;
 import slimeknights.tconstruct.tools.network.FluidDataSerializer;
 import slimeknights.tconstruct.world.TinkerWorld;
+//? if <1.21.2 {
+import net.minecraft.server.packs.PackType;
+import slimeknights.tconstruct.library.data.DataGenResources;
+import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
+import net.fabricmc.fabric.api.datagen.v1.FabricDataGenerator;
+import slimeknights.mantle.fluid.texture.FluidTextureCameraProvider;
+import slimeknights.tconstruct.fluids.data.FluidBlockstateModelProvider;
+import slimeknights.tconstruct.fluids.data.FluidBucketModelProvider;
+import slimeknights.tconstruct.fluids.data.FluidTextureProvider;
+import slimeknights.tconstruct.fluids.data.FluidTooltipProvider;
+//?}
 
 import static slimeknights.mantle.Mantle.commonResource;
 import static slimeknights.mantle.block.fluid.BurningLiquidBlock.createBurning;
@@ -260,6 +262,7 @@ public final class TinkerFluids extends TinkerModule {
     return new MobEffectInstance(effect.holder(), duration);
   }
 
+  //? if <1.21.2 {
   @Override
   protected void generateData(FabricDataGenerator.Pack pack) {
     pack.addProvider((FabricDataOutput output) -> new FluidTooltipProvider(output));
@@ -268,6 +271,7 @@ public final class TinkerFluids extends TinkerModule {
     pack.addProvider((FabricDataOutput packOutput) -> new FluidBucketModelProvider(packOutput, TConstruct.MOD_ID));
     pack.addProvider((FabricDataOutput packOutput) -> new FluidBlockstateModelProvider(packOutput, TConstruct.MOD_ID));
   }
+  //?}
 
   @Override
   protected void setup() {

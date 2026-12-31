@@ -26,7 +26,7 @@ import slimeknights.tconstruct.library.tools.nbt.ToolDataComponents;
 import slimeknights.tconstruct.library.tools.definition.ToolDefinitionLoader;
 import slimeknights.tconstruct.library.tools.layout.StationSlotLayoutLoader;
 import slimeknights.tconstruct.library.utils.Util;
-//? if >=1.21 {
+//? if >=1.21 <1.21.2 {
 import slimeknights.tconstruct.plugin.DummmmmmyPlugin;
 //?}
 import slimeknights.tconstruct.plugin.craftingtweaks.CraftingTweaksPlugin;
@@ -89,7 +89,7 @@ public class TConstruct implements ModInitializer {
       CraftingTweaksPlugin.init();
     }
     if (loader.isModLoaded("dummmmmmy")) {
-      //? if >=1.21 {
+      //? if >=1.21 <1.21.2 {
       DummmmmmyPlugin.init();
       //?}
     }

@@ -32,11 +32,18 @@ public class ShapelessMaterialsRecipe extends ShapelessRecipe implements Materia
   /** List of additional materials to add beyond the parts */
   @Getter
   private final List<MaterialVariantId> extraMaterials;
+  //? if >=1.21.2 {
+  /*/^* Ingredients, vanilla does not share them ^/
+  @Getter
+  private final NonNullList<Ingredient> ingredients;
+  *///?}
 
   public ShapelessMaterialsRecipe(String group, CraftingBookCategory category, ItemStack result, NonNullList<Ingredient> ingredients, int partCount, List<MaterialVariantId> extraMaterials) {
     super(group, category, result, ingredients);
     this.partCount = partCount;
     this.extraMaterials = extraMaterials;
+    //? if >=1.21.2
+    /*this.ingredients = ingredients;*/
   }
 
   /**
@@ -46,7 +53,7 @@ public class ShapelessMaterialsRecipe extends ShapelessRecipe implements Materia
    * @param extraMaterials  Extra materials to add beyond the parts
    */
   public ShapelessMaterialsRecipe(ShapelessRecipe recipe, int partCount, List<MaterialVariantId> extraMaterials) {
-    this(recipe.getGroup(), recipe.category(), recipe.result, recipe.getIngredients(), partCount, extraMaterials);
+    this(recipe.getGroup(), recipe.category(), /*? if >=1.21.2 {*//*recipe.result, slimeknights.mantle.recipe.helper.RecipeHelper.getIngredients(recipe), partCount*//*?} else {*/recipe.result, recipe.getIngredients(), partCount/*?}*/, extraMaterials);
   }
 
   @Override
@@ -78,14 +85,14 @@ public class ShapelessMaterialsRecipe extends ShapelessRecipe implements Materia
       Codec.STRING.optionalFieldOf("group", "").forGetter(ShapelessRecipe::getGroup),
       CraftingBookCategory.CODEC.fieldOf("category").orElse(CraftingBookCategory.MISC).forGetter(ShapelessRecipe::category),
       ItemStack.STRICT_CODEC.fieldOf("result").forGetter(r -> r.result),
-      Ingredient.CODEC_NONEMPTY.listOf().fieldOf("ingredients").xmap(
+      /*? if >=1.21.2 {*//*Ingredient.CODEC*//*?} else {*/Ingredient.CODEC_NONEMPTY/*?}*/.listOf().fieldOf("ingredients").xmap(
         ingredients -> {
           NonNullList<Ingredient> list = NonNullList.create();
           list.addAll(ingredients);
           return list;
         },
         list -> list
-      ).forGetter(ShapelessRecipe::getIngredients),
+      ).forGetter(ShapelessMaterialsRecipe::getIngredients),
       Codec.INT.fieldOf("parts").forGetter(r -> r.partCount),
       ShapedMaterialsRecipe.Serializer.EXTRA_MATERIALS.optionalFieldOf(ShapedMaterialsRecipe.Serializer.EXTRA_MATERIALS_KEY, List.of()).forGetter(r -> r.extraMaterials)
     ).apply(inst, ShapelessMaterialsRecipe::new));

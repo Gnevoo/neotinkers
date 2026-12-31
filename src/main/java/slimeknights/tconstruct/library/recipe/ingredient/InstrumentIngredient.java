@@ -93,7 +93,7 @@ public class InstrumentIngredient implements CustomIngredient {
     ItemStack stack = new ItemStack(item);
     // set the instrument on the stack
     if (instrument != null) {
-      BuiltInRegistries.INSTRUMENT.getHolder(instrument).ifPresent(holder -> stack.set(DataComponents.INSTRUMENT, holder));
+      /*? if >=1.21.2 {*//*slimeknights.tconstruct.library.utils.TagUtil.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.INSTRUMENT).get(*//*?} else {*/BuiltInRegistries.INSTRUMENT.getHolder(/*?}*/instrument).ifPresent(holder -> stack.set(DataComponents.INSTRUMENT, holder));
     }
     return List.of(stack);
   }

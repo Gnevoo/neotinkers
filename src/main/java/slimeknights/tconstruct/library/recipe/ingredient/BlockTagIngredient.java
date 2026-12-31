@@ -41,7 +41,7 @@ public class BlockTagIngredient implements CustomIngredient {
 
   @Override
   public boolean test(@Nullable ItemStack stack) {
-    return stack != null && getMatchingItems().contains(stack.getItem());
+    return stack != null && matchingItems().contains(stack.getItem());
   }
 
   @Override
@@ -51,7 +51,7 @@ public class BlockTagIngredient implements CustomIngredient {
 
   /** Gets the ordered matching items set */
   @SuppressWarnings("deprecation")
-  private Set<Item> getMatchingItems() {
+  private Set<Item> matchingItems() {
     if (matchingItems == null) {
       matchingItems = RegistryHelper.getTagValueStream(BuiltInRegistries.BLOCK, tag)
                                     .map(Block::asItem)
@@ -63,7 +63,7 @@ public class BlockTagIngredient implements CustomIngredient {
 
   @Override
   public List<ItemStack> getMatchingStacks() {
-    return getMatchingItems().stream().map(ItemStack::new).toList();
+    return matchingItems().stream().map(ItemStack::new).toList();
   }
 
   @SuppressWarnings("deprecation")

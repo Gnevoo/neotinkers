@@ -67,12 +67,12 @@ public record TrimArmorTextureSupplier(ModifierId modifier, ResourceLocation pat
         if (texture != null) {
           return texture;
         }
-        TrimPattern pattern = access.registryOrThrow(Registries.TRIM_PATTERN).get(ResourceLocation.tryParse(patternId));
-        TrimMaterial material = access.registryOrThrow(Registries.TRIM_MATERIAL).get(ResourceLocation.tryParse(materialId));
+        TrimPattern pattern = access.registryOrThrow(Registries.TRIM_PATTERN)/*? if >=1.21.2 {*//*.getValue(*//*?} else {*/.get(/*?}*/ResourceLocation.tryParse(patternId));
+        TrimMaterial material = access.registryOrThrow(Registries.TRIM_MATERIAL)/*? if >=1.21.2 {*//*.getValue(*//*?} else {*/.get(/*?}*/ResourceLocation.tryParse(materialId));
         texture = ArmorTexture.EMPTY;
         if (pattern != null && material != null) {
           ResourceLocation patternAsset = pattern.assetId();
-          texture = TrimArmorTexture.create(patternAsset.withPath("trims/models/armor/" + patternAsset.getPath() + (textureType == TextureType.LEGGINGS ? "_leggings" : "")), material);
+          texture = TrimArmorTexture.create(patternAsset.withPath(/*? if >=1.21.2 {*//*(textureType == TextureType.LEGGINGS ? "trims/entity/humanoid_leggings/" : "trims/entity/humanoid/") + patternAsset.getPath()*//*?} else {*/"trims/models/armor/" + patternAsset.getPath() + (textureType == TextureType.LEGGINGS ? "_leggings" : "")/*?}*/), material);
         }
         cache.put(key, texture);
         return texture;

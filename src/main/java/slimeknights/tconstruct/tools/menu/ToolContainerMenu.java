@@ -275,7 +275,7 @@ public class ToolContainerMenu extends AbstractContainerMenu {
     super.slotsChanged(pContainer);
     if (craftingContainer != null && resultContainer != null) {
       //? if >=1.21 {
-      CraftingMenu.slotChangedCraftingGrid(this, player.level(), player, craftingContainer, resultContainer, (RecipeHolder<CraftingRecipe>) null);
+      /*? if >=1.21.2 {*//*if (player.level() instanceof net.minecraft.server.level.ServerLevel serverLevel) *//*?}*/CraftingMenu.slotChangedCraftingGrid(this, /*? if >=1.21.2 {*//*serverLevel*//*?} else {*/player.level()/*?}*/, player, craftingContainer, resultContainer, (RecipeHolder<CraftingRecipe>) null);
       //?} else {
       /*CraftingMenu.slotChangedCraftingGrid(this, player.level(), player, craftingContainer, resultContainer);
       *///?}

@@ -356,7 +356,7 @@ public class ChannelBlock extends Block implements EntityBlock {
         world.setBlock(pos, state, Block.UPDATE_CLIENTS);
       }
       if (world.getBlockEntity(pos) instanceof ChannelBlockEntity te) {
-        te.removeCachedNeighbor(Util.directionFromOffset(pos, fromPos));
+        /*? if >=1.21.2 {*//*te.removeCachedNeighbors()*//*?} else {*/te.removeCachedNeighbor(Util.directionFromOffset(pos, fromPos))/*?}*/;
       }
     }
   }

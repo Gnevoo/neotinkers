@@ -13,7 +13,7 @@ import slimeknights.tconstruct.library.tools.item.EnderMaskItem;
 /** Implements masks other than the carved pumpkin */
 @Mixin(EnderMan.class)
 public abstract class EnderManMixin {
-  @Inject(method = "isLookingAtMe", at = @At("HEAD"), cancellable = true)
+  @Inject(method = /*? if >=1.21.2 {*//*"isBeingStaredBy"*//*?} else {*/"isLookingAtMe"/*?}*/, at = @At("HEAD"), cancellable = true)
   private void tconstruct$enderMask(Player player, CallbackInfoReturnable<Boolean> cir) {
     ItemStack helmet = player.getItemBySlot(EquipmentSlot.HEAD);
     if (helmet.getItem() instanceof EnderMaskItem mask && mask.isEnderMask(helmet)) {

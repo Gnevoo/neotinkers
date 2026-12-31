@@ -57,12 +57,12 @@ public class CompatGameTests implements FabricGameTest {
   }
 
   private static void assertRecipe(GameTestHelper helper, String name) {
-    helper.assertTrue(helper.getLevel().getRecipeManager().byKey(TConstruct.getResource(name)).isPresent(), "Missing recipe " + name);
+    helper.assertTrue(helper.getLevel()./*? if >=1.21.2 {*//*getServer().getRecipeManager().byKey(slimeknights.mantle.util.RegistryCompat.recipe(TConstruct.getResource(name)))*//*?} else {*/getRecipeManager().byKey(TConstruct.getResource(name))/*?}*/.isPresent(), "Missing recipe " + name);
   }
 
   /** Gets all melting recipes with a simple input */
   private static List<MeltingRecipe> meltingRecipes(GameTestHelper helper) {
-    return helper.getLevel().getRecipeManager().getRecipes().stream().filter(recipe -> recipe.value() instanceof MeltingRecipe).map(recipe -> (MeltingRecipe)recipe.value()).toList();
+    return helper.getLevel()./*? if >=1.21.2 {*//*getServer().getRecipeManager().getRecipes()*//*?} else {*/getRecipeManager().getRecipes()/*?}*/.stream().filter(recipe -> recipe.value() instanceof MeltingRecipe).map(recipe -> (MeltingRecipe)recipe.value()).toList();
   }
 
   /** All metals of other mods we have a fluid for must melt into that fluid */
@@ -76,7 +76,7 @@ public class CompatGameTests implements FabricGameTest {
     Set<String> metals = new TreeSet<>();
     int items = 0;
     for (String form : List.of("ingots/", "nuggets/", "storage_blocks/", "raw_materials/", "storage_blocks/raw_", "ores/", "plates/", "dusts/")) {
-      for (TagKey<Item> tag : BuiltInRegistries.ITEM.getTagNames().toList()) {
+      for (TagKey<Item> tag : /*? if >=1.21.2 {*//*BuiltInRegistries.ITEM.getTags().map(tag -> tag.key())*//*?} else {*/BuiltInRegistries.ITEM.getTagNames()/*?}*/.toList()) {
         if (!tag.location().getNamespace().equals("c") || !tag.location().getPath().startsWith(form)) {
           continue;
         }

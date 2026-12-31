@@ -293,7 +293,11 @@ public class ShapedMaterialsRecipe extends ShapedRecipe implements MaterialsCraf
       for (int i = 0; i < ingredients.size(); i++) {
         ingredients.set(i, distinct.get(buffer.readVarInt()));
       }
+      //? if >=1.21.2 {
+      /*ShapedRecipePattern pattern = new ShapedRecipePattern(width, height, ingredients.stream().map(ingredient -> slimeknights.mantle.recipe.helper.IngredientHelper.isEmpty(ingredient) ? Optional.<Ingredient>empty() : Optional.of(ingredient)).toList(), Optional.empty());
+      *///?} else {
       ShapedRecipePattern pattern = new ShapedRecipePattern(width, height, ingredients, Optional.empty());
+      //?}
       ItemStack result = ItemStack.STREAM_CODEC.decode(buffer);
       boolean showNotification = buffer.readBoolean();
       int partCount = buffer.readVarInt();
@@ -314,8 +318,13 @@ public class ShapedMaterialsRecipe extends ShapedRecipe implements MaterialsCraf
       buffer.writeVarInt(pattern.height());
       // index every distinct ingredient instance, grid first, then any part not in the grid
       List<Ingredient> distinct = new ArrayList<>();
+      //? if >=1.21.2 {
+      /*List<Ingredient> ingredients = pattern.ingredients().stream().map(ingredient -> ingredient.orElse(Ingredient.EMPTY)).toList();
+      *///?} else {
+      List<Ingredient> ingredients = pattern.ingredients();
+      //?}
       Map<Ingredient,Integer> indices = new IdentityHashMap<>();
-      for (Ingredient ingredient : pattern.ingredients()) {
+      for (Ingredient ingredient : ingredients) {
         indices.computeIfAbsent(ingredient, i -> { distinct.add(i); return distinct.size() - 1; });
       }
       for (Ingredient part : recipe.parts) {
@@ -325,7 +334,7 @@ public class ShapedMaterialsRecipe extends ShapedRecipe implements MaterialsCraf
       for (Ingredient ingredient : distinct) {
         Ingredient.CONTENTS_STREAM_CODEC.encode(buffer, ingredient);
       }
-      for (Ingredient ingredient : pattern.ingredients()) {
+      for (Ingredient ingredient : ingredients) {
         buffer.writeVarInt(indices.get(ingredient));
       }
       ItemStack.STREAM_CODEC.encode(buffer, recipe.result);

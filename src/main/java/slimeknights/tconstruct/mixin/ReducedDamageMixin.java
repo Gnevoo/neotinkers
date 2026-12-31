@@ -16,7 +16,7 @@ public class ReducedDamageMixin {
     @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;getDamageAfterMagicAbsorb(Lnet/minecraft/world/damagesource/DamageSource;F)F"),
     @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;getDamageAfterMagicAbsorb(Lnet/minecraft/world/damagesource/DamageSource;F)F")
   })
-  private float tconstruct$modifyReducedDamage(float damage, DamageSource source) {
+  private float tconstruct$modifyReducedDamage(float damage, /*? if >=1.21.2 {*//*net.minecraft.server.level.ServerLevel level, *//*?}*/DamageSource source) {
     return ToolEvents.livingDamage((LivingEntity) (Object) this, source, damage);
   }
 }

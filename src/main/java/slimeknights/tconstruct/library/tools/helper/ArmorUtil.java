@@ -3,6 +3,7 @@ package slimeknights.tconstruct.library.tools.helper;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ArmorItem;
+//? if <1.21.2
 import net.minecraft.world.item.ArmorMaterials;
 import net.minecraft.world.item.ItemStack;
 import slimeknights.tconstruct.library.tools.item.armor.ModifiableArmorItem;
@@ -146,7 +147,12 @@ public class ArmorUtil {
 
   /** Checks if an item makes piglins neutral when worn */
   public static boolean makesPiglinsNeutral(ItemStack stack) {
+    //? if >=1.21.2 {
+    /*return stack.is(net.minecraft.tags.ItemTags.PIGLIN_SAFE_ARMOR)
+           || stack.getItem() instanceof ModifiableArmorItem && ModifierUtil.checkVolatileFlag(stack, ModifiableArmorItem.PIGLIN_NEUTRAL);
+    *///?} else {
     return stack.getItem() instanceof ArmorItem armor
            && (armor.getMaterial().is(ArmorMaterials.GOLD) || armor instanceof ModifiableArmorItem && ModifierUtil.checkVolatileFlag(stack, ModifiableArmorItem.PIGLIN_NEUTRAL));
+    //?}
   }
 }

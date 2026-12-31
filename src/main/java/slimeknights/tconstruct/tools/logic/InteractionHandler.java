@@ -217,7 +217,7 @@ public class InteractionHandler {
       if (itemResult == ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION) {
         result = state.useWithoutItem(level, player, hit);
       } else {
-        result = itemResult.result();
+        result = /*? if >=1.21.2 {*//*itemResult*//*?} else {*/itemResult.result()/*?}*/;
       }
       if (result.consumesAction()) {
         triggerItemUsed(player, pos);

@@ -32,7 +32,7 @@ import java.util.Set;
 import java.util.function.Predicate;
 
 /** Helper class for more control over explosions */
-public class CustomExplosion extends Explosion {
+public class CustomExplosion extends /*? if >=1.21.2 {*//*net.minecraft.world.level.ServerExplosion*//*?} else {*/Explosion/*?}*/ {
   /** Size of the hollowed out cube determining the number of rays to cast */
   private static final int RAY_COUNT = 16;
   private static final int MAX_RAY = RAY_COUNT - 1;
@@ -48,16 +48,40 @@ public class CustomExplosion extends Explosion {
   /** If true, explosion damage bypasses the invulnerability time */
   protected final boolean bypassInvulnerableTime;
 
-  public CustomExplosion(Level level, Vec3 location, float radius, @Nullable Entity sourceEntity, @Nullable Predicate<Entity> entityPredicate, float damage, @Nullable DamageSource damageSource, float knockback, @Nullable ExplosionDamageCalculator damageCalculator, boolean placeFire, BlockInteraction blockInteraction, boolean bypassInvulnerableTime) {
+  //? if >=1.21.2 {
+  /*/^* Center of the explosion ^/
+  protected final double x, y, z;
+  /^* Blocks to destroy ^/
+  protected final List<BlockPos> toBlow = new java.util.ArrayList<>();
+
+  /^* Destroys the blocks, vanilla does it as part of the explosion ^/
+  public void finalizeExplosion(boolean spawnParticles) {
+    if (interactsWithBlocks()) {
+      interactWithBlocks(toBlow);
+    }
+    if (fire) {
+      createFire(toBlow);
+    }
+  }
+  *///?}
+
+  public CustomExplosion(Level level, Vec3 location, float radius, @Nullable Entity sourceEntity, @Nullable Predicate<Entity> entityPredicate, float damage, @Nullable DamageSource damageSource, float knockback, @Nullable ExplosionDamageCalculator damageCalculator, boolean placeFire, Explosion.BlockInteraction blockInteraction, boolean bypassInvulnerableTime) {
+    //? if >=1.21.2 {
+    /*super((ServerLevel) level, sourceEntity, damageSource, damageCalculator, location, radius, placeFire, blockInteraction);
+    this.x = location.x;
+    this.y = location.y;
+    this.z = location.z;
+    *///?} else {
     super(level, sourceEntity, damageSource, damageCalculator, location.x, location.y, location.z, radius, placeFire, blockInteraction,
           ParticleTypes.EXPLOSION, ParticleTypes.EXPLOSION_EMITTER, SoundEvents.GENERIC_EXPLODE);
+    //?}
     this.entityPredicate = Objects.requireNonNullElse(entityPredicate, DEFAULT_ENTITY_PREDICATE);
     this.damage = damage;
     this.knockback = knockback;
     this.bypassInvulnerableTime = bypassInvulnerableTime;
   }
 
-  public CustomExplosion(Level level, Vec3 location, float radius, @Nullable Entity sourceEntity, @Nullable Predicate<Entity> entityPredicate, float damage, @Nullable DamageSource damageSource, float knockback, @Nullable ExplosionDamageCalculator damageCalculator, boolean placeFire, BlockInteraction blockInteraction) {
+  public CustomExplosion(Level level, Vec3 location, float radius, @Nullable Entity sourceEntity, @Nullable Predicate<Entity> entityPredicate, float damage, @Nullable DamageSource damageSource, float knockback, @Nullable ExplosionDamageCalculator damageCalculator, boolean placeFire, Explosion.BlockInteraction blockInteraction) {
     this(level, location, radius, sourceEntity, entityPredicate ,damage, damageSource, knockback, damageCalculator, placeFire, blockInteraction, false);
   }
 
@@ -216,6 +240,15 @@ public class CustomExplosion extends Explosion {
   /** Syncs this explosion to the client */
   public void syncToClient() {
     if (!level.isClientSide && level instanceof ServerLevel server) {
+      //? if >=1.21.2 {
+      /*Vec3 position = center();
+      for (ServerPlayer player : server.players()) {
+        if (player.distanceToSqr(position) < 4096.0D) {
+          player.connection.send(new ClientboundExplodePacket(position, Optional.ofNullable(hitPlayers.get(player)),
+                                                              isSmall() ? ParticleTypes.EXPLOSION : ParticleTypes.EXPLOSION_EMITTER, SoundEvents.GENERIC_EXPLODE));
+        }
+      }
+      *///?} else {
       // skip position sync if there are no blocks to be removed
       List<BlockPos> toBlow = interactsWithBlocks() ? getToBlow() : List.of();
       Vec3 position = center();
@@ -225,6 +258,7 @@ public class CustomExplosion extends Explosion {
                                                               ParticleTypes.EXPLOSION, ParticleTypes.EXPLOSION_EMITTER, SoundEvents.GENERIC_EXPLODE));
         }
       }
+      //?}
     }
   }
 }

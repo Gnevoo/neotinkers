@@ -41,6 +41,13 @@ public class ShapedMaterialConsumerBuilder {
       return original.advancement();
     }
 
+    //? if >=1.21.2 {
+    /*@Override
+    public void includeRootAdvancement() {
+      original.includeRootAdvancement();
+    }
+    *///?}
+
     @Override
     public void accept(ResourceLocation id, Recipe<?> recipe, @Nullable AdvancementHolder advancement) {
       if (recipe instanceof ShapedRecipe shaped) {

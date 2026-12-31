@@ -7,6 +7,9 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodProperties;
+//? if >=1.21.2
+/*import slimeknights.tconstruct.shared.TinkerFood;*/
+//? if <1.21.2
 import net.minecraft.world.food.FoodProperties.PossibleEffect;
 import net.minecraft.world.item.Item.TooltipContext;
 import net.minecraft.world.item.ItemStack;
@@ -35,7 +38,7 @@ public class FoodCakeBlock extends CakeBlock {
 
   @Override
   public void appendHoverText(ItemStack pStack, TooltipContext pContext, List<Component> tooltip, TooltipFlag pFlag) {
-    ContainerFoodItem.addEffectTooltip(food, tooltip);
+    ContainerFoodItem.addEffectTooltip(/*? if >=1.21.2 {*//*TinkerFood.consumable(food)*//*?} else {*/food/*?}*/, tooltip);
   }
 
   @Override
@@ -50,9 +53,23 @@ public class FoodCakeBlock extends CakeBlock {
     return InteractionResult.PASS;
   }
 
+  //? if >=1.21.2 {
+  /*/^* Effect with its chance ^/
+  private record PossibleEffect(MobEffectInstance effect, float probability) {}
+
+  /^* Gets the effects from the food ^/
+  private static java.util.List<PossibleEffect> effects(FoodProperties food) {
+    return TinkerFood.consumable(food).onConsumeEffects().stream()
+      .filter(effect -> effect instanceof net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect)
+      .map(effect -> (net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect) effect)
+      .flatMap(status -> status.effects().stream().map(instance -> new PossibleEffect(instance, status.probability())))
+      .toList();
+  }
+  *///?}
+
   /** Checks if the given player has all potion effects from the food */
   private boolean hasAllEffects(Player player) {
-    for (PossibleEffect pair : food.effects()) {
+    for (PossibleEffect pair : /*? if >=1.21.2 {*//*effects(food)*//*?} else {*/food.effects()/*?}*/) {
       MobEffectInstance effect = pair.effect();
       if (effect != null) {
         MobEffectInstance current = player.getEffect(effect.getEffect());
@@ -80,7 +97,7 @@ public class FoodCakeBlock extends CakeBlock {
     //?} else {
     /*player.getFoodData().eat(food.nutrition(), food.nutrition() == 0 ? 0 : food.saturation() / (food.nutrition() * 2f));
     *///?}
-    for (PossibleEffect pair : food.effects()) {
+    for (PossibleEffect pair : /*? if >=1.21.2 {*//*effects(food)*//*?} else {*/food.effects()/*?}*/) {
       if (!world.isClientSide() && pair.effect() != null && world.getRandom().nextFloat() < pair.probability()) {
         MobEffectInstance effect = new MobEffectInstance(pair.effect());
         // if adding, increase duration by current duration, provided its an exact level match

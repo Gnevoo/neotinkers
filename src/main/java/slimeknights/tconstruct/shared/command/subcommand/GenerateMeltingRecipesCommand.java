@@ -139,12 +139,17 @@ public class GenerateMeltingRecipesCommand {
     RecipeOutput consumer = new RecipeOutput() {
       @Override
       public void accept(ResourceLocation id, Recipe<?> recipe, @Nullable AdvancementHolder advancement) {
-        Path path = data.resolve(id.getNamespace() + "/recipes/" + id.getPath() + ".json");
+        Path path = data.resolve(/*? if >=1.21.2 {*//*id.location().getNamespace() + "/recipe/" + id.location().getPath()*//*?} else {*/id.getNamespace() + "/recipes/" + id.getPath()/*?}*/ + ".json");
         // serialize the recipe via its codec to a generated datapack JSON
         if (GeneratePackHelper.saveJson(Recipe.CODEC.encodeStart(access.createSerializationContext(JsonOps.INSTANCE), recipe).getOrThrow(JsonParseException::new), path)) {
           successes.increment();
         }
       }
+
+      //? if >=1.21.2 {
+      /*@Override
+      public void includeRootAdvancement() {}
+      *///?}
 
       @Override
       public net.minecraft.advancements.Advancement.Builder advancement() {
@@ -161,10 +166,10 @@ public class GenerateMeltingRecipesCommand {
     for (RecipeHolder<T> recipeHolder : level.getRecipeManager().getAllRecipesFor((RecipeType<T>) recipeType.value())) {
       Recipe<?> recipe = recipeHolder.value();
       // skip any recipes that are specifically blacklisted
-      if (skipRecipes.contains(recipeHolder.id())) {
+      if (skipRecipes.contains(recipeHolder.id()/*? if >=1.21.2 {*//*.location()*//*?}*/)) {
         continue;
       }
-      ItemStack resultStack = recipe.getResultItem(access);
+      ItemStack resultStack = /*? if >=1.21.2 {*//*slimeknights.mantle.recipe.helper.RecipeHelper.getResultItem(recipe, access)*//*?} else {*/recipe.getResultItem(access)/*?}*/;
       // don't bother with results that have NBT unless its a damagable item, in which case we ignore NBT and hope for the best
       // also skip anything already meltable
       Item result = resultStack.getItem();
@@ -175,9 +180,9 @@ public class GenerateMeltingRecipesCommand {
 
       // in order to melt the result, we need to find what it's made of. Iterate all ingredients and turn them into a single result object
       ingredientSearch: {
-        for (Ingredient ingredient : recipe.getIngredients()) {
+        for (Ingredient ingredient : /*? if >=1.21.2 {*//*slimeknights.mantle.recipe.helper.RecipeHelper.getIngredients(recipe)*//*?} else {*/recipe.getIngredients()/*?}*/) {
           // skip empty ingredients, just saves some steps really
-          if (ingredient.isEmpty()) {
+          if (/*? if >=1.21.2 {*//*slimeknights.mantle.recipe.helper.IngredientHelper.isEmpty(ingredient)*//*?} else {*/ingredient.isEmpty()/*?}*/) {
             continue;
           }
           // for each ingredient, convert it into the smallest fluid. If we have multiple or anything invalid, give up

@@ -27,7 +27,7 @@ public class UpdateCraftingRecipePacket implements BlockEntityPacket<CraftingSta
   private final ResourceLocation recipe;
   public UpdateCraftingRecipePacket(BlockPos pos, RecipeHolder<CraftingRecipe> recipe) {
     this.pos = pos;
-    this.recipe = recipe.id();
+    this.recipe = recipe.id()/*? if >=1.21.2 {*//*.location()*//*?}*/;
   }
 
   public UpdateCraftingRecipePacket(FriendlyByteBuf buffer) {
@@ -62,7 +62,7 @@ public class UpdateCraftingRecipePacket implements BlockEntityPacket<CraftingSta
     assert level != null;
     CraftingRecipe recipe = RecipeHelper.getRecipe(level.getRecipeManager(), this.recipe, CraftingRecipe.class).orElse(null);
     if (recipe != null) {
-      be.updateRecipe(new RecipeHolder<>(this.recipe, recipe));
+      be.updateRecipe(new RecipeHolder<>(/*? if >=1.21.2 {*//*slimeknights.mantle.util.RegistryCompat.recipe(this.recipe)*//*?} else {*/this.recipe/*?}*/, recipe));
     } else {
       TConstruct.LOG.error("Failed to update Crafting Station Recipe at {}: unknown recipe {}", pos, this.recipe);
     }

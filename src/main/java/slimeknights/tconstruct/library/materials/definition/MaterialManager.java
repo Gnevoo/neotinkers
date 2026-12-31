@@ -232,8 +232,8 @@ public class MaterialManager extends SimpleJsonResourceReloadListener {
 
 
     // load modifier tags
-    TagLoader<IMaterial> tagLoader = new TagLoader<>(id -> getMaterial(new MaterialId(id)), TAG_FOLDER);
-    this.tags = GenericTagUtil.mapLoaderResults(REGISTRY_KEY, tagLoader.loadAndBuild(resourceManagerIn));
+    TagLoader<IMaterial> tagLoader = new TagLoader<>(/*? if >=1.21.2 {*//*(id, required)*//*?} else {*/id/*?}*/ -> getMaterial(new MaterialId(id)), TAG_FOLDER);
+    this.tags = GenericTagUtil.mapLoaderResults(REGISTRY_KEY, /*? if >=1.21.2 {*//*tagLoader.build(tagLoader.load(resourceManagerIn))*//*?} else {*/tagLoader.loadAndBuild(resourceManagerIn)/*?}*/);
     this.reverseTags = GenericTagUtil.reverseTags(IMaterial::getIdentifier, tags);
     log.info("Loaded {} material tags for {} materials in {} ms", tags.size(), reverseTags.size(), (System.nanoTime() - timeStep) / 1000000f);
   }
@@ -257,7 +257,7 @@ public class MaterialManager extends SimpleJsonResourceReloadListener {
       if (redirectsJson != null) {
         for (JsonRedirect redirect : redirectsJson) {
           ResourceCondition redirectCondition = redirect.getCondition();
-          if (redirectCondition == null || redirectCondition.test(registries)) {
+          if (redirectCondition == null || redirectCondition.test(/*? if >=1.21.2 {*//*slimeknights.mantle.util.RegistryCompat.lookup(registries)*//*?} else {*/registries/*?}*/)) {
             MaterialId redirectTarget = new MaterialId(redirect.getId());
             redirects.put(new MaterialId(materialId), redirectTarget);
             return null;
@@ -267,7 +267,7 @@ public class MaterialManager extends SimpleJsonResourceReloadListener {
 
       // condition
       ResourceCondition condition = materialJson.getCondition();
-      if (condition != null && !condition.test(registries)) {
+      if (condition != null && !condition.test(/*? if >=1.21.2 {*//*slimeknights.mantle.util.RegistryCompat.lookup(registries)*//*?} else {*/registries/*?}*/)) {
         log.debug("Skipped loading material {} as it did not match the condition", materialId);
         return null;
       }

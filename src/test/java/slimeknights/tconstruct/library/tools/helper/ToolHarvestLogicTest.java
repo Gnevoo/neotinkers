@@ -32,7 +32,7 @@ class ToolHarvestLogicTest extends ToolItemTest {
   synchronized static void beforeAllToolLogic() {
     MaterialItemFixture.init();
     if (pickaxeTool == null) {
-      pickaxeTool = new ModifiableItem(new Item.Properties().stacksTo(1), ToolDefinitionFixture.getStandardToolDefinition());
+      pickaxeTool = new ModifiableItem(TestHelper.itemProperties("toolharvestlogictest_1").stacksTo(1), ToolDefinitionFixture.getStandardToolDefinition());
       Registry.register(BuiltInRegistries.ITEM, TestHelper.id("pickaxe"), pickaxeTool);
     }
   }
@@ -90,7 +90,7 @@ class ToolHarvestLogicTest extends ToolItemTest {
                          .module(new MultiplyStatsModule(MultiplierNBT.builder().set(ToolStats.MINING_SPEED, modifier).build()))
                          .build());
 
-    ModifiableItem toolWithMiningModifier = new ModifiableItem(new Item.Properties(), definition);
+    ModifiableItem toolWithMiningModifier = new ModifiableItem(TestHelper.itemProperties("toolharvestlogictest_2"), definition);
     Registry.register(BuiltInRegistries.ITEM, TestHelper.id("tool_with_mining_modifier"), toolWithMiningModifier);
     ItemStack tool = buildTestTool(toolWithMiningModifier);
 

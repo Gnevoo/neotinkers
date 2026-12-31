@@ -65,6 +65,7 @@ public class PotionBucketItem extends PotionItem {
     return contents != null ? contents : PotionContents.EMPTY;
   }
 
+  //? if <1.21.2 {
   @Override
   public String getDescriptionId(ItemStack stack) {
     String bucketKey = Potion.getName(getContents(stack).potion(), getDescriptionId() + ".effect.");
@@ -73,6 +74,7 @@ public class PotionBucketItem extends PotionItem {
     }
     return super.getDescriptionId();
   }
+  //?}
 
   @Override
   public Component getName(ItemStack stack) {
@@ -102,7 +104,7 @@ public class PotionBucketItem extends PotionItem {
       for (MobEffectInstance effect : getContents(stack).getAllEffects()) {
         Holder<MobEffect> mobEffect = effect.getEffect();
         if (mobEffect.value().isInstantenous()) {
-          mobEffect.value().applyInstantenousEffect(player, player, living, effect.getAmplifier(), 2.5D);
+          mobEffect.value().applyInstantenousEffect(/*? if >=1.21.2 {*//*(net.minecraft.server.level.ServerLevel) living.level(), *//*?}*/player, player, living, effect.getAmplifier(), 2.5D);
         } else {
           MobEffectInstance newEffect = new MobEffectInstance(effect);
           newEffect.duration = newEffect.duration * 5 / 2;

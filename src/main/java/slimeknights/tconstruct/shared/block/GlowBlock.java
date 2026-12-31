@@ -29,8 +29,9 @@ public class GlowBlock extends Block {
   public static final DirectionProperty FACING = BlockStateProperties.FACING;
 
   public GlowBlock(Properties properties) {
-    super(properties);
+    super(/*? if >=1.21.2 {*//*properties.noLootTable()*//*?} else {*/properties/*?}*/);
     this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.DOWN));
+    //? if <1.21.2
     this.drops = BuiltInLootTables.EMPTY;
   }
 
@@ -114,7 +115,7 @@ public class GlowBlock extends Block {
     Direction facing = state.getValue(FACING);
     BlockPos placedOn = pos.relative(facing);
 
-    boolean isSolidSide = Block.isFaceFull(level.getBlockState(placedOn).getOcclusionShape(level, pos), facing.getOpposite());
+    boolean isSolidSide = Block.isFaceFull(level.getBlockState(placedOn)/*? if >=1.21.2 {*//*.getOcclusionShape()*//*?} else {*/.getOcclusionShape(level, pos)/*?}*/, facing.getOpposite());
     boolean isLiquid = level.getBlockState(pos).getBlock() instanceof LiquidBlock;
 
     return !isLiquid && isSolidSide;

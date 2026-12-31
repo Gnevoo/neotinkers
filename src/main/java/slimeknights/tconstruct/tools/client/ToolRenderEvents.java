@@ -114,7 +114,7 @@ public class ToolRenderEvents {
       BlockPos pos = extraBlocks.next();
       if (world.getWorldBorder().isWithinBounds(pos)) {
         rendered++;
-        worldRender.renderHitOutline(matrices, vertexBuilder, viewEntity, x, y, z, pos, world.getBlockState(pos));
+        worldRender.renderHitOutline(matrices, vertexBuilder, viewEntity, x, y, z, pos, world.getBlockState(pos)/*? if >=1.21.2 {*//*, net.minecraft.util.ARGB.color(102, 0xFF000000)*//*?}*/);
       }
     } while(rendered < MAX_BLOCKS && extraBlocks.hasNext());
     matrices.popPose();

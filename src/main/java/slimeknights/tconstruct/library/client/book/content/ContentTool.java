@@ -162,11 +162,11 @@ public class ContentTool extends PageContent {
       // get the stacks for the first crafting table recipe, prefer this option over parts as it may not be craftable with said parts
       CraftingRecipe craftingRecipe = level.getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING).stream()
         .map(RecipeHolder::value)
-        .filter(r -> r.getResultItem(access).getItem() == tool.asItem())
+        .filter(r -> /*? if >=1.21.2 {*//*slimeknights.mantle.recipe.helper.RecipeHelper.getResultItem(r, access)*//*?} else {*/r.getResultItem(access)/*?}*/.getItem() == tool.asItem())
         .findFirst().orElse(null);
       if (craftingRecipe != null) {
         // parts is just the items in the recipe
-        this.parts = craftingRecipe.getIngredients().stream().map(ingredient -> ItemStackList.of(ingredient.getItems())).collect(Collectors.toList());
+        this.parts = /*? if >=1.21.2 {*//*slimeknights.mantle.recipe.helper.RecipeHelper.getIngredients(craftingRecipe)*//*?} else {*/craftingRecipe.getIngredients()/*?}*/.stream().map(ingredient -> ItemStackList.of(ingredient.getItems())).collect(Collectors.toList());
 
         // if we have a shaped recipe, display slots in order
         if (craftingRecipe instanceof ShapedRecipe shaped) {

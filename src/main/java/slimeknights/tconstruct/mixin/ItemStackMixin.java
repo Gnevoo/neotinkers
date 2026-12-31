@@ -92,6 +92,16 @@ public abstract class ItemStackMixin {
     }
   }
 
+  //? if >=1.21.2 {
+  /*@ModifyExpressionValue(method = {
+    "forEachModifier(Lnet/minecraft/world/entity/EquipmentSlotGroup;Ljava/util/function/BiConsumer;)V",
+    "forEachModifier(Lnet/minecraft/world/entity/EquipmentSlot;Ljava/util/function/BiConsumer;)V"
+  }, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;getOrDefault(Lnet/minecraft/core/component/DataComponentType;Ljava/lang/Object;)Ljava/lang/Object;"))
+  private Object tconstruct$attributes(Object original) {
+    return original instanceof ItemAttributeModifiers modifiers && modifiers.modifiers().isEmpty() && getItem() instanceof DurableToolItem tool
+      ? tool.getDefaultAttributeModifiers(tconstruct$self()) : original;
+  }
+  *///?} else {
   @ModifyExpressionValue(method = {
     //? if >=1.21 {
     "forEachModifier(Lnet/minecraft/world/entity/EquipmentSlotGroup;Ljava/util/function/BiConsumer;)V",
@@ -101,6 +111,7 @@ public abstract class ItemStackMixin {
   private ItemAttributeModifiers tconstruct$attributes(ItemAttributeModifiers original) {
     return getItem() instanceof DurableToolItem tool ? tool.getDefaultAttributeModifiers(tconstruct$self()) : original;
   }
+  //?}
 
   /** Makes dropped dragon scales survive explosions */
   @ModifyReturnValue(method = "canBeHurtBy", at = @At("RETURN"))

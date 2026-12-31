@@ -50,8 +50,13 @@ public class MultiAlloyingModule implements IAlloyingModule {
    */
   private List<AlloyRecipe> getRecipes() {
     if (lastRecipes == null) {
+      //? if >=1.21.2 {
+      /*lastRecipes = slimeknights.mantle.recipe.helper.RecipeHelper.recipes(getLevel()).getRecipesFor(TinkerRecipeTypes.ALLOYING.get(), alloyTank, getLevel())
+                              .map(RecipeHolder::value).collect(Collectors.toCollection(ArrayList::new));
+      *///?} else {
       lastRecipes = getLevel().getRecipeManager().getRecipesFor(TinkerRecipeTypes.ALLOYING.get(), alloyTank, getLevel())
                               .stream().map(RecipeHolder::value).collect(Collectors.toCollection(ArrayList::new));
+      //?}
     }
     return lastRecipes;
   }

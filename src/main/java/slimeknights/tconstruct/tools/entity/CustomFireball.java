@@ -73,7 +73,7 @@ public class CustomFireball extends Fireball implements ProjectileWithPower {
   }
 
   @Override
-  public boolean hurt(DamageSource pSource, float pAmount) {
+  public boolean /*? if >=1.21.2 {*//*hurtServer(net.minecraft.server.level.ServerLevel serverLevel, *//*?} else {*/hurt(/*?}*/DamageSource pSource, float pAmount) {
     return false;
   }
 

@@ -17,8 +17,9 @@ import slimeknights.tconstruct.smeltery.client.util.TintedVertexBuilder;
  * Skull model instance for the sake of making a Slimeskull with a block item
  * Requires {@link net.minecraft.world.inventory.InventoryMenu#BLOCK_ATLAS} as the texture for the skull.
  **/
+//? if <1.21.2
 @RequiredArgsConstructor
-public class BlockModelSkullRenderer extends SkullModelBase {
+public class BlockModelSkullRenderer extends SkullModelBase/*? if >=1.21.2 {*//* implements CustomSkullModel*//*?}*/ {
   private final ItemRenderer itemRenderer;
   private final BakedModel model;
   private final ItemStack stack;
@@ -26,6 +27,12 @@ public class BlockModelSkullRenderer extends SkullModelBase {
   private float xRot = 0;
 
   public BlockModelSkullRenderer(ItemRenderer itemRenderer, ItemStack stack) {
+    //? if >=1.21.2 {
+    /*super(new net.minecraft.client.model.geom.ModelPart(java.util.List.of(), java.util.Map.of()));
+    this.itemRenderer = itemRenderer;
+    this.model = itemRenderer.getModel(stack, null, null, 0);
+    this.stack = stack;
+    *///?} else
     this(itemRenderer, itemRenderer.getModel(stack, null, null, 0), stack);
   }
 
@@ -37,7 +44,7 @@ public class BlockModelSkullRenderer extends SkullModelBase {
 
   @Override
   //? if >=1.21 {
-  public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int light, int overlay, int color) {
+  public void /*? if >=1.21.2 {*//*renderSkull*//*?} else {*/renderToBuffer/*?}*/(PoseStack poseStack, VertexConsumer buffer, int light, int overlay, int color) {
   //?} else {
   /*public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int light, int overlay, float redF, float greenF, float blueF, float alphaF) {
     int color = net.minecraft.util.FastColor.ARGB32.colorFromFloat(alphaF, redF, greenF, blueF);

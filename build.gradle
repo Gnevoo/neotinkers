@@ -35,17 +35,21 @@ loom {
     accessWidenerPath = stonecutter.process(rootProject.file('src/main/resources/tconstruct.accesswidener'), 'build/processed.accesswidener')
 }
 
-// The data of the version in version control is kept there, the others generate their own when building
-def generatedResources = stonecutter.current.project == '1.21.1'
+// The data of the version in version control is kept there. Older versions generate their own when building,
+// newer ones convert it because vanilla changed how data is generated.
+def convertsResources = stonecutter.eval(minecraft_version, '>=1.21.2')
+def generatedResources = stonecutter.current.project == '1.21.1' || convertsResources
     ? rootProject.file('src/generated/resources')
     : layout.buildDirectory.dir('generated/data').get().asFile
 
 fabricApi {
-    configureDataGeneration {
-        client = true
-        // otherwise the generator of Mantle runs as well, and removes our files
-        modId = 'tconstruct'
-        outputDirectory = generatedResources
+    if (!convertsResources) {
+        configureDataGeneration {
+            client = true
+            // otherwise the generator of Mantle runs as well, and removes our files
+            modId = 'tconstruct'
+            outputDirectory = generatedResources
+        }
     }
     configureTests {
         createSourceSet = true
@@ -77,6 +81,16 @@ sourceSets.main {
         if (!project.hasProperty('jei_version')) {
             exclude 'slimeknights/tconstruct/plugin/jei/**'
         }
+        // EMI has no version after Minecraft 1.21.1
+        if (!project.hasProperty('emi_version')) {
+            exclude 'slimeknights/tconstruct/plugin/emi/**'
+        }
+        // our own data generators, the ones addons can use are in library
+        if (convertsResources) {
+            exclude 'slimeknights/tconstruct/common/data/**', 'slimeknights/tconstruct/fluids/data/**', 'slimeknights/tconstruct/gadgets/data/**',
+                'slimeknights/tconstruct/shared/data/**', 'slimeknights/tconstruct/tables/data/**', 'slimeknights/tconstruct/world/data/**'
+            exclude { it.path ==~ $/slimeknights/tconstruct/(smeltery|tools)/data/(?!sprite/TinkerPartSpriteProvider).*(Provider|Generator|Byproduct)\.java/$ }
+        }
     }
 }
 
@@ -100,7 +114,9 @@ dependencies {
     if (project.hasProperty('jei_version')) {
         modCompileOnly "mezz.jei:jei-${minecraft_version}-fabric-api:${jei_version}"
     }
-    modCompileOnly "dev.emi:emi-fabric:${emi_version}:api"
+    if (project.hasProperty('emi_version')) {
+        modCompileOnly "dev.emi:emi-fabric:${emi_version}:api"
+    }
     modCompileOnly "maven.modrinth:crafting-tweaks:${crafting_tweaks_version}"
     if (project.hasProperty('dummmmmmy_version')) {
         modCompileOnly "maven.modrinth:mmmmmmmmmmmm:${dummmmmmy_version}"
@@ -161,14 +177,41 @@ if (stonecutter.eval(stonecutter.current.version, '<1.21')) {
     }
 }
 
-// leaves out what uses JEI in the versions without it
+if (convertsResources) {
+    sourceSets.main.resources.srcDir generatedResources
+    apply from: rootProject.file('gradle/convert-resources.gradle')
+}
+
+// some mixins only exist in some versions
+processResources {
+    dependsOn compileJava
+    def classes = compileJava.destinationDirectory
+    doLast {
+        def file = new File(destinationDir, 'tconstruct.mixins.json')
+        def config = new groovy.json.JsonSlurper().parse(file)
+        def folder = config.package.replace('.', '/')
+        ['mixins', 'client'].each { side ->
+            config[side] = config[side].findAll { classes.file("$folder/${it.replace('.', '/')}.class").get().asFile.exists() }
+        }
+        file.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(config))
+    }
+}
+
+// leaves out what uses a recipe viewer in the versions without it
+def missingEntrypoints = convertsResources ? ['fabric-datagen'] : []
 if (!project.hasProperty('jei_version')) {
     sourceSets.gametest.java.exclude 'slimeknights/tconstruct/gametest/JeiTour.java'
-    tasks.named { it == 'processResources' || it == 'processGametestResources' }.configureEach {
-        doLast {
-            def file = new File(destinationDir, 'fabric.mod.json')
-            def mod = new groovy.json.JsonSlurper().parse(file)
-            mod.entrypoints.remove('jei_mod_plugin')
+    missingEntrypoints << 'jei_mod_plugin'
+}
+if (!project.hasProperty('emi_version')) {
+    sourceSets.gametest.java.exclude 'slimeknights/tconstruct/gametest/EmiTour.java'
+    missingEntrypoints << 'emi'
+}
+tasks.named { it == 'processResources' || it == 'processGametestResources' }.configureEach {
+    doLast {
+        def file = new File(destinationDir, 'fabric.mod.json')
+        def mod = new groovy.json.JsonSlurper().parse(file)
+        if (mod.entrypoints.keySet().removeAll(missingEntrypoints)) {
             file.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(mod))
         }
     }

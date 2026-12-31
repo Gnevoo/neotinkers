@@ -78,7 +78,7 @@ public interface TrimModifierModel extends ModifierModel {
           Level level = Minecraft.getInstance().level;
           if (level != null) {
             // find the material, if missing we use the base texture
-            TrimMaterial material = level.registryAccess().registryOrThrow(Registries.TRIM_MATERIAL).get(ResourceLocation.tryParse(materialId));
+            TrimMaterial material = level.registryAccess().registryOrThrow(Registries.TRIM_MATERIAL)/*? if >=1.21.2 {*//*.getValue(*//*?} else {*/.get(/*?}*/ResourceLocation.tryParse(materialId));
             if (material != null) {
               // base location is based on the armor type
               ResourceLocation root = getRoot(isLarge);

@@ -6,12 +6,14 @@ import net.minecraft.client.model.SkullModelBase;
 import net.minecraft.client.model.geom.ModelPart;
 
 /** Recreation of {@link net.minecraft.client.model.dragon.DragonHeadModel} but adjusted for slimeskulls. */
-public class DragonSkullModel extends SkullModelBase {
+public class DragonSkullModel extends SkullModelBase/*? if >=1.21.2 {*//* implements CustomSkullModel*//*?}*/ {
   private final ModelPart root;
   private final ModelPart head;
   private final ModelPart jaw;
 
   public DragonSkullModel(ModelPart root) {
+    //? if >=1.21.2
+    /*super(root);*/
     this.root = root;
     this.head = root.getChild("head");
     this.jaw = this.head.getChild("jaw");
@@ -26,7 +28,7 @@ public class DragonSkullModel extends SkullModelBase {
 
   @Override
   //? if >=1.21 {
-  public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int light, int overlay, int color) {
+  public void /*? if >=1.21.2 {*//*renderSkull*//*?} else {*/renderToBuffer/*?}*/(PoseStack poseStack, VertexConsumer buffer, int light, int overlay, int color) {
   //?} else {
   /*public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int light, int overlay, float red, float green, float blue, float alpha) {
   *///?}

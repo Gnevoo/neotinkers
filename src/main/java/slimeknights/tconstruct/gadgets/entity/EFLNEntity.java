@@ -17,11 +17,15 @@ public class EFLNEntity extends ThrowableItemProjectile {
   }
 
   public EFLNEntity(Level level, LivingEntity thrower) {
-    super(TinkerGadgets.eflnEntity.get(), thrower, level);
+    super(TinkerGadgets.eflnEntity.get(), thrower, level/*? if >=1.21.2 {*//*, net.minecraft.world.item.ItemStack.EMPTY*//*?}*/);
+    //? if >=1.21.2
+    /*setItem(new net.minecraft.world.item.ItemStack(getDefaultItem()));*/
   }
 
   public EFLNEntity(Level worldIn, double x, double y, double z) {
-    super(TinkerGadgets.eflnEntity.get(), x, y, z, worldIn);
+    super(TinkerGadgets.eflnEntity.get(), x, y, z, worldIn/*? if >=1.21.2 {*//*, net.minecraft.world.item.ItemStack.EMPTY*//*?}*/);
+    //? if >=1.21.2
+    /*setItem(new net.minecraft.world.item.ItemStack(getDefaultItem()));*/
   }
 
   @Override
