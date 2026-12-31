@@ -54,6 +54,13 @@ public record PotionBucketStorage(ContainerItemContext context) implements Inser
     *///?}
   }
 
+  //? if <1.19 {
+  /*@Override
+  public java.util.Iterator<net.fabricmc.fabric.api.transfer.v1.storage.StorageView<FluidVariant>> iterator(TransactionContext transaction) {
+    return java.util.Collections.emptyIterator();
+  }
+  *///?}
+
   @Override
   public long insert(FluidVariant resource, long maxAmount, TransactionContext transaction) {
     if (maxAmount < FluidConstants.BUCKET || !resource.isOf(TinkerFluids.potion.get()) || !context.getItemVariant().isOf(Items.BUCKET)) {

@@ -118,9 +118,9 @@ public class FancyItemFrameRenderer<T extends FancyItemFrameEntity> extends Item
         1.0F, 1.0F, 1.0F, packedLight, OverlayTexture.NO_OVERLAY);
       *///?} elif <1.19.4 {
       /*// the frame models are extra models without an inventory variant, so fetch them by their resource location
-      blockRenderer.getModelRenderer().renderModel(
+      /^? if <1.19 {^//^net.minecraft.client.Minecraft.getInstance().getBlockRenderer()^//^?} else {^/blockRenderer/^?}^/.getModelRenderer().renderModel(
         matrices.last(), bufferIn.getBuffer(Sheets.cutoutBlockSheet()), null,
-        net.fabricmc.fabric.api.client.model.BakedModelManagerHelper.getModel(blockRenderer.getBlockModelShaper().getModelManager(), isMap ? LOCATIONS_MODEL_MAP.get(frameType) : LOCATIONS_MODEL.get(frameType)),
+        net.fabricmc.fabric.api.client.model.BakedModelManagerHelper.getModel(/^? if <1.19 {^//^net.minecraft.client.Minecraft.getInstance().getBlockRenderer()^//^?} else {^/blockRenderer/^?}^/.getBlockModelShaper().getModelManager(), isMap ? LOCATIONS_MODEL_MAP.get(frameType) : LOCATIONS_MODEL.get(frameType)),
         1.0F, 1.0F, 1.0F, packedLight, OverlayTexture.NO_OVERLAY);
       *///?} else {
       blockRenderer.getModelRenderer().renderModel(

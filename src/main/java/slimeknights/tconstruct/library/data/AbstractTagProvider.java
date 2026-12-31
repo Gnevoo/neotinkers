@@ -55,7 +55,7 @@ public abstract class AbstractTagProvider<T> extends GenericDataProvider {
     return allOf(this.builders.entrySet().stream().map(entry -> {
       List<TagEntry> tagEntries = entry.getValue().build();
       List<TagEntry> invalidEntries = tagEntries.stream()
-                                                .filter((value) -> !value.verifyIfPresent(staticValuePredicate, this.builders::containsKey))
+                                                .filter((value) -> /*? if <1.19 {*//*value.required && !(value.tag ? this.builders.containsKey(value.id) : staticValuePredicate.test(value.id))*//*?} else {*/!value.verifyIfPresent(staticValuePredicate, this.builders::containsKey)/*?}*/)
                                                 .filter(this::missing)
                                                 .toList();
       ResourceLocation id = entry.getKey();

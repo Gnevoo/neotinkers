@@ -157,7 +157,7 @@ public class ToolGameTests implements FabricGameTest {
   }
 
   private static void mine(GameTestHelper helper, ServerPlayer player, BlockPos target) {
-    player.gameMode.handleBlockBreakAction(helper.absolutePos(target), net.minecraft.network.protocol.game.ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK, net.minecraft.core.Direction.EAST, helper.getLevel().getMaxBuildHeight(), 0);
+    player.gameMode.handleBlockBreakAction(helper.absolutePos(target), net.minecraft.network.protocol.game.ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK, net.minecraft.core.Direction.EAST, helper.getLevel().getMaxBuildHeight()/^? if >=1.19 {^/, 0/^?}^/);
   }
 
   private static void addBonus(ServerPlayer player, slimeknights.mantle.registration.RegistryEntry<net.minecraft.world.entity.ai.attributes.Attribute, net.minecraft.world.entity.ai.attributes.Attribute> attribute, double amount) {

@@ -13,7 +13,9 @@ import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
+//? if >=1.19 {
 import net.minecraft.world.level.levelgen.RandomState;
+//?}
 
 import java.util.Locale;
 
@@ -22,7 +24,11 @@ public enum IslandPlacement implements StringRepresentable {
   /** Island that generates in the air */
   SKY {
     @Override
+    //? if <1.19 {
+    /*int getHeight(ChunkPos chunkPos, ChunkGenerator generator, LevelHeightAccessor pLevel, Rotation rotation, RandomSource random) {
+    *///?} else {
     int getHeight(ChunkPos chunkPos, ChunkGenerator generator, LevelHeightAccessor pLevel, Rotation rotation, RandomSource random, RandomState randomState) {
+    //?}
       int xOffset;
       int yOffset;
       switch (rotation) {
@@ -47,10 +53,10 @@ public enum IslandPlacement implements StringRepresentable {
       // determine height
       int x = chunkPos.getBlockX(7);
       int z = chunkPos.getBlockZ(7);
-      int minXMinZ = generator.getFirstOccupiedHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, pLevel, randomState);
-      int minXMaxZ = generator.getFirstOccupiedHeight(x, z + yOffset, Heightmap.Types.WORLD_SURFACE_WG, pLevel, randomState);
-      int maxXMinZ = generator.getFirstOccupiedHeight(x + xOffset, z, Heightmap.Types.WORLD_SURFACE_WG, pLevel, randomState);
-      int maxXMaxZ = generator.getFirstOccupiedHeight(x + xOffset, z + yOffset, Heightmap.Types.WORLD_SURFACE_WG, pLevel, randomState);
+      int minXMinZ = generator.getFirstOccupiedHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, pLevel/*? if >=1.19 {*/, randomState/*?}*/);
+      int minXMaxZ = generator.getFirstOccupiedHeight(x, z + yOffset, Heightmap.Types.WORLD_SURFACE_WG, pLevel/*? if >=1.19 {*/, randomState/*?}*/);
+      int maxXMinZ = generator.getFirstOccupiedHeight(x + xOffset, z, Heightmap.Types.WORLD_SURFACE_WG, pLevel/*? if >=1.19 {*/, randomState/*?}*/);
+      int maxXMaxZ = generator.getFirstOccupiedHeight(x + xOffset, z + yOffset, Heightmap.Types.WORLD_SURFACE_WG, pLevel/*? if >=1.19 {*/, randomState/*?}*/);
       // from the smallest of the 4 positions, add 60 plus another random 50, limit to 20 blocks below world height (tallest island is 13 blocks, 7 blocks for trees)
       return Math.min(Math.min(Math.min(minXMinZ, minXMaxZ), Math.min(maxXMinZ, maxXMaxZ)) + 60 + random.nextInt(50), generator.getGenDepth() - 20);
     }
@@ -58,7 +64,11 @@ public enum IslandPlacement implements StringRepresentable {
   /** Island that generates on the ocean surface */
   SEA {
     @Override
+    //? if <1.19 {
+    /*int getHeight(ChunkPos chunkPos, ChunkGenerator generator, LevelHeightAccessor pLevel, Rotation rotation, RandomSource random) {
+    *///?} else {
     int getHeight(ChunkPos chunkPos, ChunkGenerator generator, LevelHeightAccessor pLevel, Rotation rotation, RandomSource random, RandomState randomState) {
+    //?}
       return Math.max(generator.getSeaLevel() - 7, 0);
     }
 
@@ -97,5 +107,9 @@ public enum IslandPlacement implements StringRepresentable {
   }
 
   /** Gets the height to generate this island */
+  //? if <1.19 {
+  /*abstract int getHeight(ChunkPos chunkPos, ChunkGenerator generator, LevelHeightAccessor pLevel, Rotation rotation, RandomSource random);
+  *///?} else {
   abstract int getHeight(ChunkPos chunkPos, ChunkGenerator generator, LevelHeightAccessor pLevel, Rotation rotation, RandomSource random, RandomState randomState);
+  //?}
 }

@@ -25,8 +25,17 @@ abstract class CreativeModeInventoryScreenMixin {
     // making the search is slow, so it only happens when the materials gave other items
     if (stacks.size() != tconstruct$searchSize) {
       tconstruct$searchSize = stacks.size();
+      //? if <1.19 {
+      /^for (SearchRegistry.Key<ItemStack> key : java.util.List.of(SearchRegistry.CREATIVE_NAMES, SearchRegistry.CREATIVE_TAGS)) {
+        net.minecraft.client.searchtree.MutableSearchTree<ItemStack> tree = Minecraft.getInstance().getSearchTree(key);
+        tree.clear();
+        stacks.forEach(tree::add);
+        tree.refresh();
+      }
+      ^///?} else {
       Minecraft.getInstance().populateSearchTree(SearchRegistry.CREATIVE_NAMES, stacks);
       Minecraft.getInstance().populateSearchTree(SearchRegistry.CREATIVE_TAGS, stacks);
+      //?}
     }
   }
 

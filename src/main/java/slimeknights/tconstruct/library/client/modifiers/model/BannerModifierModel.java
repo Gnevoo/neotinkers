@@ -52,7 +52,10 @@ public record BannerModifierModel(@Nullable ResourceLocation smallPrefix, @Nulla
       //? if >=1.20.5 {
       for (ResourceLocation key : Sheets.SHIELD_MATERIALS.keySet()) {
         String suffix = MaterialRenderInfo.getSuffix(key);
-      //?} else {
+      //?} elif <1.19 {
+      /*for (BannerPattern key : Sheets.SHIELD_MATERIALS.keySet()) {
+        String suffix = key.getFilename();
+      *///?} else {
       /*for (net.minecraft.resources.ResourceKey<BannerPattern> key : Sheets.SHIELD_MATERIALS.keySet()) {
         String suffix = MaterialRenderInfo.getSuffix(key.location());
       *///?}
@@ -84,16 +87,24 @@ public record BannerModifierModel(@Nullable ResourceLocation smallPrefix, @Nulla
         // registry-key path (see BannerModifierRecipe#bannerPatternsToListTag and BannerModule#copyPatterns),
         // so resolve that path against the banner pattern registry to find the pattern's texture asset id.
         Level level = Minecraft.getInstance().level;
+        //? if <1.19 {
+        /*boolean registry = level != null;
+        *///?} else {
         Registry<BannerPattern> registry = level != null ? level.registryAccess().registryOrThrow(Registries.BANNER_PATTERN) : null;
+        //?}
         // iterate all patterns
-        if (registry != null) {
+        if (/*? if <1.19 {*//*registry*//*?} else {*/registry != null/*?}*/) {
           for (int i = 0; i < list.size(); i++) {
             // map the stored registry-key path back to the pattern, then use its texture asset id
             CompoundTag tag = list.getCompound(i);
             int color = tag.getInt(BannerModule.KEY_COLOR);
             ResourceLocation patternId = ResourceLocation.withDefaultNamespace(tag.getString(BannerModule.KEY_PATTERN));
+            //? if <1.19 {
+            /*boolean pattern = java.util.Arrays.stream(BannerPattern.values()).anyMatch(value -> value.getFilename().equals(patternId.getPath()));
+            *///?} else {
             BannerPattern pattern = registry./*? if >=1.21.2 {*//*getValue*//*?} else {*/get/*?}*/(patternId);
-            if (pattern != null) {
+            //?}
+            if (/*? if <1.19 {*//*pattern*//*?} else {*/pattern != null/*?}*/) {
               ResourceLocation patternLocation = /*? if >=1.20.5 {*/pattern.assetId()/*?} else {*//*patternId*//*?}*/;
               TextureAtlasSprite sprite = spriteGetter.apply(ModifierModel.blockAtlas(prefix.withSuffix(MaterialRenderInfo.getSuffix(patternLocation))));
               // skip if sprite is missing - deals with modded patterns that we haven't made textures for

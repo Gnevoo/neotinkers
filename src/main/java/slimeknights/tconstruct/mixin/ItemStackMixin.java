@@ -100,7 +100,7 @@ public abstract class ItemStackMixin {
   }
 
   @Inject(method = "hurtAndBreak(ILnet/minecraft/util/RandomSource;Lnet/minecraft/server/level/ServerPlayer;Ljava/lang/Runnable;)V", at = @At("HEAD"), cancellable = true)
-  private void tconstruct$hurtAndBreak(int amount, net.minecraft.util.RandomSource random, @Nullable ServerPlayer player, Runnable onBreak, CallbackInfo ci) {
+  private void tconstruct$hurtAndBreak(int amount, /^? if <1.19 {^//^java.util.Random^//^?} else {^/net.minecraft.util.RandomSource/^?}^/ random, @Nullable ServerPlayer player, Runnable onBreak, CallbackInfo ci) {
     if (getItem() instanceof DurableToolItem tool) {
       if (amount > 0 && (player == null || !player.hasInfiniteMaterials()) && tool.damageTool(tconstruct$self(), amount, player)) {
         onBreak.run();
@@ -128,8 +128,8 @@ public abstract class ItemStackMixin {
     }
   }
 
-  @Inject(method = "hurt(ILnet/minecraft/util/RandomSource;Lnet/minecraft/server/level/ServerPlayer;)Z", at = @At("HEAD"), cancellable = true)
-  private void tconstruct$hurt(int amount, net.minecraft.util.RandomSource random, @Nullable ServerPlayer player, CallbackInfoReturnable<Boolean> cir) {
+  @Inject(method = /^? if <1.19 {^//^"hurt(ILjava/util/Random;Lnet/minecraft/server/level/ServerPlayer;)Z"^//^?} else {^/"hurt(ILnet/minecraft/util/RandomSource;Lnet/minecraft/server/level/ServerPlayer;)Z"/^?}^/, at = @At("HEAD"), cancellable = true)
+  private void tconstruct$hurt(int amount, /^? if <1.19 {^//^java.util.Random^//^?} else {^/net.minecraft.util.RandomSource/^?}^/ random, @Nullable ServerPlayer player, CallbackInfoReturnable<Boolean> cir) {
     if (getItem() instanceof DurableToolItem tool) {
       cir.setReturnValue(amount > 0 && (player == null || !player.getAbilities().instabuild) && tool.damageTool(tconstruct$self(), amount, player));
     }

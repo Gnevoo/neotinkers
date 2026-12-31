@@ -102,7 +102,7 @@ public class GenerateMeltingRecipesCommand {
     //? if <1.19.3 {
     /*net.minecraft.resources.ResourceLocation typeId = ResourceLocationArgument.getId(context, "recipe_type");
     Holder<RecipeType<?>> recipeType = net.minecraft.core.registries.BuiltInRegistries.RECIPE_TYPE.getHolder(net.minecraft.resources.ResourceKey.create(Registries.RECIPE_TYPE, typeId))
-      .orElseThrow(() -> new com.mojang.brigadier.exceptions.SimpleCommandExceptionType(net.minecraft.network.chat.Component.literal("Unknown recipe type " + typeId)).create());
+      .orElseThrow(() -> new com.mojang.brigadier.exceptions.SimpleCommandExceptionType(Component.literal("Unknown recipe type " + typeId)).create());
     *///?} else {
     Holder<RecipeType<?>> recipeType = ResourceArgument.getResource(context, "recipe_type", Registries.RECIPE_TYPE);
     //?}
@@ -180,7 +180,7 @@ public class GenerateMeltingRecipesCommand {
 
       @Override
       public net.minecraft.advancements.Advancement.Builder advancement() {
-        return net.minecraft.advancements.Advancement.Builder./*? if <1.20 {*//*advancement*//*?} else {*/recipeAdvancement/*?}*/().parent(net.minecraft.data.recipes.RecipeBuilder.ROOT_RECIPE_ADVANCEMENT);
+        return net.minecraft.advancements.Advancement.Builder./*? if <1.20 {*//*advancement*//*?} else {*/recipeAdvancement/*?}*/().parent(/*? if <1.19 {*//*new ResourceLocation("recipes/root")*//*?} else {*/net.minecraft.data.recipes.RecipeBuilder.ROOT_RECIPE_ADVANCEMENT/*?}*/);
       }
     };
 

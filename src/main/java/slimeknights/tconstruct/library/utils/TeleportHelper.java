@@ -60,6 +60,7 @@ public class TeleportHelper {
         living.stopRiding();
       }
 
+      //? if >=1.19
       level.gameEvent(GameEvent.TELEPORT, living.position(), GameEvent.Context.of(living));
       TeleportEvent event = factory.create(living, x, y, z);
       if (event.fire() && living.randomTeleport(event.getTargetX(), event.getTargetY(), event.getTargetZ(), true)) {

@@ -69,7 +69,7 @@ public class TerracubeEntity extends ArmoredSlimeEntity {
   }
 
   @Override
-  protected void populateDefaultEquipmentSlots(RandomSource random, DifficultyInstance difficulty) {
+  protected void populateDefaultEquipmentSlots(/*? if >=1.19 {*/RandomSource random, /*?}*/DifficultyInstance difficulty) {
     // earth slime spawns with vanilla armor, but unlike zombies turtle shells are fair game
     // vanilla logic but simplified down to just helmets
     float multiplier = difficulty.getSpecialMultiplier();
@@ -94,11 +94,19 @@ public class TerracubeEntity extends ArmoredSlimeEntity {
             //? if >=1.21 {
             this.enchantSpawnedArmor(serverLevel, random, EquipmentSlot.HEAD, difficulty);
             //?} else {
-            /*this.enchantSpawnedArmor(random, difficulty.getSpecialMultiplier(), EquipmentSlot.HEAD);
+            /*this.enchantSpawnedArmor(/^? if >=1.19 {^/random, /^?}^/difficulty.getSpecialMultiplier(), EquipmentSlot.HEAD);
             *///?}
           }
         }
       }
     }
   }
+
+  //? if <1.19 {
+  /*/^* The loot tables cannot check the size, and slimes only have loot with size 1 ^/
+  @Override
+  protected net.minecraft.resources.ResourceLocation getDefaultLootTable() {
+    return getSize() > 1 ? getType().getDefaultLootTable() : net.minecraft.world.level.storage.loot.BuiltInLootTables.EMPTY;
+  }
+  *///?}
 }

@@ -93,6 +93,11 @@ sourceSets.main {
             // the atlases are not made from data, OldSprites replaces it
             exclude 'slimeknights/tconstruct/tools/client/ShieldBannerModifierSpriteSource.java'
         }
+        if (stonecutter.eval(minecraft_version, '<1.19')) {
+            // there are no goat horns nor instruments
+            exclude 'slimeknights/tconstruct/library/recipe/ingredient/InstrumentIngredient.java',
+                'slimeknights/tconstruct/library/modifiers/modules/display/MeleeInstrumentModule.java'
+        }
         if (convertsResources) {
             exclude 'slimeknights/tconstruct/fluids/data/**', 'slimeknights/tconstruct/gadgets/data/**',
                 'slimeknights/tconstruct/shared/data/**', 'slimeknights/tconstruct/tables/data/**', 'slimeknights/tconstruct/world/data/**'
@@ -254,7 +259,9 @@ tasks.named { it == 'processResources' || it == 'processGametestResources' }.con
     doLast {
         def file = new File(destinationDir, 'fabric.mod.json')
         def mod = new groovy.json.JsonSlurper().parse(file)
-        if (mod.entrypoints.keySet().removeAll(missingEntrypoints)) {
+        // these tests are only for the versions with our own trees and islands
+        def withoutOldWorld = stonecutter.eval(minecraft_version, '>=1.19') && mod.entrypoints['fabric-gametest']?.remove('slimeknights.tconstruct.gametest.OldWorldGameTests')
+        if (mod.entrypoints.keySet().removeAll(missingEntrypoints) || withoutOldWorld) {
             file.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(mod))
         }
     }

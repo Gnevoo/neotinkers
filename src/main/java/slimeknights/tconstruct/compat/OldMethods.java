@@ -14,6 +14,25 @@ public final class OldMethods {
     return new ResourceLocation(id.getNamespace(), prefix + id.getPath());
   }
 
+  //? if <1.19 {
+  /^public static String toLanguageKey(ResourceLocation id) {
+    return id.getNamespace() + "." + id.getPath();
+  }
+
+  // Entity of a game event, if it has one
+  public static net.minecraft.world.entity.Entity entity() {
+    return null;
+  }
+
+  public static net.minecraft.world.entity.Entity entity(net.minecraft.world.entity.Entity entity) {
+    return entity;
+  }
+
+  public static double triangle(java.util.Random random, double mode, double deviation) {
+    return mode + deviation * (random.nextDouble() - random.nextDouble());
+  }
+  ^///?}
+
   // The size comes after the name and the action
   public interface ButtonPlace {
     Button apply(int x, int y, int width, int height);

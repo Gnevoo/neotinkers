@@ -33,7 +33,7 @@ final class TestPlayers {
     CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "test-player")/*? if >=1.20.5 {*/, false/*?}*/);
     ServerPlayer player = new ServerPlayer(helper.getLevel().getServer(), helper.getLevel(), cookie.gameProfile(), cookie.clientInformation());
     //?} else {
-    /*ServerPlayer player = new ServerPlayer(helper.getLevel().getServer(), helper.getLevel(), new GameProfile(UUID.randomUUID(), "test-player")/^? if <1.19.3 {^//^, null^//^?}^/);
+    /*ServerPlayer player = new ServerPlayer(helper.getLevel().getServer(), helper.getLevel(), new GameProfile(UUID.randomUUID(), "test-player")/^? if >=1.19 <1.19.3 {^//^, null^//^?}^/);
     *///?}
     //? if <1.20
     /*addProfileCache(helper.getLevel().getServer());*/
@@ -58,6 +58,14 @@ final class TestPlayers {
       return;
     }
     try {
+      //? if <1.19 {
+      /^for (java.lang.reflect.Field field : net.minecraft.server.MinecraftServer.class.getDeclaredFields()) {
+        if (field.getType() == net.minecraft.server.players.GameProfileCache.class) {
+          field.setAccessible(true);
+          field.set(server, new net.minecraft.server.players.GameProfileCache((names, agent, callback) -> {}, new java.io.File("usercache.json")));
+        }
+      }
+      ^///?} else {
       for (java.lang.reflect.Field field : net.minecraft.server.MinecraftServer.class.getDeclaredFields()) {
         if (field.getType() == net.minecraft.server.Services.class) {
           field.setAccessible(true);
@@ -66,6 +74,7 @@ final class TestPlayers {
           field.set(server, new net.minecraft.server.Services(services.sessionService(), services.serviceSignatureValidator(), services.profileRepository(), cache));
         }
       }
+      //?}
     } catch (ReflectiveOperationException e) {
       throw new IllegalStateException(e);
     }
@@ -80,7 +89,7 @@ final class TestPlayers {
   /** Right clicks a side of the block at the target */
   static InteractionResult useOn(GameTestHelper helper, ServerPlayer player, BlockPos target, Direction side) {
     BlockPos pos = helper.absolutePos(target);
-    return player.gameMode.useItemOn(player, helper.getLevel(), player.getMainHandItem(), InteractionHand.MAIN_HAND, new BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(pos).relative(side, 0.5), side, pos, false));
+    return player.gameMode.useItemOn(player, helper.getLevel(), player.getMainHandItem(), InteractionHand.MAIN_HAND, new BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(pos).add(side.getStepX() * 0.5, side.getStepY() * 0.5, side.getStepZ() * 0.5), side, pos, false));
   }
 
   /** Removes the player from the server */

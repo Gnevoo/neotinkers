@@ -8,9 +8,11 @@ import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+//? if >=1.19 {
 import net.minecraft.commands.synchronization.ArgumentTypeInfo;
 import net.minecraft.commands.synchronization.ArgumentTypeInfos;
 import net.minecraft.commands.synchronization.SingletonArgumentInfo;
+//?}
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -58,7 +60,7 @@ public class TConstructCommand {
     // track the current server, used by registry lookups without a level
     TagUtil.init();
     // add command listener
-    CommandRegistrationCallback.EVENT.register((dispatcher, context, environment) -> registerCommand(dispatcher, context));
+    CommandRegistrationCallback.EVENT.register(/*? if <1.19 {*//*(dispatcher, dedicated) -> registerCommand(dispatcher, CommandBuildContext.INSTANCE)*//*?} else {*/(dispatcher, context, environment) -> registerCommand(dispatcher, context)/*?}*/);
   }
 
   /**
@@ -69,10 +71,14 @@ public class TConstructCommand {
    * @param <A>  Argument type
    */
   private static <A extends ArgumentType<?>> void registerArgument(String name, Class<A> argumentClass, Supplier<A> argument) {
+    //? if <1.19 {
+    /*net.minecraft.commands.synchronization.ArgumentTypes.register(TConstruct.getResource(name).toString(), argumentClass, new net.minecraft.commands.synchronization.EmptyArgumentSerializer<>(argument));
+    *///?} else {
     SingletonArgumentInfo<A> info = SingletonArgumentInfo.contextFree(argument);
     ArgumentTypeInfo<?,?> entry = info;
     Registry.register(BuiltInRegistries.COMMAND_ARGUMENT_TYPE, TConstruct.getResource(name), entry);
     ArgumentTypeInfos.BY_CLASS.put(argumentClass, entry);
+    //?}
   }
 
   /** Registers a sub command for the root Mantle command */

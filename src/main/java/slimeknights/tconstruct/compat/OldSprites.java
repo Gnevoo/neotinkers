@@ -47,22 +47,52 @@ public final class OldSprites implements ResourceManager {
       for (String folder : new String[] {"textures/gui/modifiers", "textures/gui/tinker_pattern"}) {
         manager.listResources(folder, file -> file.getPath().endsWith(".png")).keySet().forEach(file -> registry.register(TEXTURES.fileToId(file)));
       }
-      Sheets.SHIELD_MATERIALS.keySet().forEach(pattern -> registry.register(TConstruct.getResource(BANNER_FOLDER + MaterialRenderInfo.getSuffix(pattern.location()))));
+      Sheets.SHIELD_MATERIALS.keySet().forEach(pattern -> registry.register(TConstruct.getResource(BANNER_FOLDER + MaterialRenderInfo.getSuffix(name(pattern)))));
     });
   }
 
   @Override
+  //? if <1.19 {
+  /^public net.minecraft.server.packs.resources.Resource getResource(ResourceLocation file) throws IOException {
+    ResourceManager files = manager;
+    if (files.hasResource(file)) {
+      return files.getResource(file);
+    }
+    Optional<InputStream> banner = getBanner(file);
+    return banner.isPresent() ? new net.minecraft.server.packs.resources.SimpleResource("tconstruct", file, banner.get(), null) : files.getResource(file);
+  }
+  ^///?} else {
   public Optional<Resource> getResource(ResourceLocation file) {
     Optional<Resource> resource = manager.getResource(file);
-    if (resource.isEmpty() && file.getNamespace().equals(TConstruct.MOD_ID) && file.getPath().startsWith("textures/" + BANNER_FOLDER)) {
+    return resource.isPresent() ? resource : getShield(file).map(shield -> new Resource(shield.sourcePackId(), () -> crop(shield)));
+  }
+  //?}
+
+  // Finds the texture of the game that has the banner of one of our files
+  private Optional<Resource> getShield(ResourceLocation file) {
+    if (file.getNamespace().equals(TConstruct.MOD_ID) && file.getPath().startsWith("textures/" + BANNER_FOLDER)) {
       String suffix = TEXTURES.fileToId(file).getPath().substring(BANNER_FOLDER.length());
       return Sheets.SHIELD_MATERIALS.entrySet().stream()
-        .filter(entry -> MaterialRenderInfo.getSuffix(entry.getKey().location()).equals(suffix)).findFirst()
-        .flatMap(entry -> manager.getResource(TEXTURES.idToFile(entry.getValue().texture())))
-        .map(shield -> new Resource(shield.sourcePackId(), () -> crop(shield)));
+        .filter(entry -> MaterialRenderInfo.getSuffix(name(entry.getKey())).equals(suffix)).findFirst()
+        .flatMap(entry -> manager.getResource(TEXTURES.idToFile(entry.getValue().texture())));
     }
-    return resource;
+    return Optional.empty();
   }
+
+  //? if <1.19 {
+  /^private Optional<InputStream> getBanner(ResourceLocation file) throws IOException {
+    Optional<Resource> shield = getShield(file);
+    return shield.isPresent() ? Optional.of(crop(shield.get())) : Optional.empty();
+  }
+
+  private static ResourceLocation name(net.minecraft.world.level.block.entity.BannerPattern pattern) {
+    return new ResourceLocation(pattern.getFilename());
+  }
+  ^///?} else {
+  private static ResourceLocation name(net.minecraft.resources.ResourceKey<?> pattern) {
+    return pattern.location();
+  }
+  //?}
 
   // Takes the banner out of the texture of a shield
   private static InputStream crop(Resource shield) throws IOException {
@@ -88,6 +118,24 @@ public final class OldSprites implements ResourceManager {
     return manager.getNamespaces();
   }
 
+  //? if <1.19 {
+  /^@Override
+  public boolean hasResource(ResourceLocation file) {
+    return manager.hasResource(file) || getShield(file).isPresent();
+  }
+
+  @Override
+  public List<net.minecraft.server.packs.resources.Resource> getResources(ResourceLocation file) throws IOException {
+    ResourceManager files = manager;
+    return files.getResources(file);
+  }
+
+  @Override
+  public java.util.Collection<ResourceLocation> listResources(String folder, Predicate<String> filter) {
+    ResourceManager files = manager;
+    return files.listResources(folder, filter);
+  }
+  ^///?} else {
   @Override
   public List<Resource> getResourceStack(ResourceLocation file) {
     return manager.getResourceStack(file);
@@ -102,6 +150,7 @@ public final class OldSprites implements ResourceManager {
   public Map<ResourceLocation, List<Resource>> listResourceStacks(String folder, Predicate<ResourceLocation> filter) {
     return manager.listResourceStacks(folder, filter);
   }
+  //?}
 
   @Override
   public Stream<PackResources> listPacks() {

@@ -37,7 +37,14 @@ public record DataGenResources(PackType type, String folder, String extension) {
   /** Gives access to the files by their full location, for the generators that take a provider */
   public static ResourceProvider asProvider(PackType type) {
     // the resource only needs the pack to tell where it comes from
+    //? if <1.19 {
+    /*return location -> {
+      Path path = find(type, location).orElseThrow(() -> new java.io.FileNotFoundException(location.toString()));
+      return new net.minecraft.server.packs.resources.SimpleResource("", location, Files.newInputStream(path), null);
+    };
+    *///?} else {
     return location -> find(type, location).map(path -> /*? if <1.19.3 {*//*new Resource("", () -> Files.newInputStream(path))*//*?} else {*/new Resource(null, IoSupplier.create(path))/*?}*/);
+    //?}
   }
 
   /** Finds the file with the given full location */

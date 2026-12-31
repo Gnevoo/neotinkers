@@ -15,6 +15,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.client.renderer.ItemInHandRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
+//? if >=1.19
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
@@ -72,7 +73,7 @@ public class ModifierClientEvents {
   /** Suppress durability from advanced tooltips, we display our own */
   private static void removeDurability(ItemStack stack, List<Component> tooltip) {
     if (stack.getItem() instanceof IModifiableDisplay) {
-      tooltip.removeIf(text -> text.getContents() instanceof TranslatableContents translatable && translatable.getKey().equals("item.durability"));
+      tooltip.removeIf(text -> /*? if <1.19 {*//*text instanceof net.minecraft.network.chat.TranslatableComponent translatable*//*?} else {*/text.getContents() instanceof TranslatableContents translatable/*?}*/ && translatable.getKey().equals("item.durability"));
     }
   }
 

@@ -100,7 +100,7 @@ public class CustomExplosion extends /*? if >=1.21.2 {*//*net.minecraft.world.le
 
   @Override
   public void explode() {
-    this.level.gameEvent(this.source, GameEvent.EXPLODE, center());
+    this.level.gameEvent(this.source, GameEvent.EXPLODE, /*? if <1.19 {*//*new net.minecraft.core.BlockPos(center())*//*?} else {*/center()/*?}*/);
     calculateHitBlocks();
     damageAndPushEntities();
   }

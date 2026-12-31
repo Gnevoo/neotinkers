@@ -175,9 +175,16 @@ public class ProxyItemTank<T extends MantleBlockEntity & IFluidTankUpdater> exte
     return getItemTank().extract(resource, maxAmount, transaction);
   }
 
-  @Override
+  //? if <1.19 {
+  /*@Override
+  public Iterator<StorageView<FluidVariant>> iterator(net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext transaction) {
+    return iterator();
+  }
+
+  *///?}
+  /*? if >=1.19 {*/@Override/*?}*/
   public Iterator<StorageView<FluidVariant>> iterator() {
-    return getItemTank().iterator();
+    return /*? if <1.19 {*//*slimeknights.mantle.compat.CompatUtil.views(getItemTank()).iterator()*//*?} else {*/getItemTank().iterator()/*?}*/;
   }
   //?}
 

@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.world.worldgen.trees;
 
+//? if >=1.19 {
 import com.google.common.collect.ImmutableList;
 import com.google.errorprone.annotations.CanIgnoreReturnValue;
 import com.mojang.serialization.Codec;
@@ -167,3 +168,4 @@ public class ExtraRootVariantPlacer extends MangroveRootPlacer {
     }
   }
 }
+//?}

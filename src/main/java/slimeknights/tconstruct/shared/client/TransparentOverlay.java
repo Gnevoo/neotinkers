@@ -77,7 +77,7 @@ public final class TransparentOverlay {
 
     // brightness of the water overlay, with blending for the translucent texture
     BlockPos eyePos = BlockPos.containing(player.getX(), player.getEyeY(), player.getZ());
-    float brightness = LightTexture.getBrightness(level.dimensionType(), level.getMaxLocalRawBrightness(eyePos));
+    float brightness = /*? if <1.19 {*//*level.dimensionType().brightness(level.getMaxLocalRawBrightness(eyePos))*//*?} else {*/LightTexture.getBrightness(level.dimensionType(), level.getMaxLocalRawBrightness(eyePos))/*?}*/;
     //? if <1.21.5 {
     RenderSystem.enableBlend();
     RenderSystem.defaultBlendFunc();

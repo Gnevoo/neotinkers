@@ -24,5 +24,11 @@ public class PlayerMixin {
   private Object tconstruct$disableShield(Object original) {
     return original == null ? InteractionHandler.getBlocksAttacks(((Player) (Object) this).getUseItem()) : original;
   }
+  *///?} elif <1.19 {
+  /*/^* Lets our tools choose if they disable shields, the game only checks for axes ^/
+  @com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation(method = "blockUsingShield", constant = @org.spongepowered.asm.mixin.injection.Constant(classValue = net.minecraft.world.item.AxeItem.class))
+  private boolean tconstruct$canDisableShield(Object item, com.llamalad7.mixinextras.injector.wrapoperation.Operation<Boolean> original, net.minecraft.world.entity.LivingEntity attacker) {
+    return item instanceof slimeknights.tconstruct.library.tools.item.DurableToolItem tool ? tool.canDisableShield(attacker.getMainHandItem()) : original.call(item);
+  }
   *///?}
 }

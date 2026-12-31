@@ -70,7 +70,7 @@ public class FluidParticleData implements ParticleOptions {
           net.minecraft.resources.ResourceLocation id = net.minecraft.resources.ResourceLocation.read(reader);
           java.util.Optional<net.minecraft.world.level.material.Fluid> fluid = net.minecraft.core.registries.BuiltInRegistries.FLUID.getOptional(id);
           if (fluid.isEmpty()) {
-            throw new com.mojang.brigadier.exceptions.SimpleCommandExceptionType(net.minecraft.network.chat.Component.literal("Unknown fluid: " + id)).create();
+            throw new com.mojang.brigadier.exceptions.SimpleCommandExceptionType(/^? if <1.19 {^//^slimeknights.mantle.compat.text.Components^//^?} else {^/net.minecraft.network.chat.Component/^?}^/.literal("Unknown fluid: " + id)).create();
           }
           return new FluidParticleData(particleType, new FluidStack(fluid.get(), 1000));
         }

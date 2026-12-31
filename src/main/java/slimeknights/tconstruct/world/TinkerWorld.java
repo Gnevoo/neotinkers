@@ -46,6 +46,7 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.WallSkullBlock;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+//? if >=1.19
 import net.minecraft.world.level.block.state.BlockBehaviour.OffsetType;
 import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
@@ -213,8 +214,8 @@ public final class TinkerWorld extends TinkerModule {
   public static final WoodBlockObject skyroot     = BLOCKS.registerWood("skyroot",     createSlimewood(MapColor.COLOR_CYAN,        MapColor.TERRACOTTA_CYAN), false);
   public static final WoodBlockObject bloodshroom = BLOCKS.registerWood("bloodshroom", createSlimewood(MapColor.COLOR_RED,         MapColor.COLOR_ORANGE),    false);
   public static final WoodBlockObject enderbark   = BLOCKS.registerWood("enderbark",   createSlimewood(MapColor.COLOR_BLACK,       MapColor.COLOR_BLACK),     false);
-  public static final ItemObject<Block> enderbarkRoots = BLOCKS.register("enderbark_roots", () -> new SlimeRootsBlock(BlockBehaviour.Properties.of(/*? if <1.20 {*//*net.minecraft.world.level.material.Material.WOOD, MapColor.COLOR_BLACK*//*?}*/)/*? if >=1.20 {*/.mapColor(MapColor.COLOR_BLACK).instrument(NoteBlockInstrument.BASS)/*?}*/.strength(0.7F).randomTicks().sound(SoundType.MANGROVE_ROOTS).noOcclusion().isSuffocating((s, w, p) -> false).isViewBlocking((s, w, p) -> false).noOcclusion()), BLOCK_ITEM);
-  public static final EnumObject<SlimeType,Block> slimyEnderbarkRoots = BLOCKS.registerEnum(SlimeType.values(), "enderbark_roots", type -> new SlimeDirtBlock(BlockBehaviour.Properties.of(/*? if <1.20 {*//*net.minecraft.world.level.material.Material.WOOD, type.getMapColor()*//*?}*/)/*? if >=1.20 {*/.mapColor(type.getMapColor())/*?}*/.strength(0.7F).sound(SoundType.MUDDY_MANGROVE_ROOTS).lightLevel(s -> type.getLightLevel())), BLOCK_ITEM);
+  public static final ItemObject<Block> enderbarkRoots = BLOCKS.register("enderbark_roots", () -> new SlimeRootsBlock(BlockBehaviour.Properties.of(/*? if <1.20 {*//*net.minecraft.world.level.material.Material.WOOD, MapColor.COLOR_BLACK*//*?}*/)/*? if >=1.20 {*/.mapColor(MapColor.COLOR_BLACK).instrument(NoteBlockInstrument.BASS)/*?}*/.strength(0.7F).randomTicks().sound(SoundType./*? if <1.19 {*//*ROOTS*//*?} else {*/MANGROVE_ROOTS/*?}*/).noOcclusion().isSuffocating((s, w, p) -> false).isViewBlocking((s, w, p) -> false).noOcclusion()), BLOCK_ITEM);
+  public static final EnumObject<SlimeType,Block> slimyEnderbarkRoots = BLOCKS.registerEnum(SlimeType.values(), "enderbark_roots", type -> new SlimeDirtBlock(BlockBehaviour.Properties.of(/*? if <1.20 {*//*net.minecraft.world.level.material.Material.WOOD, type.getMapColor()*//*?}*/)/*? if >=1.20 {*/.mapColor(type.getMapColor())/*?}*/.strength(0.7F).sound(SoundType./*? if <1.19 {*//*ROOTED_DIRT*//*?} else {*/MUDDY_MANGROVE_ROOTS/*?}*/).lightLevel(s -> type.getLightLevel())), BLOCK_ITEM);
 
   // plants
   public static final EnumObject<FoliageType, SlimeTallGrassBlock> slimeFern, slimeTallGrass;
@@ -222,9 +223,9 @@ public final class TinkerWorld extends TinkerModule {
     Function<FoliageType,BlockBehaviour.Properties> props = type -> {
       BlockBehaviour.Properties properties = BlockBehaviour.Properties.of(/*? if <1.20 {*//*net.minecraft.world.level.material.Material.REPLACEABLE_PLANT, type.getMapColor()*//*?}*/)/*? if >=1.20 {*/.mapColor(type.getMapColor())/*?}*/;
       if (type.isNether()) {
-        properties.sound(SoundType.ROOTS).offsetType(OffsetType.XZ);
+        properties.sound(SoundType.ROOTS)/*? if >=1.19 {*/.offsetType(OffsetType.XZ)/*?}*/;
       } else {
-        properties.sound(SoundType.GRASS).offsetType(OffsetType.XYZ);
+        properties.sound(SoundType.GRASS)/*? if >=1.19 {*/.offsetType(OffsetType.XYZ)/*?}*/;
       }
       return properties/*? if >=1.20 {*/.replaceable()/*?}*/.instabreak().noCollission()/*? if >=1.20 {*/.pushReaction(PushReaction.DESTROY)/*?}*/;
     };

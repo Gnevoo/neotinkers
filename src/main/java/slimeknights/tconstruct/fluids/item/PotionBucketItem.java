@@ -142,7 +142,7 @@ public class PotionBucketItem extends PotionItem {
         player.getInventory().add(new ItemStack(Items.BUCKET));
       }
     }
-    living.gameEvent(GameEvent.DRINK);
+    living.gameEvent(GameEvent./*? if <1.19 {*//*DRINKING_FINISH*//*?} else {*/DRINK/*?}*/);
     return stack;
   }
 

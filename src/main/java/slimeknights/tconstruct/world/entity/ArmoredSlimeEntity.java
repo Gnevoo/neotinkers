@@ -110,7 +110,7 @@ public abstract class ArmoredSlimeEntity extends Slime {
   *///?}
     this.setCanPickUpLoot(this.random.nextFloat() < (0.55f * difficulty.getSpecialMultiplier()));
 
-    this.populateDefaultEquipmentSlots(random, difficulty);
+    this.populateDefaultEquipmentSlots(/*? if >=1.19 {*/random, /*?}*/difficulty);
 
     // pumpkins on halloween
     if (this.getItemBySlot(EquipmentSlot.HEAD).isEmpty()) {
@@ -128,13 +128,13 @@ public abstract class ArmoredSlimeEntity extends Slime {
   }
 
   @Override
-  protected abstract void populateDefaultEquipmentSlots(RandomSource random, DifficultyInstance difficulty);
+  protected abstract void populateDefaultEquipmentSlots(/*? if >=1.19 {*/RandomSource random, /*?}*/DifficultyInstance difficulty);
 
   @Override
   //? if >=1.21 {
   protected void populateDefaultEquipmentEnchantments(ServerLevelAccessor level, RandomSource random, DifficultyInstance difficulty) {
   //?} else {
-  /*protected void populateDefaultEquipmentEnchantments(RandomSource random, DifficultyInstance difficulty) {
+  /*protected void populateDefaultEquipmentEnchantments(/^? if >=1.19 {^/RandomSource random, /^?}^/DifficultyInstance difficulty) {
   *///?}
     // no-op, unused
   }

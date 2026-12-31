@@ -45,6 +45,13 @@ public MapCodec<BushBlock> codec() {
   }
   //?}
 
+  //? if <1.19 {
+  /*@Override
+  public OffsetType getOffsetType() {
+    return foliageType.isNether() ? OffsetType.XZ : OffsetType.XYZ;
+  }
+  *///?}
+
   @Override
   public VoxelShape getShape(BlockState state, BlockGetter worldIn, BlockPos pos, CollisionContext context) {
     return SHAPE;

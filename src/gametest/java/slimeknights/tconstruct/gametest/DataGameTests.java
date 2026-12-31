@@ -103,7 +103,8 @@ public class DataGameTests implements FabricGameTest {
       ResourceLocation id = recipe.id()/*? if >=1.21.2 {*//*.location()*//*?}*/;
       if (id.getNamespace().equals(TConstruct.MOD_ID) && id.getPath().matches("tables/.*_forge(_material)?") && recipe.value() instanceof net.minecraft.world.item.crafting.ShapedRecipe shaped) {
         net.minecraft.network.chat.Component name = /*? if >=1.21.2 {*//*shaped.result*//*?} elif >=1.19.4 {*/shaped.getResultItem(helper.getLevel().registryAccess())/*?} else {*//*shaped.getResultItem()*//*?}*/.getHoverName();
-        helper.assertTrue(name.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents text && text.getKey().equals("block.tconstruct.tool_forge"), "Wrong name in " + id + ": " + name);
+        boolean isForge = /*? if <1.19 {*//*name*//*?} else {*/name.getContents()/*?}*/ instanceof /*? if <1.19 {*//*net.minecraft.network.chat.TranslatableComponent*//*?} else {*/net.minecraft.network.chat.contents.TranslatableContents/*?}*/ text && text.getKey().equals("block.tconstruct.tool_forge");
+        helper.assertTrue(isForge, "Wrong name in " + id + ": " + name);
         forges++;
       }
     }

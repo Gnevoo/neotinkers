@@ -123,7 +123,7 @@ public class CombatFishingHookRenderer extends /*? if >=1.21.2 {*//*slimeknights
       double playerXo, playerYo, playerZo;
       float eyeHeight;
       if (this.entityRenderDispatcher.options.getCameraType().isFirstPerson() && player == Minecraft.getInstance().player) {
-        double fov = 960.0 / this.entityRenderDispatcher.options.fov().get();
+        double fov = 960.0 / this.entityRenderDispatcher.options./*? if <1.19 {*//*fov*//*?} else {*/fov().get()/*?}*/;
         Vec3 point = this.entityRenderDispatcher.camera.getNearPlane().getPointOnPlane(sideOffset * 0.525f, -0.1f);
         point = point.scale(fov);
         float attackSin = Mth.sin(Mth.sqrt(player.getAttackAnim(partialTicks)) * (float)Math.PI);

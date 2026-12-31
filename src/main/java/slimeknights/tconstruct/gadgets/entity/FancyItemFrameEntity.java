@@ -251,7 +251,7 @@ public class FancyItemFrameEntity extends ItemFrame {
   /*public Packet<ClientGamePacketListener> getAddEntityPacket() {
   *///?}
     // the spawn data holds the frame type in the high bits and the facing direction in the low 3 bits
-    return new ClientboundAddEntityPacket(this, (getFrameId() << DIRECTION_BITS) | this.direction.get3DDataValue(), this.getPos());
+    return new ClientboundAddEntityPacket(this, /*? if <1.19 {*//*this.getType(), *//*?}*/(getFrameId() << DIRECTION_BITS) | this.direction.get3DDataValue(), this.getPos());
   }
 
   @Override

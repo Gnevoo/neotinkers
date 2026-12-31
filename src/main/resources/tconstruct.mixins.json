@@ -24,6 +24,7 @@
     "ItemReachMixin",
     "ItemStackMixin",
     "LivingEntityEffectMixin",
+    "LivingEntityEquipmentMixin",
     "LivingEntityGravityMixin",
     "LivingEntityMixin",
     "LivingEntityStepHeightMixin",

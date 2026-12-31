@@ -126,10 +126,10 @@ public enum HarvestModule implements ModifierModule, BlockInteractionModifierHoo
         }
       }
       // must have an age property, and be at max age
-      if (age == null || state.getValue(age) < age.max) {
+      if (age == null || state.getValue(age) < /*? if <1.19 {*//*java.util.Collections.max(age.getPossibleValues())*//*?} else {*/age.max/*?}*/) {
         return false;
       }
-      replant = state.setValue(age, age.min);
+      replant = state.setValue(age, /*? if <1.19 {*//*java.util.Collections.min(age.getPossibleValues())*//*?} else {*/age.min/*?}*/);
     }
 
     // crop is fully grown, get block drops

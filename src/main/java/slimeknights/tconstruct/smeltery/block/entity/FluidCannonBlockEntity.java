@@ -149,7 +149,7 @@ public class FluidCannonBlockEntity extends TankBlockEntity implements ITankInve
 
     // did not run a recipe, play the sound of failure
     level.levelEvent(LevelEvent.SOUND_DISPENSER_FAIL, worldPosition, 0);
-    level.gameEvent(GameEvent.BLOCK_ACTIVATE, worldPosition, GameEvent.Context.of(state));
+    /*? if <1.19 {*//*level.gameEvent(GameEvent.DISPENSE_FAIL, worldPosition)*//*?} else {*/level.gameEvent(GameEvent.BLOCK_ACTIVATE, worldPosition, GameEvent.Context.of(state))/*?}*/;
   }
 
 

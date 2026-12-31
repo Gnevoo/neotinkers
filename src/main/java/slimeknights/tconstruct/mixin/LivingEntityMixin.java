@@ -232,7 +232,7 @@ public abstract class LivingEntityMixin {
   //? if >=1.21 {
   @ModifyExpressionValue(method = "dropExperience", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;getExperienceReward(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/Entity;)I"))
   //?} else {
-  /*@ModifyExpressionValue(method = "dropExperience", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;getExperienceReward()I"))
+  /*@ModifyExpressionValue(method = "dropExperience", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;getExperienceReward(" + /^? if <1.19 {^//^"Lnet/minecraft/world/entity/player/Player;"^//^?} else {^/""/^?}^/ + ")I"))
   *///?}
   private int tconstruct$boostExperience(int experience) {
     return (int) (experience * ModifierEvents.getEntityExperienceMultiplier(tconstruct$self(), /*? if >=1.21.5 {*//*net.minecraft.world.entity.EntityReference.get(lastHurtByPlayer, tconstruct$self().level(), Player.class)*//*?} else {*/lastHurtByPlayer/*?}*/));
@@ -263,7 +263,7 @@ public abstract class LivingEntityMixin {
       cir.setReturnValue(tool.canDisableShield(weapon) ? 5f : 0f);
     }
   }
-  *///?} else {
+  *///?} elif >=1.19 {
   @Inject(method = "canDisableShield", at = @At("HEAD"), cancellable = true)
   private void tconstruct$canDisableShield(CallbackInfoReturnable<Boolean> cir) {
     //? if >=1.21 {

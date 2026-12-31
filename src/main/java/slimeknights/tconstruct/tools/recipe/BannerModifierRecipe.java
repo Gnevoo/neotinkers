@@ -20,6 +20,7 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BannerPattern;
 import net.minecraft.world.level.block.entity.BannerPatternLayers;
+//? if >=1.19
 import net.minecraft.world.level.block.entity.BannerPatterns;
 import slimeknights.mantle.data.loadable.common.IngredientLoadable;
 import slimeknights.mantle.data.loadable.field.ContextKey;
@@ -164,7 +165,7 @@ public class BannerModifierRecipe implements ITinkerStationRecipe, IMultiRecipe<
       for (BannerPatternLayers.Layer layer : layers.layers()) {
         CompoundTag tag = new CompoundTag();
         // store the pattern as its registry path, matching the convention used for the base pattern in BannerModule
-        tag.putString("Pattern", layer.pattern().unwrapKey().map(key -> key.location().getPath()).orElse(""));
+        tag.putString("Pattern", /*? if <1.19 {*//*layer.pattern().value().getFilename()*//*?} else {*/layer.pattern().unwrapKey().map(key -> key.location().getPath()).orElse("")/*?}*/);
         tag.putInt("Color", layer.color().getId());
         patterns.add(tag);
       }
@@ -221,7 +222,7 @@ public class BannerModifierRecipe implements ITinkerStationRecipe, IMultiRecipe<
           // but put a white pattern on the black banner for visibility
           // 1.21: banner patterns are a data driven registry, so look up the cross through the registry access
           BannerPatternLayers patterns, patternsBlack;
-          Holder<BannerPattern> cross = access.registryOrThrow(Registries.BANNER_PATTERN).getHolder(BannerPatterns.CROSS).orElse(null);
+          Holder<BannerPattern> cross = /*? if <1.19 {*//*Holder.direct(BannerPattern.CROSS)*//*?} else {*/access.registryOrThrow(Registries.BANNER_PATTERN).getHolder(BannerPatterns.CROSS).orElse(null)/*?}*/;
           if (cross != null) {
             patterns = createDisplayPatterns(cross, DyeColor.BLACK);
             patternsBlack = createDisplayPatterns(cross, DyeColor.WHITE);

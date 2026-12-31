@@ -110,7 +110,7 @@ public class MaterialRenderInfoLoader implements IEarlySafeManagerReloadListener
   //? if <1.20 {
   /*public static void scanDirectory(ResourceManager manager, String directory, com.google.gson.Gson gson, Map<ResourceLocation, JsonElement> map) {
     net.minecraft.resources.FileToIdConverter converter = net.minecraft.resources.FileToIdConverter.json(directory);
-    for (Entry<ResourceLocation, net.minecraft.server.packs.resources.Resource> entry : converter.listMatchingResources(manager).entrySet()) {
+    for (Entry<ResourceLocation, /^? if <1.19 {^//^slimeknights.mantle.compat.resource.Resource^//^?} else {^/net.minecraft.server.packs.resources.Resource/^?}^/> entry : converter.listMatchingResources(manager).entrySet()) {
       ResourceLocation resourceLocation = entry.getKey();
       ResourceLocation id = converter.fileToId(resourceLocation);
       try (java.io.Reader reader = entry.getValue().openAsReader()) {
