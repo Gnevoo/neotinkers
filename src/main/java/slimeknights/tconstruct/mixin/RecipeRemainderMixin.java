@@ -1,6 +1,6 @@
 package slimeknights.tconstruct.mixin;
 
-//? if <1.18 {
+//? if (<1.18) || (>=1.19 <1.19.3) {
 /*import net.minecraft.core.NonNullList;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;

@@ -214,7 +214,7 @@ if (isLegacy) {
 
 processResources {
     def values = [version: version, minecraft: minecraft_range, java_version: java_version, fabric_api: fabric_api_minimum,
-                  fabric_api_id: stonecutter.eval(stonecutter.current.version, '<1.18') ? 'fabric' : 'fabric-api',
+                  fabric_api_id: stonecutter.eval(stonecutter.current.version, '<1.18.2') || stonecutter.current.version == '1.19.2' ? 'fabric' : 'fabric-api',
                   mantle: "${minecraft_version}-${mantle_minimum}"]
     inputs.properties values
     filesMatching('fabric.mod.json') {

@@ -89,7 +89,7 @@ public class TinkerEffects extends TinkerModule {
 
   private static void brewing(EnumObject<PotionType,Potion> potion, Potion base, Ingredient ingredient) {
     Potion normal = potion.get(PotionType.NORMAL);
-    //? if <1.19 {
+    //? if <1.19.3 {
     /^PotionBrewing.POTION_MIXES.add(new PotionBrewing.Mix<>(base, ingredient, normal));
     ^///?} else {
     net.fabricmc.fabric.api.registry.FabricBrewingRecipeRegistry.registerPotionRecipe(base, ingredient, normal);

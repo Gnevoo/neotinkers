@@ -210,6 +210,15 @@ stonecutter.parameters {
             }
         }
     }
+    if (current.parsed.matches('>=1.19 <1.19.3')) {
+        replacements {
+            regex(true) {
+                // the same jar runs on 1.19 and 1.19.1, whose Fabric API does not have it
+                replace('\\b(\\w+(?:\\.toStack\\(\\))?)\\.getRecipeRemainder\\(\\)', 'slimeknights.tconstruct.compat.OldFabricItem.remainder($1)', '', '')
+                replace('(?<![\\w.])getWrappedModel\\(\\)', 'wrapped', '', '')
+            }
+        }
+    }
     if (current.parsed.matches('<1.19')) {
         replacements {
             string(true) {
@@ -237,10 +246,7 @@ stonecutter.parameters {
                 replace('cache.writeIfNeeded(', 'slimeknights.mantle.compat.data.StableJson.writeIfNeeded(cache, ')
                 replace('DataProvider.KEY_COMPARATOR', 'slimeknights.mantle.compat.data.StableJson.KEY_COMPARATOR')
                 replace('BufferUploader.drawWithShader(buffer.end())', 'slimeknights.mantle.compat.CompatUtil.draw(buffer)')
-                replace('LandPathNodeTypesRegistry', 'BlockPathTypeRegistry')
-                replace('net.fabricmc.fabric.api.registry.LandPathNodeTypesRegistry', 'slimeknights.mantle.compat.BlockPathTypeRegistry')
                 replace('.noLootTable()', '.noDrops()')
-                replace('ContainerItemContext.withConstant(', 'ContainerItemContext.withInitial(')
                 replace('getEntityRenderDispatcher().getItemInHandRenderer()', 'getItemInHandRenderer()')
                 replace('BuiltinDimensionTypes.OVERWORLD', 'DimensionType.OVERWORLD_LOCATION')
                 replace('import net.minecraft.world.level.dimension.BuiltinDimensionTypes;', 'import net.minecraft.world.level.dimension.DimensionType;')
@@ -277,6 +283,9 @@ stonecutter.parameters {
     if (current.parsed.matches('<1.19.3')) {
         replacements {
             string(true) {
+                replace('LandPathNodeTypesRegistry', 'BlockPathTypeRegistry')
+                replace('net.fabricmc.fabric.api.registry.LandPathNodeTypesRegistry', 'slimeknights.mantle.compat.BlockPathTypeRegistry')
+                replace('ContainerItemContext.withConstant(', 'ContainerItemContext.withInitial(')
                 replace('net.minecraft.core.registries.', 'slimeknights.mantle.compat.registry.')
                 replace('import net.minecraft.core.HolderLookup;', 'import net.minecraft.core.RegistryAccess;')
                 replace('HolderLookup.Provider', 'RegistryAccess')

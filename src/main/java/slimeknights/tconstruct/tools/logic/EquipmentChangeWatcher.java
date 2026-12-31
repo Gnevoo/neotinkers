@@ -29,7 +29,7 @@ public class EquipmentChangeWatcher {
 
   /** Registers the event for the server */
   public static void init() {
-    //? if >=1.19
+    //? if >=1.19.3
     ServerEntityEvents.EQUIPMENT_CHANGE.register(EquipmentChangeWatcher::runModifierHooks);
   }
 
@@ -42,7 +42,7 @@ public class EquipmentChangeWatcher {
   /* Helpers */
 
   /** Shared modifier hook logic */
-  /*? if <1.19 {*//*public*//*?} else {*/private/*?}*/ static void runModifierHooks(LivingEntity entity, EquipmentSlot changedSlot, ItemStack original, ItemStack replacement) {
+  /*? if <1.19.3 {*//*public*//*?} else {*/private/*?}*/ static void runModifierHooks(LivingEntity entity, EquipmentSlot changedSlot, ItemStack original, ItemStack replacement) {
     EquipmentChangeContext context = new EquipmentChangeContext(entity, changedSlot, original, replacement);
 
     // first, fire event to notify an item was removed
