@@ -86,8 +86,10 @@ public class RayTracer {
   private static double getBlockReachDistanceServer(ServerPlayer player) {
     //? if >=1.20.5 {
     return player.getAttributeValue(Attributes.BLOCK_INTERACTION_RANGE);
-    //?} else {
+    //?} elif >=1.20.3 {
     /*return Player.getPickRange(player.isCreative()) + slimeknights.tconstruct.shared.TinkerAttributes.getBonus(player, slimeknights.tconstruct.shared.TinkerAttributes.BLOCK_INTERACTION_RANGE);
+    *///?} else {
+    /*return (player.isCreative() ? 5.0F : 4.5F) + slimeknights.tconstruct.shared.TinkerAttributes.getBonus(player, slimeknights.tconstruct.shared.TinkerAttributes.BLOCK_INTERACTION_RANGE);
     *///?}
   }
 
@@ -101,8 +103,10 @@ public class RayTracer {
       assert player != null;
       //? if >=1.20.5 {
       return player.blockInteractionRange();
-      //?} else {
+      //?} elif >=1.20.3 {
       /*return Player.getPickRange(player.isCreative()) + slimeknights.tconstruct.shared.TinkerAttributes.getBonus(player, slimeknights.tconstruct.shared.TinkerAttributes.BLOCK_INTERACTION_RANGE);
+      *///?} else {
+      /*return (player.isCreative() ? 5.0F : 4.5F) + slimeknights.tconstruct.shared.TinkerAttributes.getBonus(player, slimeknights.tconstruct.shared.TinkerAttributes.BLOCK_INTERACTION_RANGE);
       *///?}
     }
   }

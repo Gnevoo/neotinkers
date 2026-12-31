@@ -32,7 +32,11 @@ public class SlimeGrassBlock extends SnowyDirtBlock implements BonemealableBlock
   /* Bonemeal interactions */
 
   @Override
+  //? if >=1.20.2 {
   public boolean isValidBonemealTarget(LevelReader world, BlockPos pos, BlockState state) {
+  //?} else {
+  /*public boolean isValidBonemealTarget(LevelReader world, BlockPos pos, BlockState state, boolean isClient) {
+  *///?}
     return world.getBlockState(pos.above()).isAir();
   }
 

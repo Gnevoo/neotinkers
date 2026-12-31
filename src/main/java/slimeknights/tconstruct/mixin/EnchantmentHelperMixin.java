@@ -25,7 +25,7 @@ public abstract class EnchantmentHelperMixin {
       //? if >=1.21 {
       cir.setReturnValue(tool.getEnchantmentLevel(stack, enchantment));
       //?} else {
-      /*cir.setReturnValue(tool.getEnchantmentLevel(stack, enchantment.builtInRegistryHolder()));
+      /*cir.setReturnValue(tool.getEnchantmentLevel(stack, net.minecraft.core.registries.BuiltInRegistries.ENCHANTMENT.wrapAsHolder(enchantment)));
       *///?}
     }
   }

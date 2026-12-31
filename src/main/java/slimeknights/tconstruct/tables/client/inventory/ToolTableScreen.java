@@ -139,7 +139,7 @@ public abstract class ToolTableScreen<T extends BlockEntity, C extends TabbedCon
         scale, ARMOR_STAND_TRANSLATION, pose, null, this.armorStandPreview);
       /^?}^/
       *///?} else {
-      InventoryScreen.renderEntityInInventory(graphics, this.armorStandX, this.armorStandY, this.armorStandScale, ARMOR_STAND_TRANSLATION, pose, null, this.armorStandPreview);
+      InventoryScreen.renderEntityInInventory(graphics, this.armorStandX, this.armorStandY, this.armorStandScale, /*? if >=1.20.2 {*/ARMOR_STAND_TRANSLATION, /*?}*/pose, null, this.armorStandPreview);
 
       graphics.blit(ICON_TEXTURE, armorStandX - 16, armorStandY - 16, 0, 184, 32, 32);
       //?}

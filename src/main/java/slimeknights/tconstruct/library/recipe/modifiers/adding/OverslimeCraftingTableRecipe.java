@@ -41,7 +41,11 @@ public class OverslimeCraftingTableRecipe extends CustomRecipe {
   private final int restoreAmount;
 
   public OverslimeCraftingTableRecipe(ResourceLocation id, Ingredient tools, Ingredient ingredient, int restoreAmount) {
+    //? if >=1.20.2 {
     super(CraftingBookCategory.EQUIPMENT);
+    //?} else {
+    /*super(id, CraftingBookCategory.EQUIPMENT);
+    *///?}
     this.id = id;
     this.tools = tools;
     this.ingredient = ingredient;

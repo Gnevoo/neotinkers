@@ -137,6 +137,7 @@ public class GenerateMeltingRecipesCommand {
     MutableInt successes = new MutableInt(0);
     Path data = pack.resolve(PackType.SERVER_DATA.getDirectory());
     RecipeOutput consumer = new RecipeOutput() {
+      //? if >=1.20.3 {
       @Override
       public void accept(ResourceLocation id, Recipe<?> recipe, @Nullable AdvancementHolder advancement) {
         Path path = data.resolve(/*? if >=1.21.2 {*//*id.location().getNamespace() + "/recipe/" + id.location().getPath()*//*?} else {*/id.getNamespace() + "/recipes/" + id.getPath()/*?}*/ + ".json");
@@ -145,6 +146,26 @@ public class GenerateMeltingRecipesCommand {
           successes.increment();
         }
       }
+      //?} elif >=1.20.2 {
+      /*@Override
+      public void accept(net.minecraft.data.recipes.FinishedRecipe finished) {
+        net.minecraft.resources.ResourceLocation id = finished.id();
+        Path path = data.resolve(id.getNamespace() + "/recipes/" + id.getPath() + ".json");
+        // the compat output already turned the recipe into a finished recipe, its JSON is the recipe JSON
+        if (GeneratePackHelper.saveJson(finished.serializeRecipe(), path)) {
+          successes.increment();
+        }
+      }
+      *///?} else {
+      /*@Override
+      public void accept(net.minecraft.data.recipes.FinishedRecipe finished) {
+        net.minecraft.resources.ResourceLocation id = finished.getId();
+        Path path = data.resolve(id.getNamespace() + "/recipes/" + id.getPath() + ".json");
+        if (GeneratePackHelper.saveJson(finished.serializeRecipe(), path)) {
+          successes.increment();
+        }
+      }
+      *///?}
 
       //? if >=1.21.2 {
       /*@Override
@@ -163,7 +184,12 @@ public class GenerateMeltingRecipesCommand {
 
     // iterate all recipes and try adding a melting recipe
     MeltingCache cache = new MeltingCache();
+    //? if >=1.20.2 {
     for (RecipeHolder<T> recipeHolder : level.getRecipeManager().getAllRecipesFor((RecipeType<T>) recipeType.value())) {
+    //?} else {
+    /*// 1.20.1 returns the recipes directly, so wrap them in the compat holders
+    for (RecipeHolder<T> recipeHolder : slimeknights.mantle.compat.recipe.RecipeHolder.getAllRecipesFor(level.getRecipeManager(), (RecipeType<T>) recipeType.value())) {
+    *///?}
       Recipe<?> recipe = recipeHolder.value();
       // skip any recipes that are specifically blacklisted
       if (skipRecipes.contains(recipeHolder.id()/*? if >=1.21.11 {*//*.identifier()*//*?} elif >=1.21.2 {*//*.location()*//*?}*/)) {

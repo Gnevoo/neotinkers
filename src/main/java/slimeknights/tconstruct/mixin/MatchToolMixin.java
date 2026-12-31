@@ -19,16 +19,20 @@ import java.util.Optional;
 /** Lets our tools that act as shears get the drops of the loot tables that ask for shears, such as those of vanilla leaves */
 @Mixin(MatchTool.class)
 abstract class MatchToolMixin {
+  //? if >=1.20.2 {
   @Shadow @Final private Optional<ItemPredicate> predicate;
+  //?} else {
+  /*@Shadow @Final ItemPredicate predicate;
+  *///?}
 
   @ModifyReturnValue(method = "test(Lnet/minecraft/world/level/storage/loot/LootContext;)Z", at = @At("RETURN"))
   private boolean tconstruct$matchShears(boolean original, LootContext context) {
-    if (original || predicate.isEmpty()) {
+    if (original/*? if >=1.20.2 {*/ || predicate.isEmpty()/*?}*/) {
       return original;
     }
     ItemStack tool = context.getParamOrNull(LootContextParams.TOOL);
     return tool != null && tool.is(TinkerTags.Items.MODIFIABLE)
       && ToolActions.SHEARS_DIG.canPerform(tool)
-      && predicate.get()./*? if >=1.20.5 {*/test/*?} else {*//*matches*//*?}*/(new ItemStack(Items.SHEARS));
+      && predicate/*? if >=1.20.2 {*/.get()/*?}*/./*? if >=1.20.5 {*/test/*?} else {*//*matches*//*?}*/(new ItemStack(Items.SHEARS));
   }
 }

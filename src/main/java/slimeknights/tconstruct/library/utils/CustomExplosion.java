@@ -81,8 +81,8 @@ public class CustomExplosion extends /*? if >=1.21.2 {*//*net.minecraft.world.le
     this.y = location.y;
     this.z = location.z;
     *///?} else {
-    super(level, sourceEntity, damageSource, damageCalculator, location.x, location.y, location.z, radius, placeFire, blockInteraction,
-          ParticleTypes.EXPLOSION, ParticleTypes.EXPLOSION_EMITTER, SoundEvents.GENERIC_EXPLODE);
+    super(level, sourceEntity, damageSource, damageCalculator, location.x, location.y, location.z, radius, placeFire, blockInteraction/*? if >=1.20.3 {*/,
+          ParticleTypes.EXPLOSION, ParticleTypes.EXPLOSION_EMITTER, SoundEvents.GENERIC_EXPLODE/*?}*/);
     //?}
     this.entityPredicate = Objects.requireNonNullElse(entityPredicate, DEFAULT_ENTITY_PREDICATE);
     this.damage = damage;
@@ -93,6 +93,13 @@ public class CustomExplosion extends /*? if >=1.21.2 {*//*net.minecraft.world.le
   public CustomExplosion(Level level, Vec3 location, float radius, @Nullable Entity sourceEntity, @Nullable Predicate<Entity> entityPredicate, float damage, @Nullable DamageSource damageSource, float knockback, @Nullable ExplosionDamageCalculator damageCalculator, boolean placeFire, Explosion.BlockInteraction blockInteraction) {
     this(level, location, radius, sourceEntity, entityPredicate ,damage, damageSource, knockback, damageCalculator, placeFire, blockInteraction, false);
   }
+
+  //? if <1.20.3 {
+  /*/^* Gets the position of the explosion ^/
+  public Vec3 center() {
+    return new Vec3(this.x, this.y, this.z);
+  }
+  *///?}
 
   @Override
   public /*? if >=1.21.9 {*//*int*//*?} else {*/void/*?}*/ explode() {
@@ -273,8 +280,8 @@ public class CustomExplosion extends /*? if >=1.21.2 {*//*net.minecraft.world.le
       Vec3 position = center();
       for (ServerPlayer player : server.players()) {
         if (player.distanceToSqr(position) < 4096.0D) {
-          player.connection.send(new ClientboundExplodePacket(x, y, z, radius, toBlow, hitPlayers.get(player), getBlockInteraction(),
-                                                              ParticleTypes.EXPLOSION, ParticleTypes.EXPLOSION_EMITTER, SoundEvents.GENERIC_EXPLODE));
+          player.connection.send(new ClientboundExplodePacket(x, y, z, radius, toBlow, hitPlayers.get(player)/*? if >=1.20.3 {*/, getBlockInteraction(),
+                                                              ParticleTypes.EXPLOSION, ParticleTypes.EXPLOSION_EMITTER, SoundEvents.GENERIC_EXPLODE/*?}*/));
         }
       }
       //?}

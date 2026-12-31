@@ -164,8 +164,8 @@ public final class TinkerTables extends TinkerModule {
   public static final RegistryEntry<? super RecipeSerializer<PartBuilderToolRecycle>, RecipeSerializer<PartBuilderToolRecycle>> partBuilderToolRecycling = RECIPE_SERIALIZERS.register("part_builder_tool_recycling", () -> LoadableRecipeSerializer.of(PartBuilderToolRecycle.LOADER));
   public static final RegistryEntry<? super RecipeSerializer<PartBuilderRecycle>, RecipeSerializer<PartBuilderRecycle>> partBuilderDamageableRecycling = RECIPE_SERIALIZERS.register("part_builder_recycling", () -> LoadableRecipeSerializer.of(PartBuilderRecycle.LOADER));
   // repair - standard
-  public static final RegistryEntry<? super SimpleRecipeSerializer<TinkerStationRepairRecipe>, SimpleRecipeSerializer<TinkerStationRepairRecipe>> tinkerStationRepairSerializer = RECIPE_SERIALIZERS.register("tinker_station_repair", () -> new SimpleRecipeSerializer<>(() -> new TinkerStationRepairRecipe(TConstruct.getResource("tinker_station_repair"))));
-  public static final RegistryEntry<? super SimpleRecipeSerializer<CraftingTableRepairKitRecipe>, SimpleRecipeSerializer<CraftingTableRepairKitRecipe>> craftingTableRepairSerializer = RECIPE_SERIALIZERS.register("crafting_table_repair", () -> new SimpleRecipeSerializer<>(() -> new CraftingTableRepairKitRecipe(TConstruct.getResource("crafting_table_repair"))));
+  public static final RegistryEntry<? super SimpleRecipeSerializer<TinkerStationRepairRecipe>, SimpleRecipeSerializer<TinkerStationRepairRecipe>> tinkerStationRepairSerializer = RECIPE_SERIALIZERS.register("tinker_station_repair", () -> new SimpleRecipeSerializer<>(() -> new TinkerStationRepairRecipe(SimpleRecipeSerializer.id(TConstruct.getResource("tinker_station_repair")))));
+  public static final RegistryEntry<? super SimpleRecipeSerializer<CraftingTableRepairKitRecipe>, SimpleRecipeSerializer<CraftingTableRepairKitRecipe>> craftingTableRepairSerializer = RECIPE_SERIALIZERS.register("crafting_table_repair", () -> new SimpleRecipeSerializer<>(() -> new CraftingTableRepairKitRecipe(SimpleRecipeSerializer.id(TConstruct.getResource("crafting_table_repair")))));
 
   @Override
   protected void setup() {

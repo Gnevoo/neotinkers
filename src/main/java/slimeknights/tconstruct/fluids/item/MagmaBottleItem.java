@@ -42,7 +42,7 @@ public class MagmaBottleItem extends Item {
     tooltip.add(Component.translatable(
       "potion.withDuration",
       Blocks.FIRE.getName(),
-      StringUtil.formatTickDuration(fireTime * 20, 20.0f)
+      StringUtil.formatTickDuration(fireTime * 20/*? if >=1.20.3 {*/, 20.0f/*?}*/)
     ).withStyle(MobEffectCategory.HARMFUL.getTooltipFormatting()));
   }
 
