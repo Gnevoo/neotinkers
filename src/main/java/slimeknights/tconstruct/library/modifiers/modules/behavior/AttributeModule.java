@@ -113,7 +113,10 @@ public record AttributeModule(String unique, Attribute attribute, Operation oper
   private AttributeModifier createModifier(IToolStackView tool, ModifierEntry modifier, EquipmentSlot slot) {
     ResourceLocation id = getId(slot);
     if (id != null) {
-      return new AttributeModifier(id, formula.apply(tool, modifier), operation);
+      float value = formula.apply(tool, modifier);
+      if (value != 0) {
+        return new AttributeModifier(id, value, operation);
+      }
     }
     return null;
   }
