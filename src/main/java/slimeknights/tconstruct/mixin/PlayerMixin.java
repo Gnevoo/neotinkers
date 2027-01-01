@@ -31,4 +31,13 @@ public class PlayerMixin {
     return item instanceof slimeknights.tconstruct.library.tools.item.DurableToolItem tool ? tool.canDisableShield(attacker.getMainHandItem()) : original.call(item);
   }
   *///?}
+
+  //? if <1.21.2 {
+  /** The cooldown is always added to the vanilla shield, it must be added to the one in use */
+  @org.spongepowered.asm.mixin.injection.ModifyArg(method = "disableShield", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemCooldowns;addCooldown(Lnet/minecraft/world/item/Item;I)V"))
+  private net.minecraft.world.item.Item tconstruct$shieldCooldown(net.minecraft.world.item.Item shield) {
+    net.minecraft.world.item.ItemStack using = ((Player) (Object) this).getUseItem();
+    return using.getItem() instanceof slimeknights.tconstruct.library.tools.item.DurableToolItem ? using.getItem() : shield;
+  }
+  //?}
 }
