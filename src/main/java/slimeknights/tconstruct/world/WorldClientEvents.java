@@ -75,6 +75,8 @@ public class WorldClientEvents extends ClientEventBase {
 
     // crafted
     EntityModelLayerRegistry.registerModelLayer(SkullModelHelper.FLUID_CANNON, headOverlayCustom::get);
+    //? if >=1.21.4
+    /*EntityModelLayerRegistry.registerModelLayer(TerracubeRenderer.LAYER, TerracubeRenderer::createLayer);*/
 
     // entity renderers
     EntityRendererRegistry.register(TinkerWorld.skySlimeEntity.get(), TinkerSlimeRenderer.SKY_SLIME_FACTORY);
