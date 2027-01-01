@@ -7,7 +7,7 @@
 - The melter took the left click as the right one, so a left click with a bucket emptied or filled it.
 - The links of the books did not recognize the left click.
 
-Thank you to **yuuricutehours** for reporting it on [Discord](https://discord.gg/2zXaqzsd).
+Thank you to **yuuricutehours** for reporting it on [Discord](https://discord.gg/PTPBSCHBfZ).
 
 ## Which file do I need?
 
@@ -55,7 +55,7 @@ Put these in your `mods` folder, on the client and on the server, and remove the
 - **Fundidor:** confundía el clic izquierdo con el derecho.
 - **Libros:** los enlaces no reconocían el clic izquierdo.
 - **Actualizar:** cambia también Neo Mantle, porque esta versión necesita la 0.2.2. En las demás versiones de Minecraft no cambia nada en el juego.
-- **Gracias** a **yuuricutehours** por contarlo en [Discord](https://discord.gg/2zXaqzsd).
+- **Gracias** a **yuuricutehours** por contarlo en [Discord](https://discord.gg/PTPBSCHBfZ).
 - **Qué archivo necesito:** el primer número del nombre es la versión de Minecraft (mira la tabla de arriba).
 
 [Instalación](https://github.com/Gnevoo/neotinkers/wiki/Instalacion) · [Primeros pasos](https://github.com/Gnevoo/neotinkers/wiki/Primeros-pasos) · [Compatibilidad](https://github.com/Gnevoo/neotinkers/wiki/Compatibilidad) · [Fallos conocidos](https://github.com/Gnevoo/neotinkers/wiki/Fallos-conocidos)
