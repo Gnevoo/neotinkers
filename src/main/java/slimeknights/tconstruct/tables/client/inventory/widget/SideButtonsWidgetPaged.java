@@ -4,6 +4,7 @@ package slimeknights.tconstruct.tables.client.inventory.widget;
 import net.minecraft.network.chat.Component;
 
 import net.minecraft.client.gui.components.Button;
+import slimeknights.mantle.client.screen.MouseButtons;
 import slimeknights.mantle.client.screen.MultiModuleScreen;
 import lombok.Getter;
 import net.minecraft.client.gui.GuiGraphics;
@@ -96,11 +97,11 @@ public class SideButtonsWidgetPaged<T extends Button> extends SideButtonsWidget<
         if (mouseButton == 0) {
             int button_num = this.buttons.size();
             if (button_num > columns * MAX_ROWS) { // Page button shows
-                if (this.previousPageButton.mouseClicked(/*? if >=1.21.9 {*//*new net.minecraft.client.input.MouseButtonEvent(mouseX, mouseY, new net.minecraft.client.input.MouseButtonInfo(mouseButton, 0)), false*//*?} else {*/mouseX, mouseY, mouseButton/*?}*/)) {
+                if (this.previousPageButton.mouseClicked(/*? if >=1.21.9 {*//*MouseButtons.event(mouseX, mouseY, mouseButton), false*//*?} else {*/mouseX, mouseY, mouseButton/*?}*/)) {
                     this.clickedButtonIndex = 1;
                     return true;
                 }
-                if (this.nextPageButton.mouseClicked(/*? if >=1.21.9 {*//*new net.minecraft.client.input.MouseButtonEvent(mouseX, mouseY, new net.minecraft.client.input.MouseButtonInfo(mouseButton, 0)), false*//*?} else {*/mouseX, mouseY, mouseButton/*?}*/)) {
+                if (this.nextPageButton.mouseClicked(/*? if >=1.21.9 {*//*MouseButtons.event(mouseX, mouseY, mouseButton), false*//*?} else {*/mouseX, mouseY, mouseButton/*?}*/)) {
                     this.clickedButtonIndex = 2;
                     return true;
                 }
@@ -112,12 +113,12 @@ public class SideButtonsWidgetPaged<T extends Button> extends SideButtonsWidget<
     @Override
     public boolean handleMouseReleased(double mouseX, double mouseY, int state) {
         if (this.clickedButtonIndex == 1) {
-            this.previousPageButton.mouseReleased(/*? if >=1.21.9 {*//*new net.minecraft.client.input.MouseButtonEvent(mouseX, mouseY, new net.minecraft.client.input.MouseButtonInfo(state, 0))*//*?} else {*/mouseX, mouseY, state/*?}*/);
+            this.previousPageButton.mouseReleased(/*? if >=1.21.9 {*//*MouseButtons.event(mouseX, mouseY, state)*//*?} else {*/mouseX, mouseY, state/*?}*/);
             this.clickedButtonIndex = 0;
             return true;
         }
         if (this.clickedButtonIndex == 2) {
-            this.nextPageButton.mouseReleased(/*? if >=1.21.9 {*//*new net.minecraft.client.input.MouseButtonEvent(mouseX, mouseY, new net.minecraft.client.input.MouseButtonInfo(state, 0))*//*?} else {*/mouseX, mouseY, state/*?}*/);
+            this.nextPageButton.mouseReleased(/*? if >=1.21.9 {*//*MouseButtons.event(mouseX, mouseY, state)*//*?} else {*/mouseX, mouseY, state/*?}*/);
             this.clickedButtonIndex = 0;
             return true;
         }

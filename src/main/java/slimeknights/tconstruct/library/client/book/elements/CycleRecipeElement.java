@@ -8,6 +8,7 @@ import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import slimeknights.mantle.client.book.data.BookData;
+import slimeknights.mantle.client.screen.MouseButtons;
 import slimeknights.mantle.client.screen.book.ArrowButton;
 import slimeknights.mantle.client.screen.book.element.ArrowElement;
 import slimeknights.mantle.client.screen.book.element.BookElement;
@@ -27,7 +28,7 @@ public class CycleRecipeElement extends ArrowElement {
     if (this.button != null && this.isHovered(mouseX, mouseY)) {
       this.playDownSound(Minecraft.getInstance().getSoundManager());
       //? if >=1.21.9 {
-      /*this.button.onPress(new net.minecraft.client.input.MouseButtonEvent(mouseX, mouseY, new net.minecraft.client.input.MouseButtonInfo(mouseButton, 0)));
+      /*this.button.onPress(MouseButtons.event(mouseX, mouseY, mouseButton));
       *///?} else {
       this.button.onPress();
       //?}

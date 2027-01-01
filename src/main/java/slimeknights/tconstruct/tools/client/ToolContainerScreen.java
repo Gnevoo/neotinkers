@@ -10,6 +10,7 @@ import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.Slot;
 import slimeknights.mantle.client.screen.ElementScreen;
+import slimeknights.mantle.client.screen.MouseButtons;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.fluid.TankStorage;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
@@ -306,7 +307,7 @@ public class ToolContainerScreen extends AbstractContainerScreen<ToolContainerMe
   //? if >=1.21.9 {
   /*@Override
   public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean doubleClick) {
-    return this.mouseClicked(event.x(), event.y(), event.button()) || super.mouseClicked(event, doubleClick);
+    return this.mouseClicked(event.x(), event.y(), MouseButtons.fromGame(event.button())) || super.mouseClicked(event, doubleClick);
   }
   *///?}
 

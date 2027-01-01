@@ -25,7 +25,7 @@ puede compartir jar es un proyecto de Gradle con el nombre de la más nueva:
 | `1.21.11` | 1.21.11 | Sin EMI. Desde esta versión JEI necesita además MezzConfig. `ResourceLocation` pasa a llamarse `Identifier`, los `RenderType` se hacen con `RenderSetup` y los `BakedQuad` guardan posiciones en vez de vértices. |
 | `26.1.2` | 26.1, 26.1.1 y 26.1.2 | Java 25. Sin EMI. Minecraft ya no viene ofuscado: Loom no remapea y el jar sale de `jar`, no de `remapJar`. Muchas clases cambian de nombre o de paquete (`>=26.1` en `stonecutter.gradle`) y las pantallas usan `extract*` en lugar de `render*`. |
 | `26.2` | 26.2 | Sin EMI. `MultiBufferSource` ya no existe: se usa la copia de Mantle. |
-| `26.3` | 26.3 | Sin EMI. El tiempo sin recibir daño tras un golpe se guarda aparte (`damageCooldownTime`), y las recetas se leen antes que el resto de datos y en paralelo. |
+| `26.3` | 26.3 | Sin EMI. El tiempo sin recibir daño tras un golpe se guarda aparte (`damageCooldownTime`), y las recetas se leen antes que el resto de datos y en paralelo. Los botones del ratón cambian de número (1 izquierdo, 2 central, 3 derecho): nuestras pantallas usan siempre 0, 1 y 2, y `MouseButtons` de Mantle los convierte al recibir un clic del juego o al pasarlo a un botón suyo. |
 | `26.4.1` | 26.4 y 26.4.1 | Sin EMI. Los sonidos de los bloques y lo que hacen los dispensadores son datos: los escribe `gradle/convert-loot.gradle` y los leen `BlockSounds` y `library/utils/dispenser`. No hay `flowing_x`: un fluido es a la vez quieto y en movimiento. Los argumentos de los comandos pasan por `TinkerArgument`. La Fabric API para 26.4.1 pide Fabric Loader 0.20. |
 
 ## Uso
