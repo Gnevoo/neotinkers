@@ -76,6 +76,7 @@ import slimeknights.tconstruct.tools.client.material.ThrownShurikenRenderer;
 import slimeknights.tconstruct.tools.client.material.ThrownToolRenderer;
 import slimeknights.tconstruct.tools.item.ModifierCrystalItem;
 import slimeknights.tconstruct.tools.logic.DoubleJumpHandler;
+import slimeknights.tconstruct.tools.logic.EquipmentChangeWatcher;
 import slimeknights.tconstruct.tools.logic.InteractionHandler;
 import slimeknights.tconstruct.tools.modules.ranged.ammo.SmashingModule;
 import slimeknights.tconstruct.tools.network.TinkerControlPacket;
@@ -107,7 +108,17 @@ public class ToolClientEvents {
     KeyBindingHelper.registerKeyBinding(HELMET_INTERACT);
     KeyBindingHelper.registerKeyBinding(LEGGINGS_INTERACT);
     ClientTickEvents.START_CLIENT_TICK.register(ToolClientEvents::handleKeyBindings);
+    ClientTickEvents.END_CLIENT_TICK.register(ToolClientEvents::updateEquipment);
     ToolRenderEvents.init();
+  }
+
+  /** Runs the equipment change hooks for the players the client knows, as the game only reports the changes on the server */
+  private static void updateEquipment(Minecraft mc) {
+    if (mc.level != null && !mc.isPaused()) {
+      for (Player player : mc.level.players()) {
+        EquipmentChangeWatcher.updateClient(player);
+      }
+    }
   }
 
   /** Registers listeners of client resources */

@@ -57,6 +57,22 @@ public class ToolGameTests implements FabricGameTest {
     helper.succeed();
   }
 
+  /** Loot tables only look at the enchantments stored in the item, while those of modifiers are never stored */
+  @GameTest(template = EMPTY_STRUCTURE)
+  public void silkyDropsTheBlock(GameTestHelper helper) {
+    ItemStack pickaxe = makeTool(TinkerTools.pickaxe.get());
+    ToolStack tool = ToolStack.from(pickaxe);
+    tool.addModifier(ModifierIds.silky, 1);
+    tool.updateStack(pickaxe);
+
+    ServerPlayer player = TestPlayers.create(helper, TARGET, pickaxe);
+    helper.setBlock(TARGET, Blocks.STONE);
+    helper.assertTrue(player.gameMode.destroyBlock(helper.absolutePos(TARGET)), "The block was not destroyed");
+    helper.assertItemEntityPresent(Items.STONE, TARGET, 2);
+    TestPlayers.remove(player);
+    helper.succeed();
+  }
+
   @GameTest(template = EMPTY_STRUCTURE)
   public void brokenToolsStayAndRepair(GameTestHelper helper) {
     ItemStack pickaxe = makeTool(TinkerTools.pickaxe.get());
