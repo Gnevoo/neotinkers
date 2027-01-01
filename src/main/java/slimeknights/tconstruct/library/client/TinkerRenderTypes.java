@@ -31,8 +31,19 @@ public /*? if >=1.21.5 {*//*abstract *//*?}*/class TinkerRenderTypes /*? if <1.2
   /*private static final com.mojang.blaze3d.pipeline.RenderPipeline ERROR_BLOCK_PIPELINE = net.minecraft.client.renderer.RenderPipelines.register(
     com.mojang.blaze3d.pipeline.RenderPipeline.builder(net.minecraft.client.renderer.RenderPipelines.LINES_SNIPPET)
       .withLocation(TConstruct.getResource("pipeline/error_block"))
+      /^? if >=26.3 {^//^.withColorTargetState(new com.mojang.renderpearl.api.pipeline.ColorTargetState(com.mojang.renderpearl.api.pipeline.BlendFunction.TRANSLUCENT))^//^?}^/
       .withDepthTestFunction(com.mojang.blaze3d.platform.DepthTestFunction.NO_DEPTH_TEST)
       .build());
+  *///?}
+  //? if >=26.3 && <26.4 {
+  /*/^* With improved transparency on, drawing a translucent type without these crashes the game ^/
+  private static final net.minecraft.client.renderer.oit.OitPipelineSet OIT_ERROR_BLOCK = net.minecraft.client.renderer.oit.OitPipelineSet.builder(
+    "tconstruct_error_block", com.mojang.renderpearl.api.pipeline.RenderPipeline.builder(net.minecraft.client.renderer.RenderPipelines.OIT_LINES_SNIPPET)).withoutDepthTest().build();
+  static {
+    net.minecraft.client.renderer.RenderPipelines.register(OIT_ERROR_BLOCK.depthBoundsPipeline());
+    net.minecraft.client.renderer.RenderPipelines.register(OIT_ERROR_BLOCK.transmittancePipeline());
+    net.minecraft.client.renderer.RenderPipelines.register(OIT_ERROR_BLOCK.accumulatePipeline());
+  }
   *///?}
 
   /** Render type for the error block that is seen through everything, mostly based on {@link RenderType#LINES} */
@@ -40,6 +51,7 @@ public /*? if >=1.21.5 {*//*abstract *//*?}*/class TinkerRenderTypes /*? if <1.2
   /*public static final RenderType ERROR_BLOCK = RenderType.create(
     TConstruct.resourceString("lines"),
     net.minecraft.client.renderer.rendertype.RenderSetup./^? if >=26.4 {^//^nonOitBuilder(net.minecraft.client.renderer.RenderPipelines.lines(new net.minecraft.client.renderer.RenderPipelines.LinesParameters(SEE_THROUGH_LINES, null)))^//^?} else {^/builder(ERROR_BLOCK_PIPELINE)/^?}^/
+      /^? if >=26.3 && <26.4 {^//^.setOitPipelines(OIT_ERROR_BLOCK)^//^?}^/
       .setLayeringTransform(net.minecraft.client.renderer.rendertype.LayeringTransform.VIEW_OFFSET_Z_LAYERING)
       /^? if <26.3 {^/.setOutputTarget(net.minecraft.client.renderer.rendertype.OutputTarget.ITEM_ENTITY_TARGET)/^?}^/
       .createRenderSetup());
