@@ -33,4 +33,15 @@ public interface IAlloyTank extends IEmptyContainer {
    * @return true if the recipe will fit
    */
   boolean canFit(FluidStack fluid, int removed);
+
+  /** Since 1.21.2 the game finds no recipes for an empty input, so this must be false while there is any fluid */
+  @Override
+  default boolean isEmpty() {
+    for (int i = 0; i < getTanks(); i++) {
+      if (!getFluidInTank(i).isEmpty()) {
+        return false;
+      }
+    }
+    return true;
+  }
 }
