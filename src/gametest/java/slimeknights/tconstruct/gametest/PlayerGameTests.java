@@ -6,15 +6,21 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.Cow;
+import net.minecraft.world.entity.projectile.FishingHook;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.TripWireBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import slimeknights.tconstruct.library.materials.definition.MaterialVariant;
+import slimeknights.tconstruct.library.tools.helper.ModifierUtil;
 import slimeknights.tconstruct.library.tools.helper.ToolBuildHandler;
 import slimeknights.tconstruct.library.utils.TinkerEffectCures;
 import slimeknights.tconstruct.tools.TinkerTools;
@@ -71,6 +77,78 @@ public class PlayerGameTests implements FabricGameTest {
     helper.assertTrue(front < without, "Lost " + front + " health with the shield and " + without + " without it");
     helper.assertTrue(damaged, "The shield took no damage");
     helper.assertTrue(back > front, "The shield blocks attacks from behind");
+    helper.succeed();
+  }
+
+  /** What disables a shield adds the cooldown to ours, not to the vanilla one */
+  @GameTest(template = EMPTY_STRUCTURE)
+  public void disabledShieldHasCooldown(GameTestHelper helper) {
+    ItemStack shield = ToolBuildHandler.createSingleMaterial(TinkerTools.plateShield.get(), MaterialVariant.of(MaterialIds.iron, ""));
+    ServerPlayer player = TestPlayers.create(helper, TARGET, shield);
+    player.gameMode.useItem(player, helper.getLevel(), player.getMainHandItem(), InteractionHand.MAIN_HAND);
+    for (int i = 0; i < 10; i++) {
+      player.doTick();
+    }
+    boolean blocking = player.isBlocking();
+    ModifierUtil.disableShield(player);
+    ItemStack held = player.getMainHandItem();
+    boolean cooldown = player.getCooldowns().isOnCooldown(held.getItem());
+    boolean stillBlocking = player.isBlocking();
+    TestPlayers.remove(player);
+
+    helper.assertTrue(blocking, "The shield does not block");
+    helper.assertTrue(cooldown, "The shield has no cooldown");
+    helper.assertTrue(!stillBlocking, "The shield still blocks");
+    helper.succeed();
+  }
+
+  /** The hook of our fishing rod stays in the world while the rod is held */
+  @GameTest(template = EMPTY_STRUCTURE)
+  public void fishingRodKeepsItsHook(GameTestHelper helper) {
+    ItemStack rod = ToolBuildHandler.buildItemRandomMaterials(TinkerTools.fishingRod.get(), RandomSource.create(1));
+    ServerPlayer player = TestPlayers.create(helper, TARGET, rod);
+    player.gameMode.useItem(player, helper.getLevel(), player.getMainHandItem(), InteractionHand.MAIN_HAND);
+    FishingHook hook = player.fishing;
+    if (hook != null) {
+      hook.tick();
+    }
+    boolean kept = hook != null && hook == player.fishing && hook.isAlive();
+    player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STICK));
+    if (hook != null) {
+      hook.tick();
+    }
+    boolean removed = hook != null && !hook.isAlive();
+    TestPlayers.remove(player);
+
+    helper.assertTrue(hook != null, "The rod casts nothing");
+    helper.assertTrue(kept, "The hook disappears");
+    helper.assertTrue(removed, "The hook stays without the rod");
+    helper.succeed();
+  }
+
+  /** Our tools do on tripwires and bamboo what the game only lets its own shears and swords do */
+  @GameTest(template = EMPTY_STRUCTURE)
+  public void shearsAndSwordsWorkOnVanillaBlocks(GameTestHelper helper) {
+    ItemStack kama = ToolBuildHandler.createSingleMaterial(TinkerTools.kama.get(), MaterialVariant.of(MaterialIds.iron, ""));
+    ServerPlayer player = TestPlayers.create(helper, TARGET, kama);
+    BlockPos pos = helper.absolutePos(TARGET);
+    helper.setBlock(TARGET, Blocks.TRIPWIRE);
+    BlockState wire = helper.getLevel().getBlockState(pos);
+    Blocks.TRIPWIRE.playerWillDestroy(helper.getLevel(), pos, wire, player);
+    wire = helper.getLevel().getBlockState(pos);
+    boolean disarmed = wire.is(Blocks.TRIPWIRE) && wire.getValue(TripWireBlock.DISARMED);
+    helper.setBlock(TARGET, Blocks.AIR);
+
+    player.setItemInHand(InteractionHand.MAIN_HAND, ToolBuildHandler.createSingleMaterial(TinkerTools.sword.get(), MaterialVariant.of(MaterialIds.iron, "")));
+    float bamboo = Blocks.BAMBOO.defaultBlockState().getDestroyProgress(player, helper.getLevel(), pos);
+    float sapling = Blocks.BAMBOO_SAPLING.defaultBlockState().getDestroyProgress(player, helper.getLevel(), pos);
+    player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STICK));
+    float stick = Blocks.BAMBOO.defaultBlockState().getDestroyProgress(player, helper.getLevel(), pos);
+    TestPlayers.remove(player);
+
+    helper.assertTrue(disarmed, "The kama sets off the tripwire");
+    helper.assertTrue(bamboo >= 1 && sapling >= 1, "The sword does not cut bamboo in one hit: " + bamboo + " and " + sapling);
+    helper.assertTrue(stick < 1, "A stick cuts bamboo in one hit");
     helper.succeed();
   }
 

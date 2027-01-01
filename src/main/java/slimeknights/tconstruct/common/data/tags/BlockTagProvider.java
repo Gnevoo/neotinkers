@@ -60,11 +60,11 @@ public class BlockTagProvider extends FabricTagProvider.BlockTagProvider {
     super(output, lookupProvider);
   }
 
-  /* Common glass tags removed from NeoForge in 1.21; recreated here under their original {@code c:} IDs to preserve behavior */
-  private static final TagKey<Block> GLASS_COLORLESS = TagKey.create(Registries.BLOCK, commonResource("glass/colorless"));
+  /* Glass tags: colorless and tinted are shared with other mods, the rest were removed from NeoForge in 1.21 and are recreated here */
+  private static final TagKey<Block> GLASS_COLORLESS = TagKey.create(Registries.BLOCK, commonResource("glass_blocks/colorless"));
   static final TagKey<Block> STORAGE_BLOCKS_QUARTZ = TagKey.create(Registries.BLOCK, commonResource("storage_blocks/quartz"));
   static final TagKey<Block> STORAGE_BLOCKS_AMETHYST = TagKey.create(Registries.BLOCK, commonResource("storage_blocks/amethyst"));
-  private static final TagKey<Block> GLASS_TINTED = TagKey.create(Registries.BLOCK, commonResource("glass/tinted"));
+  private static final TagKey<Block> GLASS_TINTED = TagKey.create(Registries.BLOCK, commonResource("glass_blocks/tinted"));
   private static final TagKey<Block> GLASS_SILICA = TagKey.create(Registries.BLOCK, commonResource("glass/silica"));
   private static final TagKey<Block> STAINED_GLASS = TagKey.create(Registries.BLOCK, commonResource("stained_glass"));
   private static final TagKey<Block> STAINED_GLASS_PANES = TagKey.create(Registries.BLOCK, commonResource("stained_glass_panes"));
@@ -119,6 +119,9 @@ public class BlockTagProvider extends FabricTagProvider.BlockTagProvider {
     addGlass(TinkerCommons.clearStainedGlass, "glass/", getOrCreateTagBuilder(STAINED_GLASS));
     addGlass(TinkerCommons.clearStainedGlassPane, "glass_panes/", getOrCreateTagBuilder(STAINED_GLASS_PANES));
     TinkerCommons.clearStainedGlassPane.forEach(pane -> silicaPanes.add(pane));
+    // clear stained glass counts as glass for recipes of other mods
+    this.getOrCreateTagBuilder(ConventionalBlockTags.GLASS_BLOCKS).forceAddTag(STAINED_GLASS);
+    this.getOrCreateTagBuilder(ConventionalBlockTags.GLASS_PANES).forceAddTag(STAINED_GLASS_PANES);
 
     // impermeable for all glass
     FabricTagBuilder impermeable = getOrCreateTagBuilder(BlockTags.IMPERMEABLE);

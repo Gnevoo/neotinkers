@@ -4,7 +4,10 @@ import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
@@ -12,6 +15,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.animal.Cow;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
@@ -25,6 +29,7 @@ import slimeknights.tconstruct.library.tools.helper.ToolBuildHandler;
 import slimeknights.tconstruct.library.tools.helper.ToolDamageUtil;
 import slimeknights.tconstruct.library.tools.item.IModifiable;
 import slimeknights.tconstruct.library.tools.nbt.ToolStack;
+import slimeknights.tconstruct.shared.TinkerCommons;
 import slimeknights.tconstruct.shared.TinkerEffects;
 import slimeknights.tconstruct.tools.TinkerTools;
 import slimeknights.tconstruct.tools.data.ModifierIds;
@@ -54,6 +59,30 @@ public class ToolGameTests implements FabricGameTest {
     helper.assertItemEntityPresent(Items.COBBLESTONE, TARGET, 2);
     helper.assertTrue(player.getMainHandItem().getDamageValue() == 1, "The pickaxe has " + player.getMainHandItem().getDamageValue() + " damage");
     TestPlayers.remove(player);
+    helper.succeed();
+  }
+
+  /** Loot tables only look at the enchantments stored in the item, while those of modifiers are never stored */
+  @GameTest(template = EMPTY_STRUCTURE)
+  public void silkyDropsTheBlock(GameTestHelper helper) {
+    ItemStack pickaxe = makeTool(TinkerTools.pickaxe.get());
+    ToolStack tool = ToolStack.from(pickaxe);
+    tool.addModifier(ModifierIds.silky, 1);
+    tool.updateStack(pickaxe);
+
+    ServerPlayer player = TestPlayers.create(helper, TARGET, pickaxe);
+    helper.setBlock(TARGET, Blocks.STONE);
+    helper.assertTrue(player.gameMode.destroyBlock(helper.absolutePos(TARGET)), "The block was not destroyed");
+    helper.assertItemEntityPresent(Items.STONE, TARGET, 2);
+    TestPlayers.remove(player);
+    helper.succeed();
+  }
+
+  @GameTest(template = EMPTY_STRUCTURE)
+  public void clearGlassCountsAsGlass(GameTestHelper helper) {
+    TagKey<Item> glass = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", "glass_blocks/colorless"));
+    helper.assertTrue(new ItemStack(TinkerCommons.clearGlass).is(glass), "Clear glass does not work in recipes that need glass");
+    helper.assertTrue(new ItemStack(Items.GLASS).is(glass), "Vanilla glass lost its tag");
     helper.succeed();
   }
 

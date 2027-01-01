@@ -129,13 +129,13 @@ public class ItemTagProvider extends FabricTagProvider.ItemTagProvider {
   /** Twlight forest uncrafting table blacklist */
   private static final TagKey<Item> BANNED_UNCRAFTABLE = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("twilightforest", "banned_uncraftables"));
 
-  /* Common glass tags removed from NeoForge in 1.21; recreated here under their original {@code c:} IDs to preserve behavior */
+  /* Glass tags: colorless and tinted are shared with other mods, the rest were removed from NeoForge in 1.21 and are recreated here */
   private static final TagKey<Block> GLASS_SILICA_BLOCK = TagKey.create(Registries.BLOCK, commonResource("glass/silica"));
   private static final TagKey<Item> GLASS_SILICA_ITEM = TagKey.create(Registries.ITEM, commonResource("glass/silica"));
-  private static final TagKey<Block> GLASS_TINTED_BLOCK = TagKey.create(Registries.BLOCK, commonResource("glass/tinted"));
-  private static final TagKey<Item> GLASS_TINTED_ITEM = TagKey.create(Registries.ITEM, commonResource("glass/tinted"));
-  private static final TagKey<Block> GLASS_COLORLESS_BLOCK = TagKey.create(Registries.BLOCK, commonResource("glass/colorless"));
-  private static final TagKey<Item> GLASS_COLORLESS_ITEM = TagKey.create(Registries.ITEM, commonResource("glass/colorless"));
+  private static final TagKey<Block> GLASS_TINTED_BLOCK = TagKey.create(Registries.BLOCK, commonResource("glass_blocks/tinted"));
+  private static final TagKey<Item> GLASS_TINTED_ITEM = TagKey.create(Registries.ITEM, commonResource("glass_blocks/tinted"));
+  private static final TagKey<Block> GLASS_COLORLESS_BLOCK = TagKey.create(Registries.BLOCK, commonResource("glass_blocks/colorless"));
+  private static final TagKey<Item> GLASS_COLORLESS_ITEM = TagKey.create(Registries.ITEM, commonResource("glass_blocks/colorless"));
   private static final TagKey<Block> STAINED_GLASS_BLOCK = TagKey.create(Registries.BLOCK, commonResource("stained_glass"));
   private static final TagKey<Item> STAINED_GLASS_ITEM = TagKey.create(Registries.ITEM, commonResource("stained_glass"));
   private static final TagKey<Block> STAINED_GLASS_PANES_BLOCK = TagKey.create(Registries.BLOCK, commonResource("stained_glass_panes"));

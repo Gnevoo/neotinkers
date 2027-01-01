@@ -37,6 +37,7 @@ import slimeknights.tconstruct.tools.TinkerModifiers;
 import slimeknights.tconstruct.tools.item.ModifierCrystalItem;
 
 import javax.annotation.Nullable;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -150,7 +151,8 @@ public class EnchantmentConvertingRecipe extends AbstractWorktableRecipe {
           return new ModifierEntry(modifier, returnInput ? 1 : entry.getValue());
         }
         return null;
-      }).filter(Objects::nonNull).distinct().toList();
+      // the order of the enchantments on the stack differs between the client and the server, while the selection is sent as an index
+      }).filter(Objects::nonNull).distinct().sorted(Comparator.comparing(entry -> entry.getId().toString())).toList();
     }
     if (displayModifiers == null) {
       if (matchBook) {
