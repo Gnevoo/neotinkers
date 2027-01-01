@@ -7,7 +7,7 @@
 - The melter took the left click as the right one, so a left click with a bucket emptied or filled it.
 - The links of the books did not recognize the left click.
 - The smeltery never mixed alloys on Minecraft 1.21.2 and newer.
-- The game closed on Minecraft 26.3 when a broken smeltery showed its red outline.
+- The game closed when a broken smeltery showed its red outline, on Minecraft 26.3 always, and on 26.4 and 26.4.1 with Improved Transparency on.
 - The terracube had its texture out of place on Minecraft 1.21.4 and newer.
 - On every version, from the official Tinkers' Construct: Enderference lasts longer with each level, modifiers no longer add attributes that change nothing, and the highest level of a modifier counts the shield.
 
@@ -59,7 +59,7 @@ Put these in your `mods` folder, on the client and on the server, and remove the
 - **Fundidor:** confundía el clic izquierdo con el derecho.
 - **Libros:** los enlaces no reconocían el clic izquierdo.
 - **Aleaciones:** la fundición no mezclaba metales desde Minecraft 1.21.2.
-- **Contorno de error:** en 26.3 el juego se cerraba cuando una fundición incompleta mostraba su contorno rojo.
+- **Contorno de error:** el juego se cerraba cuando una fundición incompleta mostraba su contorno rojo, siempre en 26.3 y con la transparencia mejorada en 26.4 y 26.4.1.
 - **Terracubo:** tenía la textura descolocada desde 1.21.4.
 - **En todas las versiones**, del Tinkers' Construct oficial: Enderference dura más con cada nivel, los modificadores ya no añaden atributos que no cambian nada y el nivel máximo de un modificador cuenta el escudo.
 - **Actualizar:** cambia también Neo Mantle, porque esta versión necesita la 0.2.2.

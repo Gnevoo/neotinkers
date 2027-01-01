@@ -26,7 +26,30 @@ public /*? if >=1.21.5 {*//*abstract *//*?}*/class TinkerRenderTypes /*? if <1.2
   //? if >=26.4 {
   /*private static final net.minecraft.client.renderer.pipeline.variant.LineRenderPipelineVariant SEE_THROUGH_LINES = new net.minecraft.client.renderer.pipeline.variant.LineRenderPipelineVariant(
     "tconstruct_see_through", new com.mojang.renderpearl.api.pipeline.ColorTargetState(com.mojang.renderpearl.api.pipeline.BlendFunction.TRANSLUCENT),
-    new com.mojang.renderpearl.api.pipeline.DepthStencilState(com.mojang.renderpearl.api.pipeline.CompareOp.ALWAYS_PASS, false), false);
+    new com.mojang.renderpearl.api.pipeline.DepthStencilState(com.mojang.renderpearl.api.pipeline.CompareOp.ALWAYS_PASS, false), true);
+
+  /^* Creates the pipeline of the error block. The game would test the depth in the stages of improved transparency, and a type without them crashes it ^/
+  private static com.mojang.blaze3d.pipeline.RenderPipeline seeThroughLines(@javax.annotation.Nullable net.minecraft.client.renderer.oit.OitStage stage) {
+    net.minecraft.client.renderer.RenderPipelines.LinesParameters parameters = new net.minecraft.client.renderer.RenderPipelines.LinesParameters(SEE_THROUGH_LINES, stage);
+    if (stage == null) {
+      return net.minecraft.client.renderer.RenderPipelines.lines(parameters);
+    }
+    return net.minecraft.client.renderer.RenderPipelines.dynamicPipeline(parameters, "tconstruct_see_through", key -> com.mojang.blaze3d.pipeline.RenderPipeline.builder(
+        net.minecraft.client.renderer.RenderPipelines.MATRICES_FOG_SNIPPET,
+        switch (stage) {
+          case DEPTH_BOUNDS -> net.minecraft.client.renderer.RenderPipelines.OIT_DEPTH_BOUNDS_SNIPPET;
+          case TRANSMITTANCE -> net.minecraft.client.renderer.RenderPipelines.OIT_TRANSMITTANCE_SNIPPET;
+          case ACCUMULATE -> net.minecraft.client.renderer.RenderPipelines.OIT_ACCUMULATE_SNIPPET;
+        })
+      .withLocation(TConstruct.getResource("pipeline/error_block_" + stage.name().toLowerCase(java.util.Locale.ROOT)))
+      .withVertexShader("core/rendertype_lines")
+      .withFragmentShader("core/rendertype_lines")
+      .withCull(false)
+      .withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR_NORMAL_LINE_WIDTH)
+      .withPrimitiveTopology(com.mojang.renderpearl.api.pipeline.PrimitiveTopology.LINES)
+      .withDepthStencilState(SEE_THROUGH_LINES.nonOitDepthStencilState())
+      .build());
+  }
   *///?} elif >=1.21.5 {
   /*private static final com.mojang.blaze3d.pipeline.RenderPipeline ERROR_BLOCK_PIPELINE = net.minecraft.client.renderer.RenderPipelines.register(
     com.mojang.blaze3d.pipeline.RenderPipeline.builder(net.minecraft.client.renderer.RenderPipelines.LINES_SNIPPET)
@@ -50,7 +73,7 @@ public /*? if >=1.21.5 {*//*abstract *//*?}*/class TinkerRenderTypes /*? if <1.2
   //? if >=1.21.11 {
   /*public static final RenderType ERROR_BLOCK = RenderType.create(
     TConstruct.resourceString("lines"),
-    net.minecraft.client.renderer.rendertype.RenderSetup./^? if >=26.4 {^//^nonOitBuilder(net.minecraft.client.renderer.RenderPipelines.lines(new net.minecraft.client.renderer.RenderPipelines.LinesParameters(SEE_THROUGH_LINES, null)))^//^?} else {^/builder(ERROR_BLOCK_PIPELINE)/^?}^/
+    net.minecraft.client.renderer.rendertype.RenderSetup./^? if >=26.4 {^//^builder(TinkerRenderTypes::seeThroughLines)^//^?} else {^/builder(ERROR_BLOCK_PIPELINE)/^?}^/
       /^? if >=26.3 && <26.4 {^//^.setOitPipelines(OIT_ERROR_BLOCK)^//^?}^/
       .setLayeringTransform(net.minecraft.client.renderer.rendertype.LayeringTransform.VIEW_OFFSET_Z_LAYERING)
       /^? if <26.3 {^/.setOutputTarget(net.minecraft.client.renderer.rendertype.OutputTarget.ITEM_ENTITY_TARGET)/^?}^/
