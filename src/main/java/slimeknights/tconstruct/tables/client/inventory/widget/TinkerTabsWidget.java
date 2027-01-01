@@ -23,6 +23,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import org.apache.commons.lang3.tuple.Pair;
 import slimeknights.mantle.client.screen.ElementScreen;
+import slimeknights.mantle.client.screen.MouseButtons;
 import slimeknights.mantle.client.screen.TabsWidget;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.common.network.TinkerNetwork;
@@ -132,7 +133,7 @@ public class TinkerTabsWidget implements Renderable, GuiEventListener/*? if >=1.
   //? if >=1.21.9 {
   /*@Override
   public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean doubleClick) {
-    return this.mouseClicked(event.x(), event.y(), event.button());
+    return this.mouseClicked(event.x(), event.y(), MouseButtons.fromGame(event.button()));
   }
   *///?}
 
@@ -150,7 +151,7 @@ public class TinkerTabsWidget implements Renderable, GuiEventListener/*? if >=1.
   //? if >=1.21.9 {
   /*@Override
   public boolean mouseReleased(net.minecraft.client.input.MouseButtonEvent event) {
-    return this.mouseReleased(event.x(), event.y(), event.button());
+    return this.mouseReleased(event.x(), event.y(), MouseButtons.fromGame(event.button()));
   }
   *///?}
 

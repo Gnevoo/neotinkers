@@ -6,6 +6,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import slimeknights.mantle.client.screen.ElementScreen;
+import slimeknights.mantle.client.screen.MouseButtons;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.client.GuiUtil;
 import slimeknights.tconstruct.smeltery.block.entity.controller.MelterBlockEntity;
@@ -147,7 +148,7 @@ public class MelterScreen extends AbstractContainerScreen<MelterContainerMenu> i
   //? if >=1.21.9 {
   /*@Override
   public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean doubleClick) {
-    return this.mouseClicked(event.x(), event.y(), event.button()) || super.mouseClicked(event, doubleClick);
+    return this.mouseClicked(event.x(), event.y(), MouseButtons.fromGame(event.button())) || super.mouseClicked(event, doubleClick);
   }
   *///?}
 
