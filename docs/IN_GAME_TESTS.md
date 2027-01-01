@@ -115,4 +115,4 @@ Cada prueba dice qué hacer y qué debe pasar. Si pasa otra cosa, copia `run/log
 
 | Fecha | Versión | Secciones pasadas | Fallos |
 |---|---|---|---|
-| 2027-01-01 | 0.2.1, Minecraft 1.21.1 | La mayor parte. También dos jugadores a la vez en un servidor dedicado. Faltan: JEI y opciones de la 8 | La caña no lanzaba el anzuelo, las hachas no dejaban en espera los escudos, la kama hacía saltar los cables trampa y las espadas no cortaban el bambú de un golpe. Arreglados y repetidos en un servidor dedicado |
+| 2027-01-01 | 0.2.1, Minecraft 1.21.1 | Todas, con dos jugadores a la vez en un servidor dedicado y junto a otros mods populares | La caña no lanzaba el anzuelo; las hachas no dejaban en espera los escudos; la kama hacía saltar los cables trampa; las espadas no cortaban el bambú de un golpe; Sedoso no hacía nada; no se veían el minimapa, el marco, las mangas ni la correa de escudo; el fragmento de prismarina no servía para Hidráulico; la mesa de modificadores daba otro encantamiento; el cristal claro no servía en las recetas que piden cristal; JEI mostraba los controladores como combustible. Arreglados y repetidos |
