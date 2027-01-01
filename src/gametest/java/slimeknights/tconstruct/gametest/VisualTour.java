@@ -270,6 +270,7 @@ public class VisualTour implements ClientModInitializer {
     parts.put("equipment", this::equipment);
     parts.put("hud", this::hud);
     parts.put("mining", this::mining);
+    parts.put("mobs", this::mobs);
     //? if >=1.21 <1.21.2 || >=1.21.5 {
     parts.put("jei", () -> recipeViewer("jei", () -> JeiTour.categories()));
     //?}
@@ -454,6 +455,27 @@ public class VisualTour implements ClientModInitializer {
     open(start.offset(24, 1, 4), "alloyer");
     step(0, () -> look(start.getX() + 22, start.getY() + 2, start.getZ() + 8, 180, 20));
     screenshot(20, "melter");
+    // the block that breaks the structure is drawn with an outline seen through everything
+    // without destroy the command does not tell the structure since 1.21.5
+    step(0, () -> look(start.getX() + 2, start.getY() + 4, start.getZ() + 9, 180, 25));
+    step(20, () -> commands(place(start.offset(0, 1, 2), "minecraft:dirt destroy")));
+    screenshot(40, "smeltery_error");
+  }
+
+  /** Our slimes, next to the magma cube that the terracube is based on */
+  private void mobs() {
+    BlockPos start = ORIGIN.offset(0, 0, -240);
+    String[] mobs = {"tconstruct:sky_slime", "tconstruct:ender_slime", "tconstruct:terracube", "minecraft:magma_cube"};
+    step(0, () -> look(start.getX() + 4.5, start.getY() + 2, start.getZ() - 5, 0, 15));
+    step(40, () -> {
+      // the world is peaceful, where they would vanish
+      commands("difficulty easy");
+      for (int i = 0; i < mobs.length; i++) {
+        commands("summon %s %d %d %d {Size:1,NoAI:1b,PersistenceRequired:1b,Rotation:[150f,0f]}".formatted(mobs[i], start.getX() + i * 3, start.getY(), start.getZ()));
+      }
+    });
+    screenshot(40, "mobs");
+    step(0, () -> commands("difficulty peaceful"));
   }
 
   /** Adds fluid through the south side of a drain */

@@ -13,8 +13,26 @@ import slimeknights.tconstruct.TConstruct;
 
 public class TerracubeRenderer extends /*? if >=1.21.2 {*//*MobRenderer<Slime,net.minecraft.client.renderer.entity.state.SlimeRenderState,LavaSlimeModel>*//*?} else {*/MobRenderer<Slime,LavaSlimeModel<Slime>>/*?}*/ {
   private static final ResourceLocation TEXTURE = TConstruct.getResource("textures/entity/terracube.png");
+  //? if >=1.21.4 {
+  /*/^* The magma cube got another texture layout in 1.21.4, ours still has the old one ^/
+  public static final net.minecraft.client.model.geom.ModelLayerLocation LAYER = new net.minecraft.client.model.geom.ModelLayerLocation(TConstruct.getResource("terracube"), "main");
+
+  /^* Creates the model of the magma cube with the layout from before 1.21.4 ^/
+  public static net.minecraft.client.model.geom.builders.LayerDefinition createLayer() {
+    net.minecraft.client.model.geom.builders.MeshDefinition mesh = new net.minecraft.client.model.geom.builders.MeshDefinition();
+    net.minecraft.client.model.geom.builders.PartDefinition root = mesh.getRoot();
+    for (int i = 0; i < 8; i++) {
+      int u = i == 2 || i == 3 ? 24 : 0;
+      int v = i == 2 ? 10 : i == 3 ? 19 : i;
+      root.addOrReplaceChild("cube" + i, net.minecraft.client.model.geom.builders.CubeListBuilder.create().texOffs(u, v).addBox(-4, 16 + i, -4, 8, 1, 8), net.minecraft.client.model.geom.PartPose.ZERO);
+    }
+    root.addOrReplaceChild("inside_cube", net.minecraft.client.model.geom.builders.CubeListBuilder.create().texOffs(0, 16).addBox(-2, 18, -2, 4, 4, 4), net.minecraft.client.model.geom.PartPose.ZERO);
+    return net.minecraft.client.model.geom.builders.LayerDefinition.create(mesh, 64, 32);
+  }
+  *///?}
+
   public TerracubeRenderer(EntityRendererProvider.Context context) {
-    super(context, /*? if >=1.21.2 {*//*new LavaSlimeModel(*//*?} else {*/new LavaSlimeModel<>(/*?}*/context.bakeLayer(ModelLayers.MAGMA_CUBE)), 0.25F);
+    super(context, /*? if >=1.21.2 {*//*new LavaSlimeModel(*//*?} else {*/new LavaSlimeModel<>(/*?}*//*? if >=1.21.4 {*//*context.bakeLayer(LAYER)*//*?} else {*/context.bakeLayer(ModelLayers.MAGMA_CUBE)/*?}*/), 0.25F);
     addLayer(/*? if >=1.21.2 {*//*new SlimeArmorLayer<>(this, context, true)*//*?} else {*/new SlimeArmorLayer<>(this, new HumanoidModel<>(context.bakeLayer(ModelLayers.PLAYER_OUTER_ARMOR)), context.getModelSet(), true)/*?}*/);
   }
 

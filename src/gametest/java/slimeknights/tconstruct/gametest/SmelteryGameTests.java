@@ -14,15 +14,20 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
+import slimeknights.tconstruct.library.fluid.FluidAction;
 import slimeknights.mantle.fluid.FluidStack;
 import slimeknights.tconstruct.fluids.TinkerFluids;
 import slimeknights.tconstruct.library.recipe.FluidValues;
 import slimeknights.tconstruct.smeltery.TinkerSmeltery;
 import slimeknights.tconstruct.smeltery.block.FaucetBlock;
 import slimeknights.tconstruct.smeltery.block.component.SearedTankBlock.TankType;
+import slimeknights.tconstruct.smeltery.block.controller.ControllerBlock;
 import slimeknights.tconstruct.smeltery.block.entity.CastingBlockEntity;
 import slimeknights.tconstruct.smeltery.block.entity.component.TankBlockEntity;
 import slimeknights.tconstruct.smeltery.block.entity.controller.MelterBlockEntity;
+import slimeknights.tconstruct.smeltery.block.entity.controller.SmelteryBlockEntity;
+import slimeknights.tconstruct.smeltery.block.entity.tank.SmelteryTank;
 
 /** Tests melting and casting through the same storages that pipes from other mods use */
 public class SmelteryGameTests implements FabricGameTest {
@@ -98,6 +103,34 @@ public class SmelteryGameTests implements FabricGameTest {
     helper.succeedWhen(() -> {
       FluidStack fluid = melter.getTank().getFluid();
       helper.assertTrue(fluid.getFluid() == TinkerFluids.moltenCopper.get() && fluid.getAmount() == FluidValues.INGOT, "The melter has " + fluid.getAmount() + " mB of " + fluid.getHoverName().getString());
+    });
+  }
+
+  @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 1200)
+  public void smelteryMixesFluids(GameTestHelper helper) {
+    // smallest smeltery: a block of floor and a ring of walls, with the controller and the fuel among them
+    BlockPos inside = TARGET.above();
+    helper.setBlock(TARGET, TinkerSmeltery.searedBricks.get());
+    for (int x = -1; x <= 1; x++) {
+      for (int z = -1; z <= 1; z++) {
+        if (x != 0 || z != 0) {
+          helper.setBlock(inside.offset(x, 0, z), TinkerSmeltery.searedBricks.get());
+        }
+      }
+    }
+    helper.setBlock(inside.south(), TinkerSmeltery.searedTank.get(TankType.FUEL_TANK));
+    insert(helper, inside.south(), Fluids.LAVA, 1000);
+    helper.setBlock(inside.north(), TinkerSmeltery.smelteryController.get().defaultBlockState().setValue(ControllerBlock.FACING, Direction.NORTH));
+    SmelteryBlockEntity smeltery = (SmelteryBlockEntity) helper.getBlockEntity(inside.north()/*? if >=1.21.5 {*//*, SmelteryBlockEntity.class*//*?}*/);
+    SmelteryTank<?> tank = smeltery.getTank();
+    helper.succeedWhen(() -> {
+      helper.assertTrue(tank.getCapacity() > 0, "The smeltery did not form");
+      if (tank.getTanks() <= 1 && tank.getFluidInTank(0).isEmpty()) {
+        tank.fill(new FluidStack(TinkerFluids.moltenCopper.get(), FluidValues.INGOT), FluidAction.EXECUTE);
+        tank.fill(new FluidStack(TinkerFluids.moltenGold.get(), FluidValues.INGOT), FluidAction.EXECUTE);
+      }
+      FluidStack fluid = tank.getFluidInTank(0);
+      helper.assertTrue(fluid.getFluid() == TinkerFluids.moltenRoseGold.get() && fluid.getAmount() == FluidValues.INGOT * 2, "The smeltery has " + fluid.getAmount() + " mB of " + fluid.getHoverName().getString());
     });
   }
 }
