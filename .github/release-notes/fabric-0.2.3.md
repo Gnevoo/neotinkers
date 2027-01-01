@@ -1,13 +1,17 @@
-**Neo Tinkers' for Fabric 0.2.3** fixes the buttons and tabs of the tables on Minecraft 26.3, 26.4 and 26.4.1.
+**Neo Tinkers' for Fabric 0.2.3** makes the smeltery mix alloys again on Minecraft 1.21.2 and newer, and fixes the buttons and tabs of the tables on 26.3, 26.4 and 26.4.1.
 
-> Update Neo Mantle too: this version needs Neo Mantle 0.2.2. On other versions of Minecraft nothing changes in the game.
+> Update Neo Mantle too: this version needs Neo Mantle 0.2.2.
 
 ## Fixed since 0.2.2
 - The tool buttons of the Tinker Station and the tabs of the tables did nothing when clicked.
 - The melter took the left click as the right one, so a left click with a bucket emptied or filled it.
 - The links of the books did not recognize the left click.
+- The smeltery never mixed alloys on Minecraft 1.21.2 and newer.
+- The game closed on Minecraft 26.3 when a broken smeltery showed its red outline.
+- The terracube had its texture out of place on Minecraft 1.21.4 and newer.
+- On every version, from the official Tinkers' Construct: Enderference lasts longer with each level, modifiers no longer add attributes that change nothing, and the highest level of a modifier counts the shield.
 
-Thank you to **yuuricutehours** for reporting it on [Discord](https://discord.gg/PTPBSCHBfZ).
+Thank you to **yuuricutehours** for reporting the buttons on [Discord](https://discord.gg/PTPBSCHBfZ).
 
 ## Which file do I need?
 
@@ -49,13 +53,17 @@ Put these in your `mods` folder, on the client and on the server, and remove the
 
 ---
 
-**Neo Tinkers' para Fabric 0.2.3** arregla los botones y las pestañas de las mesas en Minecraft 26.3, 26.4 y 26.4.1.
+**Neo Tinkers' para Fabric 0.2.3** vuelve a hacer aleaciones en la fundición desde Minecraft 1.21.2, y arregla los botones y las pestañas de las mesas en 26.3, 26.4 y 26.4.1.
 
 - **Mesas:** los botones de herramienta de la Tinker Station y las pestañas de las mesas no respondían al hacer clic.
 - **Fundidor:** confundía el clic izquierdo con el derecho.
 - **Libros:** los enlaces no reconocían el clic izquierdo.
-- **Actualizar:** cambia también Neo Mantle, porque esta versión necesita la 0.2.2. En las demás versiones de Minecraft no cambia nada en el juego.
-- **Gracias** a **yuuricutehours** por contarlo en [Discord](https://discord.gg/PTPBSCHBfZ).
+- **Aleaciones:** la fundición no mezclaba metales desde Minecraft 1.21.2.
+- **Contorno de error:** en 26.3 el juego se cerraba cuando una fundición incompleta mostraba su contorno rojo.
+- **Terracubo:** tenía la textura descolocada desde 1.21.4.
+- **En todas las versiones**, del Tinkers' Construct oficial: Enderference dura más con cada nivel, los modificadores ya no añaden atributos que no cambian nada y el nivel máximo de un modificador cuenta el escudo.
+- **Actualizar:** cambia también Neo Mantle, porque esta versión necesita la 0.2.2.
+- **Gracias** a **yuuricutehours** por contar lo de los botones en [Discord](https://discord.gg/PTPBSCHBfZ).
 - **Qué archivo necesito:** el primer número del nombre es la versión de Minecraft (mira la tabla de arriba).
 
 [Instalación](https://github.com/Gnevoo/neotinkers/wiki/Instalacion) · [Primeros pasos](https://github.com/Gnevoo/neotinkers/wiki/Primeros-pasos) · [Compatibilidad](https://github.com/Gnevoo/neotinkers/wiki/Compatibilidad) · [Fallos conocidos](https://github.com/Gnevoo/neotinkers/wiki/Fallos-conocidos)
