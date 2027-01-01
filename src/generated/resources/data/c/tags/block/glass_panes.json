@@ -1,5 +1,6 @@
 {
   "values": [
-    "tconstruct:soul_glass_pane"
+    "tconstruct:soul_glass_pane",
+    "#c:stained_glass_panes"
   ]
 }
